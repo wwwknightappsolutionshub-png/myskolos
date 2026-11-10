@@ -1,0 +1,42 @@
+{
+  "name": "@myskolos/db",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./test-utils": "./src/integration/test-harness.ts"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test:unit": "node --import tsx --test src/unit/**/*.test.ts",
+    "test:migrations": "node --import tsx --test src/integration/migrations.test.ts",
+    "test:tenant-isolation": "node --import tsx --test src/integration/tenant-isolation.test.ts",
+    "test:clamav-engine": "node ../../scripts/run-clamav-engine-tests.mjs",
+    "setup:local": "node --import tsx src/scripts/setup-local.ts",
+    "seed:local-acceptance": "node --import tsx src/scripts/seed-local-acceptance.ts",
+    "seed:accounts-hub": "node --import tsx src/scripts/seed-accounts-hub-sample.ts",
+    "totp:platform": "node --import tsx src/scripts/debug-platform-totp.ts",
+    "totp:school-a": "node --import tsx src/scripts/debug-school-totp.ts --print-secret",
+    "rehearsal:migrate": "node --import tsx src/scripts/multi-tenant-migration-rehearsal.ts",
+    "lint": "eslint src --max-warnings 0"
+  },
+  "dependencies": {
+    "exceljs": "4.4.0",
+    "otpauth": "^9.5.2",
+    "pg": "^8.16.3"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.6.0",
+    "@types/pg": "^8.15.5",
+    "eslint": "^10.13.0",
+    "globals": "^17.13.0",
+    "tsx": "^4.20.5",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.72.0"
+  }
+}

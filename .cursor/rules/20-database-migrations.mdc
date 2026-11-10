@@ -1,0 +1,15 @@
+---
+description: Database modelling, query and tenant migration constraints
+globs: ["**/*.sql", "**/*migration*.*", "**/*repository*.*", "**/*database*.*"]
+alwaysApply: false
+---
+# Database and migration rules
+
+- Follow `docs/04-tenant-isolation.md` and `docs/06-mds.md`.
+- Use reviewed, ordered, checksummed SQL migrations and a type-safe SQL layer approved by ADR. All values are parameterised. SQL identifiers are generated/allowlisted and safely quoted.
+- Every tenant DB has schema migration state. Request-serving code must never auto-migrate tenant DBs.
+- Migrations use expand/backfill/switch/contract. Treat destructive rollback as unsafe unless proven. Document roll-forward/recovery path.
+- Test migration from fresh database and supported previous schema(s), including constraints, indexes, existing/history records and tenant routing.
+- Use exact money representation and explicit currency. Dates/timestamps/timezone semantics must follow MDS.
+- No cascading delete of academic/financial/audit history without explicit approved legal/business rule.
+- Include query ownership, tenancy scope, indexes, constraints, and privacy/audit implications in review.

@@ -1,0 +1,17 @@
+---
+description: Next.js UI, responsive design, accessibility, SEO and frontend privacy requirements
+globs: ["apps/web/**/*.{ts,tsx,css,scss}"]
+alwaysApply: false
+---
+# Frontend rules
+
+- Follow `docs/08-frontend-seo.md` and `docs/23-brand-and-design-system.md`. The owner-confirmed brand palette is `#00203F`, `#004E89`, `#007EA7`. Build original, uncommon, modern MySkolOS marketing and application UI; the SchoolKit screenshots are inspiration only, not a template to copy. Do not fabricate testimonials, school logos, certifications, pricing or performance claims.
+- Use the owner-confirmed typography system: **Anek** for UI/body/data and **Bricolage Grotesque** for display headings via `--font-ui` / `--font-display` (`next/font/local`). Follow `docs/24-typography-system.md`. Never set a bare CSS family name `"Bricolage Grotesque"`. Morganite is discarded — do not load it.
+- Self-hosted OFL binaries for Anek and Bricolage are the default (hashes in `apps/web/src/app/fonts/SOURCE.txt`). Do not add a Google Fonts runtime fetch or a third font family without a new owner decision.
+- Verify glyph coverage for `₦`, relevant Nigerian names/diacritics and report/ID punctuation; test font loading, fallback, layout shift, responsive heading wrapping and clipping.
+- Test critical layouts from small mobile to large desktop and portrait/landscape. Include loading, empty, error, denied, retry and success states. No dead controls.
+- Target WCAG 2.2 AA: keyboard use, visible focus, semantic headings, labels, contrast, error summaries and accessible tables. Validate actual contrast per state; do not use `#007EA7` as small text on pale tinted surfaces unless the rendered contrast passes.
+- Public pages have unique metadata/canonical/structured data only when factual, sitemap and robots policy. Private school and authenticated content is noindex and never public-cached.
+- Never expose secrets in client bundles or `NEXT_PUBLIC_*`. Don't put sessions in localStorage. Frontend role hiding is not authorization.
+- Avoid XSS/open redirects, unsafe HTML, tenant cache bleed and analytics collection of student/guardian data.
+- Use original or approved/licensed images and diagrams; alt text describes meaningful content. Use synthetic data in UI/visual regression. Do not reproduce SchoolKit assets, copy, contact details or screenshot layouts. Don't optimise screenshots by hiding issues or disabling responsive rules. Record visual QA at defined widths and orientations.

@@ -1,0 +1,349 @@
+/**
+ * Mobile-first responsive layer for marketing CMS.
+ * Complements landing.css — safe areas, narrow phones, landscape, overflow, footer.
+ */
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  overflow-x: clip;
+  min-height: 100dvh;
+  padding-left: env(safe-area-inset-left, 0);
+  padding-right: env(safe-area-inset-right, 0);
+}
+
+.site-header {
+  padding-top: max(0.85rem, env(safe-area-inset-top, 0px));
+  padding-left: max(1rem, env(safe-area-inset-left, 0px));
+  padding-right: max(1rem, env(safe-area-inset-right, 0px));
+}
+
+.site-footer {
+  padding-bottom: max(1.5rem, env(safe-area-inset-bottom, 0px));
+  padding-left: max(1rem, env(safe-area-inset-left, 0px));
+  padding-right: max(1rem, env(safe-area-inset-right, 0px));
+}
+
+/* —— Footer structure (all pages via SiteShell) —— */
+.footer-inner {
+  width: min(1120px, 100%);
+  margin-inline: auto;
+}
+
+.footer-top {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.footer-nav {
+  width: 100%;
+}
+
+.footer-modules {
+  width: 100%;
+}
+
+.footer-bottom {
+  gap: 0.55rem;
+}
+
+.footer-bottom p {
+  margin: 0;
+}
+
+.footer-copy {
+  color: var(--text, #fff);
+}
+
+/* —— Default mobile: stack dense UI —— */
+.tool-table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  margin-inline: -0.25rem;
+  padding-inline: 0.25rem;
+}
+
+.tool-table {
+  min-width: 36rem;
+}
+
+.tool-controls {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.tool-controls label {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.tool-controls input,
+.tool-controls select {
+  width: 100%;
+  min-height: 44px;
+}
+
+.tool-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.tool-totals {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.tool-totals > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--bg-primary, #004e89) 14%, transparent);
+}
+
+.tool-totals dt {
+  margin: 0;
+  font-weight: 600;
+  color: #4b5178;
+}
+
+.tool-totals dd {
+  margin: 0;
+  font-weight: 800;
+  color: var(--ink, #16183a);
+}
+
+.tool-paste {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 1rem;
+}
+
+.tool-paste textarea {
+  width: 100%;
+  min-height: 6rem;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--bg-primary, #004e89) 22%, transparent);
+  padding: 0.75rem;
+  font: inherit;
+}
+
+/* Blog list: single column by default */
+.mkt-post-list {
+  grid-template-columns: 1fr;
+  padding-left: max(1rem, env(safe-area-inset-left, 0px));
+  padding-right: max(1rem, env(safe-area-inset-right, 0px));
+}
+
+.mkt-post {
+  padding-left: max(1rem, env(safe-area-inset-left, 0px));
+  padding-right: max(1rem, env(safe-area-inset-right, 0px));
+}
+
+/* Hero pulse: shrink on small screens */
+.pulse-stage {
+  width: min(100%, 22rem);
+  margin-inline: auto;
+  aspect-ratio: 1;
+}
+
+.hero-visual {
+  order: -1;
+}
+
+.hero-grid {
+  gap: 1.75rem;
+}
+
+.cta-row {
+  flex-wrap: wrap;
+}
+
+.cta-row .btn {
+  flex: 1 1 auto;
+  justify-content: center;
+  min-width: min(100%, 12rem);
+}
+
+/* Nav open: prevent body scroll (class set by NavToggleClient) */
+body.nav-open {
+  overflow: hidden;
+}
+
+.site-nav.is-open {
+  max-height: min(70dvh, 28rem);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* —— Phablet+ —— */
+@media (min-width: 560px) {
+  .footer-top {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .tool-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .tool-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .feature-board-tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .atlas-tabs {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+/* —— Tablet —— */
+@media (min-width: 768px) {
+  .hero-visual {
+    order: 0;
+  }
+
+  .tool-controls {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .tools-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .feature-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mkt-post-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .footer-modules {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.65rem 1.35rem;
+  }
+}
+
+/* —— Desktop (landing.css already stacks below 900; reinforce footer/tools) —— */
+@media (min-width: 901px) {
+  .footer-top {
+    flex-direction: row;
+  }
+
+  .cta-row .btn {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .feature-board-tabs {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+/* —— Narrow phones —— */
+@media (max-width: 380px) {
+  .brand-name {
+    font-size: 1.2rem;
+  }
+
+  .topbar {
+    font-size: 0.78rem;
+    padding-inline: 0.65rem;
+  }
+
+  .hero-heading,
+  .page-hero-title {
+    font-size: clamp(1.75rem, 9vw, 2.2rem);
+  }
+
+  .atlas-tabs {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.2rem;
+  }
+
+  .atlas-tab {
+    min-height: 30px;
+    padding: 0.18rem 0.08rem;
+    font-size: 0.52rem;
+  }
+
+  .feature-board-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pricing-toggle {
+    width: 100%;
+  }
+
+  .pricing-period {
+    flex: 1 1 0;
+    justify-content: center;
+  }
+}
+
+/* —— Landscape phones / short viewports (Slice 2; 390-tall phones included) —— */
+@media (max-height: 500px) and (orientation: landscape) {
+  .site-header {
+    position: static;
+  }
+
+  .hero {
+    padding-block: 1.5rem;
+  }
+
+  .hero-grid {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+
+  .hero-visual {
+    order: 0;
+  }
+
+  .pulse-stage {
+    width: min(100%, 14rem);
+  }
+
+  .page-hero {
+    padding-block: 1.75rem;
+  }
+
+  .site-nav.is-open {
+    max-height: 55dvh;
+  }
+}
+
+/* —— Very short portrait (foldables / browser chrome) —— */
+@media (max-height: 640px) and (orientation: portrait) {
+  .topbar {
+    display: none;
+  }
+
+  .hero {
+    padding-block: clamp(1.5rem, 4vh, 2.5rem);
+  }
+}
+
+/* Touch targets already ≥44px on nav; keep footer links comfortable */
+.footer-nav a,
+.footer-modules a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}

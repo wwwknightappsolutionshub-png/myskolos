@@ -1,0 +1,42 @@
+---
+description: Owner-locked 21-step master roadmap — no additions, reordering, or competing plans
+alwaysApply: true
+---
+
+# 21-step master roadmap (OWNER LOCKED 2026-11-06)
+
+**Canonical sequence:** `MYSKOLOS-PROJECT-HANDBOOK.md` sections J and K. Do not create another roadmap. The former `docs/47` §6.2 text was consolidated there on 2026-11-10.
+
+Waves 1–9 are **accepted complete**. Do not rebuild them without demonstrated defect or regression evidence.
+
+## Sequence (fixed)
+
+**Phase 1 — Complete all local modules:** (1) L0 Playwright locator repair → (2) L1 Timetable substitutions → (3) L2 Chart of accounts → (4) L3 Staff homework authoring → (5) L4 Local CBT runtime → (6) L5 HR leave → (7) L6 Fixed assets → (8) L7 Behaviour → (9) L8 Per-school CMS → (10) L9 Completeness reports → (11) L10 Configurable quiet hours → (12) L11 XLSX imports if a suitable licensed parser exists.
+
+**Phase 2 — Complete the local application:** (13) remaining approved functionality including incomplete modules and Platform Control Centre → (14) cross-module integration → (15) local acceptance (security, browser, API, DB, tenant-isolation, recovery).
+
+**Phase 3 — Live integrations and production preparation:** (16) approved live providers → (17) production business/legal/privacy/residency decisions → (18) production infra, DNS, TLS, secrets, monitoring.
+
+**Phase 4 — Production verification and deployment:** (19) rehearsal, migration, backup, restore, rollback → (20) controlled production pilot → (21) full production deploy and handover.
+
+## Agent must
+
+1. Work **only** the current authorised step (today: **Step 1 L0** until the owner starts it; then the next DONE-VERIFIED successor).
+2. Finish a step (implementation + recorded tests) before starting the next.
+3. Update §6.2 impl. status and test status separately. DONE-VERIFIED needs both defined implementation and acceptance evidence.
+4. Keep local commercial completeness (rule `85`): real API/DB/authz; no MVP/stubs/fake success.
+5. If blocked, set `BLOCKED — SPECIFIC EVIDENCE AND DEPENDENCY` on **that step only**. Do not add a step, skip ahead, or invent a phase.
+
+## Agent must not
+
+- Add, remove, or reorder roadmap steps.
+- Introduce features outside approved catalogue / this sequence.
+- Start Steps **16–21** (live providers, production infra, Contabo, DNS/TLS, pilot, GA) while Steps **1–15** are unfinished.
+- Substitute audits or planning docs for implementation.
+- Rediscover the baseline or spawn a competing tracker.
+- Treat production ODs as blockers for unrelated local steps (see `docs/17`).
+- Start **Step 1** until the owner asks to implement it. Once implementation of the sequence is underway, finish the current step, record §6.2 evidence, then continue to the next numbered step without inventing extra waves — unless the owner stops you.
+
+## Nested `docs/33`
+
+Contabo Phases 0–6 are **ops checklists inside Steps 16–21**, not an alternate product plan. During Steps 1–15 do not ask “which Contabo phase?” — execute the current §6.2 step.

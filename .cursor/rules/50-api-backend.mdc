@@ -1,0 +1,16 @@
+---
+description: NestJS API, service boundaries, API contracts and business correctness
+globs: ["apps/api/**/*.{ts,tsx}", "apps/worker/**/*.{ts,tsx}"]
+alwaysApply: false
+---
+# Backend rules
+
+- Follow `docs/05-identity-and-access.md`, `docs/07-api-contracts.md` and `docs/09-security-threat-model.md`.
+- Controllers validate and orchestrate; domain services enforce invariants; repositories own tenant-scoped persistence. Avoid circular module dependencies.
+- OpenAPI and DTO/schema contracts are updated with every route change. Reject unknown fields for sensitive mutations.
+- Every route documents/authenticates principal, resolved tenant, tenant-local account/session binding, permission, record relationship, workflow state, audit event, error semantics, rate limits and tests.
+- For school-user auth, resolve a trusted school context before local credential lookup. Do not implement global email-to-school lookup, cross-school account linking, `/me/tenants` account enumeration or cross-tenant session switching. Use host-only cookies and prove a session cannot be replayed on another school host. Platform auth is a separate realm.
+- Use common problem-details errors with correlation ID. Do not return stacks, SQL errors, secrets or unnecessary record existence.
+- Financial operations use DB transactions, exact arithmetic, idempotency and audited reversal/approval. External webhooks verify signatures and deduplicate before side effects.
+- Queue jobs validate payload and resolve tenant from trusted registry again. Design retries/idempotency and dead-letter handling.
+- No business rule enforced only in UI. No external integration can claim success when configured provider is unavailable or not verified.

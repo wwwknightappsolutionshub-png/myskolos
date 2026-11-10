@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { consumeContactRateLimit, validateContactInput } from './marketing-contact';
+
+test('validateContactInput accepts a complete inquiry', () => {
+  const r = validateContactInput({
+    name: 'Ada Okonkwo',
+    email: 'ada@school.example',
+    organisation: 'Example Academy',
+    message: 'We would like to evaluate MySkolOS for our secondary school.',
+  });
+  assert.equal(r.ok, true);
+});
+
+test('validateContactInput rejects short message and bad email', () => {
+  const r = validateContactInput({
+    name: 'A',
+    email: 'not-an-email',
+    organisation: 'X',
+    message: 'short',
+  });
+  assert.equal(r.ok, false);
+  if (!r.ok) {
+    assert.ok(r.fieldErrors.name);
+    assert.ok(r.fieldErrors.email);
+    assert.ok(r.fieldErrors.message);
+  }
+});
+
+test('consumeContactRateLimit blocks after burst', () => {
+  const key = `test-${Date.now()}-${Math.random()}`;
+  for (let i = 0; i < 5; i += 1) {
+    assert.equal(consumeContactRateLimit(key), true);
+  }
+  assert.equal(consumeContactRateLimit(key), false);
+});

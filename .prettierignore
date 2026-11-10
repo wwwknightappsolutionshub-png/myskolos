@@ -1,0 +1,26 @@
+pnpm-lock.yaml
+node_modules
+dist
+build
+.next
+coverage
+reference-screenshots
+_*/
+docs-pack-review
+school-saas-docs
+myskolos-*
+scope-update-*
+docs/evidence
+*.png
+*.toml
+.npmrc
+tools/gitleaks/**
+# Historical long-form docs are edited for content accuracy, not Prettier churn.
+# Implementation packages/apps/scripts remain format-gated.
+docs/**/*.md
+templates/**/*.md
+DEVELOPER.md
+README.md
+infra/**
+.data/**
+**/.data/**

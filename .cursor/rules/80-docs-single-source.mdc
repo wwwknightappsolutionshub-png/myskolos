@@ -1,0 +1,24 @@
+---
+description: Single source of truth — prevent status drift and duplicate trackers
+alwaysApply: true
+---
+
+# Documentation single source of truth
+
+**Canonical status hub:** `MYSKOLOS-PROJECT-HANDBOOK.md` (root). The former `docs/47` bundle was consolidated on 2026-11-10. Do not recreate it.
+
+## DO
+
+- Read `MYSKOLOS-PROJECT-HANDBOOK.md` before reopening “what’s left”, blockers, or milestone readiness. Remaining work is the locked 21-step roadmap in that handbook (rule `86`), not a new tracker. Waves 1–9 stay complete.
+- Use the handbook’s confirmed and open decisions. Do not treat an open production decision as a local stop unless the handbook says it blocks that operation.
+- Update the handbook instead of creating a new status/blocker/TODO Markdown pack.
+- Treat `docs/34`–`docs/46` phase ledgers as **evidence**, not competing open checklists.
+- Mark completion with evidence; reopen DONE-VERIFIED / DEFERRED-APPROVED only on regression, failed acceptance, or approved scope change.
+- Keep production deployment gates (class D) separate from staging security gates (class A).
+
+## DO NOT
+
+- Do not invent parallel “remaining work”, “blocker register”, or “audit pack” documents that duplicate the handbook.
+- Do not treat a short README as current status. Status is the handbook.
+- Do not relabel staging security blockers as production-only TODOs to shrink scope.
+- Do not delete backups, fixtures, or unique decision history.

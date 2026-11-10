@@ -1,0 +1,13 @@
+---
+description: Required verification, test evidence and honest completion reports
+alwaysApply: true
+---
+# Testing and release rules
+
+- Write/adjust unit tests for business rules, integration tests for DB/services, contract tests for API and E2E tests for critical journeys.
+- Run relevant tests on the final diff; report exact commands and pass/fail counts. If a tool or dependency is unavailable, say NOT RUN and explain. Never represent static review as test execution.
+- Required tests cover Tenant A/B isolation; role/record-scope denial; guardian-child links; grant expiry/revocation; idempotency/duplicate payment events; migration/retry; private files; queue replay; finance/result integrity.
+- Inspect for `.skip`, `.only`, ignored failures, `any`/type suppression, `TODO`/`FIXME`, unimplemented handlers, empty catch, fake responses and accidentally disabled scans. Runtime application code must not stub success; test doubles stay in tests (rule `85`).
+- Do not suppress test/scan failure to obtain green CI. Every exception needs owner, risk, mitigation, expiry and approval; tenant isolation/auth bypass cannot be waived for production.
+- Release requires all critical E2E/isolation cases pass, no open critical/high release security findings, migration reconciliation, successful backup verification and approval evidence.
+- Final report uses the template in `docs/14-cursor-orchestration.md`; never claim “all tests pass” or “production ready” without evidence.

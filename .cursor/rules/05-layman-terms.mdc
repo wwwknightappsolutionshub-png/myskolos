@@ -1,0 +1,29 @@
+---
+description: Prefer plain-language definitions for security and ops terms
+alwaysApply: true
+---
+
+# Layman definitions (communication)
+
+Assume the product owner may not be fully technical. When using security, privacy, or operations jargon in chat or owner-facing docs, give a short plain-language definition the first time it appears in a turn (or when it is the point of the sentence).
+
+## Style
+
+- One short clause or sentence after the term — not a lecture.
+- Prefer everyday words: who can do what, what is blocked, what data is at risk.
+- Keep code, IDs, and file paths precise; explain the *meaning*, not the syntax.
+
+## Examples
+
+| Term | Plain meaning |
+|---|---|
+| **SoD** (segregation of duties) | Split sensitive steps so one person cannot complete them alone |
+| **Fail-closed** | If unsure, deny access instead of allowing it |
+| **RPO** | How much recent data you can afford to lose after a failure |
+| **RTO** | How long recovery may take before the system is usable again |
+| **Tenant isolation** | One school’s data must not be visible or changeable from another school |
+| **Break-glass** | Emergency override access that must be rare, logged, and reviewed afterward |
+| **Target A** | Synthetic/test data only — not live pupil or school records |
+| **Target B** | Controlled live pilot with real school data (requires explicit owner go) |
+
+Do not invent legal or compliance certainty when defining terms.

@@ -1,0 +1,81 @@
+.ms-pwa-install-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  background: color-mix(in srgb, #00203f 48%, transparent);
+}
+
+.ms-pwa-install-dialog {
+  width: min(22.5rem, 100%);
+  background: #fff;
+  color: #102a43;
+  border-radius: 16px;
+  padding: 1.35rem 1.4rem 1.25rem;
+  box-shadow: 0 18px 50px color-mix(in srgb, #00203f 24%, transparent);
+}
+
+.ms-pwa-install-mark {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  display: block;
+  margin-bottom: 0.85rem;
+}
+
+.ms-pwa-install-dialog h2 {
+  margin: 0;
+  font-family: var(--font-display), var(--font-body), system-ui, sans-serif;
+  font-size: 1.35rem;
+  color: #00203f;
+}
+
+.ms-pwa-install-dialog p {
+  margin: 0.55rem 0 0;
+  color: #52697d;
+  line-height: 1.45;
+}
+
+.ms-pwa-install-hint {
+  color: #004e89;
+}
+
+.ms-pwa-install-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.15rem;
+}
+
+.ms-pwa-install-actions .ms-pwa-install-primary {
+  margin-left: auto;
+}
+
+.ms-pwa-install-primary:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.ms-pwa-install-actions button {
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: 10px;
+  padding: 0 1.05rem;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.ms-pwa-install-primary {
+  background: #007ea7;
+  color: #fff;
+  border: 0;
+}
+
+.ms-pwa-install-secondary {
+  background: #eaf2f7;
+  color: #00203f;
+  border: 1px solid #d4e2ea;
+}

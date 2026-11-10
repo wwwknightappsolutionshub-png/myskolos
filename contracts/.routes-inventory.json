@@ -1,0 +1,3617 @@
+[
+  {
+    "file": "account-deletion.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/account/deletion-requests"
+  },
+  {
+    "file": "account-deletion.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/account/deletion-requests"
+  },
+  {
+    "file": "accounting.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/accounting/cashbook"
+  },
+  {
+    "file": "accounting.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/accounting/cashbook"
+  },
+  {
+    "file": "accounting.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/accounting/cashbook/{reconId}/review"
+  },
+  {
+    "file": "accounting.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/accounting/cashbook/{reconId}/submit"
+  },
+  {
+    "file": "accounting.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/accounting/chart"
+  },
+  {
+    "file": "accounting.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/accounting/chart"
+  },
+  {
+    "file": "accounting.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/accounting/chart/{accountId}"
+  },
+  {
+    "file": "accounting.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/accounting/chart/{accountId}"
+  },
+  {
+    "file": "accounting.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/accounting/chart/{accountId}/activate"
+  },
+  {
+    "file": "accounting.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/accounting/chart/{accountId}/deactivate"
+  },
+  {
+    "file": "accounting.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/accounting/periods"
+  },
+  {
+    "file": "accounting.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/accounting/periods/{termId}/lock"
+  },
+  {
+    "file": "accounting.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/accounting/periods/{termId}/reopen"
+  },
+  {
+    "file": "accounting.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/accounting/trial-balance"
+  },
+  {
+    "file": "admissions.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/admissions/applications"
+  },
+  {
+    "file": "admissions.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/admissions/applications"
+  },
+  {
+    "file": "admissions.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/admissions/applications/{applicationId}"
+  },
+  {
+    "file": "admissions.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/admissions/applications/{applicationId}"
+  },
+  {
+    "file": "admissions.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/admissions/applications/{applicationId}/decision"
+  },
+  {
+    "file": "admissions.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/admissions/applications/{applicationId}/documents"
+  },
+  {
+    "file": "admissions.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/admissions/applications/{applicationId}/documents"
+  },
+  {
+    "file": "admissions.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/admissions/applications/{applicationId}/enrol"
+  },
+  {
+    "file": "admissions.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/admissions/pipeline"
+  },
+  {
+    "file": "announcements.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/announcements"
+  },
+  {
+    "file": "announcements.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/announcements"
+  },
+  {
+    "file": "announcements.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/announcements/{announcementId}"
+  },
+  {
+    "file": "announcements.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/announcements/{announcementId}"
+  },
+  {
+    "file": "announcements.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/announcements/{announcementId}/archive"
+  },
+  {
+    "file": "announcements.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/announcements/{announcementId}/publish"
+  },
+  {
+    "file": "assessments.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/assessments"
+  },
+  {
+    "file": "assessments.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/assessments"
+  },
+  {
+    "file": "assessments.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/assessments/{assessmentId}"
+  },
+  {
+    "file": "assessments.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/assessments/{assessmentId}"
+  },
+  {
+    "file": "assessments.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/assessments/{assessmentId}/scores"
+  },
+  {
+    "file": "assessments.controller.ts",
+    "method": "PUT",
+    "path": "/api/v1/assessments/{assessmentId}/scores"
+  },
+  {
+    "file": "assessments.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/assessments/offerings"
+  },
+  {
+    "file": "attendance.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/attendance/classes"
+  },
+  {
+    "file": "attendance.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/attendance/sessions"
+  },
+  {
+    "file": "attendance.controller.ts",
+    "method": "PUT",
+    "path": "/api/v1/attendance/sessions"
+  },
+  {
+    "file": "attendance.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/attendance/students/{studentId}/history"
+  },
+  {
+    "file": "attendance.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/attendance/subject-period/offerings"
+  },
+  {
+    "file": "attendance.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/attendance/subject-period/sessions"
+  },
+  {
+    "file": "attendance.controller.ts",
+    "method": "PUT",
+    "path": "/api/v1/attendance/subject-period/sessions"
+  },
+  {
+    "file": "auth.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/auth/csrf"
+  },
+  {
+    "file": "auth.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/auth/dev/bootstrap-admin"
+  },
+  {
+    "file": "auth.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/auth/login"
+  },
+  {
+    "file": "auth.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/auth/logout"
+  },
+  {
+    "file": "auth.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/auth/magic-link/consume"
+  },
+  {
+    "file": "auth.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/auth/magic-link/request"
+  },
+  {
+    "file": "auth.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/auth/me"
+  },
+  {
+    "file": "auth.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/auth/me"
+  },
+  {
+    "file": "auth.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/auth/mfa/admin/reset"
+  },
+  {
+    "file": "auth.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/auth/mfa/challenge"
+  },
+  {
+    "file": "auth.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/auth/mfa/challenge/recovery"
+  },
+  {
+    "file": "auth.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/auth/mfa/enroll/confirm"
+  },
+  {
+    "file": "auth.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/auth/mfa/enroll/start"
+  },
+  {
+    "file": "auth.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/auth/owner-invite/consume"
+  },
+  {
+    "file": "auth.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/auth/password-reset/confirm"
+  },
+  {
+    "file": "auth.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/auth/password-reset/request"
+  },
+  {
+    "file": "auth.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/auth/staff-invite/consume"
+  },
+  {
+    "file": "behaviour.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/behaviour/followups/{followupId}/complete"
+  },
+  {
+    "file": "behaviour.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/behaviour/incidents"
+  },
+  {
+    "file": "behaviour.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/behaviour/incidents"
+  },
+  {
+    "file": "behaviour.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/behaviour/incidents/{incidentId}"
+  },
+  {
+    "file": "behaviour.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/behaviour/incidents/{incidentId}/assign"
+  },
+  {
+    "file": "behaviour.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/behaviour/incidents/{incidentId}/decide"
+  },
+  {
+    "file": "behaviour.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/behaviour/incidents/{incidentId}/followups"
+  },
+  {
+    "file": "calendar.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/calendar"
+  },
+  {
+    "file": "calendar.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/calendar"
+  },
+  {
+    "file": "calendar.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/calendar/{id}"
+  },
+  {
+    "file": "calendar.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/calendar/holidays/hide"
+  },
+  {
+    "file": "calendar.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/calendar/holidays/show"
+  },
+  {
+    "file": "cbt.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/cbt/attempts/{attemptId}"
+  },
+  {
+    "file": "cbt.controller.ts",
+    "method": "PUT",
+    "path": "/api/v1/cbt/attempts/{attemptId}/answers"
+  },
+  {
+    "file": "cbt.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/cbt/attempts/{attemptId}/submit"
+  },
+  {
+    "file": "cbt.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/cbt/exams"
+  },
+  {
+    "file": "cbt.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/cbt/exams"
+  },
+  {
+    "file": "cbt.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/cbt/exams/{examId}"
+  },
+  {
+    "file": "cbt.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/cbt/exams/{examId}/close"
+  },
+  {
+    "file": "cbt.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/cbt/exams/{examId}/publish"
+  },
+  {
+    "file": "cbt.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/cbt/exams/{examId}/start"
+  },
+  {
+    "file": "cbt.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/cbt/exams/options"
+  },
+  {
+    "file": "documents.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/documents"
+  },
+  {
+    "file": "documents.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/documents"
+  },
+  {
+    "file": "documents.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/documents/{documentId}"
+  },
+  {
+    "file": "documents.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/documents/{documentId}/archive"
+  },
+  {
+    "file": "documents.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/documents/{documentId}/download"
+  },
+  {
+    "file": "documents.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/documents/templates"
+  },
+  {
+    "file": "documents.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/documents/templates"
+  },
+  {
+    "file": "documents.controller.ts",
+    "method": "PUT",
+    "path": "/api/v1/documents/templates/{templateId}"
+  },
+  {
+    "file": "exam-papers.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/exam-papers"
+  },
+  {
+    "file": "exam-papers.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/exam-papers"
+  },
+  {
+    "file": "exam-papers.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/exam-papers/{id}"
+  },
+  {
+    "file": "exam-papers.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/exam-papers/{id}/archive"
+  },
+  {
+    "file": "exam-papers.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/exam-papers/{id}/finalize"
+  },
+  {
+    "file": "exam-papers.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/exam-papers/{id}/questions"
+  },
+  {
+    "file": "exam-papers.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/exam-papers/options"
+  },
+  {
+    "file": "fees.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/fees/hub"
+  },
+  {
+    "file": "fees.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/fees/invoices"
+  },
+  {
+    "file": "fees.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/fees/invoices"
+  },
+  {
+    "file": "fees.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/fees/invoices/{invoiceId}"
+  },
+  {
+    "file": "fees.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/fees/invoices/{invoiceId}/paystack-checkout"
+  },
+  {
+    "file": "fees.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/fees/invoices/{invoiceId}/promise"
+  },
+  {
+    "file": "fees.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/fees/invoices/{invoiceId}/transport"
+  },
+  {
+    "file": "fees.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/fees/invoices/{invoiceId}/void"
+  },
+  {
+    "file": "fees.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/fees/schedules"
+  },
+  {
+    "file": "fees.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/fees/schedules"
+  },
+  {
+    "file": "fees.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/fees/schedules/{scheduleId}"
+  },
+  {
+    "file": "fees.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/fees/schedules/{scheduleId}"
+  },
+  {
+    "file": "fees.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/fees/schedules/{scheduleId}/activate"
+  },
+  {
+    "file": "fees.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/fees/schedules/{scheduleId}/deactivate"
+  },
+  {
+    "file": "fees.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/fees/students/{studentId}/accounts"
+  },
+  {
+    "file": "assignments.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/form-teacher-assignments"
+  },
+  {
+    "file": "assignments.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/form-teacher-assignments"
+  },
+  {
+    "file": "assignments.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/form-teacher-assignments/{assignmentId}"
+  },
+  {
+    "file": "assignments.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/form-teacher-assignments/{assignmentId}"
+  },
+  {
+    "file": "grade-logbook.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/grades-logbook/access-grants"
+  },
+  {
+    "file": "grade-logbook.controller.ts",
+    "method": "PUT",
+    "path": "/api/v1/grades-logbook/class-prefs"
+  },
+  {
+    "file": "grade-logbook.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/grades-logbook/classes"
+  },
+  {
+    "file": "grade-logbook.controller.ts",
+    "method": "PUT",
+    "path": "/api/v1/grades-logbook/component-overrides"
+  },
+  {
+    "file": "grade-logbook.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/grades-logbook/positions/recompute"
+  },
+  {
+    "file": "grade-logbook.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/grades-logbook/sheets"
+  },
+  {
+    "file": "grade-logbook.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/grades-logbook/sheets/{sheetId}/comments"
+  },
+  {
+    "file": "grade-logbook.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/grades-logbook/sheets/{sheetId}/confirm-sign-off"
+  },
+  {
+    "file": "grade-logbook.controller.ts",
+    "method": "PUT",
+    "path": "/api/v1/grades-logbook/sheets/{sheetId}/draft"
+  },
+  {
+    "file": "grade-logbook.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/grades-logbook/sheets/{sheetId}/draft/clear"
+  },
+  {
+    "file": "grade-logbook.controller.ts",
+    "method": "PUT",
+    "path": "/api/v1/grades-logbook/sheets/{sheetId}/marks"
+  },
+  {
+    "file": "grade-logbook.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/grades-logbook/sheets/{sheetId}/sign-off"
+  },
+  {
+    "file": "grade-logbook.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/grades-logbook/sheets/{sheetId}/student-sign-off"
+  },
+  {
+    "file": "grade-logbook.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/grades-logbook/sheets/{sheetId}/student-unlock"
+  },
+  {
+    "file": "grade-logbook.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/grades-logbook/sheets/{sheetId}/unlock"
+  },
+  {
+    "file": "grade-logbook.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/grades-logbook/subjects"
+  },
+  {
+    "file": "health.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/health/live"
+  },
+  {
+    "file": "health.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/health/ready"
+  },
+  {
+    "file": "homework.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/homework"
+  },
+  {
+    "file": "homework.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/homework"
+  },
+  {
+    "file": "homework.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/homework/{taskId}"
+  },
+  {
+    "file": "homework.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/homework/{taskId}"
+  },
+  {
+    "file": "homework.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/homework/{taskId}/publish"
+  },
+  {
+    "file": "homework.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/homework/{taskId}/unpublish"
+  },
+  {
+    "file": "homework.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/homework/options"
+  },
+  {
+    "file": "hostels.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/hostels"
+  },
+  {
+    "file": "hostels.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/hostels"
+  },
+  {
+    "file": "hostels.controller.ts",
+    "method": "DELETE",
+    "path": "/api/v1/hostels/{id}"
+  },
+  {
+    "file": "hostels.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/hostels/{id}"
+  },
+  {
+    "file": "hostels.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/hostels/{id}"
+  },
+  {
+    "file": "hostels.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/hostels/{id}/boarders"
+  },
+  {
+    "file": "hostels.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/hostels/{id}/rooms"
+  },
+  {
+    "file": "hostels.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/hostels/boarders"
+  },
+  {
+    "file": "hostels.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/hostels/context"
+  },
+  {
+    "file": "hostels.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/hostels/house-masters"
+  },
+  {
+    "file": "hostels.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/hostels/house-masters"
+  },
+  {
+    "file": "hostels.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/hostels/incidents"
+  },
+  {
+    "file": "hostels.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/hostels/incidents"
+  },
+  {
+    "file": "hostels.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/hostels/leave-outs"
+  },
+  {
+    "file": "hostels.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/hostels/leave-outs"
+  },
+  {
+    "file": "hostels.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/hostels/leave-outs/{id}"
+  },
+  {
+    "file": "hostels.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/hostels/occupancy"
+  },
+  {
+    "file": "hostels.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/hostels/pupils"
+  },
+  {
+    "file": "hostels.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/hostels/staff"
+  },
+  {
+    "file": "hostels.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/hostels/students/{studentId}"
+  },
+  {
+    "file": "hostels.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/hostels/visitors"
+  },
+  {
+    "file": "hostels.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/hostels/visitors"
+  },
+  {
+    "file": "hostels.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/hostels/visitors/{id}/checkout"
+  },
+  {
+    "file": "hr-leave.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/hr/leave/balances"
+  },
+  {
+    "file": "hr-leave.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/hr/leave/requests"
+  },
+  {
+    "file": "hr-leave.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/hr/leave/requests"
+  },
+  {
+    "file": "hr-leave.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/hr/leave/requests/{requestId}"
+  },
+  {
+    "file": "hr-leave.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/hr/leave/requests/{requestId}/approve"
+  },
+  {
+    "file": "hr-leave.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/hr/leave/requests/{requestId}/reject"
+  },
+  {
+    "file": "hr-leave.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/hr/leave/types"
+  },
+  {
+    "file": "hr-leave.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/hr/leave/types"
+  },
+  {
+    "file": "hr-leave.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/hr/leave/types/{typeId}"
+  },
+  {
+    "file": "imports.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/imports"
+  },
+  {
+    "file": "imports.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/imports"
+  },
+  {
+    "file": "imports.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/imports/{jobId}"
+  },
+  {
+    "file": "imports.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/imports/{jobId}/commit"
+  },
+  {
+    "file": "imports.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/imports/{jobId}/errors.csv"
+  },
+  {
+    "file": "imports.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/imports/{jobId}/mapping"
+  },
+  {
+    "file": "imports.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/imports/guardians-template.csv"
+  },
+  {
+    "file": "imports.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/imports/students-template.csv"
+  },
+  {
+    "file": "imports.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/imports/teachers-template.csv"
+  },
+  {
+    "file": "ledger.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/ledger/catalog-items"
+  },
+  {
+    "file": "ledger.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/ledger/categories"
+  },
+  {
+    "file": "ledger.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/ledger/categories"
+  },
+  {
+    "file": "ledger.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/ledger/categories/{categoryId}/items"
+  },
+  {
+    "file": "ledger.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/ledger/charges"
+  },
+  {
+    "file": "ledger.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/ledger/charges"
+  },
+  {
+    "file": "ledger.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/ledger/charges/{chargeId}/cancel"
+  },
+  {
+    "file": "ledger.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/ledger/debtor-risk/rebuild"
+  },
+  {
+    "file": "ledger.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/ledger/debtors"
+  },
+  {
+    "file": "ledger.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/ledger/discount-rules"
+  },
+  {
+    "file": "ledger.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/ledger/discount-rules"
+  },
+  {
+    "file": "ledger.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/ledger/discount-rules/{ruleId}/apply"
+  },
+  {
+    "file": "ledger.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/ledger/discount-rules/{ruleId}/approve"
+  },
+  {
+    "file": "ledger.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/ledger/discount-rules/{ruleId}/deactivate"
+  },
+  {
+    "file": "ledger.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/ledger/expense-categories"
+  },
+  {
+    "file": "ledger.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/ledger/expense-categories"
+  },
+  {
+    "file": "ledger.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/ledger/expenses"
+  },
+  {
+    "file": "ledger.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/ledger/expenses"
+  },
+  {
+    "file": "ledger.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/ledger/expenses.csv"
+  },
+  {
+    "file": "ledger.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/ledger/expenses/{expenseId}/approve"
+  },
+  {
+    "file": "ledger.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/ledger/generate"
+  },
+  {
+    "file": "ledger.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/ledger/generate/preview"
+  },
+  {
+    "file": "ledger.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/ledger/holds"
+  },
+  {
+    "file": "ledger.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/ledger/holds/{holdId}/clear"
+  },
+  {
+    "file": "ledger.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/ledger/hub"
+  },
+  {
+    "file": "ledger.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/ledger/journals"
+  },
+  {
+    "file": "ledger.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/ledger/journals/{journalId}"
+  },
+  {
+    "file": "ledger.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/ledger/reminders/batch"
+  },
+  {
+    "file": "medics.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/medics/behaviour"
+  },
+  {
+    "file": "medics.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/medics/behaviour/incidents"
+  },
+  {
+    "file": "medics.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/medics/cards"
+  },
+  {
+    "file": "medics.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/medics/context"
+  },
+  {
+    "file": "medics.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/medics/discipline/{actionId}/decide"
+  },
+  {
+    "file": "medics.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/medics/excuses"
+  },
+  {
+    "file": "medics.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/medics/excuses"
+  },
+  {
+    "file": "medics.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/medics/excuses/{excuseId}/return"
+  },
+  {
+    "file": "medics.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/medics/health-roster"
+  },
+  {
+    "file": "medics.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/medics/health/{studentId}"
+  },
+  {
+    "file": "medics.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/medics/health/{studentId}"
+  },
+  {
+    "file": "medics.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/medics/health/{studentId}/vaccinations"
+  },
+  {
+    "file": "medics.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/medics/portal/{studentId}"
+  },
+  {
+    "file": "medics.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/medics/sickbay"
+  },
+  {
+    "file": "medics.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/medics/sickbay"
+  },
+  {
+    "file": "medics.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/medics/sickbay/{visitId}/document"
+  },
+  {
+    "file": "medics.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/medics/staff"
+  },
+  {
+    "file": "medics.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/medics/stock"
+  },
+  {
+    "file": "medics.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/medics/stock"
+  },
+  {
+    "file": "medics.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/medics/stock/{itemId}/move"
+  },
+  {
+    "file": "medics.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/medics/students"
+  },
+  {
+    "file": "medics.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/medics/vaccinations"
+  },
+  {
+    "file": "messaging.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/messaging/directory"
+  },
+  {
+    "file": "messaging.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/messaging/platform-threads"
+  },
+  {
+    "file": "messaging.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/messaging/platform-threads/{threadId}"
+  },
+  {
+    "file": "messaging.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/messaging/platform-threads/{threadId}/messages"
+  },
+  {
+    "file": "messaging.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/messaging/threads"
+  },
+  {
+    "file": "messaging.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/messaging/threads"
+  },
+  {
+    "file": "messaging.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/messaging/threads/{threadId}"
+  },
+  {
+    "file": "messaging.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/messaging/threads/{threadId}/messages"
+  },
+  {
+    "file": "messaging.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/notifications"
+  },
+  {
+    "file": "messaging.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/notifications/{notificationId}/read"
+  },
+  {
+    "file": "messaging.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/notifications/broadcast"
+  },
+  {
+    "file": "messaging.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/notifications/quiet-hours"
+  },
+  {
+    "file": "messaging.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/notifications/quiet-hours"
+  },
+  {
+    "file": "messaging.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/notifications/quiet-hours/release"
+  },
+  {
+    "file": "messaging.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/notifications/read-all"
+  },
+  {
+    "file": "onboarding.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/onboarding/schools"
+  },
+  {
+    "file": "onboarding.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/onboarding/schools/{tenantId}"
+  },
+  {
+    "file": "onboarding.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/onboarding/schools/{tenantId}/suspend"
+  },
+  {
+    "file": "fees.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/payments"
+  },
+  {
+    "file": "fees.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/payments"
+  },
+  {
+    "file": "fees.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/payments/{paymentId}"
+  },
+  {
+    "file": "fees.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/payments/{paymentId}/receipt.pdf"
+  },
+  {
+    "file": "fees.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/payments/{paymentId}/refunds"
+  },
+  {
+    "file": "fees.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/payments/{paymentId}/reverse"
+  },
+  {
+    "file": "payroll.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/payroll/advances"
+  },
+  {
+    "file": "payroll.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/payroll/advances"
+  },
+  {
+    "file": "payroll.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/payroll/advances/{advanceId}"
+  },
+  {
+    "file": "payroll.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/payroll/disputes"
+  },
+  {
+    "file": "payroll.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/payroll/disputes/{disputeId}/replies"
+  },
+  {
+    "file": "payroll.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/payroll/entries"
+  },
+  {
+    "file": "payroll.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/payroll/entries"
+  },
+  {
+    "file": "payroll.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/payroll/entries/{entryId}"
+  },
+  {
+    "file": "payroll.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/payroll/entries/{entryId}/approve"
+  },
+  {
+    "file": "payroll.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/payroll/entries/{entryId}/decline"
+  },
+  {
+    "file": "payroll.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/payroll/entries/{entryId}/disputes"
+  },
+  {
+    "file": "payroll.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/payroll/entries/{entryId}/payslip"
+  },
+  {
+    "file": "payroll.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/payroll/periods"
+  },
+  {
+    "file": "payroll.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/payroll/periods"
+  },
+  {
+    "file": "payroll.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/payroll/runs"
+  },
+  {
+    "file": "payroll.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/payroll/runs"
+  },
+  {
+    "file": "payroll.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/payroll/runs/{runId}"
+  },
+  {
+    "file": "payroll.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/payroll/runs/{runId}/bank-export.csv"
+  },
+  {
+    "file": "payroll.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/payroll/runs/{runId}/calculate"
+  },
+  {
+    "file": "payroll.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/payroll/runs/{runId}/finalize"
+  },
+  {
+    "file": "payroll.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/payroll/runs/{runId}/lines/{lineId}"
+  },
+  {
+    "file": "payroll.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/payroll/runs/{runId}/pay"
+  },
+  {
+    "file": "paystack.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/payroll/runs/{runId}/paystack-payout"
+  },
+  {
+    "file": "payroll.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/payroll/staff"
+  },
+  {
+    "file": "paystack.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/paystack/webhook"
+  },
+  {
+    "file": "performance.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/performance/academic"
+  },
+  {
+    "file": "performance.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/performance/attendance"
+  },
+  {
+    "file": "performance.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/performance/context"
+  },
+  {
+    "file": "performance.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/performance/enrolment"
+  },
+  {
+    "file": "performance.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/performance/export"
+  },
+  {
+    "file": "performance.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/performance/recording"
+  },
+  {
+    "file": "performance.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/performance/settings"
+  },
+  {
+    "file": "performance.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/performance/settings"
+  },
+  {
+    "file": "platform-auth.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/auth/bootstrap"
+  },
+  {
+    "file": "platform-auth.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/auth/login"
+  },
+  {
+    "file": "platform-auth.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/auth/logout"
+  },
+  {
+    "file": "platform-auth.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/auth/me"
+  },
+  {
+    "file": "platform-auth.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/auth/mfa/admin/reset"
+  },
+  {
+    "file": "platform-auth.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/auth/mfa/break-glass-reset"
+  },
+  {
+    "file": "platform-auth.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/auth/mfa/challenge"
+  },
+  {
+    "file": "platform-auth.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/auth/mfa/challenge/recovery"
+  },
+  {
+    "file": "platform-auth.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/auth/mfa/enroll/confirm"
+  },
+  {
+    "file": "platform-auth.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/auth/mfa/enroll/start"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/accounts"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/accounts/{accountId}/status"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/analytics/summary"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/audit-events"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/backups"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/backups"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/backups/{id}/artifact"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/backups/{id}/integrity-check"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/backups/{id}/restore-verify"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/brand-assets"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/brand-assets"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/config"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/config"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/data-lifecycle"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/data-lifecycle"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/data-lifecycle/{id}/status"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/entitlements"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/entitlements"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/hosting-readiness"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/incidents"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/incidents"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/incidents/{id}/status"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/infrastructure"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/infrastructure/{key}"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/infrastructure/{key}/rollback"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/infrastructure/{key}/verify"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/infrastructure/monitoring/test-delivery"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/me/preferences"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/me/preferences"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/me/security-history"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/modules"
+  },
+  {
+    "file": "platform-payment-setup.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/payment-setup-requests"
+  },
+  {
+    "file": "platform-payment-setup.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/payment-setup-requests/{requestId}/act"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/plans"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/plans"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/privacy"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/privacy"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/privacy/{id}/status"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/public-documents"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/public-documents"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/releases"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/releases"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/releases/deploy"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/reports/bundle"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/restore-drills"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/restore-drills"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/restore/execute"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/subscriptions"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/subscriptions"
+  },
+  {
+    "file": "paystack.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/subscriptions/{id}/paystack-checkout"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/subscriptions/{id}/status"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/tenants/{tenantId}/db-health"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/tenants/{tenantId}/lifecycle"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/testimonials"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/testimonials"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/workers/receipts"
+  },
+  {
+    "file": "platform.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/dev/activate-platform-mfa"
+  },
+  {
+    "file": "platform.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/dev/seed-platform-account"
+  },
+  {
+    "file": "platform.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/email-outbox"
+  },
+  {
+    "file": "platform.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/email-outbox/message"
+  },
+  {
+    "file": "platform.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/email-settings"
+  },
+  {
+    "file": "platform.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/email-settings"
+  },
+  {
+    "file": "platform.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/email-templates"
+  },
+  {
+    "file": "platform.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/email-templates"
+  },
+  {
+    "file": "platform.controller.ts",
+    "method": "DELETE",
+    "path": "/api/v1/platform/email-templates/{id}"
+  },
+  {
+    "file": "platform.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/email-templates/{id}"
+  },
+  {
+    "file": "platform.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/platform/email-templates/{id}"
+  },
+  {
+    "file": "platform.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/email-templates/{id}/preview"
+  },
+  {
+    "file": "platform.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/email-templates/{id}/test-send"
+  },
+  {
+    "file": "provider-integrations.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/integrations"
+  },
+  {
+    "file": "provider-integrations.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/integrations"
+  },
+  {
+    "file": "provider-integrations.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/integrations/{id}"
+  },
+  {
+    "file": "provider-integrations.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/platform/integrations/{id}"
+  },
+  {
+    "file": "provider-integrations.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/integrations/{id}/reactivate"
+  },
+  {
+    "file": "provider-integrations.controller.ts",
+    "method": "PUT",
+    "path": "/api/v1/platform/integrations/{id}/schools/{tenantId}"
+  },
+  {
+    "file": "provider-integrations.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/integrations/{id}/suspend"
+  },
+  {
+    "file": "provider-integrations.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/integrations/{id}/test"
+  },
+  {
+    "file": "provider-integrations.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/integrations/whatsapp-numbers"
+  },
+  {
+    "file": "platform.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/messaging-settings"
+  },
+  {
+    "file": "platform.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/messaging-settings"
+  },
+  {
+    "file": "platform.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/messaging-tenants"
+  },
+  {
+    "file": "platform.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/messaging-tenants/{tenantId}"
+  },
+  {
+    "file": "platform-messaging.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/messaging/broadcasts"
+  },
+  {
+    "file": "platform-messaging.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/messaging/broadcasts"
+  },
+  {
+    "file": "platform-messaging.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/messaging/summary"
+  },
+  {
+    "file": "platform-messaging.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/messaging/threads"
+  },
+  {
+    "file": "platform-messaging.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/messaging/threads"
+  },
+  {
+    "file": "platform-messaging.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/messaging/threads/{threadId}"
+  },
+  {
+    "file": "platform-messaging.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/messaging/threads/{threadId}/messages"
+  },
+  {
+    "file": "platform.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/operations/onboarding-reminders/sweep"
+  },
+  {
+    "file": "paystack.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/paystack-outbox"
+  },
+  {
+    "file": "paystack.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/paystack-outbox/message"
+  },
+  {
+    "file": "paystack.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/paystack-settings"
+  },
+  {
+    "file": "paystack.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/paystack-settings"
+  },
+  {
+    "file": "platform.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/push-outbox"
+  },
+  {
+    "file": "platform.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/push-outbox/message"
+  },
+  {
+    "file": "platform.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/push-outbox/test-send"
+  },
+  {
+    "file": "platform.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/sms-outbox"
+  },
+  {
+    "file": "platform.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/sms-outbox/message"
+  },
+  {
+    "file": "platform.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/sms-outbox/test-send"
+  },
+  {
+    "file": "platform.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/support-grants"
+  },
+  {
+    "file": "platform.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/support-grants"
+  },
+  {
+    "file": "platform.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/support-grants/{grantId}/approve"
+  },
+  {
+    "file": "platform.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/support-grants/{grantId}/retrospective-review"
+  },
+  {
+    "file": "platform.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/support-grants/{grantId}/revoke"
+  },
+  {
+    "file": "platform.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/support-grants/assert"
+  },
+  {
+    "file": "platform.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/support-grants/break-glass/pending-retrospective"
+  },
+  {
+    "file": "platform.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/support/tenants/{tenantId}/overview"
+  },
+  {
+    "file": "platform.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/tenants"
+  },
+  {
+    "file": "platform.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/tenants"
+  },
+  {
+    "file": "portals.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/portal/access/guardian"
+  },
+  {
+    "file": "portals.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/portal/access/student"
+  },
+  {
+    "file": "portals.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/portal/children"
+  },
+  {
+    "file": "portals.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/portal/children/{studentId}"
+  },
+  {
+    "file": "portals.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/portal/children/{studentId}/attendance"
+  },
+  {
+    "file": "portals.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/portal/children/{studentId}/exeats"
+  },
+  {
+    "file": "paystack.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/portal/children/{studentId}/fee-checkout"
+  },
+  {
+    "file": "portals.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/portal/children/{studentId}/homework/{taskId}/submit"
+  },
+  {
+    "file": "portals.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/portal/children/{studentId}/invoices"
+  },
+  {
+    "file": "portals.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/portal/children/{studentId}/invoices/{invoiceId}"
+  },
+  {
+    "file": "portals.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/portal/children/{studentId}/leave"
+  },
+  {
+    "file": "portals.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/portal/children/{studentId}/library-catalog"
+  },
+  {
+    "file": "portals.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/portal/children/{studentId}/library-requests"
+  },
+  {
+    "file": "portals.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/portal/children/{studentId}/pickup"
+  },
+  {
+    "file": "portals.controller.ts",
+    "method": "DELETE",
+    "path": "/api/v1/portal/children/{studentId}/pickup/{pickupId}"
+  },
+  {
+    "file": "paystack.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/portal/children/{studentId}/pin-checkout"
+  },
+  {
+    "file": "portals.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/portal/children/{studentId}/result-check"
+  },
+  {
+    "file": "portals.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/portal/children/{studentId}/results"
+  },
+  {
+    "file": "portals.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/portal/children/{studentId}/results/{snapshotId}"
+  },
+  {
+    "file": "portals.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/portal/children/{studentId}/tools"
+  },
+  {
+    "file": "portals.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/portal/family-home"
+  },
+  {
+    "file": "portals.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/portal/homework"
+  },
+  {
+    "file": "portals.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/portal/library/catalog"
+  },
+  {
+    "file": "portals.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/portal/library/catalog"
+  },
+  {
+    "file": "portals.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/portal/library/holds"
+  },
+  {
+    "file": "portals.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/portal/library/holds"
+  },
+  {
+    "file": "portals.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/portal/library/holds/{holdId}/cancel"
+  },
+  {
+    "file": "portals.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/portal/library/loans"
+  },
+  {
+    "file": "portals.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/portal/library/loans"
+  },
+  {
+    "file": "portals.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/portal/library/loans/{loanId}/fine"
+  },
+  {
+    "file": "portals.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/portal/library/loans/{loanId}/return"
+  },
+  {
+    "file": "portals.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/portal/library/requests"
+  },
+  {
+    "file": "portals.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/portal/library/requests/{requestId}"
+  },
+  {
+    "file": "portals.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/portal/library/rules"
+  },
+  {
+    "file": "portals.controller.ts",
+    "method": "PUT",
+    "path": "/api/v1/portal/library/rules"
+  },
+  {
+    "file": "portals.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/portal/me"
+  },
+  {
+    "file": "portals.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/portal/staff"
+  },
+  {
+    "file": "portals.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/portal/staff"
+  },
+  {
+    "file": "portals.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/portal/staff/photo"
+  },
+  {
+    "file": "public-marketing.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/public/marketing"
+  },
+  {
+    "file": "public-website.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/public/website"
+  },
+  {
+    "file": "public-website.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/public/website/pages/{slug}"
+  },
+  {
+    "file": "public-website.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/public/website/pages/{slug}/cover"
+  },
+  {
+    "file": "pupils-id.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/pupils-id"
+  },
+  {
+    "file": "pupils-id.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/pupils-id/issue"
+  },
+  {
+    "file": "pupils-id.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/pupils-id/scan/{token}"
+  },
+  {
+    "file": "pupils-id.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/pupils-id/scan/{token}/attendance"
+  },
+  {
+    "file": "push.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/push/devices"
+  },
+  {
+    "file": "push.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/push/devices"
+  },
+  {
+    "file": "push.controller.ts",
+    "method": "DELETE",
+    "path": "/api/v1/push/devices/{deviceId}"
+  },
+  {
+    "file": "push.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/push/outbox"
+  },
+  {
+    "file": "push.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/push/vapid-public"
+  },
+  {
+    "file": "question-archive.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/question-archive"
+  },
+  {
+    "file": "question-archive.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/question-archive"
+  },
+  {
+    "file": "question-archive.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/question-archive/{id}/status"
+  },
+  {
+    "file": "question-archive.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/question-archive/options"
+  },
+  {
+    "file": "grade-logbook.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/report-cards"
+  },
+  {
+    "file": "grade-logbook.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/report-cards/{studentId}"
+  },
+  {
+    "file": "grade-logbook.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/report-cards/{studentId}/draft-comment"
+  },
+  {
+    "file": "grade-logbook.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/report-cards/{studentId}/form-comment"
+  },
+  {
+    "file": "grade-logbook.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/report-cards/{studentId}/pdf"
+  },
+  {
+    "file": "grade-logbook.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/report-cards/{studentId}/pdf"
+  },
+  {
+    "file": "grade-logbook.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/report-cards/board"
+  },
+  {
+    "file": "grade-logbook.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/report-cards/board/draft-comments"
+  },
+  {
+    "file": "grade-logbook.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/report-cards/board/form-review"
+  },
+  {
+    "file": "grade-logbook.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/report-cards/board/reopen"
+  },
+  {
+    "file": "grade-logbook.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/report-cards/hidden-subjects"
+  },
+  {
+    "file": "grade-logbook.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/report-cards/hidden-subjects/unhide"
+  },
+  {
+    "file": "grade-logbook.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/report-cards/issue"
+  },
+  {
+    "file": "grade-logbook.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/report-cards/pdfs"
+  },
+  {
+    "file": "reports.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/reports"
+  },
+  {
+    "file": "reports.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/reports/attendance"
+  },
+  {
+    "file": "reports.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/reports/attendance.csv"
+  },
+  {
+    "file": "reports.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/reports/enrolment"
+  },
+  {
+    "file": "reports.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/reports/enrolment.csv"
+  },
+  {
+    "file": "reports.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/reports/fees"
+  },
+  {
+    "file": "reports.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/reports/fees.csv"
+  },
+  {
+    "file": "reports.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/reports/results"
+  },
+  {
+    "file": "reports.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/reports/results.csv"
+  },
+  {
+    "file": "reports.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/reports/staff"
+  },
+  {
+    "file": "reports.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/reports/staff.csv"
+  },
+  {
+    "file": "grade-logbook.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/result-checker/check"
+  },
+  {
+    "file": "grade-logbook.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/result-pin-sales"
+  },
+  {
+    "file": "grade-logbook.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/result-pin-sales"
+  },
+  {
+    "file": "grade-logbook.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/result-pin-sales/{saleId}/issue"
+  },
+  {
+    "file": "grade-logbook.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/result-pins"
+  },
+  {
+    "file": "grade-logbook.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/result-pins/batches"
+  },
+  {
+    "file": "grade-logbook.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/result-pins/batches"
+  },
+  {
+    "file": "grade-logbook.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/result-pins/void"
+  },
+  {
+    "file": "results.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/results"
+  },
+  {
+    "file": "results.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/results/{snapshotId}"
+  },
+  {
+    "file": "results.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/results/{snapshotId}/comment"
+  },
+  {
+    "file": "results.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/results/{snapshotId}/finalize"
+  },
+  {
+    "file": "results.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/results/{snapshotId}/history"
+  },
+  {
+    "file": "results.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/results/{snapshotId}/publish"
+  },
+  {
+    "file": "results.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/results/{snapshotId}/supersede"
+  },
+  {
+    "file": "results.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/results/drafts"
+  },
+  {
+    "file": "results.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/results/transcripts"
+  },
+  {
+    "file": "results.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/results/transcripts/{transcriptId}"
+  },
+  {
+    "file": "results.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/results/transcripts/{transcriptId}/pdf"
+  },
+  {
+    "file": "academics.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/school/academic-terms"
+  },
+  {
+    "file": "academics.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/school/academic-terms"
+  },
+  {
+    "file": "academics.controller.ts",
+    "method": "DELETE",
+    "path": "/api/v1/school/academic-terms/{termId}"
+  },
+  {
+    "file": "academics.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/school/academic-terms/{termId}"
+  },
+  {
+    "file": "academics.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/school/academic-terms/{termId}"
+  },
+  {
+    "file": "academics.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/school/academic-years"
+  },
+  {
+    "file": "academics.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/school/academic-years"
+  },
+  {
+    "file": "academics.controller.ts",
+    "method": "DELETE",
+    "path": "/api/v1/school/academic-years/{yearId}"
+  },
+  {
+    "file": "academics.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/school/academic-years/{yearId}"
+  },
+  {
+    "file": "school.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/school/accounts"
+  },
+  {
+    "file": "campuses.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/school/campuses"
+  },
+  {
+    "file": "campuses.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/school/campuses"
+  },
+  {
+    "file": "campuses.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/school/campuses/{campusId}"
+  },
+  {
+    "file": "campuses.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/school/campuses/{campusId}/default"
+  },
+  {
+    "file": "campuses.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/school/class-arms"
+  },
+  {
+    "file": "campuses.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/school/class-arms"
+  },
+  {
+    "file": "campuses.controller.ts",
+    "method": "DELETE",
+    "path": "/api/v1/school/class-arms/{armId}"
+  },
+  {
+    "file": "campuses.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/school/class-arms/{armId}"
+  },
+  {
+    "file": "academics.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/school/class-subject-offerings"
+  },
+  {
+    "file": "academics.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/school/class-subject-offerings"
+  },
+  {
+    "file": "academics.controller.ts",
+    "method": "DELETE",
+    "path": "/api/v1/school/class-subject-offerings/{offeringId}"
+  },
+  {
+    "file": "academics.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/school/classes"
+  },
+  {
+    "file": "academics.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/school/classes"
+  },
+  {
+    "file": "academics.controller.ts",
+    "method": "DELETE",
+    "path": "/api/v1/school/classes/{classId}"
+  },
+  {
+    "file": "school-control.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/school/control-centre"
+  },
+  {
+    "file": "school-control.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/school/control-centre"
+  },
+  {
+    "file": "school-control.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/school/control-centre/behaviour-categories"
+  },
+  {
+    "file": "school-control.controller.ts",
+    "method": "DELETE",
+    "path": "/api/v1/school/control-centre/behaviour-categories/{categoryId}"
+  },
+  {
+    "file": "school-control.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/school/control-centre/bvn"
+  },
+  {
+    "file": "school-control.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/school/control-centre/bvn/reveal"
+  },
+  {
+    "file": "school-control.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/school/control-centre/channels"
+  },
+  {
+    "file": "school-control.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/school/control-centre/data-protection/confirm"
+  },
+  {
+    "file": "school-control.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/school/control-centre/deletion-requests"
+  },
+  {
+    "file": "school-control.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/school/control-centre/deletion-requests/{requestId}"
+  },
+  {
+    "file": "school-control.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/school/control-centre/invitations/{invitationId}/cancel"
+  },
+  {
+    "file": "school-control.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/school/control-centre/invitations/{invitationId}/new-link"
+  },
+  {
+    "file": "school-control.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/school/control-centre/photo"
+  },
+  {
+    "file": "school-control.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/school/control-centre/quiet-hours"
+  },
+  {
+    "file": "school-control.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/school/control-centre/quiet-hours"
+  },
+  {
+    "file": "school-control.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/school/control-centre/weekly-updates"
+  },
+  {
+    "file": "school-control.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/school/control-centre/weekly-updates/run"
+  },
+  {
+    "file": "school.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/school/dashboard/overview"
+  },
+  {
+    "file": "school.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/school/dashboard/teacher"
+  },
+  {
+    "file": "academics.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/school/grade-levels"
+  },
+  {
+    "file": "academics.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/school/grade-levels"
+  },
+  {
+    "file": "academics.controller.ts",
+    "method": "DELETE",
+    "path": "/api/v1/school/grade-levels/{gradeId}"
+  },
+  {
+    "file": "academics.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/school/grade-levels/{gradeId}"
+  },
+  {
+    "file": "academics.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/school/grading-boundaries"
+  },
+  {
+    "file": "academics.controller.ts",
+    "method": "PUT",
+    "path": "/api/v1/school/grading-boundaries"
+  },
+  {
+    "file": "academics.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/school/grading-scheme"
+  },
+  {
+    "file": "academics.controller.ts",
+    "method": "PUT",
+    "path": "/api/v1/school/grading-scheme"
+  },
+  {
+    "file": "school.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/school/guardians"
+  },
+  {
+    "file": "school.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/school/guardians/{guardianId}"
+  },
+  {
+    "file": "payment-setup.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/school/payment-setup"
+  },
+  {
+    "file": "payment-setup.controller.ts",
+    "method": "PUT",
+    "path": "/api/v1/school/payment-setup/bank"
+  },
+  {
+    "file": "payment-setup.controller.ts",
+    "method": "PUT",
+    "path": "/api/v1/school/payment-setup/paystack"
+  },
+  {
+    "file": "payment-setup.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/school/payment-setup/request"
+  },
+  {
+    "file": "school.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/school/profile"
+  },
+  {
+    "file": "school.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/school/profile"
+  },
+  {
+    "file": "school.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/school/setup"
+  },
+  {
+    "file": "academics.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/school/subjects"
+  },
+  {
+    "file": "academics.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/school/subjects"
+  },
+  {
+    "file": "academics.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/school/subjects/{subjectId}"
+  },
+  {
+    "file": "staff.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/staff"
+  },
+  {
+    "file": "staff.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/staff"
+  },
+  {
+    "file": "staff-id.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/staff-id"
+  },
+  {
+    "file": "staff-id.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/staff-id/issue"
+  },
+  {
+    "file": "staff-id.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/staff-id/photo"
+  },
+  {
+    "file": "staff-id.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/staff-id/scan/{token}"
+  },
+  {
+    "file": "staff-id.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/staff-id/scan/{token}/attendance"
+  },
+  {
+    "file": "staff.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/staff/{staffId}"
+  },
+  {
+    "file": "staff.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/staff/{staffId}"
+  },
+  {
+    "file": "staff.controller.ts",
+    "method": "PUT",
+    "path": "/api/v1/staff/{staffId}/pay-items"
+  },
+  {
+    "file": "staff.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/staff/invitations"
+  },
+  {
+    "file": "store.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/store/assets"
+  },
+  {
+    "file": "store.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/store/assets"
+  },
+  {
+    "file": "store.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/store/assets/{assetId}"
+  },
+  {
+    "file": "store.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/store/assets/{assetId}"
+  },
+  {
+    "file": "store.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/store/assets/{assetId}/allocate"
+  },
+  {
+    "file": "store.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/store/assets/{assetId}/dispose"
+  },
+  {
+    "file": "store.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/store/categories"
+  },
+  {
+    "file": "store.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/store/context"
+  },
+  {
+    "file": "store.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/store/counts"
+  },
+  {
+    "file": "store.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/store/counts"
+  },
+  {
+    "file": "store.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/store/counts/{id}"
+  },
+  {
+    "file": "store.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/store/counts/{id}/approve"
+  },
+  {
+    "file": "store.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/store/counts/{id}/lines"
+  },
+  {
+    "file": "store.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/store/counts/{id}/submit"
+  },
+  {
+    "file": "store.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/store/departments"
+  },
+  {
+    "file": "store.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/store/export/assets"
+  },
+  {
+    "file": "store.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/store/export/movements"
+  },
+  {
+    "file": "store.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/store/export/stock"
+  },
+  {
+    "file": "store.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/store/items"
+  },
+  {
+    "file": "store.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/store/items"
+  },
+  {
+    "file": "store.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/store/items/{id}"
+  },
+  {
+    "file": "store.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/store/items/{id}"
+  },
+  {
+    "file": "store.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/store/items/{id}/issue"
+  },
+  {
+    "file": "store.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/store/items/{id}/receive"
+  },
+  {
+    "file": "store.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/store/items/{id}/return"
+  },
+  {
+    "file": "store.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/store/items/{id}/sell"
+  },
+  {
+    "file": "store.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/store/items/{id}/sizes"
+  },
+  {
+    "file": "store.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/store/items/{id}/stop"
+  },
+  {
+    "file": "store.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/store/items/{id}/write-off"
+  },
+  {
+    "file": "store.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/store/locations"
+  },
+  {
+    "file": "store.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/store/locations"
+  },
+  {
+    "file": "store.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/store/packs"
+  },
+  {
+    "file": "store.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/store/packs"
+  },
+  {
+    "file": "store.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/store/packs/{id}/issue"
+  },
+  {
+    "file": "store.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/store/price-list"
+  },
+  {
+    "file": "store.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/store/reports"
+  },
+  {
+    "file": "store.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/store/requisitions"
+  },
+  {
+    "file": "store.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/store/requisitions"
+  },
+  {
+    "file": "store.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/store/requisitions/{id}/deny"
+  },
+  {
+    "file": "store.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/store/requisitions/{id}/pack"
+  },
+  {
+    "file": "store.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/store/settings"
+  },
+  {
+    "file": "store.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/store/sizes/{id}"
+  },
+  {
+    "file": "store.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/store/staff"
+  },
+  {
+    "file": "store.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/store/students"
+  },
+  {
+    "file": "students.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/students"
+  },
+  {
+    "file": "students.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/students"
+  },
+  {
+    "file": "students.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/students/{studentId}"
+  },
+  {
+    "file": "students.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/students/{studentId}"
+  },
+  {
+    "file": "students.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/students/{studentId}/behaviour-records"
+  },
+  {
+    "file": "students.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/students/{studentId}/discipline-actions"
+  },
+  {
+    "file": "students.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/students/{studentId}/graduate"
+  },
+  {
+    "file": "students.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/students/{studentId}/guardians"
+  },
+  {
+    "file": "students.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/students/{studentId}/health-records"
+  },
+  {
+    "file": "students.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/students/{studentId}/life-goals"
+  },
+  {
+    "file": "students.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/students/{studentId}/promote"
+  },
+  {
+    "file": "students.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/students/{studentId}/promote-options"
+  },
+  {
+    "file": "students.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/students/{studentId}/sickbay-visits"
+  },
+  {
+    "file": "students.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/students/{studentId}/transfer-class"
+  },
+  {
+    "file": "students.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/students/{studentId}/transfer-out"
+  },
+  {
+    "file": "students.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/students/{studentId}/vaccinations"
+  },
+  {
+    "file": "students.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/students/{studentId}/withdraw"
+  },
+  {
+    "file": "assignments.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/teaching-assignments"
+  },
+  {
+    "file": "assignments.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/teaching-assignments"
+  },
+  {
+    "file": "assignments.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/teaching-assignments/{assignmentId}"
+  },
+  {
+    "file": "assignments.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/teaching-assignments/{assignmentId}"
+  },
+  {
+    "file": "teaching-schemes.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/teaching-schemes"
+  },
+  {
+    "file": "teaching-schemes.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/teaching-schemes/{id}"
+  },
+  {
+    "file": "teaching-schemes.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/teaching-schemes/{id}/archive"
+  },
+  {
+    "file": "teaching-schemes.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/teaching-schemes/{id}/file"
+  },
+  {
+    "file": "teaching-schemes.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/teaching-schemes/{id}/review"
+  },
+  {
+    "file": "teaching-schemes.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/teaching-schemes/{id}/submit"
+  },
+  {
+    "file": "teaching-schemes.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/teaching-schemes/file"
+  },
+  {
+    "file": "teaching-schemes.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/teaching-schemes/options"
+  },
+  {
+    "file": "teaching-schemes.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/teaching-schemes/paste"
+  },
+  {
+    "file": "timesheet.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/timesheet/bell-schedule"
+  },
+  {
+    "file": "timesheet.controller.ts",
+    "method": "PUT",
+    "path": "/api/v1/timesheet/bell-schedule"
+  },
+  {
+    "file": "timesheet.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/timesheet/rooms"
+  },
+  {
+    "file": "timesheet.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/timesheet/rooms"
+  },
+  {
+    "file": "timesheet.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/timesheet/timetable"
+  },
+  {
+    "file": "timesheet.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/timesheet/timetable"
+  },
+  {
+    "file": "timesheet.controller.ts",
+    "method": "DELETE",
+    "path": "/api/v1/timesheet/timetable/{timetableId}"
+  },
+  {
+    "file": "timesheet.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/timesheet/timetable/{timetableId}/publish"
+  },
+  {
+    "file": "timesheet.controller.ts",
+    "method": "PUT",
+    "path": "/api/v1/timesheet/timetable/{timetableId}/slots"
+  },
+  {
+    "file": "timesheet.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/timesheet/timetable/{timetableId}/unpublish"
+  },
+  {
+    "file": "timetable.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/timetable/substitutions"
+  },
+  {
+    "file": "timetable.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/timetable/substitutions"
+  },
+  {
+    "file": "timetable.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/timetable/substitutions/{substitutionId}/cancel"
+  },
+  {
+    "file": "trainers-guides.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/trainers-guides"
+  },
+  {
+    "file": "trainers-guides.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/trainers-guides"
+  },
+  {
+    "file": "trainers-guides.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/trainers-guides/{id}/archive"
+  },
+  {
+    "file": "trainers-guides.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/trainers-guides/{id}/ready"
+  },
+  {
+    "file": "trainers-guides.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/trainers-guides/options"
+  },
+  {
+    "file": "transport.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/transport/context"
+  },
+  {
+    "file": "transport.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/transport/driver-accounts"
+  },
+  {
+    "file": "transport.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/transport/drivers"
+  },
+  {
+    "file": "transport.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/transport/drivers"
+  },
+  {
+    "file": "transport.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/transport/drivers/{id}"
+  },
+  {
+    "file": "transport.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/transport/drivers/{id}/assign-route"
+  },
+  {
+    "file": "transport.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/transport/drivers/{id}/assign-vehicle"
+  },
+  {
+    "file": "transport.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/transport/drivers/me"
+  },
+  {
+    "file": "transport.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/transport/drivers/me/clock"
+  },
+  {
+    "file": "transport.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/transport/fatality-options"
+  },
+  {
+    "file": "transport.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/transport/fee"
+  },
+  {
+    "file": "transport.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/transport/fee"
+  },
+  {
+    "file": "transport-gate.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/transport/gate/clock"
+  },
+  {
+    "file": "transport-gate.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/transport/gate/identify"
+  },
+  {
+    "file": "transport-gate.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/transport/gate/student"
+  },
+  {
+    "file": "transport-gate.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/transport/gate/today"
+  },
+  {
+    "file": "transport.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/transport/incidents"
+  },
+  {
+    "file": "transport.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/transport/incidents"
+  },
+  {
+    "file": "transport.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/transport/maps"
+  },
+  {
+    "file": "transport.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/transport/occupancy"
+  },
+  {
+    "file": "transport.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/transport/operatives"
+  },
+  {
+    "file": "transport.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/transport/operatives"
+  },
+  {
+    "file": "transport.controller.ts",
+    "method": "DELETE",
+    "path": "/api/v1/transport/operatives/{id}"
+  },
+  {
+    "file": "transport.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/transport/pupils"
+  },
+  {
+    "file": "transport.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/transport/routes"
+  },
+  {
+    "file": "transport.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/transport/routes"
+  },
+  {
+    "file": "transport.controller.ts",
+    "method": "DELETE",
+    "path": "/api/v1/transport/routes/{id}"
+  },
+  {
+    "file": "transport.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/transport/routes/{id}"
+  },
+  {
+    "file": "transport.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/transport/routes/{id}"
+  },
+  {
+    "file": "transport.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/transport/routes/{id}/stops"
+  },
+  {
+    "file": "transport.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/transport/routes/{id}/students"
+  },
+  {
+    "file": "transport.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/transport/routes/{id}/students"
+  },
+  {
+    "file": "transport.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/transport/scans"
+  },
+  {
+    "file": "transport.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/transport/sos"
+  },
+  {
+    "file": "transport.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/transport/sos/status"
+  },
+  {
+    "file": "transport.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/transport/today"
+  },
+  {
+    "file": "transport.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/transport/today/export"
+  },
+  {
+    "file": "transport.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/transport/vehicles"
+  },
+  {
+    "file": "transport.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/transport/vehicles"
+  },
+  {
+    "file": "transport.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/transport/vehicles/{id}/docs"
+  },
+  {
+    "file": "websites.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/websites"
+  },
+  {
+    "file": "websites.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/websites/pages/{pageId}"
+  },
+  {
+    "file": "websites.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/websites/pages/{pageId}/cover"
+  },
+  {
+    "file": "websites.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/websites/pages/{pageId}/publish"
+  },
+  {
+    "file": "websites.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/websites/pages/{pageId}/unpublish"
+  },
+  {
+    "file": "websites.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/websites/seo"
+  }
+]

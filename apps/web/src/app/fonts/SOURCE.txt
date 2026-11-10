@@ -1,0 +1,21 @@
+Family: Bricolage Grotesque (variable, latin wght)
+Role: Canonical display headings (`--font-display`) — owner lock 2026-11-06
+Licence: SIL Open Font License 1.1 — see OFL.txt
+Source: https://cdn.jsdelivr.net/fontsource/fonts/bricolage-grotesque:vf@5.2.8/latin-wght-normal.woff2
+Upstream: Fontsource @fontsource-variable/bricolage-grotesque@5.2.8 (Google Fonts OFL)
+File: BricolageGrotesque-latin-wght.woff2
+SHA256: A97804DC9FBE5FC972A08018C5EDA4DAB7EF2346F64C57E61419D05E6DE4EA1C
+Acquired: 2026-11-03
+Allowed uses: self-host, subset, embed in web/app under OFL 1.1
+Not: Morganite (discarded); not a Google Fonts runtime fetch
+
+Family: Anek Latin (variable wdth/wght)
+Role: Canonical UI / body default (`--font-ui`) — owner lock 2026-11-06
+Licence: SIL Open Font License 1.1 — see Anek-OFL.txt
+Source: https://github.com/google/fonts/raw/main/ofl/aneklatin/AnekLatin%5Bwdth%2Cwght%5D.ttf
+Upstream: The Anek Project Authors (https://github.com/EkType/Anek) via Google Fonts OFL
+File: AnekLatin-latin-wght.ttf
+SHA256: EF7077ABF2166ADD6AB6A64B4A4A4407859BF4F9E5B9058B51AC01ADA136B295
+Acquired: 2026-11-06
+Allowed uses: self-host, subset, embed in web/app under OFL 1.1
+Not: a Google Fonts runtime fetch; not Morganite

@@ -1,0 +1,4 @@
+﻿version=8.24.3
+source=https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_windows_x64.zip
+sha256_zip=3f1a35578631dbfe633cc5b49e6c906e55ff14a4bfd7336a10fb27fe33b6dcd2
+downloaded=2026-10-26T04:28:14.2685001+00:00

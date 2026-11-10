@@ -1,0 +1,20 @@
+---
+description: Always-on engineering, truthfulness, and completion rules for the School Management SaaS
+alwaysApply: true
+---
+# Always-on project rules
+
+- Read `docs/21-screenshot-review-and-gap-analysis.md` whenever working on UI, workflows or a referenced module. Separate visible screenshot facts from inferred business behaviour and unresolved questions.
+- Before application implementation, read `MYSKOLOS-PROJECT-HANDBOOK.md` (decisions, brand, and ADR-015 summary). Confirmed and must not be reopened: MySkolOS name; inspiration-only screenshots; palette `#00203F`, `#004E89`, `#007EA7`; Bricolage Grotesque via `--font-display` / `next/font/local` (never a bare CSS family `"Bricolage Grotesque"`); Anek UI/body; OD-02 school-local identity; OD-06 topology direction; OD-07 Option A host pattern; OD-13 grants; OD-42 secrets policy; OD-39 disposition; OD-43 synthetic-only until Target B go. **2026-11-06 local-completion policy** (rule `85`): approved catalogue modules must be commercially functional locally with real APIs/DB/authz; P0/P1 labels remain historical first-pilot vs later-phase and **must not stop local implementation** of approved P1 modules. An OPEN OD blocks only the decision-dependent operation. OD-39 scan evidence is still required before sharing or fixture use of unsanitised reference screenshots. Follow `.cursor/rules/85-local-completion.mdc`.
+- Read `README.md` and `MYSKOLOS-PROJECT-HANDBOOK.md` before significant implementation. Do not recreate the retired `docs/` engineering bundle.
+- Contabo/staging/pilot/GA work sits in master-roadmap **Steps 16–21** (`docs/33` nested there, rule `70`). Do not start it while Steps 1–15 are unfinished. Default Target A (synthetic) until OD-12 Target B go.
+- Current status / remaining work: read `MYSKOLOS-PROJECT-HANDBOOK.md` sections J and K first (rules `80`, `86`). Do not add steps, reorder, or create parallel trackers. Do not reopen DONE-VERIFIED items or Waves 1–9 without regression evidence. Step 19 is not complete. The next open package is WP-19B unless the handbook records a later change.
+- Confirm requirements from repository/docs. Never invent existing code, APIs, vendor features, secrets, test results, legal claims or production infrastructure.
+- Classify key decisions as CONFIRMED, RECOMMENDED or OPEN. Create/update an ADR before changing accepted architecture.
+- Implement complete vertical slices. No stubs, fake success, placeholder controls, swallowed exceptions or hard-coded tenant/user IDs in production code.
+- Never claim a command/test ran if it did not. Report exact commands/results, limitations and blockers honestly.
+- For screenshot-driven work, record the source screenshot number/filename, route/role, visible controls, dependency rules, and empty/loading/error/denied/retry/success states. Screenshots are inspiration only: design an original MySkolOS interface using the approved palette and `docs/23-brand-and-design-system.md`; do not pixel-trace or copy source-product branding/compositions. Do not reproduce a visual as a feature without its authorized API/domain behaviour.
+- Every change includes tests, docs and acceptance criteria. Do not disable lint/typecheck/security/test gates to make CI green.
+- No production secrets or genuine student data in code, fixtures, screenshots, issues or AI prompts.
+- Reference screenshots containing contact details or identifiable pupils are not fixtures. Do not reproduce screenshot #82 reported contact details; require a documented sanitisation scan before sharing assets.
+- Never declare a module or product production-ready solely from generated documentation or local mocks.

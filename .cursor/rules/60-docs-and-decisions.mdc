@@ -1,0 +1,16 @@
+---
+description: Keep requirements, MDS, ADRs, API contracts and runbooks in sync
+alwaysApply: true
+---
+# Documentation and decision rules
+
+- Any change to schema updates `docs/06-mds.md` and migration docs/tests. API changes update generated OpenAPI and `docs/07-api-contracts.md` where scope/standard changes.
+- Module changes update `docs/03-functional-modules.md`, module spec, permission map, acceptance/tests and roadmap as appropriate.
+- Material architectural choice requires an ADR. Record owner decisions in `MYSKOLOS-PROJECT-HANDBOOK.md`. Do not recreate `docs/17`.
+- Compliance-sensitive decisions include current official source link and date; do not invent legal guidance or claim compliance.
+- Keep runbooks current after operational changes. An untested runbook must be labelled untested.
+- Documentation must distinguish implemented/verified, planned and not run. Never use past tense to imply a test or production action occurred without evidence.
+
+- Before each implementation stage, check `MYSKOLOS-PROJECT-HANDBOOK.md` (decisions and ADR-015 summary). Historical P0/P1 labels stay for first-pilot vs later-phase **product** language; they do **not** block local completion of approved catalogue modules (owner 2026-11-06, rule `85`). Do not silently invent answers for TRUE-OWNER-BLOCKER items (public child self-registration, enabling AI on pupil data, collecting BVN) or claim NDPA/live-data/GA. OD-39 disposition is approved; scan/derivative evidence is still required before sharing unsanitised screenshots. Unresolved ODs block only the named operation.
+- Contabo/staging/pilot/GA readiness follows locked Phases 0–6 in `docs/33-deployability-phase-lock.md`. Phase 0 may record owner-supplied decisions only; do not invent Contabo SKUs, email vendors, or legal roles. Do not mark OD-06/07/12 or production readiness closed without owner evidence.
+- Prefer `MYSKOLOS-PROJECT-HANDBOOK.md` for current milestone status. Update that handbook instead of adding competing checklists. The former phase ledgers were consolidated into it on 2026-11-10.

@@ -1,0 +1,19 @@
+---
+description: Mandatory tenancy, authorization, privacy and security rules
+alwaysApply: true
+---
+# Tenant and security rules
+
+- **One school = one PostgreSQL database.** A distinct control-plane database stores tenant lifecycle/platform metadata only. Do not create a shared tenant-data schema or cross-tenant foreign keys.
+- Resolve the school tenant from a verified registry mapping and then authenticate against that school's local account store. Never trust request host/header/path/query/JWT alone. Never accept a DB name, URL or credential from the client or queue payload.
+- ADR-003 / OD-02 is APPROVED: separate school-local credentials and sessions, no global school-user identity index, no cross-school account linking, no global email-to-school discovery and no shared school-user session. The same email may exist as independent accounts in different tenant DBs; enforce identifier uniqueness within a tenant only.
+- School-user session cookies must be host-only and server-side sessions must bind to exactly one tenant and local account. A session from one school's host must fail on another school's host/API. The cookie/origin strategy must allow independent concurrent sessions across school accounts; a shared API origin must not weaken tenant binding or create cookie collisions. Platform identities use a separate control-plane authentication realm.
+- No tenant query until principal, tenant membership, tenant state, permission and record-level scope are checked. Collection filtering must be scoped in the query.
+- Fail closed if mapping, membership, credential, permission or scope is unknown. Never fall back to another/default tenant.
+- No unbounded per-tenant DB pools. Runtime DB role cannot create DBs/roles/extensions. Migrations use separate credentials and controlled orchestration.
+- Every tenant route/job/cache/object/export/notification/webhook must include and verify trusted tenant context. Add negative tests that attempt tenant ID/header/domain tampering.
+- Platform admins do not automatically see school records. Enforce explicit, time-limited support grants, scope, reason, independent approval (except audited break-glass), expiry/revocation and audit.
+- Enforce authz in NestJS/services, not only in Next.js components. Use DTO allowlists and safe parameterised SQL.
+- No secrets, raw sessions, reset tokens, signed URLs or unnecessary child/financial data in logs/telemetry.
+- Posted finance records, released results and audit events are not silently edited/deleted; use version/reversal workflows.
+- Any cross-tenant data leak, auth bypass or unexplained finance-integrity failure is a release blocker.

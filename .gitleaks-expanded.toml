@@ -1,0 +1,21 @@
+title = "MySkolOS expanded secret scan"
+
+# One-shot coverage scan. Not the default gate.
+# Excludes only dependencies, generated output, and the scanner binary.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Dependencies, build output, and the scanner binary"
+paths = [
+  '''(^|/)node_modules/''',
+  '''(^|/)\.next/''',
+  '''(^|/)dist/''',
+  '''(^|/)coverage/''',
+  '''(^|/)tools/gitleaks/''',
+  '''(^|/)\.playwright/''',
+  '''(^|/)apps/web/test-results/''',
+  '''(^|/)apps/web/playwright-report/''',
+  '''(^|/)\.data/''',
+  '''(^|/).*\.data/''',
+]

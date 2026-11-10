@@ -1,0 +1,491 @@
+import React from 'react';
+import { BrandMark } from '@myskolos/ui';
+import { RichText as LexicalRichText } from '@payloadcms/richtext-lexical/react';
+import { AtlasCarouselClient } from './interactive/AtlasCarouselClient';
+import { FeatureBoardClient } from './interactive/FeatureBoardClient';
+import { PricingClient } from './interactive/PricingClient';
+import { JoinFormClient } from './interactive/JoinFormClient';
+import { FaqAccordionClient } from './interactive/FaqAccordionClient';
+import { ResultsTool } from './tools/ResultsTool';
+import { FeesTool } from './tools/FeesTool';
+import { fontDisplay } from '../../app/fonts';
+
+type Block = {
+  blockType?: string;
+  id?: string | null;
+  [key: string]: unknown;
+};
+
+function LandingHeroView({ block }: { block: Block }) {
+  const trust = Array.isArray(block.trustItems) ? block.trustItems : [];
+  const lanes = Array.isArray(block.lanes) ? block.lanes : [];
+  return (
+    <section className="hero" id="top" aria-labelledby="hero-heading">
+      <div className="hero-grid">
+        <div className="hero-copy">
+          {typeof block.eyebrow === 'string' && block.eyebrow ? (
+            <p className="hero-eyebrow">
+              <span className="hero-dot" aria-hidden="true" />
+              {block.eyebrow}
+            </p>
+          ) : null}
+          <h1 id="hero-heading" className={`${fontDisplay.className} hero-heading`}>
+            <span className="hero-line">{String(block.lineOne || '')}</span>
+            <span className="hero-line hero-line-brand">
+              {String(block.lineTwo || '')}
+              {block.brandInLineTwo ? (
+                <>
+                  {' '}
+                  <span className="hero-brand-mark">MySkolOS</span>
+                </>
+              ) : null}
+            </span>
+          </h1>
+          {typeof block.support === 'string' ? <p className="hero-support">{block.support}</p> : null}
+          <div className="cta-row">
+            {typeof block.primaryCtaHref === 'string' && block.primaryCtaLabel ? (
+              <a className="btn btn-action" href={block.primaryCtaHref}>
+                {String(block.primaryCtaLabel)} <span aria-hidden="true">→</span>
+              </a>
+            ) : null}
+            {typeof block.secondaryCtaHref === 'string' && block.secondaryCtaLabel ? (
+              <a className="btn btn-text" href={block.secondaryCtaHref}>
+                {String(block.secondaryCtaLabel)}
+              </a>
+            ) : null}
+          </div>
+          {typeof block.micro === 'string' && block.micro ? <p className="hero-micro">{block.micro}</p> : null}
+          {trust.length ? (
+            <ul className="hero-trust">
+              {trust.map((item, i) => {
+                const row = item as { text?: string; id?: string };
+                return <li key={row.id || i}>{row.text}</li>;
+              })}
+            </ul>
+          ) : null}
+        </div>
+        <div className="hero-visual">
+          <div className="pulse-stage" role="list" aria-label="MySkolOS school lanes">
+            <div className="pulse-ring r1" aria-hidden="true" />
+            <div className="pulse-ring r2" aria-hidden="true" />
+            <div className="pulse-ring r3" aria-hidden="true" />
+            <div className="pulse-core" aria-hidden="true">
+              <BrandMark className="pulse-glyph" size={96} />
+            </div>
+            {lanes.slice(0, 4).map((lane, i) => {
+              const row = lane as { label?: string; detail?: string; id?: string };
+              return (
+                <button key={row.id || i} type="button" className={`pulse-node n${i + 1}`} role="listitem">
+                  <span className="pulse-label">{row.label}</span>
+                  <span className="pulse-detail">{row.detail}</span>
+                </button>
+              );
+            })}
+          </div>
+          {typeof block.caption === 'string' && block.caption ? <p className="hero-caption">{block.caption}</p> : null}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function PageHeroView({ block }: { block: Block }) {
+  return (
+    <section className="page-hero" aria-labelledby="page-hero-heading">
+      <div className="band-inner">
+        <div className="page-hero-copy">
+          {typeof block.breadcrumbLabel === 'string' && block.breadcrumbLabel ? (
+            <nav className="breadcrumbs" aria-label="Breadcrumb">
+              <a href="/">Home</a>
+              <span aria-hidden="true">/</span>
+              <span aria-current="page">{block.breadcrumbLabel}</span>
+            </nav>
+          ) : null}
+          {typeof block.eyebrow === 'string' && block.eyebrow ? <p className="page-eyebrow">{block.eyebrow}</p> : null}
+          <h1 id="page-hero-heading" className={`${fontDisplay.className} display page-hero-title`}>
+            {String(block.title || '')}
+          </h1>
+          {typeof block.lede === 'string' && block.lede ? <p className="page-hero-lede">{block.lede}</p> : null}
+          <div className="cta-row">
+            {typeof block.primaryCtaHref === 'string' && block.primaryCtaLabel ? (
+              <a className="btn btn-action" href={block.primaryCtaHref}>
+                {String(block.primaryCtaLabel)}
+              </a>
+            ) : null}
+            {typeof block.secondaryCtaHref === 'string' && block.secondaryCtaLabel ? (
+              <a className="btn btn-text page-hero-link" href={block.secondaryCtaHref}>
+                {String(block.secondaryCtaLabel)}
+              </a>
+            ) : null}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function SpineView({ block }: { block: Block }) {
+  const panels = Array.isArray(block.panels) ? block.panels : [];
+  return (
+    <section className="spine-section" id={String(block.anchorId || 'platform')} aria-labelledby="platform-heading">
+      <div className="spine-intro band-inner">
+        {typeof block.kicker === 'string' && block.kicker ? <p className="kicker">{block.kicker}</p> : null}
+        <h2 id="platform-heading" className="display spine-title">
+          {String(block.heading || '')}
+        </h2>
+        {typeof block.lede === 'string' && block.lede ? <p className="lede spine-lede">{block.lede}</p> : null}
+      </div>
+      <div className="spine-dock">
+        <div className="spine-rail" aria-hidden="true">
+          <span className="spine-bead" />
+          <span className="spine-bead" />
+          <span className="spine-bead" />
+        </div>
+        <div className="spine-panels band-inner">
+          {panels.map((panel, i) => {
+            const p = panel as {
+              id?: string;
+              tag?: string;
+              title?: string;
+              body?: string;
+              ticks?: Array<{ label?: string; value?: string; live?: boolean; id?: string }>;
+              cascade?: Array<{ label?: string; id?: string }>;
+              ctaLabel?: string;
+              ctaHref?: string;
+            };
+            return (
+              <article className="spine-panel" key={p.id || i}>
+                {p.tag ? <p className="spine-tag">{p.tag}</p> : null}
+                <h3 className="display">{p.title}</h3>
+                <p>{p.body}</p>
+                {p.ticks?.length ? (
+                  <ul className="spine-ticks">
+                    {p.ticks.map((t, ti) => (
+                      <li key={t.id || ti} className={t.live ? 'is-live' : undefined}>
+                        <span>{t.label}</span>
+                        <span>{t.value}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+                {p.cascade?.length ? (
+                  <div className="spine-cascade" aria-hidden="true">
+                    {p.cascade.map((c, ci) => (
+                      <span key={c.id || ci} style={{ ['--d' as string]: ci }}>
+                        {c.label}
+                      </span>
+                    ))}
+                  </div>
+                ) : null}
+                {p.ctaHref && p.ctaLabel ? (
+                  <a className="spine-cta" href={p.ctaHref}>
+                    {p.ctaLabel}
+                  </a>
+                ) : null}
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function HowItWorksView({ block }: { block: Block }) {
+  const steps = Array.isArray(block.steps) ? block.steps : [];
+  return (
+    <section className="band band-alt" id={String(block.anchorId || 'how')} aria-labelledby="how-heading">
+      <div className="band-inner">
+        <div className="how-head">
+          <div className="how-copy">
+            {typeof block.kicker === 'string' && block.kicker ? <p className="kicker">{block.kicker}</p> : null}
+            <h2 id="how-heading" className="display section-title">
+              {String(block.heading || '')}
+            </h2>
+            {typeof block.lede === 'string' && block.lede ? <p className="lede">{block.lede}</p> : null}
+          </div>
+          {typeof block.ctaHref === 'string' && block.ctaLabel ? (
+            <div className="how-cta">
+              <a className="btn btn-soft" href={block.ctaHref}>
+                {String(block.ctaLabel)} <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          ) : null}
+        </div>
+        <ol className="steps">
+          {steps.map((step, i) => {
+            const s = step as { id?: string; title?: string; body?: string; focus?: boolean };
+            return (
+              <li key={s.id || i} className={`step-card${s.focus ? ' step-card--focus' : ''}`} style={{ ['--step' as string]: i }}>
+                <span className="step-rail" aria-hidden="true" />
+                <span className="step-num" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <div className="step-body">
+                  <h3 className="display">{s.title}</h3>
+                  <p>{s.body}</p>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+function JoinView({ block }: { block: Block }) {
+  return (
+    <section className="join" id={String(block.anchorId || 'join')} aria-labelledby="join-heading">
+      <div className="join-layout band-inner">
+        <div className="join-pitch">
+          {typeof block.kicker === 'string' && block.kicker ? <p className="kicker kicker-on-dark">{block.kicker}</p> : null}
+          <h2 id="join-heading" className="display on-dark">
+            {String(block.heading || '')}
+          </h2>
+          {typeof block.pitch === 'string' && block.pitch ? <p className="join-pitch-copy">{block.pitch}</p> : null}
+        </div>
+        <JoinFormClient
+          panelTitle={String(block.panelTitle || '')}
+          panelCopy={typeof block.panelCopy === 'string' ? block.panelCopy : null}
+          submitLabel={typeof block.submitLabel === 'string' ? block.submitLabel : null}
+          formNote={typeof block.formNote === 'string' ? block.formNote : null}
+        />
+      </div>
+    </section>
+  );
+}
+
+function GuideRailView({ block }: { block: Block }) {
+  const guides = Array.isArray(block.guides) ? block.guides : [];
+  return (
+    <section className="band band-ink" id={String(block.anchorId || 'guides')} aria-labelledby="guides-heading">
+      <div className="band-inner">
+        {typeof block.kicker === 'string' && block.kicker ? <p className="kicker kicker-on-dark">{block.kicker}</p> : null}
+        <h2 id="guides-heading" className="display section-title on-dark">
+          {String(block.heading || '')}
+        </h2>
+        <div className="guide-rail guide-rail--on-ink">
+          {guides.map((g, i) => {
+            const row = g as { id?: string; title?: string; body?: string; linkLabel?: string; linkHref?: string };
+            return (
+              <article key={row.id || i}>
+                <h3 className="display">{row.title}</h3>
+                <p>{row.body}</p>
+                {row.linkHref && row.linkLabel ? (
+                  <a className="text-link" href={row.linkHref}>
+                    {row.linkLabel}
+                  </a>
+                ) : null}
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function VoiceRailView({ block }: { block: Block }) {
+  const quotes = Array.isArray(block.quotes) ? block.quotes : [];
+  return (
+    <section className="band band-alt" id={String(block.anchorId || 'voices')} aria-labelledby="voices-heading">
+      <div className="band-inner">
+        {typeof block.kicker === 'string' && block.kicker ? <p className="kicker">{block.kicker}</p> : null}
+        <h2 id="voices-heading" className="display section-title">
+          {String(block.heading || '')}
+        </h2>
+        <div className="voice-rail">
+          {quotes.map((q, i) => {
+            const row = q as { id?: string; quote?: string; attribution?: string };
+            return (
+              <blockquote key={row.id || i}>
+                <p>{row.quote}</p>
+                <footer>{row.attribution}</footer>
+              </blockquote>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function FeatureCatalogueView({ block }: { block: Block }) {
+  const cards = Array.isArray(block.cards) ? block.cards : [];
+  return (
+    <section className="band features-catalogue" id={String(block.anchorId || 'catalogue')}>
+      <div className="band-inner">
+        <h2 className="sr-only">Feature catalogue</h2>
+        <div className="feature-grid">
+          {cards.map((c, i) => {
+            const row = c as { id?: string; title?: string; body?: string; href?: string; linkLabel?: string };
+            return (
+              <a className="feature-card feature-card--link" key={row.id || i} href={row.href || '#'}>
+                <h3 className="display">{row.title}</h3>
+                <p>{row.body}</p>
+                <span className="text-link">{row.linkLabel || 'Learn more →'}</span>
+              </a>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ToolCardsView({ block }: { block: Block }) {
+  const cards = Array.isArray(block.cards) ? block.cards : [];
+  return (
+    <section className="band tools-section">
+      <div className="band-inner">
+        <h2 className="sr-only">Available tools</h2>
+        <div className="tools-grid">
+          {cards.map((c, i) => {
+            const row = c as { id?: string; title?: string; body?: string; href?: string; linkLabel?: string };
+            return (
+              <article className="tool-card" key={row.id || i}>
+                <h3 className="display">{row.title}</h3>
+                <p>{row.body}</p>
+                <a className="text-link" href={row.href || '#'}>
+                  {row.linkLabel || 'Open the tool →'}
+                </a>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function CenteredCtaView({ block }: { block: Block }) {
+  return (
+    <section className="features-cta" aria-labelledby="cta-heading">
+      <div className="band-inner features-cta-inner">
+        <div className="features-cta-copy">
+          <h2 id="cta-heading" className="display on-dark">
+            {String(block.heading || '')}
+          </h2>
+          {typeof block.body === 'string' && block.body ? <p>{block.body}</p> : null}
+        </div>
+        {typeof block.buttonHref === 'string' && block.buttonLabel ? (
+          <div className="cta-row tools-cta-row">
+            <a className="btn btn-light" href={block.buttonHref}>
+              {String(block.buttonLabel)}
+            </a>
+          </div>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
+function FaqView({ block }: { block: Block }) {
+  const items = Array.isArray(block.items) ? block.items : [];
+  let heading = String(block.heading || '');
+  let headingEmphasis =
+    typeof block.headingEmphasis === 'string' && block.headingEmphasis ? block.headingEmphasis : '';
+  // Legacy seed stored both lines in heading; split so the lead stays one row.
+  if (!headingEmphasis) {
+    const legacy = heading.match(/^(.*?)\s+(No sales fog\.)$/i);
+    if (legacy) {
+      heading = legacy[1];
+      headingEmphasis = legacy[2];
+    }
+  }
+  return (
+    <section className="band" id={String(block.anchorId || 'faq')} aria-labelledby="faq-heading">
+      <div className="band-inner faq-layout">
+        <div>
+          {typeof block.kicker === 'string' && block.kicker ? <p className="kicker">{block.kicker}</p> : null}
+          <h2 id="faq-heading" className="display section-title">
+            {heading}
+            {headingEmphasis ? <span className="title-em"> {headingEmphasis}</span> : null}
+          </h2>
+          {typeof block.lede === 'string' && block.lede ? <p className="lede">{block.lede}</p> : null}
+        </div>
+        <FaqAccordionClient items={items as never} />
+      </div>
+    </section>
+  );
+}
+
+function RichTextView({ block }: { block: Block }) {
+  if (!block.content) return null;
+  return (
+    <section className="band">
+      <div className="band-inner mkt-richtext">
+        <LexicalRichText data={block.content as never} />
+      </div>
+    </section>
+  );
+}
+
+export function RenderBlocks({ blocks }: { blocks: Block[] | null | undefined }) {
+  if (!blocks?.length) return null;
+  return (
+    <>
+      {blocks.map((block, index) => {
+        const key = block.id || `${block.blockType}-${index}`;
+        switch (block.blockType) {
+          case 'landingHero':
+            return <LandingHeroView key={key} block={block} />;
+          case 'pageHero':
+            return <PageHeroView key={key} block={block} />;
+          case 'atlasCarousel':
+            return (
+              <AtlasCarouselClient
+                key={key}
+                anchorId={block.anchorId as string}
+                kicker={block.kicker as string}
+                heading={String(block.heading || '')}
+                lede={block.lede as string}
+                lanes={(block.lanes as never) || []}
+              />
+            );
+          case 'spineSection':
+            return <SpineView key={key} block={block} />;
+          case 'howItWorks':
+            return <HowItWorksView key={key} block={block} />;
+          case 'joinWaitlist':
+            return <JoinView key={key} block={block} />;
+          case 'pricingPlans':
+            return (
+              <PricingClient
+                key={key}
+                anchorId={block.anchorId as string}
+                kicker={block.kicker as string}
+                heading={String(block.heading || '')}
+                headingEmphasis={block.headingEmphasis as string}
+                lede={block.lede as string}
+                plans={(block.plans as never) || []}
+              />
+            );
+          case 'faq':
+            return <FaqView key={key} block={block} />;
+          case 'guideRail':
+            return <GuideRailView key={key} block={block} />;
+          case 'voiceRail':
+            return <VoiceRailView key={key} block={block} />;
+          case 'featureCatalogue':
+            return <FeatureCatalogueView key={key} block={block} />;
+          case 'featureBoard':
+            return (
+              <FeatureBoardClient key={key} anchorId={block.anchorId as string} panels={(block.panels as never) || []} />
+            );
+          case 'toolCards':
+            return <ToolCardsView key={key} block={block} />;
+          case 'freeToolEmbed':
+            return block.tool === 'fees' ? <FeesTool key={key} /> : <ResultsTool key={key} />;
+          case 'richText':
+            return <RichTextView key={key} block={block} />;
+          case 'centeredCta':
+            return <CenteredCtaView key={key} block={block} />;
+          default:
+            return null;
+        }
+      })}
+    </>
+  );
+}

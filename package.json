@@ -1,0 +1,55 @@
+{
+  "name": "myskolos",
+  "private": true,
+  "packageManager": "pnpm@11.0.9",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "pnpm -r --if-present lint",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test:unit": "pnpm -r --if-present test:unit",
+    "build": "pnpm -r --if-present build",
+    "test:migrations": "pnpm --filter @myskolos/db test:migrations",
+    "test:tenant-isolation": "pnpm --filter @myskolos/db test:tenant-isolation",
+    "test:clamav-engine": "pnpm --filter @myskolos/db test:clamav-engine",
+    "test:contracts": "pnpm --filter @myskolos/contracts test:contracts",
+    "openapi:generate": "node scripts/generate-openapi.mjs",
+    "openapi:check": "node scripts/openapi-coverage.mjs",
+    "security:check": "node scripts/security-check.mjs",
+    "test:e2e": "node scripts/e2e-check.mjs",
+    "test:e2e:browser": "node scripts/browser-e2e.mjs",
+    "db:setup": "pnpm --filter @myskolos/db setup:local",
+    "seed:local-acceptance": "pnpm --filter @myskolos/db seed:local-acceptance",
+    "seed:accounts-hub": "pnpm --filter @myskolos/db seed:accounts-hub",
+    "totp:platform": "pnpm --filter @myskolos/db totp:platform",
+    "totp:school-a": "pnpm --filter @myskolos/db totp:school-a",
+    "migrate:schools": "pnpm --filter @myskolos/db exec tsx src/scripts/apply-school-migrations-all.ts",
+    "verify:local-acceptance": "node scripts/verify-local-acceptance.mjs",
+    "verify:local-acceptance:browser": "node scripts/browser-local-acceptance-smoke.mjs",
+    "dev:api": "pnpm --filter @myskolos/api dev",
+    "dev:web": "pnpm --filter @myskolos/web dev",
+    "dev:worker": "pnpm --filter @myskolos/worker dev",
+    "dev:marketing": "pnpm --filter @myskolos/web dev",
+    "seed:marketing": "pnpm --filter @myskolos/web seed:marketing"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.13.0",
+    "globals": "^17.13.0",
+    "prettier": "^3.6.2",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.72.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "argon2",
+      "esbuild",
+      "@nestjs/core",
+      "unrs-resolver",
+      "sharp"
+    ]
+  }
+}

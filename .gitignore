@@ -1,0 +1,84 @@
+# MySkolOS — ignore rules (OD-42 / ADR-016; OD-39 asset restriction)
+# Created 2026-10-26. Review before first Git init/commit.
+# .gitignore does not make a file "safe"; verify tracking status when Git exists.
+
+# --- Local environment secrets (keep .env.example tracked) ---
+.env
+.env.*
+!.env.example
+
+# --- Keys, certs, credentials ---
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+id_rsa
+id_rsa.*
+id_ed25519
+id_ed25519.*
+*.keystore
+credentials.json
+**/secrets/
+**/credentials/
+.playwright/
+apps/web/.playwright/
+!docs/evidence/**/
+
+# --- Dependencies and build outputs ---
+node_modules/
+.pnpm-store/
+dist/
+build/
+coverage/
+.next/
+out/
+.turbo/
+*.tsbuildinfo
+apps/web/.next/
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# --- Logs and local dumps ---
+*.log
+npm-debug.log*
+pnpm-debug.log*
+*.sql.gz
+*.dump
+
+# --- OD-39: reference screenshots stay local/restricted; do not publish via VCS ---
+# Inventory/evidence under docs/evidence/OD-39/ may be committed without image binaries.
+reference-screenshots/
+reference-screenshots/**
+
+# --- Local tool caches ---
+.cache/
+.tmp/
+
+# --- Pinned gitleaks binary (install via scripts/install-gitleaks.mjs; keep VERSION.txt) ---
+tools/gitleaks/gitleaks
+tools/gitleaks/gitleaks.exe
+tools/gitleaks/*.zip
+tools/gitleaks/*.tar.gz
+
+apps/web/test-results/
+apps/web/playwright-report/
+.playwright/
+
+# --- Private upload roots used by local/E2E scanners (never commit object bytes) ---
+.data/
+**/.data/
+
+# Encrypted backup envelopes and database dumps. Do not ignore packages/db/**/*.sql migrations.
+*.msbk
+*.dump
+**/*.trace.zip
+
+# Root-level historical snapshot directories. They copy old source and docs. Owner review before any upload.
+/_*

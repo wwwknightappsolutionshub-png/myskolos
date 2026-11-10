@@ -1,0 +1,31 @@
+---
+description: Owner priority — security-first local Target A before structural/governance live work
+alwaysApply: true
+---
+
+# Security-first local Target A (OWNER PRIORITY)
+
+**Recorded:** 2026-10-28. Canonical detail: `docs/45-security-first-local-priority.md`.
+
+## Priority order
+
+1. **Security** — production-grade *application and local-lab* security under Target A (synthetic data only).
+2. **Structural** — Contabo hosting, DNS/TLS hosts, off-host backup/DR — secondary until owner opens live-migration work.
+3. **Governance / policy** — Target B go, public DPA/privacy, residency legal claims — after structural when preparing live.
+
+## Option A (fee SoD)
+
+Keep Phase 0 **OD-40 fee SoD deferred** as accepted Target A risk (`school_admin` payment breadth) unless the owner reverses Option A. Do not invent a bursar maker-checker. Offline payroll approve → bank-export / transfer-mark is in-scope (Wave 4). Live Paystack payout stays fail-closed without `secret_ref`.
+
+## DO
+
+- Harden tenant isolation, authz, sessions, support grants, secrets hygiene, reset-token handling, private files/AV fail-closed, finance integrity (except accepted fee SoD), and negative tests for local/prod-like config.
+- Prefer honest PASS/PARTIAL/FAIL/NOT RUN; local PASS ≠ Contabo/production deploy claim.
+- Keep OD-43 synthetic-only unless owner records Target B go.
+
+## DO NOT
+
+- Do not treat Contabo private-net, backup encryption keys, or off-host DR as in-scope “security fixes” while structural is secondary.
+- Do not waive tenant isolation or invent live-data exceptions.
+- Do not declare commercially deployable / GA from local security hardening alone.
+- Do not auto-start Phase 6 or Target B.

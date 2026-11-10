@@ -1,0 +1,151 @@
+import { expect, test } from '@playwright/test';
+import { openPublicNav, playwrightLoopbackOrigin } from './helpers';
+
+const BASE = playwrightLoopbackOrigin();
+
+const PUBLIC_PATHS = [
+  '/',
+  '/modules',
+  '/pricing',
+  '/about',
+  '/security',
+  '/contact',
+  '/resources',
+  '/privacy',
+  '/terms',
+] as const;
+
+test.describe('MKT-01 marketing site', () => {
+  for (const path of PUBLIC_PATHS) {
+    test(`public page ${path} renders with skip link and unique title`, async ({ page }) => {
+      await page.goto(`${BASE}${path}`, { waitUntil: 'domcontentloaded' });
+      await expect(page.getByRole('link', { name: 'Skip to content' })).toBeAttached();
+      await expect(page.getByRole('link', { name: 'MySkolOS' }).first()).toBeVisible();
+      const title = await page.title();
+      expect(title.toLowerCase()).toContain('myskolos');
+      await expect(page.locator('main#main')).toBeVisible();
+    });
+  }
+
+  test('home structured data is present and truthful', async ({ page }) => {
+    await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
+    const json = await page.locator('script[type="application/ld+json"]').first().textContent();
+    expect(json).toBeTruthy();
+    const data = JSON.parse(json!);
+    expect(data['@type']).toBe('SoftwareApplication');
+    expect(data.name).toBe('MySkolOS');
+    expect(JSON.stringify(data).toLowerCase()).not.toContain('aggregaterating');
+  });
+
+  test('internal nav from home reaches features; marketing pages reach contact', async ({
+    page,
+  }) => {
+    await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
+    const homeNav = await openPublicNav(page);
+    await homeNav.getByRole('link', { name: 'Features' }).click();
+    await expect(page).toHaveURL(/\/features$/);
+    await expect(
+      page.getByRole('heading', { name: /One system for the whole school day/i }),
+    ).toBeVisible();
+
+    await page.goto(`${BASE}/modules`, { waitUntil: 'domcontentloaded' });
+    await expect(page.getByRole('heading', { name: /What MySkolOS covers/i })).toBeVisible();
+    const marketingNav = await openPublicNav(page);
+    await marketingNav.getByRole('link', { name: 'Contact' }).click();
+    await expect(page).toHaveURL(/\/contact$/);
+    await expect(page.getByRole('heading', { name: 'Contact' })).toBeVisible();
+  });
+
+  test('keyboard can reach skip link and primary CTA', async ({ page }) => {
+    await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
+    await page.keyboard.press('Tab');
+    const skip = page.getByRole('link', { name: 'Skip to content' });
+    await expect(skip).toBeFocused();
+    await skip.press('Enter');
+    await expect(page.locator('main#main')).toBeVisible();
+  });
+
+  test('contact API accepts valid inquiry and rejects empty body', async ({ request }) => {
+    const ok = await request.post(`${BASE}/api/marketing/contact`, {
+      data: {
+        name: 'Test Operator',
+        email: 'operator@school.example',
+        organisation: 'Synthetic Academy',
+        message: 'Evaluating MySkolOS for a local pilot with synthetic data only.',
+      },
+    });
+    expect(ok.status()).toBe(202);
+    expect((await ok.json()).code).toBe('ACCEPTED_LOCAL');
+
+    const bad = await request.post(`${BASE}/api/marketing/contact`, {
+      data: { name: '', email: 'bad', organisation: '', message: 'x' },
+    });
+    expect(bad.status()).toBe(400);
+    expect((await bad.json()).code).toBe('VALIDATION');
+  });
+
+  test('contact form validates and accepts local inquiry', async ({ page }) => {
+    await page.goto(`${BASE}/contact`, { waitUntil: 'networkidle' });
+    const form = page.getByTestId('marketing-contact-form');
+    await expect(form).toHaveAttribute('data-hydrated', 'true', { timeout: 20_000 });
+    await page.getByLabel('Your name').fill('Test Operator');
+    await page.getByLabel('Work email').fill('operator@school.example');
+    await page.getByLabel('School or organisation').fill('Synthetic Academy');
+    await page
+      .getByLabel('Message')
+      .fill('Evaluating MySkolOS for a local pilot with synthetic data only.');
+    const responsePromise = page.waitForResponse(
+      (r) => r.url().includes('/api/marketing/contact') && r.request().method() === 'POST',
+    );
+    await page.getByRole('button', { name: /Submit inquiry/i }).click();
+    const response = await responsePromise;
+    expect(response.status()).toBe(202);
+    await expect(page.getByTestId('contact-form-success')).toContainText(
+      /accepted for local operator review/i,
+      { timeout: 15_000 },
+    );
+  });
+
+  test('contact form rejects empty submission', async ({ page }) => {
+    await page.goto(`${BASE}/contact`, { waitUntil: 'networkidle' });
+    const form = page.getByTestId('marketing-contact-form');
+    await expect(form).toHaveAttribute('data-hydrated', 'true', { timeout: 20_000 });
+    const responsePromise = page.waitForResponse(
+      (r) => r.url().includes('/api/marketing/contact') && r.request().method() === 'POST',
+    );
+    await page.getByRole('button', { name: /Submit inquiry/i }).click();
+    const response = await responsePromise;
+    expect(response.status()).toBe(400);
+    await expect(page.getByTestId('contact-form-error')).toBeVisible({ timeout: 15_000 });
+  });
+
+  test('robots and sitemap exclude private routes', async ({ request }) => {
+    const robots = await request.get(`${BASE}/robots.txt`);
+    expect(robots.ok()).toBeTruthy();
+    const robotsText = await robots.text();
+    expect(robotsText).toContain('Disallow: /app/');
+    expect(robotsText).toContain('Disallow: /login');
+    expect(robotsText).toContain('Disallow: /onboarding');
+    expect(robotsText).toContain('Disallow: /platform/');
+
+    const sitemap = await request.get(`${BASE}/sitemap.xml`);
+    expect(sitemap.ok()).toBeTruthy();
+    const xml = await sitemap.text();
+    for (const path of ['/modules', '/security', '/privacy', '/terms', '/contact']) {
+      expect(xml).toContain(path);
+    }
+    expect(xml).not.toContain('/app/');
+    expect(xml).not.toContain('/login');
+  });
+
+  test('pricing page does not invent amounts', async ({ page }) => {
+    await page.goto(`${BASE}/pricing`, { waitUntil: 'domcontentloaded' });
+    await expect(page.getByText('Loading published plans.')).toHaveCount(0);
+    const body = await page.locator('main#main').innerText();
+    expect(body).toMatch(
+      /No subscription plan is published|These figures are editable by the platform owner/,
+    );
+    expect(body).not.toMatch(/₦\s*\d/);
+    expect(body.toLowerCase()).not.toContain('per student / month');
+  });
+});

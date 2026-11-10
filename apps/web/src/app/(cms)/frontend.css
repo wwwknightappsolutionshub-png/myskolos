@@ -1,0 +1,36 @@
+/* Phase 2: thin helpers on top of landing.css (copied from myskolos-landing). */
+
+.mkt-richtext {
+  max-width: 42rem;
+}
+
+.mkt-richtext h2,
+.mkt-richtext h3 {
+  font-family: var(--display);
+}
+
+.mkt-post {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: clamp(2rem, 5vw, 3.5rem) 1rem;
+}
+
+.mkt-post-list {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(2rem, 5vw, 3.5rem) clamp(1rem, 4vw, 2rem);
+}
+
+.mkt-post-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--bg-primary, #004e89) 14%, transparent);
+  text-decoration: none;
+  color: inherit;
+}
+
+.mkt-lede {
+  max-width: 48ch;
+  opacity: 0.92;
+}

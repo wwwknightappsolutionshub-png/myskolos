@@ -1,0 +1,35 @@
+title = "MySkolOS gitleaks"
+
+# Default gate used by scripts/security-check.mjs.
+# The expanded coverage scan is .gitleaks-expanded.toml.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Generated output, third-party code, frozen copies, and local runtime data"
+paths = [
+  # Third-party packages. Not application source.
+  '''(^|/)node_modules/''',
+  # Generated build and test output.
+  '''(^|/)\.next/''',
+  '''(^|/)dist/''',
+  '''(^|/)coverage/''',
+  '''(^|/)\.playwright/''',
+  '''(^|/)apps/web/test-results/''',
+  '''(^|/)apps/web/playwright-report/''',
+  # Scanner binary and its own license files.
+  '''(^|/)tools/gitleaks/''',
+  # Frozen snapshot trees. Re-scanned with .gitleaks-expanded.toml on 2026-11-09.
+  '''(^|/)_impl-.*''',
+  '''(^|/)_stage0-.*''',
+  '''(^|/)_mfa-.*''',
+  '''(^|/)_.*-pre-backup-.*''',
+  '''(^|/)docs-pack-review/''',
+  '''(^|/)scope-update-.*''',
+  # Local runtime files and database dumps. Not source. Scanned separately.
+  '''(^|/)\.data/''',
+  '''(^|/).*\.data/''',
+  # Markdown is scanned by the expanded config. The default gate keeps this exclusion
+  # because that scan's only hit is a reviewed false positive, not a credential.
+  '''.*\.md$''',
+]

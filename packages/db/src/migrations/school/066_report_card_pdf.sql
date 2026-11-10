@@ -1,0 +1,5 @@
+ALTER TABLE report_cards
+  ADD COLUMN IF NOT EXISTS pdf_storage_key TEXT,
+  ADD COLUMN IF NOT EXISTS pdf_sha256 TEXT,
+  ADD COLUMN IF NOT EXISTS pdf_generated_at TIMESTAMPTZ,
+  ADD COLUMN IF NOT EXISTS pdf_generated_by UUID REFERENCES school_accounts(id) ON DELETE SET NULL;

@@ -1,0 +1,173 @@
+'use client';
+
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { Alert, Button, TextField } from '@myskolos/ui';
+
+type SubmitResult =
+  | { ok: true; code: 'ACCEPTED_LOCAL' }
+  | { ok: false; code: string; message: string; fieldErrors?: Record<string, string> };
+
+export function ContactForm() {
+  const feedbackId = useId();
+  const errorRef = useRef<HTMLDivElement | null>(null);
+  const successRef = useRef<HTMLDivElement | null>(null);
+  const [hydrated, setHydrated] = useState(false);
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [organisation, setOrganisation] = useState('');
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<SubmitResult | null>(null);
+
+  useEffect(() => {
+    setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (result?.ok === false) {
+      errorRef.current?.focus();
+    } else if (result?.ok === true) {
+      successRef.current?.focus();
+    }
+  }, [result]);
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setResult(null);
+    try {
+      const res = await fetch('/api/marketing/contact', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', accept: 'application/json' },
+        body: JSON.stringify({ name, email, organisation, message }),
+      });
+      const text = await res.text();
+      let body: SubmitResult;
+      try {
+        body = JSON.parse(text) as SubmitResult;
+      } catch {
+        setResult({
+          ok: false,
+          code: 'BAD_RESPONSE',
+          message: 'The contact service returned an unexpected response. Try again later.',
+        });
+        return;
+      }
+      setResult(body);
+      if (body.ok) {
+        setName('');
+        setEmail('');
+        setOrganisation('');
+        setMessage('');
+      }
+    } catch {
+      setResult({
+        ok: false,
+        code: 'NETWORK',
+        message: 'The request could not be completed. Check your connection and try again.',
+      });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const fieldErrors = result?.ok === false ? result.fieldErrors : undefined;
+  const errorSummaryId = `${feedbackId}-error`;
+  const successId = `${feedbackId}-success`;
+
+  return (
+    <form
+      className="mkt-form"
+      onSubmit={onSubmit}
+      noValidate
+      data-hydrated={hydrated ? 'true' : 'false'}
+      data-testid="marketing-contact-form"
+      aria-describedby="contact-form-help"
+    >
+      <p id="contact-form-help">
+        Fields are validated on the server. Do not include pupil names, marks, fees or other school
+        records. Outbound email delivery is not claimed unless an approved channel is configured.
+      </p>
+      {result?.ok === false ? (
+        <Alert
+          ref={errorRef}
+          tone="error"
+          id={errorSummaryId}
+          data-testid="contact-form-error"
+          aria-labelledby={errorSummaryId}
+        >
+          <strong>Unable to submit inquiry.</strong> {result.message}
+          {fieldErrors
+            ? Object.values(fieldErrors).map((err) => (
+                <span key={err} style={{ display: 'block' }}>
+                  {err}
+                </span>
+              ))
+            : null}
+        </Alert>
+      ) : null}
+      {result?.ok === true ? (
+        <Alert ref={successRef} tone="info" id={successId} data-testid="contact-form-success">
+          Your inquiry was accepted for local operator review in this environment. It was not sent
+          by email. Prefer <a href="/onboarding">school onboarding</a> for hands-on evaluation with
+          synthetic data.
+        </Alert>
+      ) : null}
+      <TextField
+        id="contact-name"
+        label="Your name"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        autoComplete="name"
+        required
+        maxLength={120}
+        aria-invalid={Boolean(fieldErrors?.name) || undefined}
+        aria-describedby={
+          fieldErrors?.name ? `${errorSummaryId} contact-form-help` : 'contact-form-help'
+        }
+      />
+      <TextField
+        id="contact-email"
+        label="Work email"
+        type="email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        autoComplete="email"
+        required
+        maxLength={254}
+        aria-invalid={Boolean(fieldErrors?.email) || undefined}
+        aria-describedby={fieldErrors?.email ? errorSummaryId : undefined}
+      />
+      <TextField
+        id="contact-org"
+        label="School or organisation"
+        value={organisation}
+        onChange={(e) => setOrganisation(e.target.value)}
+        autoComplete="organization"
+        required
+        maxLength={160}
+        aria-invalid={Boolean(fieldErrors?.organisation) || undefined}
+        aria-describedby={fieldErrors?.organisation ? errorSummaryId : undefined}
+      />
+      <div className="ms-field">
+        <label className="ms-label" htmlFor="contact-message">
+          Message
+        </label>
+        <textarea
+          id="contact-message"
+          className="ms-input mkt-textarea"
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          required
+          maxLength={2000}
+          rows={6}
+          aria-invalid={Boolean(fieldErrors?.message) || undefined}
+          aria-describedby={fieldErrors?.message ? errorSummaryId : undefined}
+        />
+      </div>
+      <Button type="submit" disabled={!hydrated || busy}>
+        {busy ? 'Submitting…' : 'Submit inquiry'}
+      </Button>
+    </form>
+  );
+}

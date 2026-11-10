@@ -1,0 +1,249 @@
+/**
+ * Platform-administrator credentials and sessions (control plane only).
+ */
+import { randomBytes } from 'node:crypto';
+import type { Pool, PoolClient } from 'pg';
+import { TenantAccessError } from './errors.js';
+import { newId } from './migrate.js';
+import { hashToken } from './provisioning.js';
+import { hashPassword, verifyPassword } from './password.js';
+import { createPlatformMfaChallenge } from './platform-mfa.js';
+
+export type PlatformSessionAuthLevel = 'full' | 'enrollment_required';
+
+export interface PlatformSessionInfo {
+  sessionId: string;
+  token: string;
+  accountId: string;
+  expiresAt: Date;
+  authLevel: PlatformSessionAuthLevel;
+}
+
+export type PlatformLoginOutcome =
+  | { kind: 'enrollment_required'; session: PlatformSessionInfo }
+  | {
+      kind: 'mfa_required';
+      accountId: string;
+      challengeToken: string;
+      challengeExpiresAt: Date;
+    };
+
+type ControlClient = Pool | PoolClient;
+
+/** Platform login: 3 failures in 5 minutes blocks further tries for the window. */
+export const PLATFORM_LOGIN_MAX_FAILED_ATTEMPTS = 3;
+export const PLATFORM_LOGIN_RATE_WINDOW_MINUTES = 5;
+const MAX_FAILED_ATTEMPTS = PLATFORM_LOGIN_MAX_FAILED_ATTEMPTS;
+const WINDOW_MINUTES = PLATFORM_LOGIN_RATE_WINDOW_MINUTES;
+
+export function normalizePlatformEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
+
+async function assertNotRateLimited(client: ControlClient, emailNormalized: string): Promise<void> {
+  const result = await client.query<{ c: string }>(
+    `SELECT count(*)::text AS c FROM platform_login_attempts
+     WHERE email_normalized = $1 AND success = false
+       AND created_at > now() - ($2 || ' minutes')::interval`,
+    [emailNormalized, String(WINDOW_MINUTES)],
+  );
+  if (Number(result.rows[0]?.c ?? 0) >= MAX_FAILED_ATTEMPTS) {
+    throw new TenantAccessError('AUTH_RATE_LIMITED', 'Too many login attempts');
+  }
+}
+
+async function insertSession(
+  client: ControlClient,
+  input: {
+    accountId: string;
+    idleMinutes: number;
+    absoluteHours: number;
+    authLevel: PlatformSessionAuthLevel;
+  },
+): Promise<PlatformSessionInfo> {
+  const token = randomBytes(32).toString('base64url');
+  const sessionId = newId();
+  const expiresAt = new Date(Date.now() + input.idleMinutes * 60_000);
+  const absoluteExpiresAt = new Date(Date.now() + input.absoluteHours * 3_600_000);
+  await client.query(
+    `INSERT INTO platform_sessions (
+       id, account_id, token_hash, expires_at, absolute_expires_at, auth_level
+     ) VALUES ($1,$2,$3,$4,$5,$6)`,
+    [
+      sessionId,
+      input.accountId,
+      hashToken(token),
+      expiresAt.toISOString(),
+      absoluteExpiresAt.toISOString(),
+      input.authLevel,
+    ],
+  );
+  return {
+    sessionId,
+    token,
+    accountId: input.accountId,
+    expiresAt,
+    authLevel: input.authLevel,
+  };
+}
+
+export async function issuePlatformFullSession(
+  client: ControlClient,
+  input: { accountId: string; idleMinutes: number; absoluteHours: number },
+): Promise<PlatformSessionInfo> {
+  return insertSession(client, { ...input, authLevel: 'full' });
+}
+
+export async function issuePlatformEnrollmentSession(
+  client: ControlClient,
+  input: { accountId: string; idleMinutes: number; absoluteHours: number },
+): Promise<PlatformSessionInfo> {
+  return insertSession(client, {
+    accountId: input.accountId,
+    idleMinutes: Math.min(input.idleMinutes, 30),
+    absoluteHours: Math.min(input.absoluteHours, 2),
+    authLevel: 'enrollment_required',
+  });
+}
+
+export async function createPlatformAccount(
+  client: ControlClient,
+  input: { email: string; password: string },
+): Promise<{ id: string; emailNormalized: string }> {
+  const emailNormalized = normalizePlatformEmail(input.email);
+  const id = newId();
+  const passwordHash = await hashPassword(input.password);
+  await client.query(
+    `INSERT INTO platform_accounts (id, email_normalized, password_hash, status, mfa_enabled)
+     VALUES ($1,$2,$3,'active', false)`,
+    [id, emailNormalized, passwordHash],
+  );
+  return { id, emailNormalized };
+}
+
+export async function countPlatformAccounts(client: ControlClient): Promise<number> {
+  const result = await client.query<{ c: string }>(
+    `SELECT count(*)::text AS c FROM platform_accounts`,
+  );
+  return Number(result.rows[0]?.c ?? 0);
+}
+
+export async function loginPlatformAccount(
+  client: ControlClient,
+  input: {
+    email: string;
+    password: string;
+    idleMinutes: number;
+    absoluteHours: number;
+  },
+): Promise<PlatformLoginOutcome> {
+  const emailNormalized = normalizePlatformEmail(input.email);
+  await assertNotRateLimited(client, emailNormalized);
+
+  const result = await client.query<{
+    id: string;
+    password_hash: string;
+    status: string;
+    mfa_enabled: boolean;
+  }>(
+    `SELECT id, password_hash, status, mfa_enabled FROM platform_accounts WHERE email_normalized = $1`,
+    [emailNormalized],
+  );
+  const row = result.rows[0];
+  const ok = row ? await verifyPassword(row.password_hash, input.password) : false;
+  if (!row) {
+    await verifyPassword(
+      'scrypt$16384$8$1$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
+      input.password,
+    ).catch(() => false);
+  }
+  if (!row || !ok || row.status !== 'active') {
+    await client.query(
+      `INSERT INTO platform_login_attempts (email_normalized, success) VALUES ($1, false)`,
+      [emailNormalized],
+    );
+    throw new TenantAccessError('AUTH_FAILED', 'Invalid credentials');
+  }
+  await client.query(
+    `INSERT INTO platform_login_attempts (email_normalized, success) VALUES ($1, true)`,
+    [emailNormalized],
+  );
+
+  if (!row.mfa_enabled) {
+    const session = await insertSession(client, {
+      accountId: row.id,
+      idleMinutes: Math.min(input.idleMinutes, 30),
+      absoluteHours: Math.min(input.absoluteHours, 2),
+      authLevel: 'enrollment_required',
+    });
+    return { kind: 'enrollment_required', session };
+  }
+
+  const challenge = await createPlatformMfaChallenge(client, row.id);
+  return {
+    kind: 'mfa_required',
+    accountId: row.id,
+    challengeToken: challenge.token,
+    challengeExpiresAt: challenge.expiresAt,
+  };
+}
+
+export async function resolvePlatformSession(
+  client: ControlClient,
+  token: string,
+): Promise<{ accountId: string; sessionId: string; authLevel: PlatformSessionAuthLevel } | null> {
+  if (!token) return null;
+  const result = await client.query<{
+    id: string;
+    account_id: string;
+    expires_at: Date;
+    absolute_expires_at: Date;
+    revoked_at: Date | null;
+    auth_level: string;
+    status: string;
+    mfa_enabled: boolean;
+  }>(
+    `SELECT s.id, s.account_id, s.expires_at, s.absolute_expires_at, s.revoked_at, s.auth_level,
+            a.status, a.mfa_enabled
+     FROM platform_sessions s
+     JOIN platform_accounts a ON a.id = s.account_id
+     WHERE s.token_hash = $1`,
+    [hashToken(token)],
+  );
+  const row = result.rows[0];
+  if (!row || row.revoked_at || row.status !== 'active') return null;
+  const now = Date.now();
+  if (
+    new Date(row.expires_at).getTime() < now ||
+    new Date(row.absolute_expires_at).getTime() < now
+  ) {
+    return null;
+  }
+  const authLevel: PlatformSessionAuthLevel =
+    row.auth_level === 'enrollment_required' ? 'enrollment_required' : 'full';
+  if (authLevel === 'full' && !row.mfa_enabled) {
+    return null;
+  }
+  return { accountId: row.account_id, sessionId: row.id, authLevel };
+}
+
+export async function revokePlatformSession(client: ControlClient, token: string): Promise<void> {
+  await client.query(
+    `UPDATE platform_sessions SET revoked_at = now()
+     WHERE token_hash = $1 AND revoked_at IS NULL`,
+    [hashToken(token)],
+  );
+}
+
+export async function getPlatformAccountSummary(
+  client: ControlClient,
+  accountId: string,
+): Promise<{ email: string; mfaEnabled: boolean } | null> {
+  const result = await client.query<{ email_normalized: string; mfa_enabled: boolean }>(
+    `SELECT email_normalized, mfa_enabled FROM platform_accounts WHERE id = $1 AND status = 'active'`,
+    [accountId],
+  );
+  const row = result.rows[0];
+  if (!row) return null;
+  return { email: row.email_normalized, mfaEnabled: row.mfa_enabled };
+}

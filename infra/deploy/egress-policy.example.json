@@ -1,0 +1,9 @@
+{
+  "defaultInbound": "deny",
+  "public": ["80/tcp", "443/tcp"],
+  "administrative": ["22/tcp"],
+  "private": ["3000/tcp", "4000/tcp", "5432/tcp", "6379/tcp", "9000/tcp", "3310/tcp"],
+  "egress": ["dns", "time-sync", "os-updates", "backup-transfer"],
+  "applied": false,
+  "note": "Template only. No host firewall was changed."
+}

@@ -1,0 +1,171 @@
+.ms-gate {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: #e8eef5;
+  color: #00203f;
+}
+
+.ms-gate-slide {
+  width: min(36rem, 100%);
+}
+
+.ms-gate-card {
+  background: #fff;
+  border: 1px solid #c5d4e4;
+  border-radius: 1.1rem;
+  padding: 1.75rem 1.5rem 1.5rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.ms-gate-card h1 {
+  margin: 0;
+  font-size: 1.55rem;
+  color: #00203f;
+}
+
+.ms-gate-card p,
+.ms-gate-form .ms-led-meta {
+  margin: 0;
+  color: #3a516b;
+}
+
+.ms-gate-choices,
+.ms-gate-form {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.ms-gate-error {
+  margin: 0;
+  color: #8a1f2b;
+  font-weight: 600;
+}
+
+.ms-gate-today {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.ms-gate-today li {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid #d5e0ea;
+  border-radius: 0.7rem;
+}
+
+.ms-gate-unknown {
+  min-height: 70dvh;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  gap: 0.75rem;
+  background: #00203f;
+  color: #fff;
+  border-radius: 1rem;
+  padding: 2rem 1.25rem;
+}
+
+.ms-gate-unknown h1 {
+  margin: 0;
+  font-size: 1.7rem;
+}
+
+.ms-gate-toast {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: 0.7rem;
+  background: #d7f0fb;
+  color: #00203f;
+  font-weight: 600;
+}
+
+.ms-gate-door-wrap {
+  text-align: center;
+  justify-items: center;
+}
+
+.ms-gate-door {
+  width: 8.5rem;
+  height: 10rem;
+  position: relative;
+  perspective: 600px;
+  background: #9fb4c8;
+  border-radius: 0.2rem 0.2rem 0 0;
+  overflow: hidden;
+}
+
+.ms-gate-door-leaf {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  background: #00203f;
+  transform-origin: left center;
+}
+
+.ms-gate-door-leaf:last-child {
+  right: 0;
+  transform-origin: right center;
+  background: #035e7b;
+}
+
+.ms-gate-door--open .ms-gate-door-leaf:first-child {
+  animation: ms-gate-open-left 1.6s ease forwards;
+}
+
+.ms-gate-door--open .ms-gate-door-leaf:last-child {
+  animation: ms-gate-open-right 1.6s ease forwards;
+}
+
+.ms-gate-door--close .ms-gate-door-leaf:first-child {
+  transform: rotateY(-78deg);
+  animation: ms-gate-close-left 1.6s ease forwards;
+}
+
+.ms-gate-door--close .ms-gate-door-leaf:last-child {
+  transform: rotateY(78deg);
+  animation: ms-gate-close-right 1.6s ease forwards;
+}
+
+@keyframes ms-gate-open-left {
+  from {
+    transform: rotateY(0);
+  }
+  to {
+    transform: rotateY(-82deg);
+  }
+}
+
+@keyframes ms-gate-open-right {
+  from {
+    transform: rotateY(0);
+  }
+  to {
+    transform: rotateY(82deg);
+  }
+}
+
+@keyframes ms-gate-close-left {
+  from {
+    transform: rotateY(-82deg);
+  }
+  to {
+    transform: rotateY(0);
+  }
+}
+
+@keyframes ms-gate-close-right {
+  from {
+    transform: rotateY(82deg);
+  }
+  to {
+    transform: rotateY(0);
+  }
+}

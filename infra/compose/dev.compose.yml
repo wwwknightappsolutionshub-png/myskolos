@@ -1,0 +1,75 @@
+# LOCAL DEVELOPMENT ONLY. Do not use this file as a production topology.
+# All credentials below are intentionally weak placeholders and must never leave developer machines.
+services:
+  postgres:
+    # Selected major is 17. The cluster already answering on this port reports PostgreSQL 17.
+    # Do not point this file at 18 while that data directory is a 17 cluster.
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: school_dev
+      POSTGRES_PASSWORD: local_dev_only_change_me
+      POSTGRES_DB: school_control
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U school_dev -d school_control"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "local_redis_only_change_me"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "local_redis_only_change_me", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  minio:
+    image: minio/minio:RELEASE.2025-09-07T16-13-09Z
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: local_minio_key
+      MINIO_ROOT_PASSWORD: local_minio_secret_change_me
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - miniodata:/data
+
+  # LOCAL ONLY — ClamAV daemon for DOC-01 malware scanning.
+  # Port bound to loopback only; do not publish publicly.
+  # First start downloads signatures (freshclam); allow several minutes before health passes.
+  clamav:
+    image: clamav/clamav:1.4.2
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3310:3310"
+    volumes:
+      - clamavdata:/var/lib/clamav
+    environment:
+      CLAMD_STARTUP_TIMEOUT: "1800"
+    healthcheck:
+      test: ["CMD-SHELL", "clamdscan --ping 3 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 30
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+
+volumes:
+  pgdata:
+  redisdata:
+  miniodata:
+  clamavdata:

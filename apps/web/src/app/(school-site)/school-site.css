@@ -1,0 +1,57 @@
+.ms-site {
+  min-height: 100vh;
+  background: #f4f7fb;
+  color: #00203f;
+}
+.ms-site-bar {
+  background: #00203f;
+  color: #fff;
+  padding: 1rem 1.25rem;
+}
+.ms-site-bar a {
+  color: #fff;
+  text-decoration: none;
+}
+.ms-site-name {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.ms-site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  margin-top: 0.75rem;
+}
+.ms-site-nav a[aria-current='page'] {
+  color: #7ec8e3;
+}
+.ms-site-main {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 3rem;
+}
+.ms-site-cover {
+  width: 100%;
+  max-height: 18rem;
+  object-fit: cover;
+  border-radius: 0.5rem;
+  margin-bottom: 1.25rem;
+  background: #004e89;
+}
+.ms-site-empty {
+  padding: 2rem 1.25rem;
+}
+.ms-site-login {
+  color: #007ea7;
+}
+@media (min-width: 768px) {
+  .ms-site-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+  .ms-site-nav {
+    margin-top: 0;
+  }
+}

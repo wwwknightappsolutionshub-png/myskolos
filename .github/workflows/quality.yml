@@ -1,0 +1,182 @@
+name: quality-gates
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        # Same major as infra/compose/dev.compose.yml and the local cluster (17).
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      NODE_ENV: test
+      APP_PUBLIC_URL: http://localhost:3000
+      API_INTERNAL_URL: http://localhost:4000
+      API_PUBLIC_URL: http://localhost:4000
+      CONTROL_DATABASE_URL: postgres://school_dev:local_dev_only_change_me@127.0.0.1:5432/school_control
+      LOCAL_PG_ADMIN_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
+      TRUSTED_HOST_SUFFIX: .localhost
+      CSRF_SECRET: local_only_replace_with_generated_random_value
+      APP_ENCRYPTION_KEY: local_only_replace_with_32_byte_base64_key
+      SESSION_COOKIE_NAME: school_session
+      TEST_EXPOSE_RESET_TOKENS: '1'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Enable pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.0.9
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Install pinned gitleaks
+        run: node scripts/install-gitleaks.mjs
+      - name: Bootstrap local Postgres role/database
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client
+          PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$
+          BEGIN
+            IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'school_dev') THEN
+              CREATE ROLE school_dev LOGIN PASSWORD 'local_dev_only_change_me';
+            END IF;
+          END$$;
+          ALTER ROLE school_dev CREATEDB;
+          SELECT 'ok' WHERE EXISTS (SELECT 1 FROM pg_database WHERE datname = 'school_control')
+          UNION ALL
+          SELECT 'create';
+          SQL
+          PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d postgres -tc "SELECT 1 FROM pg_database WHERE datname='school_control'" | grep -q 1 \
+            || PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d postgres -c "CREATE DATABASE school_control OWNER school_dev;"
+      - name: Format check
+        run: pnpm run format:check
+      - name: Lint
+        run: pnpm run lint
+      - name: Typecheck
+        run: pnpm run typecheck
+      - name: Unit tests
+        run: pnpm run test:unit
+      - name: Build
+        run: pnpm run build
+      - name: Database migration tests
+        run: pnpm run test:migrations
+      - name: Tenant isolation tests
+        run: pnpm run test:tenant-isolation
+      - name: API contract tests
+        run: pnpm run test:contracts
+      - name: Security checks
+        run: pnpm run security:check
+      - name: End-to-end tests
+        run: pnpm run test:e2e
+      - name: Install Playwright Chromium
+        run: pnpm --filter @myskolos/web exec playwright install --with-deps chromium
+      - name: Multi-host browser E2E
+        run: pnpm run test:e2e:browser
+
+  # Real ClamAV engine acceptance — REQUIRED. Distinct from the main quality job.
+  # Fails when the daemon is unreachable, signatures are missing/stale, or tests skip.
+  clamav-engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      clamav:
+        image: clamav/clamav:1.4.2
+        ports:
+          - 127.0.0.1:3310:3310
+        options: >-
+          --health-cmd "clamdscan --ping 3 || exit 1"
+          --health-interval 30s
+          --health-timeout 10s
+          --health-retries 40
+          --health-start-period 300s
+    env:
+      NODE_ENV: test
+      FILE_SCANNER: orchestrated
+      REQUIRE_REAL_CLAMAV: '1'
+      CLAMAV_DAEMON_HOST: 127.0.0.1
+      CLAMAV_DAEMON_PORT: '3310'
+      CLAMAV_CLAMSCAN_PATH: /usr/bin/clamscan
+      CLAMAV_SIGNATURE_MAX_AGE_HOURS: '720'
+      APP_PUBLIC_URL: http://localhost:3000
+      API_INTERNAL_URL: http://localhost:4000
+      API_PUBLIC_URL: http://localhost:4000
+      CONTROL_DATABASE_URL: postgres://unused:unused@127.0.0.1:5432/unused
+      CSRF_SECRET: local_only_replace_with_generated_random_value
+      APP_ENCRYPTION_KEY: local_only_replace_with_32_byte_base64_key
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Enable pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.0.9
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Install local clamscan for daemon→local fallback coverage
+        run: |
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq clamav clamav-freshclam
+          sudo systemctl stop clamav-freshclam.service || true
+          # Pull signatures for the host clamscan used in fallback tests.
+          sudo freshclam --stdout || sudo freshclam --stdout
+          clamscan --version
+          test -x /usr/bin/clamscan
+      - name: Wait for ClamAV daemon (fail closed on timeout)
+        run: |
+          set -euo pipefail
+          READY=0
+          for i in $(seq 1 72); do
+            if printf 'zPING\0' | nc -w 3 127.0.0.1 3310 2>/dev/null | grep -qi PONG; then
+              echo "clamd responding on 127.0.0.1:3310 (attempt $i)"
+              READY=1
+              break
+            fi
+            echo "waiting for clamd ($i/72)"
+            sleep 10
+          done
+          if [ "$READY" != "1" ]; then
+            echo "::error::ClamAV daemon did not become responsive within startup budget"
+            exit 1
+          fi
+          VERSION="$(printf 'zVERSION\0' | nc -w 3 127.0.0.1 3310 || true)"
+          echo "clamd VERSION: ${VERSION}"
+          if [ -z "${VERSION}" ]; then
+            echo "::error::ClamAV VERSION query returned empty"
+            exit 1
+          fi
+      - name: Real-engine acceptance tests (mandatory)
+        run: pnpm run test:clamav-engine

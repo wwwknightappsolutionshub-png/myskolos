@@ -1,0 +1,216 @@
+@import '@myskolos/ui/styles.css';
+
+/* Marketing styles live in app/(marketing)/marketing.css */
+
+@media (prefers-reduced-motion: reduce) {
+  .ms-skeleton {
+    animation: none;
+  }
+}
+
+/* Legacy auth/onboarding shells still use .hero */
+.hero {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+
+.hero-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.25rem 1.5rem;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.hero-nav a {
+  margin-left: 1rem;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.hero-panel {
+  display: grid;
+  place-items: center;
+  padding: 2rem 1.5rem 4rem;
+  text-align: center;
+}
+
+.hero h1 {
+  font-family: var(--ms-font-display);
+  font-size: clamp(3rem, 9vw, 5.5rem);
+  color: var(--ms-navy);
+  margin: 0 0 1rem;
+  line-height: 1.02;
+}
+
+.hero p {
+  max-width: 38rem;
+  margin: 0 auto 1.5rem;
+  font-size: 1.125rem;
+  line-height: 1.65;
+  color: var(--ms-muted);
+}
+
+.hero-cta {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.hero-foot {
+  padding: 1rem 1.5rem 1.5rem;
+  color: var(--ms-muted);
+  font-size: 0.9rem;
+}
+
+/* School app header notification bell */
+.ms-school-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.ms-school-notify {
+  position: relative;
+  flex-shrink: 0;
+  margin-inline-end: 0.15rem;
+}
+
+.ms-school-notify-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 8px;
+  border: 1px solid rgb(0 32 63 / 14%);
+  background: #fff;
+  color: var(--ms-navy);
+  cursor: pointer;
+}
+
+.ms-school-notify-btn:hover {
+  background: rgb(0 126 167 / 8%);
+}
+
+.ms-school-topbar-icon-btn:focus-visible,
+.ms-school-notify-btn:focus-visible {
+  outline: 3px solid var(--ms-cyan);
+  outline-offset: 2px;
+}
+
+.ms-school-notify-dot {
+  position: absolute;
+  top: -0.15rem;
+  right: -0.15rem;
+  min-width: 1.05rem;
+  padding: 0.05rem 0.28rem;
+  border-radius: 999px;
+  background: #e85d4c;
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.ms-school-notify-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.45rem);
+  z-index: 40;
+  width: min(22rem, calc(100vw - 2rem));
+  border-radius: 12px;
+  border: 1px solid rgb(0 32 63 / 12%);
+  background: #fff;
+  box-shadow: 0 12px 32px rgb(0 32 63 / 14%);
+  overflow: hidden;
+}
+
+.ms-school-notify-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 0.9rem;
+  border-bottom: 1px solid rgb(0 32 63 / 8%);
+}
+
+.ms-school-notify-empty {
+  margin: 0;
+  padding: 1rem 0.9rem;
+  color: var(--ms-muted);
+  font-size: 0.9rem;
+}
+
+.ms-school-notify-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 18rem;
+  overflow: auto;
+}
+
+.ms-school-notify-list a {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.7rem 0.9rem;
+  text-decoration: none;
+  color: inherit;
+  border-bottom: 1px solid rgb(0 32 63 / 6%);
+}
+
+.ms-school-notify-list a:hover {
+  background: rgb(0 126 167 / 6%);
+}
+
+.ms-school-notify-list a > span:first-child {
+  font-weight: 650;
+  font-size: 0.88rem;
+  color: var(--ms-navy);
+}
+
+.ms-school-notify-list a > span:last-child {
+  font-size: 0.8rem;
+  color: var(--ms-muted);
+  line-height: 1.35;
+}
+
+.ms-school-notify-list li[data-unread='true'] a > span:first-child::before {
+  content: '';
+  display: inline-block;
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-right: 0.35rem;
+  border-radius: 999px;
+  background: #e85d4c;
+  vertical-align: middle;
+}
+
+.ms-school-notify-foot {
+  display: block;
+  padding: 0.7rem 0.9rem;
+  text-align: center;
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: var(--ms-teal, #007ea7);
+  text-decoration: none;
+  border-top: 1px solid rgb(0 32 63 / 8%);
+}
+
+.ms-school-notify-foot:hover {
+  background: rgb(0 126 167 / 6%);
+}
+
+.ms-linkish {
+  border: 0;
+  background: none;
+  color: var(--ms-teal, #007ea7);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+}

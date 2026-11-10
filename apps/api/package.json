@@ -1,0 +1,48 @@
+{
+  "name": "@myskolos/api",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/main.js",
+    "test:unit": "node --import tsx --test --test-concurrency=1 src/host.test.ts src/cookie-flags.test.ts src/content-disposition.test.ts src/email-dispatch.test.ts src/channel-dispatch.test.ts src/hosting-readiness.test.ts src/break-glass-policy.test.ts src/transfer-security.test.ts src/security-headers.test.ts src/paystack-dispatch.test.ts src/readiness.test.ts",
+    "test:e2e": "node --import tsx --test --test-concurrency=1 src/e2e/**/*.e2e.test.ts",
+    "lint": "eslint src --max-warnings 0"
+  },
+  "dependencies": {
+    "@myskolos/contracts": "workspace:*",
+    "@myskolos/db": "workspace:*",
+    "@myskolos/observability": "workspace:*",
+    "@nestjs/common": "^11.1.6",
+    "@nestjs/core": "^11.1.6",
+    "@nestjs/platform-express": "^11.1.6",
+    "cookie-parser": "^1.4.7",
+    "csrf-csrf": "^4.0.3",
+    "express": "^5.2.1",
+    "multer": "^2.5.0",
+    "nodemailer": "^10.2.1",
+    "pg": "^8.16.3",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@nestjs/testing": "^11.2.8",
+    "@types/cookie-parser": "^1.4.9",
+    "@types/express": "^5.0.3",
+    "@types/multer": "^2.3.0",
+    "@types/node": "^24.6.0",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.23.1",
+    "@types/supertest": "^7.2.1",
+    "eslint": "^10.13.0",
+    "globals": "^17.13.0",
+    "supertest": "^7.3.1",
+    "tsx": "^4.20.5",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.72.0"
+  }
+}

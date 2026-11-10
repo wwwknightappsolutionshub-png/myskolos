@@ -1,0 +1,166 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { Alert } from '@myskolos/ui';
+import { ccGet, ccPost } from '@/lib/platform-cc-api';
+
+type Setting = {
+  key: string;
+  publicConfig: Record<string, unknown>;
+  secretConfigured: boolean;
+  status: string;
+  statusDetail: string;
+  offHostRecoveryVerified: boolean;
+  externalDeliveryVerified: boolean;
+};
+
+const FORMS: Record<string, { label: string; fields: { name: string; label: string; secret?: boolean }[] }> = {
+  hosting: {
+    label: 'Hosting',
+    fields: [
+      { name: 'provider', label: 'Provider' },
+      { name: 'region', label: 'Region' },
+    ],
+  },
+  dns: {
+    label: 'Domain',
+    fields: [{ name: 'primaryDomain', label: 'Primary domain' }],
+  },
+  backup_destination: {
+    label: 'Backup destination',
+    fields: [
+      { name: 'mode', label: 'Mode (local_rehearsal or https)' },
+      { name: 'endpoint', label: 'Path or https endpoint' },
+      { name: 'retentionDays', label: 'Retention days' },
+      { name: 'secret', label: 'Destination secret', secret: true },
+    ],
+  },
+  secrets_adapter: {
+    label: 'Secrets',
+    fields: [{ name: 'mode', label: 'Mode (local_sealed or external)' }],
+  },
+  monitoring: {
+    label: 'Alerts',
+    fields: [
+      { name: 'destination', label: 'Destination (unset or central_email)' },
+      { name: 'backupAgeHours', label: 'Backup age hours, or empty' },
+    ],
+  },
+  network_egress: {
+    label: 'Egress names',
+    fields: [{ name: 'allow', label: 'Comma-separated names. No wildcard.' }],
+  },
+};
+
+export function InfrastructureSettingsPanel() {
+  const [settings, setSettings] = useState<Setting[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  async function reload() {
+    const body = await ccGet<{ settings: Setting[] }>('/infrastructure');
+    setSettings(body.settings);
+  }
+
+  useEffect(() => {
+    void reload().catch((err: unknown) => setError(err instanceof Error ? err.message : 'Could not load settings'));
+  }, []);
+
+  async function save(key: string, form: HTMLFormElement) {
+    const data = new FormData(form);
+    const spec = FORMS[key];
+    if (!spec) return;
+    const publicConfig: Record<string, unknown> = {};
+    let secret: string | null = null;
+    for (const field of spec.fields) {
+      const value = String(data.get(field.name) ?? '');
+      if (field.secret) {
+        secret = value || null;
+        continue;
+      }
+      if (field.name === 'allow') publicConfig.allow = value.split(',').map((item) => item.trim()).filter(Boolean);
+      else if (field.name === 'retentionDays' || field.name === 'backupAgeHours') publicConfig[field.name] = value === '' ? null : Number(value);
+      else publicConfig[field.name] = value;
+    }
+    setError(null);
+    const body = await ccPost<{ setting: Setting }>(`/infrastructure/${key}`, { publicConfig, secret });
+    setNotice(`${body.setting.key} is ${body.setting.status}. ${body.setting.statusDetail}`);
+    await reload();
+  }
+
+  return (
+    <section className="ms-desk-stack">
+      {error ? <Alert tone="error">{error}</Alert> : null}
+      {notice ? <Alert tone="info">{notice}</Alert> : null}
+      <p className="ms-desk-note">
+        Saved configuration is not a live connection. Off-host recovery and external alert delivery stay unverified until those checks succeed.
+      </p>
+      {settings.map((setting) => {
+        const spec = FORMS[setting.key];
+        if (!spec) return null;
+        return (
+          <form
+            key={setting.key}
+            className="ms-desk-stack"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void save(setting.key, event.currentTarget).catch((err: unknown) =>
+                setError(err instanceof Error ? err.message : 'Save failed'),
+              );
+            }}
+          >
+            <h2>{spec.label}</h2>
+            <p>
+              Status: {setting.status}. {setting.statusDetail}
+              {setting.secretConfigured ? ' A secret is stored and is not shown.' : ''}
+            </p>
+            <p>
+              Saved:{' '}
+              {Object.entries(setting.publicConfig)
+                .filter(([, value]) => value != null && value !== '')
+                .map(([name, value]) => `${name}=${Array.isArray(value) ? value.join(',') : String(value)}`)
+                .join('; ') || 'nothing yet'}
+            </p>
+            {spec.fields.map((field) => (
+              <label key={field.name}>
+                {field.label}
+                <input name={field.name} type={field.secret ? 'password' : 'text'} autoComplete="off" />
+              </label>
+            ))}
+            <button type="submit">Save</button>
+            <button
+              type="button"
+              onClick={() => {
+                void ccPost(`/infrastructure/${setting.key}/verify`, {})
+                  .then(() => reload())
+                  .catch((err: unknown) => setError(err instanceof Error ? err.message : 'Verification failed'));
+              }}
+            >
+              Check
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                void ccPost(`/infrastructure/${setting.key}/rollback`, {})
+                  .then(() => reload())
+                  .catch((err: unknown) => setError(err instanceof Error ? err.message : 'Rollback failed'));
+              }}
+            >
+              Roll back
+            </button>
+          </form>
+        );
+      })}
+      <button
+        type="button"
+        onClick={() => {
+          void ccPost<{ delivered: boolean }>('/infrastructure/monitoring/test-delivery', {}).then((result) => {
+            setNotice(result.delivered ? 'A notification was delivered.' : 'No external notification was sent.');
+          });
+        }}
+      >
+        Test alert delivery
+      </button>
+    </section>
+  );
+}
