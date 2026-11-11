@@ -57,7 +57,7 @@ export function PublishedTestimonials() {
       <ul className="mkt-list">
         {rows.map((row) => (
           <li key={`${row.attribution}-${row.quote.slice(0, 24)}`}>
-            <q>{row.quote}</q> — {row.attribution}
+            <q>{row.quote}</q> {row.attribution}
             {row.roleLabel ? `, ${row.roleLabel}` : ''}
           </li>
         ))}

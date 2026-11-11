@@ -8,7 +8,6 @@ export default function SecurityPage() {
   return (
     <MarketingShell activePath="/security">
       <header className="mkt-page-hero">
-        <p className="mkt-kicker">Trust</p>
         <h1 className="mkt-display">Security posture</h1>
         <p className="mkt-lede">
           This page describes controls that exist in the product design and local implementation. It
@@ -19,33 +18,33 @@ export default function SecurityPage() {
         <h2 id="controls-heading">Controls we implement</h2>
         <ul className="mkt-list">
           <li>
-            <strong>Database-per-school isolation</strong> — school records live in that school’s
+            <strong>Database-per-school isolation.</strong> School records live in that school’s
             database; the control plane holds lifecycle metadata, not a shared school-data schema.
           </li>
           <li>
-            <strong>School-local identity</strong> — credentials and sessions are per school host;
+            <strong>School-local identity.</strong> Credentials and sessions are per school host;
             the same email may exist independently in different schools without a global identity
             index.
           </li>
           <li>
-            <strong>Mandatory MFA</strong> — school and platform administrator sign-in require MFA
+            <strong>Mandatory MFA.</strong> School and platform administrator sign-in require MFA
             after password verification.
           </li>
           <li>
-            <strong>CSRF and host binding</strong> — mutating requests require CSRF; tenant
+            <strong>CSRF and host binding.</strong> Mutating requests require CSRF; tenant
             resolution does not trust client-supplied database names or forged tenant headers.
           </li>
           <li>
-            <strong>Support access</strong> — platform operators do not automatically see school
+            <strong>Support access.</strong> Platform operators do not automatically see school
             records; explicit, time-limited support grants apply.
           </li>
           <li>
-            <strong>Financial immutability</strong> — posted payments are not silently edited;
+            <strong>Financial immutability.</strong> Posted payments are not silently edited;
             discounts freeze at invoice issue; refunds are staff-recorded and audited separately
             from reversals.
           </li>
           <li>
-            <strong>Private files</strong> — uploads quarantine and scan before publication; secrets
+            <strong>Private files.</strong> Uploads quarantine and scan before publication; secrets
             stay out of client bundles.
           </li>
         </ul>
@@ -59,7 +58,7 @@ export default function SecurityPage() {
           </li>
           <li>No claim of completed external security audit or certification is made here.</li>
           <li>
-            Contabo off-host backup and RPO/RTO targets are engineering goals — not proven and not an
+            Contabo off-host backup and RPO/RTO targets are engineering goals. They are not proven and not an
             SLA.
           </li>
           <li>No uptime percentage, ISO/SOC, or NDPA certification claim is made on this page.</li>

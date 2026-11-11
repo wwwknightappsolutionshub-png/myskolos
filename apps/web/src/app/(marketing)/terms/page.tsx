@@ -8,7 +8,6 @@ export default function TermsPage() {
   return (
     <MarketingShell activePath="/terms">
       <header className="mkt-page-hero">
-        <p className="mkt-kicker">Legal</p>
         <h1 className="mkt-display">Terms of use</h1>
         <p className="mkt-lede">
           Interim terms for browsing the public marketing site and running local evaluation

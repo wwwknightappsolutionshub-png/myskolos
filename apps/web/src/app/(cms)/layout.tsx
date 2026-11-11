@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     template: '%s · MySkolOS',
   },
   description:
-    'School operations for Nigerian private schools — fees, results, attendance and families on one record.',
+    'School operations for Nigerian private schools: fees, results, attendance, and families on one record.',
   manifest: '/manifest.webmanifest',
   appleWebApp: {
     capable: true,

@@ -14,7 +14,7 @@ const RESOURCES = [
     title: 'Security overview',
     href: '/security',
     blurb:
-      'Tenant isolation, MFA, support grants and financial immutability — without fake certifications.',
+      'Tenant isolation, MFA, support grants, and financial immutability, without fake certifications.',
   },
   {
     title: 'Privacy notice',
@@ -33,7 +33,6 @@ export default function ResourcesPage() {
   return (
     <MarketingShell activePath="/resources">
       <header className="mkt-page-hero">
-        <p className="mkt-kicker">Library</p>
         <h1 className="mkt-display">Resources</h1>
         <p className="mkt-lede">
           Approved long-form articles are not published yet. This index links to truthful product

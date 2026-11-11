@@ -45,7 +45,7 @@ export function PublishedPricing() {
       <ul className="mkt-list">
         {plans.map((plan) => (
           <li key={plan.code}>
-            <strong>{plan.name}</strong> — {plan.description} Monthly {money(plan.monthlyPriceMinor, plan.currency)}.
+            <strong>{plan.name}</strong>. {plan.description} Monthly {money(plan.monthlyPriceMinor, plan.currency)}.
             Annual {money(plan.annualPriceMinor, plan.currency)}.
             {plan.taxLabel ? ` Tax label: ${plan.taxLabel}.` : ''} {plan.taxNote} Modules: {plan.modules.join(', ') || 'none listed'}.
           </li>

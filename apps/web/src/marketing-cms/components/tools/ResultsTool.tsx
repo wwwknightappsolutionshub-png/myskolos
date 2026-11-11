@@ -62,7 +62,7 @@ export function ResultsTool() {
         over: Boolean(over),
         total: score,
         rounded,
-        grade: rounded === null ? '—' : gradeFromRoundedTotal(rounded, scale),
+        grade: rounded === null ? 'n/a' : gradeFromRoundedTotal(rounded, scale),
         position: 0,
       };
     });
@@ -75,7 +75,7 @@ export function ResultsTool() {
 
   const stats = useMemo(() => {
     const scores = computed.filter((r) => r.complete && r.rounded !== null).map((r) => r.rounded as number);
-    if (!scores.length) return { avg: '—', high: '—', low: '—' };
+    if (!scores.length) return { avg: 'n/a', high: 'n/a', low: 'n/a' };
     const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
     return {
       avg: avg.toFixed(1),
@@ -187,9 +187,9 @@ export function ResultsTool() {
                       onChange={(e) => updateRow(row.id, { exam: e.target.value })}
                     />
                   </td>
-                  <td className="tool-out">{row.total === null ? '—' : Math.round(row.total)}</td>
+                  <td className="tool-out">{row.total === null ? 'n/a' : Math.round(row.total)}</td>
                   <td className="tool-out">{row.grade}</td>
-                  <td className="tool-out">{row.position ?? '—'}</td>
+                  <td className="tool-out">{row.position ?? 'n/a'}</td>
                   <td>
                     <button
                       type="button"

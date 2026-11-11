@@ -8,7 +8,6 @@ export default function AboutPage() {
   return (
     <MarketingShell activePath="/about">
       <header className="mkt-page-hero">
-        <p className="mkt-kicker">Organisation</p>
         <h1 className="mkt-display">About MySkolOS</h1>
         <p className="mkt-lede">
           MySkolOS is an original school-management product aimed at Nigerian schools from
@@ -19,7 +18,7 @@ export default function AboutPage() {
         <h2 id="about-intent">Intent</h2>
         <p>
           The product focuses on school operations that schools actually run: structure, admissions,
-          teaching, results, fees, staff, communication and portals — with tenant isolation treated
+          teaching, results, fees, staff, communication, and portals, with tenant isolation treated
           as a first-order requirement (one school, one PostgreSQL database).
         </p>
         <p>

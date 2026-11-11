@@ -3,12 +3,12 @@
 export const homeLayout = [
   {
     blockType: 'landingHero',
-    eyebrow: 'Nigerian KG–SSS schools',
-    lineOne: 'Less chase.',
-    lineTwo: 'More school —',
-    brandInLineTwo: true,
+    eyebrow: '',
+    lineOne: 'Fees, results, families.',
+    lineTwo: 'One school record.',
+    brandInLineTwo: false,
     support:
-      'One living school record for intake, teaching, fees and families — so the day moves forward instead of circling the same unanswered thread.',
+      'MySkolOS keeps admissions, teaching, fees, and family updates on the same student record, so staff are not chasing the same question in three places.',
     primaryCtaLabel: 'Request early access',
     primaryCtaHref: '#join',
     secondaryCtaLabel: 'Tour the platform →',
@@ -31,7 +31,7 @@ export const homeLayout = [
     anchorId: 'whole',
     kicker: 'The whole school picture',
     heading: 'A school is more than billing and report sheets.',
-    lede: 'Keep the ordinary work that moves the day — intake, store, families, classwork and campus routines — on records people can actually open.',
+    lede: 'Keep intake, the store, families, classwork, and campus routines on records people can actually open.',
     lanes: [
       {
         lane: 'Admission',
@@ -42,7 +42,7 @@ export const homeLayout = [
       {
         lane: 'Class Work',
         title: 'Classwork that travels',
-        body: 'Typed or photo submissions, question banks and paper exports — with teacher review before anything leaves the desk.',
+        body: 'Typed or photo submissions, question banks, and paper exports, with teacher review before anything leaves the desk.',
         tone: 'feature',
       },
       {
@@ -60,7 +60,7 @@ export const homeLayout = [
       {
         lane: 'Store',
         title: 'Stock that matches the bill',
-        body: 'Uniforms, books and extras issued against the right learner — not a separate WhatsApp tally.',
+        body: 'Uniforms, books, and extras issued against the right learner, instead of a separate WhatsApp tally.',
         tone: 'paper',
       },
       {
@@ -76,12 +76,12 @@ export const homeLayout = [
     anchorId: 'platform',
     kicker: 'The school day, rethreaded',
     heading: 'Fees and results should share a spine.',
-    lede: 'When billing and learning sit on the same learner thread, staff stop reconciling three truths — and families get one answer that holds.',
+    lede: 'When billing and learning sit on the same learner record, staff stop reconciling three versions of the truth, and families get one answer that holds.',
     panels: [
       {
         tag: 'Finance thread',
         title: 'Bills that stay attached',
-        body: 'Raise term charges once. Log what arrived. Leave the open balance on the learner — visible, disputable, closable.',
+        body: 'Raise term charges once. Log what arrived. Leave the open balance on the learner, where it can be checked, questioned, and closed.',
         ticks: [
           { label: 'Structure', value: 'set' },
           { label: 'Invoices', value: 'issued' },
@@ -120,7 +120,7 @@ export const homeLayout = [
       },
       {
         title: 'Everyone stays updated',
-        body: 'Teachers, bursars and parents pick up where work left off — with the view that matches their role.',
+        body: 'Teachers, bursars, and parents pick up where work left off, with the view that matches their role.',
       },
     ],
   },
@@ -135,7 +135,7 @@ export const homeLayout = [
       "Leave your email and, if you'd like, your WhatsApp number. We'll help you take the next step with your school.",
     submitLabel: 'Join early access',
     formNote:
-      'By joining, you agree to our Terms of Service and Privacy Policy. This demo form stores nothing on a server — it confirms locally only.',
+      'By joining, you agree to our Terms of Service and Privacy Policy. This demo form stores nothing on a server. It confirms locally only.',
   },
   {
     blockType: 'pricingPlans',
@@ -143,7 +143,7 @@ export const homeLayout = [
     kicker: 'Room to start. Room to grow.',
     heading: 'Pay for the seats you fill',
     headingEmphasis: 'not a skyscraper licence.',
-    lede: 'Start free for up to 100 students. Compare what is included before you choose a paid plan. Figures below are illustrative for early access — not a live checkout.',
+    lede: 'Start free for up to 100 students. Compare what is included before you choose a paid plan. Figures below are illustrative for early access, and they do not start a live checkout.',
     plans: [
       {
         eyebrow: 'Get started free',
@@ -214,12 +214,12 @@ export const homeLayout = [
       {
         question: 'How safe is student data?',
         answer:
-          'Each school keeps its own operational record. Access is role-based, sessions stay with the school that signed in, and support access — when used — is explicit and time-limited. We do not invent certifications we have not earned.',
+          'Each school keeps its own operational record. Access is role-based, sessions stay with the school that signed in, and support access is explicit and time-limited when it is used. We do not invent certifications we have not earned.',
       },
       {
         question: 'Do I pay for a demo?',
         answer:
-          'Early access starts with a conversation. Join the waitlist and we will help you take the next step with your school — without a surprise demo fee in the signup form.',
+          'Early access starts with a conversation. Join the waitlist and we will help you take the next step with your school, without a surprise demo fee in the signup form.',
       },
       {
         question: 'Can I use it for multiple schools?',
@@ -229,7 +229,7 @@ export const homeLayout = [
       {
         question: 'How do I collect school fees online?',
         answer:
-          'Set your fee structure, invoice students, and record payments against the right balances. Online payment options depend on what your school enables during setup — cash and transfers can still be recorded so the ledger stays complete.',
+          'Set your fee structure, invoice students, and record payments against the right balances. Online payment options depend on what your school enables during setup. Cash and transfers can still be recorded so the ledger stays complete.',
       },
       {
         question: 'Is MySkolOS live, or do I need to join a waitlist?',
@@ -257,7 +257,7 @@ export const homeLayout = [
       },
       {
         title: 'Going digital without a big-bang cutover',
-        body: 'Start with one everyday task — attendance, a bill or results — then widen term by term.',
+        body: 'Start with one everyday task, such as attendance, a bill, or results, then widen term by term.',
         linkLabel: 'Get the guide →',
         linkHref: '#join',
       },
@@ -270,16 +270,16 @@ export const homeLayout = [
     heading: 'What pioneer schools care about.',
     quotes: [
       {
-        quote: '“We needed one place for fees and report sheets — not another folder of bank alerts.”',
-        attribution: '— Head of School, evaluating MySkolOS',
+        quote: '“We needed one place for fees and report sheets, instead of another folder of bank alerts.”',
+        attribution: 'Head of School, evaluating MySkolOS',
       },
       {
         quote: '“Parents kept asking for updates we already had. The portal keeps that conversation calm.”',
-        attribution: '— School administrator, early access',
+        attribution: 'School administrator, early access',
       },
       {
         quote: '“The win is starting small: set fees, enrol a class, then bring the rest of the term along.”',
-        attribution: '— Proprietor, multi-arm school',
+        attribution: 'Proprietor, multi-arm school',
       },
     ],
   },
@@ -338,7 +338,7 @@ export const featuresLayout = [
       {
         key: 'fees',
         tabLabel: 'Fees',
-        kicker: '01 — Fees & payments',
+        kicker: '01. Fees and payments',
         title: 'One bill. One balance. No WhatsApp archaeology.',
         body: 'Structure fees by class and term, invoice once, and keep receipts on the same student thread.',
         ctaLabel: 'Open fees in detail →',
@@ -348,7 +348,7 @@ export const featuresLayout = [
       {
         key: 'results',
         tabLabel: 'Results',
-        kicker: '02 — Results & report sheets',
+        kicker: '02. Results and report sheets',
         title: 'Scores that total clean and release on purpose.',
         body: 'CA and exams in one place. Totals follow your rules. Release when review is done.',
         ctaLabel: 'Open results in detail →',
@@ -358,7 +358,7 @@ export const featuresLayout = [
       {
         key: 'attendance',
         tabLabel: 'Attendance',
-        kicker: '03 — Attendance',
+        kicker: '03. Attendance',
         title: 'The register that stays with the class day.',
         body: 'Teachers mark who is in. Leaders see patterns. Families hear when your school sends it.',
         ctaLabel: 'Open attendance in detail →',
@@ -368,7 +368,7 @@ export const featuresLayout = [
       {
         key: 'parents',
         tabLabel: 'Parents',
-        kicker: '04 — Parent portal & communication',
+        kicker: '04. Parent portal and communication',
         title: 'Keep families close without the group-chat chaos.',
         body: 'Guardians see only their linked children. Announcements go out once. Replies stay on record.',
         ctaLabel: 'Open parent portal in detail →',
@@ -378,7 +378,7 @@ export const featuresLayout = [
       {
         key: 'people',
         tabLabel: 'People',
-        kicker: '05 — Students & staff',
+        kicker: '05. Students and staff',
         title: 'People, roles and classes on one searchable record.',
         body: 'Enrol learners, assign classes, and give staff only the access their work needs.',
         ctaLabel: 'Open students & staff in detail →',
@@ -449,7 +449,7 @@ export const feesToolLayout = [
     eyebrow: 'Free tools',
     title: 'School fees calculator',
     breadcrumbLabel: 'Fees calculator',
-    lede: 'Term schedule, instalments and sibling discount — live totals in your browser.',
+    lede: 'Term schedule, instalments, and sibling discount, with live totals in your browser.',
     secondaryCtaLabel: 'All free tools',
     secondaryCtaHref: '/free-tools',
   },
@@ -496,7 +496,7 @@ export function featureDetailLayout(opts: {
     {
       blockType: 'centeredCta',
       heading: 'Ready to try this with your school?',
-      body: 'Join early access — local confirm only until email is wired.',
+      body: 'Join early access. This form confirms locally until email is connected.',
       buttonLabel: 'Join early access',
       buttonHref: '/#join',
     },

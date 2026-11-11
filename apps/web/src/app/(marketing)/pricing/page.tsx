@@ -8,7 +8,6 @@ export default function PricingPage() {
   return (
     <MarketingShell activePath="/pricing">
       <header className="mkt-page-hero">
-        <p className="mkt-kicker">Commercial terms</p>
         <h1 className="mkt-display">Pricing</h1>
       </header>
       <section className="mkt-section" aria-labelledby="pricing-status">

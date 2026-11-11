@@ -38,9 +38,14 @@ export function NavToggleClient({ links }: { links: Link[] }) {
         type="button"
         aria-expanded={open}
         aria-controls="site-nav"
+        aria-label={open ? 'Close menu' : 'Menu'}
         onClick={() => setOpen((v) => !v)}
       >
-        {open ? 'Close' : 'Menu'}
+        <span className="nav-toggle-icon" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </span>
       </button>
       <nav id="site-nav" className={`site-nav${open ? ' is-open' : ''}`} aria-label="Primary">
         {links.map((item, index) =>

@@ -144,7 +144,6 @@ function AtlasLaneGlyph({ lane }: { lane?: string | null }) {
 
 export function AtlasCarouselClient({
   anchorId,
-  kicker,
   heading,
   lede,
   lanes,
@@ -194,7 +193,6 @@ export function AtlasCarouselClient({
     <section className="atlas-section" id={anchorId || 'whole'} aria-labelledby="whole-heading">
       <div className="band-inner atlas-shell">
         <div className="atlas-intro">
-          {kicker ? <p className="kicker kicker-on-dark">{kicker}</p> : null}
           <h2 id="whole-heading" className="display atlas-title">
             {heading}
           </h2>

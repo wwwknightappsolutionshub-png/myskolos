@@ -122,7 +122,7 @@ async function seed() {
     slug: 'home',
     excerpt: 'MySkolOS marketing home',
     layout: homeLayout,
-    seoTitle: 'MySkolOS — School operations, connected',
+    seoTitle: 'MySkolOS: school operations, connected',
     seoDescription: 'MySkolOS helps schools run fees, results, attendance and parent updates in one place.',
   });
 
@@ -164,15 +164,15 @@ async function seed() {
       slug: 'features-results',
       title: 'Results & report sheets',
       crumb: 'Results',
-      lede: 'CA, exams, totals and release — on purpose.',
-      body: 'Capture continuous assessment and exams in one place. Totals follow your school rules. Report sheets release when review is done — not when a spreadsheet cell drifts.',
+      lede: 'CA, exams, totals, and release, on purpose.',
+      body: 'Capture continuous assessment and exams in one place. Totals follow your school rules. Report sheets release when review is done, not when a spreadsheet cell drifts.',
     },
     {
       slug: 'features-attendance',
       title: 'Attendance',
       crumb: 'Attendance',
       lede: 'The register that stays with the class day.',
-      body: 'Teachers mark who is in. Leaders see patterns. Families hear when your school chooses to notify — without a separate attendance spreadsheet.',
+      body: 'Teachers mark who is in. Leaders see patterns. Families hear when your school chooses to notify, without a separate attendance spreadsheet.',
     },
     {
       slug: 'features-parents',
@@ -186,7 +186,7 @@ async function seed() {
       title: 'Students & staff',
       crumb: 'People',
       lede: 'People, roles and classes on one searchable record.',
-      body: 'Enrol learners, assign classes, and give staff only the access their work needs — with exports when the office still needs paper or Excel.',
+      body: 'Enrol learners, assign classes, and give staff only the access their work needs, with exports when the office still needs paper or Excel.',
     },
   ];
 

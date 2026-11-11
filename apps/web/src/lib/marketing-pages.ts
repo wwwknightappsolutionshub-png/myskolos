@@ -27,7 +27,7 @@ export const MARKETING_PAGES: readonly MarketingPageDef[] = [
     path: '/modules',
     title: 'Modules',
     description:
-      'MySkolOS modules for school setup, admissions, attendance, results, fees, staff, portals, documents and reports — scoped to what is implemented for the first pilot.',
+      'MySkolOS modules for school setup, admissions, attendance, results, fees, staff, portals, documents, and reports, scoped to what is implemented for the first pilot.',
     sitemap: true,
     changeFrequency: 'weekly',
     priority: 0.9,
@@ -54,7 +54,7 @@ export const MARKETING_PAGES: readonly MarketingPageDef[] = [
     path: '/security',
     title: 'Security',
     description:
-      'How MySkolOS approaches tenant isolation, school-local sign-in, MFA, support grants and financial immutability — without unsupported certification claims.',
+      'How MySkolOS approaches tenant isolation, school-local sign-in, MFA, support grants, and financial immutability, without unsupported certification claims.',
     sitemap: true,
     changeFrequency: 'monthly',
     priority: 0.8,

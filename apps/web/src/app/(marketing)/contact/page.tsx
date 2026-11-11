@@ -9,7 +9,6 @@ export default function ContactPage() {
   return (
     <MarketingShell activePath="/contact">
       <header className="mkt-page-hero">
-        <p className="mkt-kicker">Talk to us</p>
         <h1 className="mkt-display">Contact</h1>
         <p className="mkt-lede">
           Start a local school evaluation, or leave an inquiry for the operator inbox. Email/SMS

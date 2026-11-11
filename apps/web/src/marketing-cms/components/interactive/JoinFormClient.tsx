@@ -24,7 +24,7 @@ export function JoinFormClient({
       email?.focus();
       return;
     }
-    setFeedback('Thanks — you’re on the early-access list (local confirmation only).');
+    setFeedback('Thanks. You’re on the early-access list (local confirmation only).');
     form.reset();
   };
 

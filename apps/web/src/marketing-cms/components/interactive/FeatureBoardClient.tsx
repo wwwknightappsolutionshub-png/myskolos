@@ -59,7 +59,6 @@ export function FeatureBoardClient({
                   hidden={!on}
                 >
                   <div className="feature-board-main">
-                    {panel.kicker ? <p className="kicker">{panel.kicker}</p> : null}
                     <h2 className="display">{panel.title}</h2>
                     <p>{panel.body}</p>
                     {panel.ctaHref && panel.ctaLabel ? (

@@ -320,14 +320,45 @@ input:focus-visible {
 
 .nav-toggle {
   display: none;
-  min-height: 44px;
-  padding: 0.45rem 0.9rem;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   border-radius: 999px;
   border: 1px solid color-mix(in srgb, var(--bg-primary) 20%, transparent);
   background: transparent;
   color: var(--ink);
-  font-family: var(--body);
-  font-weight: 700;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-toggle-icon {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 18px;
+}
+
+.nav-toggle-icon span {
+  display: block;
+  width: 18px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  transform-origin: center;
+  transition: transform 160ms ease, opacity 160ms ease;
+}
+
+.nav-toggle[aria-expanded='true'] .nav-toggle-icon span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.nav-toggle[aria-expanded='true'] .nav-toggle-icon span:nth-child(2) {
+  opacity: 0;
+}
+
+.nav-toggle[aria-expanded='true'] .nav-toggle-icon span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
 }
 
 /* —— Hero —— */
@@ -382,7 +413,7 @@ input:focus-visible {
   letter-spacing: -0.03em;
   line-height: 1.08;
   color: var(--ink);
-  max-width: 12ch;
+  max-width: 20ch;
   font-optical-sizing: none;
   font-variation-settings: "opsz" 96, "wght" 700;
 }
@@ -2013,7 +2044,6 @@ input:focus-visible {
 @media (max-width: 900px) {
   .nav-toggle {
     display: inline-flex;
-    align-items: center;
   }
 
   .site-nav {

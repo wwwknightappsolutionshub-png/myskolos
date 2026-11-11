@@ -57,7 +57,6 @@ export default function ModulesPage() {
   return (
     <MarketingShell activePath="/modules">
       <header className="mkt-page-hero">
-        <p className="mkt-kicker">Product modules</p>
         <h1 className="mkt-display">What MySkolOS covers</h1>
         <p className="mkt-lede">
           Modules below are described only at the depth already implemented for the first pilot.

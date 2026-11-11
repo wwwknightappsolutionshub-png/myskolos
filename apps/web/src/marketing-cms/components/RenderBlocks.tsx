@@ -23,12 +23,6 @@ function LandingHeroView({ block }: { block: Block }) {
     <section className="hero" id="top" aria-labelledby="hero-heading">
       <div className="hero-grid">
         <div className="hero-copy">
-          {typeof block.eyebrow === 'string' && block.eyebrow ? (
-            <p className="hero-eyebrow">
-              <span className="hero-dot" aria-hidden="true" />
-              {block.eyebrow}
-            </p>
-          ) : null}
           <h1 id="hero-heading" className={`${fontDisplay.className} hero-heading`}>
             <span className="hero-line">{String(block.lineOne || '')}</span>
             <span className="hero-line hero-line-brand">
@@ -101,7 +95,6 @@ function PageHeroView({ block }: { block: Block }) {
               <span aria-current="page">{block.breadcrumbLabel}</span>
             </nav>
           ) : null}
-          {typeof block.eyebrow === 'string' && block.eyebrow ? <p className="page-eyebrow">{block.eyebrow}</p> : null}
           <h1 id="page-hero-heading" className={`${fontDisplay.className} display page-hero-title`}>
             {String(block.title || '')}
           </h1>
@@ -129,7 +122,6 @@ function SpineView({ block }: { block: Block }) {
   return (
     <section className="spine-section" id={String(block.anchorId || 'platform')} aria-labelledby="platform-heading">
       <div className="spine-intro band-inner">
-        {typeof block.kicker === 'string' && block.kicker ? <p className="kicker">{block.kicker}</p> : null}
         <h2 id="platform-heading" className="display spine-title">
           {String(block.heading || '')}
         </h2>
@@ -198,7 +190,6 @@ function HowItWorksView({ block }: { block: Block }) {
       <div className="band-inner">
         <div className="how-head">
           <div className="how-copy">
-            {typeof block.kicker === 'string' && block.kicker ? <p className="kicker">{block.kicker}</p> : null}
             <h2 id="how-heading" className="display section-title">
               {String(block.heading || '')}
             </h2>
@@ -239,7 +230,6 @@ function JoinView({ block }: { block: Block }) {
     <section className="join" id={String(block.anchorId || 'join')} aria-labelledby="join-heading">
       <div className="join-layout band-inner">
         <div className="join-pitch">
-          {typeof block.kicker === 'string' && block.kicker ? <p className="kicker kicker-on-dark">{block.kicker}</p> : null}
           <h2 id="join-heading" className="display on-dark">
             {String(block.heading || '')}
           </h2>
@@ -261,7 +251,6 @@ function GuideRailView({ block }: { block: Block }) {
   return (
     <section className="band band-ink" id={String(block.anchorId || 'guides')} aria-labelledby="guides-heading">
       <div className="band-inner">
-        {typeof block.kicker === 'string' && block.kicker ? <p className="kicker kicker-on-dark">{block.kicker}</p> : null}
         <h2 id="guides-heading" className="display section-title on-dark">
           {String(block.heading || '')}
         </h2>
@@ -291,7 +280,6 @@ function VoiceRailView({ block }: { block: Block }) {
   return (
     <section className="band band-alt" id={String(block.anchorId || 'voices')} aria-labelledby="voices-heading">
       <div className="band-inner">
-        {typeof block.kicker === 'string' && block.kicker ? <p className="kicker">{block.kicker}</p> : null}
         <h2 id="voices-heading" className="display section-title">
           {String(block.heading || '')}
         </h2>
@@ -398,7 +386,6 @@ function FaqView({ block }: { block: Block }) {
     <section className="band" id={String(block.anchorId || 'faq')} aria-labelledby="faq-heading">
       <div className="band-inner faq-layout">
         <div>
-          {typeof block.kicker === 'string' && block.kicker ? <p className="kicker">{block.kicker}</p> : null}
           <h2 id="faq-heading" className="display section-title">
             {heading}
             {headingEmphasis ? <span className="title-em"> {headingEmphasis}</span> : null}

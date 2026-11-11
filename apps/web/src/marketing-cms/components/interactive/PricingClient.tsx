@@ -18,7 +18,6 @@ type Plan = {
 
 export function PricingClient({
   anchorId,
-  kicker,
   heading,
   headingEmphasis,
   lede,
@@ -38,7 +37,6 @@ export function PricingClient({
       <div className="band-inner">
         <div className="pricing-intro">
           <div>
-            {kicker ? <p className="kicker">{kicker}</p> : null}
             <h2 id="pricing-heading" className="display section-title">
               {heading}
               {headingEmphasis ? <span className="pricing-em"> {headingEmphasis}</span> : null}

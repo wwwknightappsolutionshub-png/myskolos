@@ -12,7 +12,7 @@ export function marketingMetadata(path: string, overrides?: Partial<Metadata>): 
   const { productionConfigured } = resolveMarketingOrigin();
 
   return {
-    title: path === '/' ? { absolute: 'MySkolOS — School operations for Nigerian schools' } : title,
+    title: path === '/' ? { absolute: 'MySkolOS: school operations for Nigerian schools' } : title,
     description,
     alternates: { canonical },
     openGraph: {

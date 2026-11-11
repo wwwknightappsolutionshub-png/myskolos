@@ -18,7 +18,7 @@ export function MarketingShell({
       </a>
 
       <div className="mkt-notice" role="note">
-        One school record. Admissions, attendance, results, fees and family access — kept apart per
+        One school record. Admissions, attendance, results, fees, and family access, kept apart per
         school.
       </div>
 

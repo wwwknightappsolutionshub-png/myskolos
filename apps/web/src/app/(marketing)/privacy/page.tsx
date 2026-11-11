@@ -8,7 +8,7 @@ export default function PrivacyPage() {
   return (
     <MarketingShell activePath="/privacy">
       <section className="mkt-section" aria-labelledby="privacy-body">
-        <h2 id="privacy-body" className="mkt-kicker">
+        <h2 id="privacy-body">
           Privacy
         </h2>
         <PublishedNotice kind="privacy" />
