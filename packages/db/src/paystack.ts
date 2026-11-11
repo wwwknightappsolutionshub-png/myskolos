@@ -204,6 +204,14 @@ export async function getPaystackSettingsInternal(pool: Pool): Promise<PaystackS
   };
 }
 
+async function paystackSecretColumnPresent(pool: Pool): Promise<boolean> {
+  const result = await pool.query(
+    `SELECT (secret_ref IS NOT NULL AND btrim(secret_ref) <> '') AS present
+     FROM platform_paystack_settings WHERE id = 1`,
+  );
+  return Boolean(result.rows[0]?.present);
+}
+
 export async function upsertPaystackSettings(
   pool: Pool,
   input: {
@@ -220,13 +228,18 @@ export async function upsertPaystackSettings(
   if (input.adapter === 'outbox') {
     assertPaystackOutboxAdapterAllowed();
   }
+  const replaceSecret = input.secretRef !== undefined;
+  const replaceWebhook = input.webhookSecretRef !== undefined;
+  const replacePublic = input.publicKeyRef !== undefined;
   let secretRef: string | null;
   let webhookSecretRef: string | null;
   let publicKeyRef: string | null;
   try {
-    secretRef = sealOptionalProviderCredential(assertSecretRef(input.secretRef));
-    webhookSecretRef = sealOptionalProviderCredential(assertSecretRef(input.webhookSecretRef));
-    publicKeyRef = sealOptionalProviderCredential(assertSecretRef(input.publicKeyRef));
+    secretRef = replaceSecret ? sealOptionalProviderCredential(assertSecretRef(input.secretRef)) : null;
+    webhookSecretRef = replaceWebhook
+      ? sealOptionalProviderCredential(assertSecretRef(input.webhookSecretRef))
+      : null;
+    publicKeyRef = replacePublic ? sealOptionalProviderCredential(assertSecretRef(input.publicKeyRef)) : null;
   } catch (err) {
     await writeCredentialAudit(pool, {
       actorId: input.actorId,
@@ -238,7 +251,9 @@ export async function upsertPaystackSettings(
     });
     throw err;
   }
-  if (input.adapter === 'live' && !secretRef) {
+  const storedSecretPresent =
+    input.adapter === 'live' && !replaceSecret ? await paystackSecretColumnPresent(pool) : false;
+  if (input.adapter === 'live' && !(replaceSecret ? Boolean(secretRef) : storedSecretPresent)) {
     await writeCredentialAudit(pool, {
       actorId: input.actorId,
       action: 'platform.paystack.settings.update',
@@ -259,12 +274,21 @@ export async function upsertPaystackSettings(
      VALUES (1,$1,$2,$3,$4,now(),$5)
      ON CONFLICT (id) DO UPDATE SET
        adapter = EXCLUDED.adapter,
-       secret_ref = EXCLUDED.secret_ref,
-       webhook_secret_ref = EXCLUDED.webhook_secret_ref,
-       public_key_ref = EXCLUDED.public_key_ref,
+       secret_ref = CASE WHEN $6 THEN EXCLUDED.secret_ref ELSE platform_paystack_settings.secret_ref END,
+       webhook_secret_ref = CASE WHEN $7 THEN EXCLUDED.webhook_secret_ref ELSE platform_paystack_settings.webhook_secret_ref END,
+       public_key_ref = CASE WHEN $8 THEN EXCLUDED.public_key_ref ELSE platform_paystack_settings.public_key_ref END,
        updated_at = now(),
        updated_by_platform_account_id = EXCLUDED.updated_by_platform_account_id`,
-      [input.adapter, secretRef, webhookSecretRef, publicKeyRef, input.actorId],
+      [
+        input.adapter,
+        secretRef,
+        webhookSecretRef,
+        publicKeyRef,
+        input.actorId,
+        replaceSecret,
+        replaceWebhook,
+        replacePublic,
+      ],
     );
     await writeCredentialAudit(tx, {
       actorId: input.actorId,

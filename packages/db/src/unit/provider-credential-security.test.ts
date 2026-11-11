@@ -405,3 +405,71 @@ test('audit write failure does not report success', async () => {
     (err: unknown) => err instanceof TenantAccessError && err.code === 'CREDENTIAL_AUDIT_FAILED',
   );
 });
+
+test('omitted Paystack secret fields keep the stored reference', async () => {
+  process.env.APP_ENCRYPTION_KEY = KEY;
+  const calls: Array<{ sql: string; params: unknown[] | undefined }> = [];
+  const tx = {
+    query: async (sql: string, params?: unknown[]) => {
+      calls.push({ sql, params });
+      return { rows: [], rowCount: 1 };
+    },
+    release() {},
+  };
+  await upsertPaystackSettings({ connect: async () => tx, query: tx.query } as never, {
+    actorId: '00000000-0000-4000-8000-000000000010',
+    adapter: 'outbox',
+  });
+  const saved = calls.find((call) => call.sql.includes('INSERT INTO platform_paystack_settings'));
+  assert.match(String(saved?.sql), /CASE WHEN \$6/);
+  assert.equal(saved?.params?.[5], false);
+  assert.equal(saved?.params?.[6], false);
+  assert.equal(saved?.params?.[7], false);
+});
+
+test('runtime opens a sealed reference and fails closed when the target is missing', async () => {
+  process.env.APP_ENCRYPTION_KEY = KEY;
+  const ref = 'env:LAB_RUNTIME_SECRET';
+  const sealed = sealProviderCredential(ref, KEY);
+  const opened = openStoredProviderCredential(sealed, KEY);
+  assert.equal(opened.legacy, false);
+  assert.equal(opened.value, ref);
+  const { resolveSecretRef } = await import('../secrets.js');
+  const { resolvePaystackLiveSecret } = await import('../paystack.js');
+  process.env.LAB_RUNTIME_SECRET = 'synthetic-runtime-value';
+  try {
+    assert.equal(resolveSecretRef(opened.value), 'synthetic-runtime-value');
+    assert.equal(resolvePaystackLiveSecret(opened.value), 'synthetic-runtime-value');
+    assert.throws(() => resolveSecretRef(sealed));
+  } finally {
+    delete process.env.LAB_RUNTIME_SECRET;
+  }
+  assert.throws(() => resolveSecretRef(ref), (err: unknown) => {
+    const message = err instanceof Error ? err.message : '';
+    return message === 'Secret env var missing for ref' && !message.includes(ref);
+  });
+  assert.throws(() => resolveSecretRef('file:C:/no-such-myskolos-lab-secret.txt'), (err: unknown) => {
+    const message = err instanceof Error ? err.message : '';
+    return message === 'Secret file missing for ref' && !message.includes('no-such-myskolos-lab-secret');
+  });
+});
+
+test('a failed legacy rewrite does not report the credential as converted', async () => {
+  process.env.APP_ENCRYPTION_KEY = KEY;
+  const { loadPlatformEmailPasswordRef } = await import('../platform-email.js');
+  await assert.rejects(
+    () =>
+      loadPlatformEmailPasswordRef({
+        query: async (sql: string) => {
+          if (sql.includes('SELECT')) {
+            return { rows: [{ smtp_password_secret_ref: 'env:LAB_EMAIL_SECRET' }] };
+          }
+          throw new Error('disk full');
+        },
+      } as never),
+    (err: unknown) => {
+      const message = err instanceof Error ? err.message : '';
+      return message === 'disk full' && !message.includes('env:LAB_EMAIL_SECRET');
+    },
+  );
+});
