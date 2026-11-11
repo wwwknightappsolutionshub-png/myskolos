@@ -823,6 +823,7 @@ This handbook intentionally contains **no** live connection strings, passwords, 
 | 2026-11-11 | Baseline `bc506e40689b398dd9417cf4fe6f17d960a096fa` pushed to `https://github.com/wwwknightappsolutionshub-png/myskolos.git` on `main`. | A GitHub push is not a production deploy. Step 19 stays open. |
 | 2026-11-11 | **v0.0.2.** Email, Paystack, messaging, and provider-centre credentials are sealed with the existing `v1$` AES-256-GCM format. Credential create, replace, clear, test, enable/disable, failure, and denied access write audit records without the secret. | Local control-centre credential protection. Not a production deployment. |
 | 2026-11-11 | **v0.0.2 follow-up.** Omitted Paystack secret fields no longer clear a stored reference. A disposable database confirmed ciphertext, runtime resolution, legacy rewrite, and audit rollback. | Local credential hardening. Production key provisioning and rotation are not verified. |
+| 2026-11-11 | **v0.0.3.** The public homepage headline is “Fees, results, families. One school record.” Small uppercase labels above marketing headlines are removed, and em dashes are removed from marketing copy. The small-screen menu button is a three-line hamburger. | Public marketing copy. Not a production deployment. |
 
 ### Defect corrections worth keeping
 
