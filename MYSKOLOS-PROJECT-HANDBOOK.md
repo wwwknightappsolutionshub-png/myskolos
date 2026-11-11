@@ -803,7 +803,8 @@ This handbook intentionally contains **no** live connection strings, passwords, 
 | 2026-11-10 | WP-19E and WP-19G blocked for missing runtimes. WP-19F recorded Contabo UK inputs without a purchase. WP-19H not started | Step 19 not complete. Steps 20 and 21 not started. |
 | 2026-11-10 | This handbook replaced the engineering Markdown bundle as the status source | Recover deleted Markdown from the external backup named at the top. |
 | 2026-11-10 | Owner chose `apps/web` `/` as the only marketing home. `myskolos-landing/` and `apps/marketing` were removed. | Do not restore those copies. |
-| 2026-11-10 | Current-tree Gitleaks scan (`--no-git --redact`) found 0 leaks (about 9.79 MB in 1.26s, exit 0). Public `/` and the login, onboarding, site, and school-host checks were recorded. Local Git was initialised on `main` with one baseline commit. `origin` is `https://github.com/wwwknightappsolutionshub-png/myskolos.git`. Nothing has been pushed. | Repository preparation only. Do not treat it as Step 19, an upload, or a deployment. |
+| 2026-11-10 | Current-tree Gitleaks scan (`--no-git --redact`) found 0 leaks (about 9.79 MB in 1.26s, exit 0). Public `/` and the login, onboarding, site, and school-host checks were recorded. Local Git was initialised on `main` with one baseline commit. | Repository preparation only. Do not treat it as Step 19 or a deployment. |
+| 2026-11-11 | Baseline `bc506e40689b398dd9417cf4fe6f17d960a096fa` pushed to `https://github.com/wwwknightappsolutionshub-png/myskolos.git` on `main`. | A GitHub push is not a production deploy. Step 19 stays open. |
 
 ### Defect corrections worth keeping
 
@@ -817,7 +818,7 @@ This handbook intentionally contains **no** live connection strings, passwords, 
 - No off-host restore, so RPO and RTO are unmeasured.
 - Redis is in the production template and unused by the application, with no runtime proof.
 - Four transitive advisories have no safe in-range patch.
-- Local Git is initialised on branch `main` with one commit, message `Initial MySkolOS repository baseline`. `origin` is `https://github.com/wwwknightappsolutionshub-png/myskolos.git`. Nothing has been pushed. The commit excludes `.env`, `.data/`, Playwright credentials, test output, keys, dumps, and build output. The 59 historical snapshot folders stay outside the tree at `C:\Users\Knight Hub\Desktop\MySkolOS-historical-snapshots-20261110`. A local commit is not an upload and does not complete Step 19.
+- Local Git is on branch `main`. The baseline commit is `bc506e40689b398dd9417cf4fe6f17d960a096fa`, message `Initial MySkolOS repository baseline`. It was pushed to `origin` (`https://github.com/wwwknightappsolutionshub-png/myskolos.git`) on 2026-11-11. The commit excludes `.env`, `.data/`, Playwright credentials, test output, keys, dumps, and build output. The 59 historical snapshot folders stay outside the tree at `C:\Users\Knight Hub\Desktop\MySkolOS-historical-snapshots-20261110`. A GitHub push is not a server deployment and does not complete Step 19.
 - `.cursor/rules/*.mdc` still describe older file paths in places. Where a rule and this handbook disagree on **status or canonical location**, this handbook wins. The security rules in those files (tenant isolation, no fake success, no Git unless asked) still apply.
 
 ---
