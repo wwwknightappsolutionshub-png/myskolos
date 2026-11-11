@@ -7,6 +7,7 @@ import type { Pool, PoolClient } from 'pg';
 import { TenantAccessError } from './errors.js';
 import { newId } from './migrate.js';
 import { openSecret, sealSecret } from './crypto-secret.js';
+import { withControlTransaction, writeCredentialAudit } from './provider-credential-security.js';
 import type { ChannelUiStatus } from './channel-availability.js';
 import { CHANNEL_STATUS_LABEL } from './channel-availability.js';
 
@@ -354,11 +355,19 @@ async function audit(
   action: string,
   summary: string,
 ): Promise<void> {
-  await client.query(
-    `INSERT INTO platform_provider_events (id, config_id, actor_account_id, action, summary)
-     VALUES ($1, $2, $3, $4, $5)`,
-    [newId(), configId, actor, action, summary.slice(0, 400)],
-  );
+  try {
+    await client.query(
+      `INSERT INTO platform_provider_events (id, config_id, actor_account_id, action, summary)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [newId(), configId, actor, action, summary.slice(0, 400)],
+    );
+  } catch (err) {
+    if (err instanceof TenantAccessError) throw err;
+    throw new TenantAccessError(
+      'CREDENTIAL_AUDIT_FAILED',
+      'Provider credential change was not recorded because the audit write failed',
+    );
+  }
 }
 
 async function clearOtherCentral(client: ControlClient, kind: ProviderKind, keepId: string): Promise<void> {
@@ -409,9 +418,23 @@ export async function createProviderConfig(client: ControlClient, input: Provide
   const isSample = Boolean(input.isSample) || input.displayName.trim().startsWith('SAMPLE —');
   const isCentral = input.kind !== 'education' && Boolean(input.isCentral);
   if (isCentral) await clearOtherCentral(client, input.kind, id);
-  const secret = sealOptional(input.secretRef);
-  const webhookSecret = sealOptional(input.webhookSecretRef);
-  await client.query(
+  let secret: string | null;
+  let webhookSecret: string | null;
+  try {
+    secret = sealOptional(input.secretRef);
+    webhookSecret = sealOptional(input.webhookSecretRef);
+  } catch (err) {
+    await writeCredentialAudit(client, {
+      actorId: input.actorAccountId,
+      action: 'provider.credential.create',
+      outcome: 'failed',
+      target: input.kind,
+      code: err instanceof TenantAccessError ? err.code : 'PROVIDER_SECRET_REF_INVALID',
+    });
+    throw err;
+  }
+  await withControlTransaction(client, async (tx) => {
+  await tx.query(
     `INSERT INTO platform_provider_configs (
        id, kind, display_name, provider_type, account_ref, delivery_method, endpoint_url,
        smtp_host, smtp_port, security_mode, sender_name, sender_email, reply_to, username,
@@ -474,7 +497,8 @@ export async function createProviderConfig(client: ControlClient, input: Provide
       input.actorAccountId,
     ],
   );
-  await audit(client, id, input.actorAccountId, 'provider.created', `Created ${input.kind} configuration`);
+  await audit(tx, id, input.actorAccountId, 'provider.created', `Created ${input.kind} configuration`);
+  });
   return getProviderConfig(client, id);
 }
 
@@ -502,14 +526,28 @@ export async function updateProviderConfig(
   const isCentral =
     kind === 'education' ? false : input.isCentral === undefined ? Boolean(row.is_central) : Boolean(input.isCentral);
   if (isCentral) await clearOtherCentral(client, kind, id);
-  const secret =
-    input.secretRef === undefined ? (row.secret_ref_sealed as string | null) : sealOptional(input.secretRef);
-  const webhookSecret =
-    input.webhookSecretRef === undefined
-      ? (row.webhook_secret_ref_sealed as string | null)
-      : sealOptional(input.webhookSecretRef);
+  let secret: string | null;
+  let webhookSecret: string | null;
+  try {
+    secret = input.secretRef === undefined ? (row.secret_ref_sealed as string | null) : sealOptional(input.secretRef);
+    webhookSecret =
+      input.webhookSecretRef === undefined
+        ? (row.webhook_secret_ref_sealed as string | null)
+        : sealOptional(input.webhookSecretRef);
+  } catch (err) {
+    await writeCredentialAudit(client, {
+      actorId: input.actorAccountId,
+      action: 'provider.credential.update',
+      outcome: 'failed',
+      target: kind,
+      targetId: id,
+      code: err instanceof TenantAccessError ? err.code : 'PROVIDER_SECRET_REF_INVALID',
+    });
+    throw err;
+  }
   const rotated = input.secretRef || input.webhookSecretRef ? new Date() : row.key_rotated_at;
-  await client.query(
+  await withControlTransaction(client, async (tx) => {
+  await tx.query(
     `UPDATE platform_provider_configs SET
        display_name = $2, provider_type = $3, account_ref = $4, delivery_method = $5, endpoint_url = $6,
        smtp_host = $7, smtp_port = $8, security_mode = $9, sender_name = $10, sender_email = $11,
@@ -572,12 +610,13 @@ export async function updateProviderConfig(
   );
   const secretTouched = input.secretRef !== undefined || input.webhookSecretRef !== undefined;
   await audit(
-    client,
+    tx,
     id,
     input.actorAccountId,
     'provider.updated',
     secretTouched ? 'Configuration updated. A secret reference was replaced.' : 'Configuration updated',
   );
+  });
   return getProviderConfig(client, id);
 }
 
@@ -612,25 +651,28 @@ export async function runProviderConfigTest(client: ControlClient, id: string, a
     outcome = outcome === 'failed_closed' ? outcome : 'not_run';
     detail = 'No ministry or examination API is contacted from this registry.';
   }
-  await client.query(
+  await withControlTransaction(client, async (tx) => {
+  await tx.query(
     `INSERT INTO platform_provider_test_runs (id, config_id, actor_account_id, outcome, detail)
      VALUES ($1, $2, $3, $4, $5)`,
     [newId(), id, actorAccountId, outcome, detail],
   );
   if (outcome === 'simulated') {
-    await client.query(
+    await tx.query(
       `UPDATE platform_provider_configs
        SET technical_status = 'simulated', updated_at = now(), updated_by = $2
        WHERE id = $1 AND technical_status <> 'verified'`,
       [id, actorAccountId],
     );
   }
-  await audit(client, id, actorAccountId, 'provider.test', detail);
+  await audit(tx, id, actorAccountId, 'provider.test', detail);
+  });
   return { outcome, detail, liveConnection: false as const, config: await getProviderConfig(client, id) };
 }
 
 export async function suspendProviderConfig(client: ControlClient, id: string, actorAccountId: string) {
-  const updated = await client.query(
+  await withControlTransaction(client, async (tx) => {
+  const updated = await tx.query(
     `UPDATE platform_provider_configs
      SET activation_status = 'suspended', config_status = 'suspended', global_enabled = false,
          revision = revision + 1, updated_at = now(), updated_by = $2
@@ -639,7 +681,8 @@ export async function suspendProviderConfig(client: ControlClient, id: string, a
     [id, actorAccountId],
   );
   if (!updated.rows[0]) throw new TenantAccessError('PROVIDER_NOT_FOUND', 'Provider configuration not found');
-  await audit(client, id, actorAccountId, 'provider.suspended', 'Configuration suspended. Live delivery stays off.');
+  await audit(tx, id, actorAccountId, 'provider.suspended', 'Configuration suspended. Live delivery stays off.');
+  });
   return getProviderConfig(client, id);
 }
 
@@ -648,7 +691,8 @@ export async function reactivateProviderConfig(client: ControlClient, id: string
   const row = current.rows[0] as Record<string, unknown> | undefined;
   if (!row) throw new TenantAccessError('PROVIDER_NOT_FOUND', 'Provider configuration not found');
   if (Boolean(row.is_sample) || String(row.config_status) !== 'verified_connection' || Boolean(row.test_mode)) {
-    await client.query(
+    await withControlTransaction(client, async (tx) => {
+    await tx.query(
       `UPDATE platform_provider_configs
        SET activation_status = 'inactive',
            config_status = CASE WHEN config_status = 'suspended' THEN 'awaiting_configuration' ELSE config_status END,
@@ -658,26 +702,29 @@ export async function reactivateProviderConfig(client: ControlClient, id: string
       [id, actorAccountId],
     );
     await audit(
-      client,
+      tx,
       id,
       actorAccountId,
       'provider.reactivate_refused',
       'Returned to inactive. A sample or unverified configuration cannot go live.',
     );
+    });
     return {
       activated: false,
       code: 'PROVIDER_NOT_VERIFIED',
       config: await getProviderConfig(client, id),
     };
   }
-  await client.query(
+  await withControlTransaction(client, async (tx) => {
+  await tx.query(
     `UPDATE platform_provider_configs
      SET activation_status = 'inactive', config_status = 'verified_connection',
          revision = revision + 1, updated_at = now(), updated_by = $2
      WHERE id = $1`,
     [id, actorAccountId],
   );
-  await audit(client, id, actorAccountId, 'provider.reactivated', 'Suspension cleared. Global delivery stays off until enabled.');
+  await audit(tx, id, actorAccountId, 'provider.reactivated', 'Suspension cleared. Global delivery stays off until enabled.');
+  });
   return { activated: true, code: null, config: await getProviderConfig(client, id) };
 }
 

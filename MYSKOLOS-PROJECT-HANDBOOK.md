@@ -387,6 +387,16 @@ Platform staff need a grant: who, which school, which scope, why, who approved, 
 | Malware scan | Local scanner contract; fail closed | A missing scanner is a denial, not a pass. |
 | Redis | Optional TCP probe in readiness; unused by the queue | See WP-19E. Not a live workload. |
 
+Platform provider credentials entered in the control centre are stored with authenticated encryption (AES-256-GCM). The stored text starts with `v1$` and is produced by `sealSecret` in `packages/db/src/crypto-secret.ts`. The key is the environment variable `APP_ENCRYPTION_KEY`. It is not written into the database, the handbook, or API responses. A missing or too-short key fails closed and does not save a plaintext credential.
+
+Email SMTP password references and Paystack secret references that were saved earlier as `env:` or `file:` text are rewritten to `v1$` ciphertext when the delivery or payment service opens that secret. A settings-page read does not decrypt it. The rewrite updates the row only when the stored value is still the old text, and it can be repeated safely. A value that is neither `v1$` nor an `env:`/`file:` reference is rejected. No production database was rewritten for this change. The rewrite was checked with synthetic values only.
+
+Credential creates, replacements, clears, tests, enable or disable changes, failed saves, and denied access attempts write an `audit_events` row. Provider integration success events also remain in `platform_provider_events`. The row stores the platform actor id when one is known, the action, the target, the outcome, and the database timestamp. It does not store the credential, the ciphertext, or the encryption key. The credential change and its success audit are committed together. If the audit insert fails, the credential change is rolled back and the caller receives `CREDENTIAL_AUDIT_FAILED`.
+
+Local evidence on 2026-11-11, using the lab control database only. Secret values were not printed. Email and Paystack secret columns were empty. Messaging secret columns were empty. Provider configuration rows held 36 secret references already in `v1$` form and 18 empty secret references. None were plaintext. No bulk rewrite was run. The rewrite path was tested with synthetic `env:` text.
+
+Checked commands, all exit 0: database unit tests 17 passed and 0 failed; email and channel dispatch tests 15 passed and 0 failed; `tsc --noEmit` for `packages/db` and `apps/api`; provider credential API tests 8 passed and 0 failed (`provider-integrations`, Wave 6 email, Wave 7 SMS, Wave 9 Paystack, Slice 4 push). This is not a production deployment.
+
 Sample provider names in tests are fixtures. They are not commercial contracts.
 
 ---
@@ -805,6 +815,7 @@ This handbook intentionally contains **no** live connection strings, passwords, 
 | 2026-11-10 | Owner chose `apps/web` `/` as the only marketing home. `myskolos-landing/` and `apps/marketing` were removed. | Do not restore those copies. |
 | 2026-11-10 | Current-tree Gitleaks scan (`--no-git --redact`) found 0 leaks (about 9.79 MB in 1.26s, exit 0). Public `/` and the login, onboarding, site, and school-host checks were recorded. Local Git was initialised on `main` with one baseline commit. | Repository preparation only. Do not treat it as Step 19 or a deployment. |
 | 2026-11-11 | Baseline `bc506e40689b398dd9417cf4fe6f17d960a096fa` pushed to `https://github.com/wwwknightappsolutionshub-png/myskolos.git` on `main`. | A GitHub push is not a production deploy. Step 19 stays open. |
+| 2026-11-11 | **v0.0.2.** Email, Paystack, messaging, and provider-centre credentials are sealed with the existing `v1$` AES-256-GCM format. Credential create, replace, clear, test, enable/disable, failure, and denied access write audit records without the secret. | Local control-centre credential protection. Not a production deployment. |
 
 ### Defect corrections worth keeping
 

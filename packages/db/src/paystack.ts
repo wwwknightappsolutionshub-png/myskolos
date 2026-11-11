@@ -7,6 +7,13 @@ import type { Pool, PoolClient } from 'pg';
 import { TenantAccessError } from './errors.js';
 import { newId } from './migrate.js';
 import { resolveSecretRef } from './secrets.js';
+import {
+  openStoredProviderCredential,
+  rewriteLegacyProviderCredential,
+  sealOptionalProviderCredential,
+  withControlTransaction,
+  writeCredentialAudit,
+} from './provider-credential-security.js';
 
 export const PAYSTACK_ADAPTERS = ['none', 'outbox', 'live'] as const;
 export type PaystackAdapter = (typeof PAYSTACK_ADAPTERS)[number];
@@ -116,14 +123,52 @@ function mapCheckout(row: Record<string, unknown>): PaystackCheckout {
   };
 }
 
+async function revealPaystackRef(
+  pool: Pool,
+  raw: unknown,
+  column: 'secret_ref' | 'webhook_secret_ref' | 'public_key_ref',
+): Promise<string | null> {
+  if (raw == null) return null;
+  const stored = String(raw);
+  if (!stored) return null;
+  const opened = openStoredProviderCredential(stored);
+  if (opened.legacy) {
+    await rewriteLegacyProviderCredential(
+      pool,
+      `UPDATE platform_paystack_settings SET ${column} = $1 WHERE id = 1 AND ${column} = $2`,
+      opened.sealed,
+      stored,
+    );
+  }
+  return opened.value;
+}
+
 export async function getPaystackSettings(pool: Pool): Promise<PaystackSettingsPublic> {
-  const internal = await getPaystackSettingsInternal(pool);
+  const result = await pool.query(
+    `SELECT adapter, (secret_ref IS NOT NULL AND secret_ref <> '') AS secret_ref_configured,
+            (webhook_secret_ref IS NOT NULL AND webhook_secret_ref <> '') AS webhook_secret_ref_configured,
+            (public_key_ref IS NOT NULL AND public_key_ref <> '') AS public_key_ref_configured,
+            updated_at
+     FROM platform_paystack_settings WHERE id = 1`,
+  );
+  const row = result.rows[0] as Record<string, unknown> | undefined;
+  if (!row) {
+    return {
+      adapter: 'none',
+      secretRefConfigured: false,
+      webhookSecretRefConfigured: false,
+      publicKeyRefConfigured: false,
+      updatedAt: new Date(0).toISOString(),
+    };
+  }
   return {
-    adapter: internal.adapter,
-    secretRefConfigured: Boolean(internal.secretRef),
-    webhookSecretRefConfigured: Boolean(internal.webhookSecretRef),
-    publicKeyRefConfigured: Boolean(internal.publicKeyRef),
-    updatedAt: internal.updatedAt,
+    adapter: (PAYSTACK_ADAPTERS.includes(row.adapter as PaystackAdapter)
+      ? row.adapter
+      : 'none') as PaystackAdapter,
+    secretRefConfigured: Boolean(row.secret_ref_configured),
+    webhookSecretRefConfigured: Boolean(row.webhook_secret_ref_configured),
+    publicKeyRefConfigured: Boolean(row.public_key_ref_configured),
+    updatedAt: row.updated_at ? new Date(String(row.updated_at)).toISOString() : new Date(0).toISOString(),
   };
 }
 
@@ -142,9 +187,9 @@ export async function getPaystackSettingsInternal(pool: Pool): Promise<PaystackS
       publicKeyRef: null,
     };
   }
-  const secretRef = row.secret_ref == null ? null : String(row.secret_ref);
-  const webhookSecretRef = row.webhook_secret_ref == null ? null : String(row.webhook_secret_ref);
-  const publicKeyRef = row.public_key_ref == null ? null : String(row.public_key_ref);
+  const secretRef = await revealPaystackRef(pool, row.secret_ref, 'secret_ref');
+  const webhookSecretRef = await revealPaystackRef(pool, row.webhook_secret_ref, 'webhook_secret_ref');
+  const publicKeyRef = await revealPaystackRef(pool, row.public_key_ref, 'public_key_ref');
   return {
     adapter: (PAYSTACK_ADAPTERS.includes(row.adapter as PaystackAdapter)
       ? row.adapter
@@ -175,17 +220,41 @@ export async function upsertPaystackSettings(
   if (input.adapter === 'outbox') {
     assertPaystackOutboxAdapterAllowed();
   }
-  const secretRef = assertSecretRef(input.secretRef);
-  const webhookSecretRef = assertSecretRef(input.webhookSecretRef);
-  const publicKeyRef = assertSecretRef(input.publicKeyRef);
+  let secretRef: string | null;
+  let webhookSecretRef: string | null;
+  let publicKeyRef: string | null;
+  try {
+    secretRef = sealOptionalProviderCredential(assertSecretRef(input.secretRef));
+    webhookSecretRef = sealOptionalProviderCredential(assertSecretRef(input.webhookSecretRef));
+    publicKeyRef = sealOptionalProviderCredential(assertSecretRef(input.publicKeyRef));
+  } catch (err) {
+    await writeCredentialAudit(pool, {
+      actorId: input.actorId,
+      action: 'platform.paystack.settings.update',
+      outcome: 'failed',
+      target: 'platform_paystack_settings',
+      targetId: '1',
+      code: err instanceof TenantAccessError ? err.code : 'PAYSTACK_SECRET_REF_INVALID',
+    });
+    throw err;
+  }
   if (input.adapter === 'live' && !secretRef) {
+    await writeCredentialAudit(pool, {
+      actorId: input.actorId,
+      action: 'platform.paystack.settings.update',
+      outcome: 'failed',
+      target: 'platform_paystack_settings',
+      targetId: '1',
+      code: 'PAYSTACK_LIVE_INCOMPLETE',
+    });
     throw new TenantAccessError(
       'PAYSTACK_LIVE_INCOMPLETE',
       'live adapter requires an env: or file: secret_ref',
     );
   }
-  await pool.query(
-    `INSERT INTO platform_paystack_settings
+  await withControlTransaction(pool, async (tx) => {
+    await tx.query(
+      `INSERT INTO platform_paystack_settings
        (id, adapter, secret_ref, webhook_secret_ref, public_key_ref, updated_at, updated_by_platform_account_id)
      VALUES (1,$1,$2,$3,$4,now(),$5)
      ON CONFLICT (id) DO UPDATE SET
@@ -195,8 +264,17 @@ export async function upsertPaystackSettings(
        public_key_ref = EXCLUDED.public_key_ref,
        updated_at = now(),
        updated_by_platform_account_id = EXCLUDED.updated_by_platform_account_id`,
-    [input.adapter, secretRef, webhookSecretRef, publicKeyRef, input.actorId],
-  );
+      [input.adapter, secretRef, webhookSecretRef, publicKeyRef, input.actorId],
+    );
+    await writeCredentialAudit(tx, {
+      actorId: input.actorId,
+      action: 'platform.paystack.settings.update',
+      outcome: 'ok',
+      target: 'platform_paystack_settings',
+      targetId: '1',
+      code: input.adapter,
+    });
+  });
   return getPaystackSettings(pool);
 }
 

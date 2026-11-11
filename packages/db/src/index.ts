@@ -8,6 +8,7 @@ export * from './password.js';
 export * from './school-auth.js';
 export * from './owner-invite.js';
 export * from './crypto-secret.js';
+export * from './provider-credential-security.js';
 export * from './mfa.js';
 export * from './platform-auth.js';
 export * from './platform-mfa.js';

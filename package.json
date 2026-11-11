@@ -1,5 +1,6 @@
 {
   "name": "myskolos",
+  "version": "0.0.2",
   "private": true,
   "packageManager": "pnpm@11.0.9",
   "engines": {

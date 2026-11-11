@@ -5,6 +5,7 @@
 import type { Pool, PoolClient } from 'pg';
 import { TenantAccessError } from './errors.js';
 import { openSecret, sealSecret } from './crypto-secret.js';
+import { writeCredentialAudit, withControlTransaction } from './provider-credential-security.js';
 
 type ControlClient = Pool | PoolClient;
 
@@ -155,40 +156,57 @@ export async function upsertPlatformMessagingSettings(
     vapidSubject?: string | null | undefined;
   },
 ): Promise<PlatformMessagingPublic> {
+  const reject = async (code: string, message: string): Promise<never> => {
+    await writeCredentialAudit(client, {
+      actorId: input.actorAccountId,
+      action: 'platform.messaging.credential.update',
+      outcome: 'failed',
+      target: 'platform_messaging_settings',
+      targetId: '1',
+      code,
+    });
+    throw new TenantAccessError(code, message);
+  };
   const current = await client.query(`SELECT * FROM platform_messaging_settings WHERE id = 1`);
   const row = current.rows[0] as Record<string, unknown> | undefined;
   const adapter = (input.smsAdapter ?? (row ? String(row.sms_adapter) : 'none')) as SmsAdapter;
   if (!['none', 'outbox', 'twilio', 'custom_http'].includes(adapter)) {
-    throw new TenantAccessError(
-      'SMS_ADAPTER_INVALID',
-      'SMS adapter must be none, outbox, twilio or custom_http',
-    );
+    return reject('SMS_ADAPTER_INVALID', 'SMS adapter must be none, outbox, twilio or custom_http');
   }
 
-  const smsAccountSidSealed =
-    input.smsAccountSidSecretRef !== undefined
-      ? sealRef(input.smsAccountSidSecretRef)
-      : row?.sms_account_sid_sealed == null
-        ? null
-        : String(row.sms_account_sid_sealed);
-  const smsAuthSealed =
-    input.smsAuthSecretRef !== undefined
-      ? sealRef(input.smsAuthSecretRef)
-      : row?.sms_auth_secret_ref_sealed == null
-        ? null
-        : String(row.sms_auth_secret_ref_sealed);
-  const smsCustomSealed =
-    input.smsCustomSecretRef !== undefined
-      ? sealRef(input.smsCustomSecretRef)
-      : row?.sms_custom_secret_ref_sealed == null
-        ? null
-        : String(row.sms_custom_secret_ref_sealed);
-  const waCustomSealed =
-    input.waCustomSecretRef !== undefined
-      ? sealRef(input.waCustomSecretRef)
-      : row?.wa_custom_secret_ref_sealed == null
-        ? null
-        : String(row.wa_custom_secret_ref_sealed);
+  let smsAccountSidSealed: string | null;
+  let smsAuthSealed: string | null;
+  let smsCustomSealed: string | null;
+  let waCustomSealed: string | null;
+  try {
+    smsAccountSidSealed =
+      input.smsAccountSidSecretRef !== undefined
+        ? sealRef(input.smsAccountSidSecretRef)
+        : row?.sms_account_sid_sealed == null
+          ? null
+          : String(row.sms_account_sid_sealed);
+    smsAuthSealed =
+      input.smsAuthSecretRef !== undefined
+        ? sealRef(input.smsAuthSecretRef)
+        : row?.sms_auth_secret_ref_sealed == null
+          ? null
+          : String(row.sms_auth_secret_ref_sealed);
+    smsCustomSealed =
+      input.smsCustomSecretRef !== undefined
+        ? sealRef(input.smsCustomSecretRef)
+        : row?.sms_custom_secret_ref_sealed == null
+          ? null
+          : String(row.sms_custom_secret_ref_sealed);
+    waCustomSealed =
+      input.waCustomSecretRef !== undefined
+        ? sealRef(input.waCustomSecretRef)
+        : row?.wa_custom_secret_ref_sealed == null
+          ? null
+          : String(row.wa_custom_secret_ref_sealed);
+  } catch (err) {
+    if (err instanceof TenantAccessError) return reject(err.code, err.message);
+    throw err;
+  }
 
   const enabled = input.smsPlatformEnabled ?? Boolean(row?.sms_platform_enabled);
   const senderId =
@@ -200,16 +218,14 @@ export async function upsertPlatformMessagingSettings(
       ? ((row?.sms_custom_url as string | null) ?? null)
       : input.smsCustomUrl?.trim() || null;
   if (enabled && adapter === 'custom_http' && !customUrl) {
-    throw new TenantAccessError('SMS_CUSTOM_INCOMPLETE', 'Custom HTTP SMS requires a URL');
+    return reject('SMS_CUSTOM_INCOMPLETE', 'Custom HTTP SMS requires a URL');
   }
   if (enabled && adapter === 'twilio' && (!senderId || !smsAuthSealed)) {
-    throw new TenantAccessError(
-      'SMS_TWILIO_INCOMPLETE',
-      'Twilio SMS requires a sender ID and auth secret ref',
-    );
+    return reject('SMS_TWILIO_INCOMPLETE', 'Twilio SMS requires a sender ID and auth secret ref');
   }
 
-  await client.query(
+  await withControlTransaction(client, async (tx) => {
+  await tx.query(
     `INSERT INTO platform_messaging_settings (
        id, sms_adapter, sms_platform_enabled, sms_sender_id,
        sms_account_sid_sealed, sms_auth_secret_ref_sealed,
@@ -254,17 +270,20 @@ export async function upsertPlatformMessagingSettings(
   const pushAdapter = (input.pushAdapter ??
     (row?.push_adapter == null ? 'none' : String(row.push_adapter))) as PushAdapter;
   if (!['none', 'outbox', 'web_push'].includes(pushAdapter)) {
-    throw new TenantAccessError(
-      'PUSH_ADAPTER_INVALID',
-      'Push adapter must be none, outbox or web_push',
-    );
+    return reject('PUSH_ADAPTER_INVALID', 'Push adapter must be none, outbox or web_push');
   }
-  const vapidPrivateSealed =
-    input.vapidPrivateSecretRef !== undefined
-      ? sealRef(input.vapidPrivateSecretRef)
-      : row?.vapid_private_secret_ref_sealed == null
-        ? null
-        : String(row.vapid_private_secret_ref_sealed);
+  let vapidPrivateSealed: string | null;
+  try {
+    vapidPrivateSealed =
+      input.vapidPrivateSecretRef !== undefined
+        ? sealRef(input.vapidPrivateSecretRef)
+        : row?.vapid_private_secret_ref_sealed == null
+          ? null
+          : String(row.vapid_private_secret_ref_sealed);
+  } catch (err) {
+    if (err instanceof TenantAccessError) return reject(err.code, err.message);
+    throw err;
+  }
   const vapidPublic =
     input.vapidPublicKey === undefined
       ? ((row?.vapid_public_key as string | null) ?? null)
@@ -275,12 +294,12 @@ export async function upsertPlatformMessagingSettings(
       : input.vapidSubject?.trim() || null;
   const pushEnabled = input.pushPlatformEnabled ?? Boolean(row?.push_platform_enabled);
   if (pushEnabled && pushAdapter === 'web_push' && (!vapidPublic || !vapidPrivateSealed)) {
-    throw new TenantAccessError(
+    return reject(
       'PUSH_VAPID_INCOMPLETE',
       'Web Push live adapter requires a VAPID public key and private secret_ref',
     );
   }
-  await client.query(
+  await tx.query(
     `UPDATE platform_messaging_settings
      SET push_adapter = $1,
          push_platform_enabled = $2,
@@ -292,6 +311,22 @@ export async function upsertPlatformMessagingSettings(
      WHERE id = 1`,
     [pushAdapter, pushEnabled, vapidPublic, vapidPrivateSealed, vapidSubject, input.actorAccountId],
   );
+
+  const secretTouched =
+    input.smsAccountSidSecretRef !== undefined ||
+    input.smsAuthSecretRef !== undefined ||
+    input.smsCustomSecretRef !== undefined ||
+    input.waCustomSecretRef !== undefined ||
+    input.vapidPrivateSecretRef !== undefined;
+  await writeCredentialAudit(tx, {
+    actorId: input.actorAccountId,
+    action: secretTouched ? 'platform.messaging.credential.update' : 'platform.messaging.settings.update',
+    outcome: 'ok',
+    target: 'platform_messaging_settings',
+    targetId: '1',
+    code: secretTouched ? 'secret_replaced' : 'configuration',
+  });
+  });
 
   return getPlatformMessagingSettings(client);
 }

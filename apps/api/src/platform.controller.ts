@@ -62,6 +62,7 @@ import {
   sampleMergeVars,
   toPublicEmailTemplate,
   getPlatformAccountSummary,
+  writeCredentialAudit,
   type PlatformEmailMode,
   type SupportDataDomain,
 } from '@myskolos/db';
@@ -167,6 +168,33 @@ export class PlatformController {
       throw new UnauthorizedException({ code: 'PLATFORM_AUTH_REQUIRED' });
     }
     return { accountId: session.accountId };
+  }
+
+  private async credentialSession(req: Request, forwardedHost: string | undefined, action: string) {
+    try {
+      await this.assertNotSchoolSession(req, forwardedHost);
+      return await this.requireFullPlatformSession(req);
+    } catch (err) {
+      let code = 'CREDENTIAL_ACCESS_DENIED';
+      if (err instanceof UnauthorizedException || err instanceof ForbiddenException) {
+        const body = err.getResponse();
+        if (body && typeof body === 'object' && 'code' in body && typeof body.code === 'string') {
+          code = body.code;
+        }
+      }
+      try {
+        await writeCredentialAudit(this.controlPool, {
+          actorId: null,
+          action,
+          outcome: 'denied',
+          target: action,
+          code,
+        });
+      } catch {
+        emitSecurityEvent('authz_denied', { code: 'CREDENTIAL_AUDIT_FAILED' });
+      }
+      throw err;
+    }
   }
 
   private mapGrantError(err: unknown): never {
@@ -606,8 +634,7 @@ export class PlatformController {
   /** Provider-neutral transactional email settings (Phase 0: dashboard-configurable). */
   @Get('email-settings')
   async getEmailSettings(@Req() req: Request, @Headers('x-forwarded-host') forwardedHost?: string) {
-    await this.assertNotSchoolSession(req, forwardedHost);
-    await this.requireFullPlatformSession(req);
+    await this.credentialSession(req, forwardedHost, 'platform.email.settings.read');
     const settings = await getPlatformEmailSettings(this.controlPool);
     return toPublicEmailSettings(settings);
   }
@@ -640,8 +667,7 @@ export class PlatformController {
 
   @Get('messaging-settings')
   async getMessagingSettings(@Req() req: Request, @Headers('x-forwarded-host') forwardedHost?: string) {
-    await this.assertNotSchoolSession(req, forwardedHost);
-    await this.requireFullPlatformSession(req);
+    await this.credentialSession(req, forwardedHost, 'platform.messaging.settings.read');
     return getPlatformMessagingSettings(this.controlPool);
   }
 
@@ -652,8 +678,7 @@ export class PlatformController {
     @Body() body: Record<string, unknown>,
     @Headers('x-forwarded-host') forwardedHost?: string,
   ) {
-    await this.assertNotSchoolSession(req, forwardedHost);
-    const principal = await this.requireFullPlatformSession(req);
+    const principal = await this.credentialSession(req, forwardedHost, 'platform.messaging.credential.update');
     const parsed = PlatformMessagingUpsertSchema.safeParse(body);
     if (!parsed.success) {
       throw new BadRequestException({ code: 'MESSAGING_SETTINGS_INVALID', issues: parsed.error.issues });
@@ -1051,8 +1076,7 @@ export class PlatformController {
     },
     @Headers('x-forwarded-host') forwardedHost?: string,
   ) {
-    await this.assertNotSchoolSession(req, forwardedHost);
-    const principal = await this.requireFullPlatformSession(req);
+    const principal = await this.credentialSession(req, forwardedHost, 'platform.email.settings.update');
     const mode = String(body.mode ?? '') as PlatformEmailMode;
     if (!['disabled', 'outbox', 'smtp'].includes(mode)) {
       throw new BadRequestException({ code: 'EMAIL_MODE_INVALID' });

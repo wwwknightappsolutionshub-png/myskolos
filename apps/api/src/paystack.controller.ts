@@ -35,8 +35,10 @@ import {
   resolvePlatformSession,
   resolveSession,
   upsertPaystackSettings,
+  writeCredentialAudit,
 } from '@myskolos/db';
 import { CONTROL_POOL, ENV, TENANT_CONNECTIONS, TENANT_REGISTRY } from './tenant.module.js';
+import { emitSecurityEvent } from './security-events.js';
 import { resolveRequestHost } from './host.js';
 import { SCHOOL_SESSION, SchoolSessionService } from './session.service.js';
 import {
@@ -104,6 +106,33 @@ export class PaystackController {
     return { accountId: session.accountId };
   }
 
+  private async credentialSession(req: Request, forwardedHost: string | undefined, action: string) {
+    try {
+      await this.assertNotSchoolSession(req, forwardedHost);
+      return await this.requireFullPlatformSession(req);
+    } catch (err) {
+      let code = 'CREDENTIAL_ACCESS_DENIED';
+      if (err instanceof UnauthorizedException || err instanceof ForbiddenException) {
+        const body = err.getResponse();
+        if (body && typeof body === 'object' && 'code' in body && typeof body.code === 'string') {
+          code = body.code;
+        }
+      }
+      try {
+        await writeCredentialAudit(this.controlPool, {
+          actorId: null,
+          action,
+          outcome: 'denied',
+          target: action,
+          code,
+        });
+      } catch {
+        emitSecurityEvent('authz_denied', { code: 'CREDENTIAL_AUDIT_FAILED' });
+      }
+      throw err;
+    }
+  }
+
   private async assertNotSchoolSession(req: Request, forwardedHost?: string): Promise<void> {
     const token = req.cookies?.[this.env.SESSION_COOKIE_NAME] as string | undefined;
     if (!token) return;
@@ -143,8 +172,7 @@ export class PaystackController {
 
   @Get('platform/paystack-settings')
   async getSettings(@Req() req: Request, @Headers('x-forwarded-host') forwardedHost?: string) {
-    await this.assertNotSchoolSession(req, forwardedHost);
-    await this.requireFullPlatformSession(req);
+    await this.credentialSession(req, forwardedHost, 'platform.paystack.settings.read');
     return getPaystackSettings(this.controlPool);
   }
 
@@ -155,8 +183,7 @@ export class PaystackController {
     @Body() body: unknown,
     @Headers('x-forwarded-host') forwardedHost?: string,
   ) {
-    await this.assertNotSchoolSession(req, forwardedHost);
-    const principal = await this.requireFullPlatformSession(req);
+    const principal = await this.credentialSession(req, forwardedHost, 'platform.paystack.settings.update');
     const parsed = PaystackSettingsUpsertSchema.safeParse(body);
     if (!parsed.success) {
       throw new BadRequestException({ code: 'PAYSTACK_SETTINGS_INVALID', issues: parsed.error.issues });

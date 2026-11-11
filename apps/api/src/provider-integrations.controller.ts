@@ -31,9 +31,11 @@ import {
   setProviderSchoolEligibility,
   suspendProviderConfig,
   updateProviderConfig,
+  writeCredentialAudit,
   type ProviderKind,
 } from '@myskolos/db';
 import { CONTROL_POOL, ENV } from './tenant.module.js';
+import { emitSecurityEvent } from './security-events.js';
 
 const KINDS = new Set(['email', 'sms', 'whatsapp', 'web_push', 'education']);
 
@@ -46,15 +48,34 @@ export class ProviderIntegrationsController {
 
   private async requireOwner(req: Request): Promise<{ accountId: string }> {
     if (req.headers['x-platform-session']) {
+      await this.auditDenial('provider.credential.access', 'PLATFORM_HEADER_AUTH_DISABLED');
       throw new ForbiddenException({ code: 'PLATFORM_HEADER_AUTH_DISABLED' });
     }
     const token = req.cookies?.[this.env.PLATFORM_SESSION_COOKIE_NAME] as string | undefined;
-    if (!token) throw new UnauthorizedException({ code: 'PLATFORM_AUTH_REQUIRED' });
+    if (!token) {
+      await this.auditDenial('provider.credential.access', 'PLATFORM_AUTH_REQUIRED');
+      throw new UnauthorizedException({ code: 'PLATFORM_AUTH_REQUIRED' });
+    }
     const session = await resolvePlatformSession(this.controlPool, token);
     if (!session || session.authLevel !== 'full') {
+      await this.auditDenial('provider.credential.access', 'PLATFORM_AUTH_REQUIRED');
       throw new UnauthorizedException({ code: 'PLATFORM_AUTH_REQUIRED' });
     }
     return { accountId: session.accountId };
+  }
+
+  private async auditDenial(action: string, code: string): Promise<void> {
+    try {
+      await writeCredentialAudit(this.controlPool, {
+        actorId: null,
+        action,
+        outcome: 'denied',
+        target: action,
+        code,
+      });
+    } catch {
+      emitSecurityEvent('authz_denied', { code: 'CREDENTIAL_AUDIT_FAILED' });
+    }
   }
 
   private mapErr(err: unknown): never {

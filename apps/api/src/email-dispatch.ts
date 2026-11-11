@@ -9,6 +9,7 @@ import { basename, join } from 'node:path';
 import { createLogger } from '@myskolos/observability';
 import {
   getPlatformEmailSettings,
+  loadPlatformEmailPasswordRef,
   getPlatformEmailTemplateBySystemKey,
   renderPlatformEmailTemplate,
   resolveSecretRef,
@@ -218,12 +219,11 @@ export async function dispatchTransactionalEmail(
     return { status: 'failed', code: 'EMAIL_SMTP_INCOMPLETE', message: 'smtp host missing' };
   }
   let password: string | undefined;
-  if (settings.smtpPasswordSecretRef) {
-    try {
-      password = resolveSecretRef(settings.smtpPasswordSecretRef);
-    } catch {
-      return { status: 'failed', code: 'EMAIL_SECRET_UNRESOLVED', message: 'smtp secret_ref failed' };
-    }
+  try {
+    const passwordRef = await loadPlatformEmailPasswordRef(controlPool);
+    if (passwordRef) password = resolveSecretRef(passwordRef);
+  } catch {
+    return { status: 'failed', code: 'EMAIL_SECRET_UNRESOLVED', message: 'smtp secret_ref failed' };
   }
 
   try {
