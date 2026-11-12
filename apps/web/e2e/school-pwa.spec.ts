@@ -53,7 +53,7 @@ test.describe('Slice 3 PWA — host-scoped manifest, fail-closed worker', () => 
     const ctx = await browser.newContext();
     const page = await ctx.newPage();
     await page.goto(`${schoolA.origin}/offline`, { waitUntil: 'domcontentloaded' });
-    await expect(page.getByRole('heading', { name: /not stored on this device/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /seems you are offline/i })).toBeVisible();
     await expect(page.getByText(/Reconnect/i)).toBeVisible();
     await ctx.close();
   });

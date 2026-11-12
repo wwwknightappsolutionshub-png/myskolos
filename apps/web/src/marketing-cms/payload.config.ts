@@ -8,6 +8,7 @@ import sharp from 'sharp';
 import { Users } from './collections/Users';
 import { Media } from './collections/Media';
 import { Pages } from './collections/Pages';
+import { PricePlans } from './collections/PricePlans';
 import { Posts } from './collections/Posts';
 import { Site } from './globals/Site';
 
@@ -44,7 +45,7 @@ export default buildConfig({
       ],
     },
   },
-  collections: [Users, Media, Pages, Posts],
+  collections: [Users, Media, Pages, Posts, PricePlans],
   globals: [Site],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',

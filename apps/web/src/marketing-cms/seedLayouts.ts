@@ -146,11 +146,8 @@ export const homeLayout = [
     lede: 'Start free for up to 100 students. Compare what is included before you choose a paid plan. Figures below are illustrative for early access, and they do not start a live checkout.',
     plans: [
       {
+        planCode: 'free',
         eyebrow: 'Get started free',
-        name: 'Free',
-        priceTerm: '₦0',
-        priceYear: '₦0',
-        cap: 'Up to 100 students',
         features: [
           { text: 'School dashboard' },
           { text: 'Student records (up to 100)' },
@@ -164,11 +161,8 @@ export const homeLayout = [
         ctaHref: '#join',
       },
       {
+        planCode: 'starter',
         eyebrow: 'Most popular',
-        name: 'Starter',
-        priceTerm: '₦45,000',
-        priceYear: '₦162,000',
-        cap: 'Up to 200 students',
         featured: true,
         features: [
           { text: 'Everything in Free' },
@@ -185,11 +179,8 @@ export const homeLayout = [
         note: 'Choose the plan that fits your school.',
       },
       {
+        planCode: 'growth',
         eyebrow: 'Scale with confidence',
-        name: 'Growth',
-        priceTerm: '₦90,000',
-        priceYear: '₦324,000',
-        cap: 'Up to 600 students',
         features: [
           { text: 'Everything in Starter' },
           { text: 'Priority onboarding support' },
@@ -298,41 +289,6 @@ export const featuresLayout = [
     secondaryCtaHref: '/#pricing',
   },
   {
-    blockType: 'featureCatalogue',
-    cards: [
-      {
-        title: 'Fees & payments',
-        body: 'Invoices, part payments, receipts and outstanding balances on the same student bill, so bursars stop reconciling three ledgers.',
-        href: '/features-fees',
-        linkLabel: 'Learn more →',
-      },
-      {
-        title: 'Results & report sheets',
-        body: 'CA and exam scores, automatic totals, grades and positions, and report sheets that finish when the school says go.',
-        href: '/features-results',
-        linkLabel: 'Learn more →',
-      },
-      {
-        title: 'Attendance',
-        body: 'Mark attendance in seconds, spot patterns early, and keep families informed when a child is away.',
-        href: '/features-attendance',
-        linkLabel: 'Learn more →',
-      },
-      {
-        title: 'Parent portal & communication',
-        body: 'Receipts, results and announcements delivered to parents through the views your school opens, without flooding every staff phone.',
-        href: '/features-parents',
-        linkLabel: 'Learn more →',
-      },
-      {
-        title: 'Students & staff',
-        body: 'Student records, enrolment, classes and staff roles in one searchable school record with access that matches the work.',
-        href: '/features-people',
-        linkLabel: 'Learn more →',
-      },
-    ],
-  },
-  {
     blockType: 'featureBoard',
     panels: [
       {
@@ -340,7 +296,7 @@ export const featuresLayout = [
         tabLabel: 'Fees',
         kicker: '01. Fees and payments',
         title: 'One bill. One balance. No WhatsApp archaeology.',
-        body: 'Structure fees by class and term, invoice once, and keep receipts on the same student thread.',
+        body: 'Invoices, part payments, receipts and outstanding balances on the same student bill, so bursars stop reconciling three ledgers.',
         ctaLabel: 'Open fees in detail →',
         ctaHref: '/features-fees',
         steps: [{ label: 'Invoices' }, { label: 'Part pay' }, { label: 'Receipts' }, { label: 'Balances' }],
@@ -350,7 +306,7 @@ export const featuresLayout = [
         tabLabel: 'Results',
         kicker: '02. Results and report sheets',
         title: 'Scores that total clean and release on purpose.',
-        body: 'CA and exams in one place. Totals follow your rules. Release when review is done.',
+        body: 'CA and exam scores, automatic totals, grades and positions, and report sheets that finish when the school says go.',
         ctaLabel: 'Open results in detail →',
         ctaHref: '/features-results',
         steps: [{ label: 'CA' }, { label: 'Exams' }, { label: 'Totals' }, { label: 'Release' }],
@@ -360,7 +316,7 @@ export const featuresLayout = [
         tabLabel: 'Attendance',
         kicker: '03. Attendance',
         title: 'The register that stays with the class day.',
-        body: 'Teachers mark who is in. Leaders see patterns. Families hear when your school sends it.',
+        body: 'Mark attendance in seconds, spot patterns early, and keep families informed when a child is away.',
         ctaLabel: 'Open attendance in detail →',
         ctaHref: '/features-attendance',
         steps: [{ label: 'Mark' }, { label: 'Patterns' }, { label: 'Notify' }],
@@ -370,7 +326,7 @@ export const featuresLayout = [
         tabLabel: 'Parents',
         kicker: '04. Parent portal and communication',
         title: 'Keep families close without the group-chat chaos.',
-        body: 'Guardians see only their linked children. Announcements go out once. Replies stay on record.',
+        body: 'Receipts, results and announcements delivered to parents through the views your school opens, without flooding every staff phone.',
         ctaLabel: 'Open parent portal in detail →',
         ctaHref: '/features-parents',
         steps: [{ label: 'Portal' }, { label: 'Announce' }, { label: 'Replies' }],
@@ -380,7 +336,7 @@ export const featuresLayout = [
         tabLabel: 'People',
         kicker: '05. Students and staff',
         title: 'People, roles and classes on one searchable record.',
-        body: 'Enrol learners, assign classes, and give staff only the access their work needs.',
+        body: 'Student records, enrolment, classes and staff roles in one searchable school record with access that matches the work.',
         ctaLabel: 'Open students & staff in detail →',
         ctaHref: '/features-people',
         steps: [{ label: 'Enrol' }, { label: 'Roles' }, { label: 'Export' }],

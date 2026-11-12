@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 
 type Item = { id?: string | null; question?: string | null; answer?: string | null };
 
-export function FaqAccordionClient({ items }: { items: Item[] }) {
+export function FaqAccordionClient({ items, blockId }: { items: Item[]; blockId?: string }) {
   const [open, setOpen] = useState(0);
 
   return (
@@ -20,14 +20,18 @@ export function FaqAccordionClient({ items }: { items: Item[] }) {
                 aria-expanded={isOpen}
                 onClick={() => setOpen(isOpen ? -1 : index)}
               >
-                <span>{item.question}</span>
+                <span data-cms-block={blockId} data-cms-field={`items.${index}.question`}>
+                  {item.question}
+                </span>
                 <span className="faq-icon" aria-hidden="true">
                   {isOpen ? '−' : '+'}
                 </span>
               </button>
             </h3>
             <div className="faq-panel" hidden={!isOpen}>
-              <p>{item.answer}</p>
+              <p data-cms-block={blockId} data-cms-field={`items.${index}.answer`}>
+                {item.answer}
+              </p>
             </div>
           </div>
         );

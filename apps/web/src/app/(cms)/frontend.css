@@ -1,7 +1,11 @@
 /* Phase 2: thin helpers on top of landing.css (copied from myskolos-landing). */
 
 .mkt-richtext {
-  max-width: 42rem;
+  max-width: 40rem;
+}
+
+.band:has(.mkt-richtext) {
+  padding-block: 1.75rem 0.5rem;
 }
 
 .mkt-richtext h2,

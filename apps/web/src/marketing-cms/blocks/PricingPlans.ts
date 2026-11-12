@@ -16,10 +16,12 @@ export const PricingPlans: Block = {
       minRows: 1,
       required: true,
       fields: [
+        { name: 'plan', type: 'relationship', relationTo: 'price-plans' },
+        { name: 'planCode', type: 'text' },
         { name: 'eyebrow', type: 'text' },
-        { name: 'name', type: 'text', required: true },
-        { name: 'priceTerm', type: 'text', required: true },
-        { name: 'priceYear', type: 'text', required: true },
+        { name: 'name', type: 'text' },
+        { name: 'priceTerm', type: 'text' },
+        { name: 'priceYear', type: 'text' },
         { name: 'cap', type: 'text' },
         { name: 'featured', type: 'checkbox', defaultValue: false },
         {

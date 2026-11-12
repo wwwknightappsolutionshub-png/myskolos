@@ -3,7 +3,7 @@
  * Fail-closed: school HTML, APIs, sessions, and other origins are never cached.
  */
 
-export const PWA_CACHE_NAME = 'myskolos-public-v2';
+export const PWA_CACHE_NAME = 'myskolos-public-v3';
 
 export const PWA_THEME_COLOR = '#00203F';
 

@@ -38,7 +38,14 @@ function PublicMark({ logo }: { logo: PublishedLogo | null }) {
   return <img className="brand-mark" src={logo.mediaPath} alt={logo.altText} width={32} height={32} />;
 }
 
-export async function SiteShell({ children }: { children: ReactNode }) {
+export async function SiteShell({
+  children,
+  quiet = false,
+}: {
+  children: ReactNode;
+  /** Brand and copyright only. Used by the offline page. */
+  quiet?: boolean;
+}) {
   const payload = await getPayload({ config });
   const site = await payload.findGlobal({
     slug: 'site',
@@ -56,7 +63,7 @@ export async function SiteShell({ children }: { children: ReactNode }) {
       <a className="skip" href="#main">
         Skip to content
       </a>
-      {site.topbar ? (
+      {!quiet && site.topbar ? (
         <div className="topbar" role="note">
           {site.topbar}
         </div>
@@ -66,12 +73,12 @@ export async function SiteShell({ children }: { children: ReactNode }) {
           <PublicMark logo={marketing.logo} />
           <span className="brand-name">{siteName}</span>
         </a>
-        <NavToggleClient links={nav} />
+        {quiet ? null : <NavToggleClient links={nav} />}
       </header>
       <main id="main" tabIndex={-1}>
         <SectionRiseClient>{children}</SectionRiseClient>
       </main>
-      <footer className="site-footer">
+      <footer className={quiet ? 'site-footer site-footer--quiet' : 'site-footer'}>
         <div className="footer-inner">
           <div className="footer-top">
             <a className="brand brand-on-dark" href="/">
@@ -79,7 +86,7 @@ export async function SiteShell({ children }: { children: ReactNode }) {
               <span className="brand-name">{siteName}</span>
             </a>
           </div>
-          {footerModules.length ? (
+          {!quiet && footerModules.length ? (
             <nav className="footer-modules" aria-label="Product areas">
               {footerModules.map((item, index) =>
                 item?.href && item?.label ? (

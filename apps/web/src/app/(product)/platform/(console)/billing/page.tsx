@@ -2,6 +2,7 @@ import { getPlatformMenuGroup } from '@/lib/platform-control-centre';
 import { PlatformModuleShell } from '../cc-components';
 import { LiveCrudListPanel, RestrictedActionNote } from '../cc-live-panels';
 import { PaystackBillingPanel } from './paystack-billing-panel';
+import { PublicPriceEditor } from './public-prices';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,6 +23,7 @@ export default function PlatformBillingPage() {
         <code>paid_manual</code> remains bookkeeping. Wave 9 Paystack can mark{' '}
         <code>paid_paystack</code> on this control-plane ledger only — never on a school fee invoice.
       </p>
+      <PublicPriceEditor />
       <LiveCrudListPanel
         title="Plan catalogue"
         hint="platform_plans"

@@ -18,14 +18,7 @@ const RESERVED = new Set([
   'app',
   'platform',
   'onboarding',
-  'about',
-  'contact',
   'modules',
-  'pricing',
-  'privacy',
-  'resources',
-  'security',
-  'terms',
   'next',
 ]);
 
@@ -54,10 +47,19 @@ export default async function CmsPage({ params }: Args) {
   const page = result.docs[0];
   if (!page) notFound();
 
+  const blocks = page.layout as { blockType?: string }[] | null;
+  const storyFrame = Array.isArray(blocks) && blocks.some((block) => String(block?.blockType || '').startsWith('story'));
+
   return (
     <SiteShell>
       {isDraft ? <LivePreviewListener /> : null}
-      <RenderBlocks blocks={page.layout as never} />
+      {storyFrame ? (
+        <div className="feature-story">
+          <RenderBlocks blocks={blocks as never} />
+        </div>
+      ) : (
+        <RenderBlocks blocks={blocks as never} />
+      )}
     </SiteShell>
   );
 }

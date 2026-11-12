@@ -3,9 +3,12 @@ import { BrandMark } from '@myskolos/ui';
 import { RichText as LexicalRichText } from '@payloadcms/richtext-lexical/react';
 import { AtlasCarouselClient } from './interactive/AtlasCarouselClient';
 import { FeatureBoardClient } from './interactive/FeatureBoardClient';
-import { PricingClient } from './interactive/PricingClient';
+import { PublishedPlanList, PublishedPriceSection } from './PublishedPlanPrices';
 import { JoinFormClient } from './interactive/JoinFormClient';
 import { FaqAccordionClient } from './interactive/FaqAccordionClient';
+import { PainCarouselClient } from './interactive/PainCarouselClient';
+import { ContactForm } from '../../app/(marketing)/contact/contact-form';
+import { PublishedNotice } from '../../components/marketing/PublishedNotice';
 import { ResultsTool } from './tools/ResultsTool';
 import { FeesTool } from './tools/FeesTool';
 import { fontDisplay } from '../../app/fonts';
@@ -15,6 +18,11 @@ type Block = {
   id?: string | null;
   [key: string]: unknown;
 };
+
+function cmsField(block: Block, field: string): Record<string, string> {
+  if (!block.id) return {};
+  return { 'data-cms-block': String(block.id), 'data-cms-field': field };
+}
 
 function LandingHeroView({ block }: { block: Block }) {
   const trust = Array.isArray(block.trustItems) ? block.trustItems : [];
@@ -95,22 +103,29 @@ function PageHeroView({ block }: { block: Block }) {
               <span aria-current="page">{block.breadcrumbLabel}</span>
             </nav>
           ) : null}
-          <h1 id="page-hero-heading" className={`${fontDisplay.className} display page-hero-title`}>
+          <h1 id="page-hero-heading" className={`${fontDisplay.className} display page-hero-title`} {...cmsField(block, 'title')}>
             {String(block.title || '')}
           </h1>
-          {typeof block.lede === 'string' && block.lede ? <p className="page-hero-lede">{block.lede}</p> : null}
-          <div className="cta-row">
-            {typeof block.primaryCtaHref === 'string' && block.primaryCtaLabel ? (
-              <a className="btn btn-action" href={block.primaryCtaHref}>
-                {String(block.primaryCtaLabel)}
-              </a>
-            ) : null}
-            {typeof block.secondaryCtaHref === 'string' && block.secondaryCtaLabel ? (
-              <a className="btn btn-text page-hero-link" href={block.secondaryCtaHref}>
-                {String(block.secondaryCtaLabel)}
-              </a>
-            ) : null}
-          </div>
+          {typeof block.lede === 'string' && block.lede ? (
+            <p className="page-hero-lede" {...cmsField(block, 'lede')}>
+              {block.lede}
+            </p>
+          ) : null}
+          {(typeof block.primaryCtaHref === 'string' && block.primaryCtaLabel) ||
+          (typeof block.secondaryCtaHref === 'string' && block.secondaryCtaLabel) ? (
+            <div className="cta-row">
+              {typeof block.primaryCtaHref === 'string' && block.primaryCtaLabel ? (
+                <a className="btn btn-action" href={block.primaryCtaHref}>
+                  {String(block.primaryCtaLabel)}
+                </a>
+              ) : null}
+              {typeof block.secondaryCtaHref === 'string' && block.secondaryCtaLabel ? (
+                <a className="btn btn-text page-hero-link" href={block.secondaryCtaHref}>
+                  {String(block.secondaryCtaLabel)}
+                </a>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       </div>
     </section>
@@ -308,11 +323,15 @@ function FeatureCatalogueView({ block }: { block: Block }) {
         <div className="feature-grid">
           {cards.map((c, i) => {
             const row = c as { id?: string; title?: string; body?: string; href?: string; linkLabel?: string };
+            const index = String(i + 1).padStart(2, '0');
             return (
               <a className="feature-card feature-card--link" key={row.id || i} href={row.href || '#'}>
+                <span className="feature-index" aria-hidden="true">
+                  {index}
+                </span>
                 <h3 className="display">{row.title}</h3>
                 <p>{row.body}</p>
-                <span className="text-link">{row.linkLabel || 'Learn more →'}</span>
+                <span className="feature-more">{row.linkLabel || 'Learn more'}</span>
               </a>
             );
           })}
@@ -347,20 +366,41 @@ function ToolCardsView({ block }: { block: Block }) {
   );
 }
 
+function CtaHeading({ heading }: { heading: string }) {
+  if (heading === 'Free for schools with up to 100 students') {
+    return (
+      <>
+        <span className="cta-line">Free for schools</span>
+        <span className="cta-line">with up to 100 students</span>
+      </>
+    );
+  }
+  if (heading === 'Want the whole school day automated?') {
+    return (
+      <>
+        <span className="cta-line">Want the whole school day</span>
+        <span className="cta-line">automated?</span>
+      </>
+    );
+  }
+  return heading;
+}
+
 function CenteredCtaView({ block }: { block: Block }) {
   return (
     <section className="features-cta" aria-labelledby="cta-heading">
       <div className="band-inner features-cta-inner">
         <div className="features-cta-copy">
-          <h2 id="cta-heading" className="display on-dark">
-            {String(block.heading || '')}
+          <h2 id="cta-heading" className="display on-dark" {...cmsField(block, 'heading')}>
+            <CtaHeading heading={String(block.heading || '')} />
           </h2>
-          {typeof block.body === 'string' && block.body ? <p>{block.body}</p> : null}
+          {typeof block.body === 'string' && block.body ? <p {...cmsField(block, 'body')}>{block.body}</p> : null}
         </div>
         {typeof block.buttonHref === 'string' && block.buttonLabel ? (
           <div className="cta-row tools-cta-row">
-            <a className="btn btn-light" href={block.buttonHref}>
+            <a className={block.buttonStyle === 'onDark' ? 'btn btn-on-dark' : 'btn btn-light'} href={block.buttonHref}>
               {String(block.buttonLabel)}
+              {block.buttonStyle === 'onDark' ? <span aria-hidden="true"> →</span> : null}
             </a>
           </div>
         ) : null}
@@ -386,13 +426,168 @@ function FaqView({ block }: { block: Block }) {
     <section className="band" id={String(block.anchorId || 'faq')} aria-labelledby="faq-heading">
       <div className="band-inner faq-layout">
         <div>
-          <h2 id="faq-heading" className="display section-title">
+          <h2 id="faq-heading" className="display section-title" {...cmsField(block, 'heading')}>
             {heading}
             {headingEmphasis ? <span className="title-em"> {headingEmphasis}</span> : null}
           </h2>
           {typeof block.lede === 'string' && block.lede ? <p className="lede">{block.lede}</p> : null}
         </div>
-        <FaqAccordionClient items={items as never} />
+        <FaqAccordionClient items={items as never} blockId={block.id || undefined} />
+      </div>
+    </section>
+  );
+}
+
+function StoryOffersView({ block }: { block: Block }) {
+  const cards = Array.isArray(block.cards) ? block.cards : [];
+  return (
+    <section className="band does-band" aria-labelledby="does-heading">
+      <div className="band-inner">
+        <h2 id="does-heading" className="display section-title" {...cmsField(block, 'heading')}>
+          {String(block.heading || '')}
+        </h2>
+        <ul className="does-grid">
+          {cards.map((card, i) => {
+            const row = card as { id?: string; title?: string; body?: string };
+            return (
+              <li className="offer-card" key={row.id || i}>
+                <h3 className="display" {...cmsField(block, `cards.${i}.title`)}>{row.title}</h3>
+                <p {...cmsField(block, `cards.${i}.body`)}>{row.body}</p>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+function StoryStepsView({ block }: { block: Block }) {
+  const steps = Array.isArray(block.steps) ? block.steps : [];
+  return (
+    <section className="band band-alt" id={String(block.anchorId || 'how')} aria-labelledby="how-heading">
+      <div className="band-inner">
+        <h2 id="how-heading" className="display section-title" {...cmsField(block, 'heading')}>
+          {String(block.heading || '')}
+        </h2>
+        <ol className="steps">
+          {steps.map((step, index) => {
+            const row = step as { id?: string; title?: string; body?: string };
+            return (
+              <li key={row.id || index} className="step-card" style={{ ['--step' as string]: index }}>
+                <span className="step-rail" aria-hidden="true" />
+                <span className="step-num" aria-hidden="true">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <div className="step-body">
+                  <h3 className="display" {...cmsField(block, `steps.${index}.title`)}>{row.title}</h3>
+                  <p {...cmsField(block, `steps.${index}.body`)}>{row.body}</p>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+function StoryRelatedView({ block }: { block: Block }) {
+  const cards = Array.isArray(block.cards) ? block.cards : [];
+  return (
+    <section className="band band-alt more-band" aria-labelledby="more-heading">
+      <div className="band-inner">
+        <h2 id="more-heading" className="display section-title" {...cmsField(block, 'heading')}>
+          {String(block.heading || '')}
+        </h2>
+        <div className="more-grid">
+          {cards.map((card, i) => {
+            const row = card as { id?: string; href?: string; title?: string; body?: string; linkLabel?: string };
+            return (
+              <a className="more-card" key={row.id || i} href={row.href || '#'}>
+                <h3 className="display" {...cmsField(block, `cards.${i}.title`)}>{row.title}</h3>
+                <p {...cmsField(block, `cards.${i}.body`)}>{row.body}</p>
+                <span className="more-go">{row.linkLabel || 'Learn more →'}</span>
+              </a>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function TextSectionView({ block }: { block: Block }) {
+  const paragraphs = Array.isArray(block.paragraphs) ? block.paragraphs : [];
+  const bullets = Array.isArray(block.bullets) ? block.bullets : [];
+  const cards = Array.isArray(block.cards) ? block.cards : [];
+  const links = Array.isArray(block.links) ? block.links : [];
+  const buttons = Array.isArray(block.buttons) ? block.buttons : [];
+  const headingId = String(block.anchorId || 'section-heading');
+  return (
+    <section className="band" id={block.anchorId ? String(block.anchorId) : undefined} aria-labelledby={block.heading ? headingId : undefined}>
+      <div className="band-inner">
+        {block.heading ? (
+          <h2 id={headingId} className="display section-title" {...cmsField(block, 'heading')}>
+            {String(block.heading)}
+          </h2>
+        ) : null}
+        {paragraphs.map((row, i) => {
+          const item = row as { text?: string; id?: string };
+          return <p key={item.id || i}>{item.text}</p>;
+        })}
+        {bullets.length ? (
+          <ul>
+            {bullets.map((row, i) => {
+              const item = row as { text?: string; id?: string };
+              return <li key={item.id || i}>{item.text}</li>;
+            })}
+          </ul>
+        ) : null}
+        {cards.length ? (
+          <ul className="does-grid">
+            {cards.map((row, i) => {
+              const item = row as { id?: string; title?: string; body?: string; href?: string; status?: string };
+              return (
+                <li className="offer-card" key={item.id || i}>
+                  <h3 className="display">{item.href ? <a href={item.href}>{item.title}</a> : item.title}</h3>
+                  {item.body ? <p>{item.body}</p> : null}
+                  {item.status ? <p>{item.status}</p> : null}
+                </li>
+              );
+            })}
+          </ul>
+        ) : null}
+        {links.length ? (
+          <p>
+            {links.map((row, i) => {
+              const item = row as { id?: string; label?: string; href?: string };
+              return (
+                <React.Fragment key={item.id || i}>
+                  {i > 0 ? ' · ' : null}
+                  <a href={item.href || '#'}>{item.label}</a>
+                </React.Fragment>
+              );
+            })}
+          </p>
+        ) : null}
+        {buttons.length ? (
+          <div className="cta-row">
+            {buttons.map((row, i) => {
+              const item = row as { id?: string; label?: string; href?: string; variant?: string };
+              return (
+                <a key={item.id || i} className={item.variant === 'secondary' ? 'btn btn-ghost-ink' : 'btn btn-action'} href={item.href || '#'}>
+                  {item.label}
+                </a>
+              );
+            })}
+          </div>
+        ) : null}
+        {typeof block.note === 'string' && block.note ? <p>{block.note}</p> : null}
+        {block.embed === 'contactForm' ? <ContactForm /> : null}
+        {block.embed === 'privacyNotice' ? <PublishedNotice kind="privacy" /> : null}
+        {block.embed === 'dataProcessingNotice' ? <PublishedNotice kind="data_processing" /> : null}
+        {block.embed === 'publishedPlans' ? <PublishedPlanList /> : null}
       </div>
     </section>
   );
@@ -439,18 +634,36 @@ export function RenderBlocks({ blocks }: { blocks: Block[] | null | undefined })
             return <JoinView key={key} block={block} />;
           case 'pricingPlans':
             return (
-              <PricingClient
+              <PublishedPriceSection
                 key={key}
+                blockId={block.id || undefined}
                 anchorId={block.anchorId as string}
                 kicker={block.kicker as string}
                 heading={String(block.heading || '')}
                 headingEmphasis={block.headingEmphasis as string}
                 lede={block.lede as string}
-                plans={(block.plans as never) || []}
+                cards={(block.plans as never) || []}
               />
             );
           case 'faq':
             return <FaqView key={key} block={block} />;
+          case 'storyCarousel':
+            return (
+              <PainCarouselClient
+                key={key}
+                heading={String(block.heading || '')}
+                cards={(block.cards as never) || []}
+                blockId={block.id || undefined}
+              />
+            );
+          case 'storyOffers':
+            return <StoryOffersView key={key} block={block} />;
+          case 'storySteps':
+            return <StoryStepsView key={key} block={block} />;
+          case 'storyRelated':
+            return <StoryRelatedView key={key} block={block} />;
+          case 'textSection':
+            return <TextSectionView key={key} block={block} />;
           case 'guideRail':
             return <GuideRailView key={key} block={block} />;
           case 'voiceRail':

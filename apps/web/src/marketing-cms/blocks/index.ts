@@ -14,6 +14,11 @@ import { FeatureCatalogue } from './FeatureCatalogue';
 import { FeatureBoard } from './FeatureBoard';
 import { ToolCards } from './ToolCards';
 import { FreeToolEmbed } from './FreeToolEmbed';
+import { StoryCarousel } from './StoryCarousel';
+import { StoryOffers } from './StoryOffers';
+import { StorySteps } from './StorySteps';
+import { StoryRelated } from './StoryRelated';
+import { TextSection } from './TextSection';
 
 /** Phase 2 block library — Approach A: move this registry into apps/web later. */
 export const marketingBlocks = [
@@ -31,6 +36,11 @@ export const marketingBlocks = [
   FeatureBoard,
   ToolCards,
   FreeToolEmbed,
+  StoryCarousel,
+  StoryOffers,
+  StorySteps,
+  StoryRelated,
+  TextSection,
   RichTextBlock,
   CenteredCta,
 ];

@@ -17,8 +17,8 @@ body {
 
 .site-header {
   padding-top: max(0.85rem, env(safe-area-inset-top, 0px));
-  padding-left: max(1rem, env(safe-area-inset-left, 0px));
-  padding-right: max(1rem, env(safe-area-inset-right, 0px));
+  padding-left: max(1rem, calc((100% - 1120px) / 2), env(safe-area-inset-left, 0px));
+  padding-right: max(1rem, calc((100% - 1120px) / 2), env(safe-area-inset-right, 0px));
 }
 
 .site-footer {
@@ -149,15 +149,18 @@ body {
   padding-right: max(1rem, env(safe-area-inset-right, 0px));
 }
 
-/* Hero pulse: shrink on small screens */
-.pulse-stage {
-  width: min(100%, 22rem);
-  margin-inline: auto;
-  aspect-ratio: 1;
-}
+/* Hero pulse stays full size beside the headline. On a phone it fills the same width as the headline. */
+@media (max-width: 900px) {
+  .pulse-stage {
+    width: 100%;
+    max-width: none;
+    margin-inline: auto;
+    aspect-ratio: 1;
+  }
 
-.hero-visual {
-  order: -1;
+  .hero-visual {
+    order: -1;
+  }
 }
 
 .hero-grid {
@@ -253,6 +256,12 @@ body.nav-open {
 
   .feature-board-tabs {
     grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .feature-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 

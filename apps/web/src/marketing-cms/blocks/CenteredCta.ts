@@ -22,5 +22,14 @@ export const CenteredCta: Block = {
       name: 'buttonHref',
       type: 'text',
     },
+    {
+      name: 'buttonStyle',
+      type: 'select',
+      defaultValue: 'light',
+      options: [
+        { label: 'Light', value: 'light' },
+        { label: 'On dark', value: 'onDark' },
+      ],
+    },
   ],
 };

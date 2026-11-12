@@ -11,8 +11,19 @@ import {
   freeToolsLayout,
   resultsToolLayout,
   feesToolLayout,
-  featureDetailLayout,
 } from './seedLayouts.ts';
+import { featureStories, featureStoryLayout } from './components/featureStories.ts';
+import { seedPricePlans } from './seedPricePlans.ts';
+import {
+  aboutLayout,
+  contactLayout,
+  securityLayout,
+  resourcesLayout,
+  termsLayout,
+  privacyLayout,
+  dataProcessingLayout,
+  pricingPageLayout,
+} from './legacyPageLayouts.ts';
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 const webRoot = path.resolve(dirname, '../..');
@@ -152,51 +163,31 @@ async function seed() {
     layout: feesToolLayout,
   });
 
-  const details = [
-    {
-      slug: 'features-fees',
-      title: 'Fees & payments',
-      crumb: 'Fees',
-      lede: 'Invoices, part payments and balances on one student bill.',
-      body: 'Structure fees by class and term, invoice once, record part payments, and keep receipts on the same learner thread so bursars stop reconciling three ledgers.',
-    },
-    {
-      slug: 'features-results',
-      title: 'Results & report sheets',
-      crumb: 'Results',
-      lede: 'CA, exams, totals, and release, on purpose.',
-      body: 'Capture continuous assessment and exams in one place. Totals follow your school rules. Report sheets release when review is done, not when a spreadsheet cell drifts.',
-    },
-    {
-      slug: 'features-attendance',
-      title: 'Attendance',
-      crumb: 'Attendance',
-      lede: 'The register that stays with the class day.',
-      body: 'Teachers mark who is in. Leaders see patterns. Families hear when your school chooses to notify, without a separate attendance spreadsheet.',
-    },
-    {
-      slug: 'features-parents',
-      title: 'Parent portal & communication',
-      crumb: 'Parents',
-      lede: 'Keep families close without group-chat chaos.',
-      body: 'Guardians see only their linked children. Announcements go out once. Replies stay on record instead of vanishing in staff phones.',
-    },
-    {
-      slug: 'features-people',
-      title: 'Students & staff',
-      crumb: 'People',
-      lede: 'People, roles and classes on one searchable record.',
-      body: 'Enrol learners, assign classes, and give staff only the access their work needs, with exports when the office still needs paper or Excel.',
-    },
-  ];
-
-  for (const d of details) {
+  for (const [slug, story] of Object.entries(featureStories)) {
     await upsertPage(payload, {
-      title: d.title,
-      slug: d.slug,
-      layout: featureDetailLayout(d),
+      title: story.title,
+      slug,
+      layout: featureStoryLayout(story),
     });
   }
+
+  const legacyPages = [
+    { title: 'About MySkolOS', slug: 'about', layout: aboutLayout },
+    { title: 'Contact', slug: 'contact', layout: contactLayout },
+    { title: 'Security posture', slug: 'security', layout: securityLayout },
+    { title: 'Resources', slug: 'resources', layout: resourcesLayout },
+    { title: 'Terms of use', slug: 'terms', layout: termsLayout },
+    { title: 'Privacy', slug: 'privacy', layout: privacyLayout },
+    { title: 'Data processing', slug: 'data-processing', layout: dataProcessingLayout },
+    { title: 'Pricing', slug: 'pricing', layout: pricingPageLayout },
+  ];
+
+  for (const page of legacyPages) {
+    await upsertPage(payload, page);
+  }
+
+  const prices = await seedPricePlans(payload);
+  console.log('Price plans', prices);
 
   console.log('Phase 2 seed complete.');
   process.exit(0);
