@@ -1,5 +1,6 @@
 'use client';
 
+import { SelectMenu } from '@myskolos/ui';
 import { FormEvent, useState, type ReactNode } from 'react';
 import { browserApi } from '@/lib/browser-api';
 
@@ -291,73 +292,32 @@ export function LoanRequestButton({ studentId }: { studentId: string }) {
             <div className="ms-loan-grid">
               <label>
                 Book Title
-                <select
-                  value={titleId}
-                  onChange={(e) => {
-                    const next = titles.find((t) => t.id === e.target.value);
+                <SelectMenu value={titleId} onChange={(v) => {
+                    const next = titles.find((t) => t.id === v);
                     if (next) applyBook(next);
                     else setTitleId('');
-                  }}
-                  required
-                >
-                  <option value="">Select a title</option>
-                  {visible.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.title}
-                    </option>
-                  ))}
-                </select>
+                  }} required options={[{ value: "", label: "Select a title" }, ...visible.map((t) => ({ value: String(t.id), label: t.title }))]} />
               </label>
               <label>
                 Author
-                <select
-                  value={author}
-                  onChange={(e) => {
-                    setAuthor(e.target.value);
+                <SelectMenu value={author} onChange={(v) => {
+                    setAuthor(v);
                     setTitleId('');
-                  }}
-                >
-                  <option value="">All authors</option>
-                  {authors.map((name) => (
-                    <option key={name} value={name}>
-                      {name}
-                    </option>
-                  ))}
-                </select>
+                  }} options={[{ value: "", label: "All authors" }, ...authors.map((name) => ({ value: String(name), label: name }))]} />
               </label>
               <label>
                 Book Category
-                <select
-                  value={category}
-                  onChange={(e) => {
-                    setCategory(e.target.value);
+                <SelectMenu value={category} onChange={(v) => {
+                    setCategory(v);
                     setTitleId('');
-                  }}
-                >
-                  <option value="">All categories</option>
-                  {categories.map((name) => (
-                    <option key={name} value={name}>
-                      {name}
-                    </option>
-                  ))}
-                </select>
+                  }} options={[{ value: "", label: "All categories" }, ...categories.map((name) => ({ value: String(name), label: name }))]} />
               </label>
               <label>
                 Subjects
-                <select
-                  value={subject}
-                  onChange={(e) => {
-                    setSubject(e.target.value);
+                <SelectMenu value={subject} onChange={(v) => {
+                    setSubject(v);
                     setTitleId('');
-                  }}
-                >
-                  <option value="">All subjects</option>
-                  {subjects.map((name) => (
-                    <option key={name} value={name}>
-                      {name}
-                    </option>
-                  ))}
-                </select>
+                  }} options={[{ value: "", label: "All subjects" }, ...subjects.map((name) => ({ value: String(name), label: name }))]} />
               </label>
               <label>
                 Loan Date
@@ -624,13 +584,7 @@ export function HomeworkPublishForm({
     <form className="ms-child-form" onSubmit={(e) => void onSubmit(e)}>
       {error ? <p className="ms-child-form-err">{error}</p> : null}
       {ok ? <p className="ms-child-note">{ok}</p> : null}
-      <select name="classGroupId" required>
-        {classes.map((row) => (
-          <option key={row.classGroupId} value={row.classGroupId}>
-            {row.className}
-          </option>
-        ))}
-      </select>
+      <SelectMenu name="classGroupId" required options={[...classes.map((row) => ({ value: String(row.classGroupId), label: row.className }))]} />
       <input name="title" required minLength={2} maxLength={160} placeholder="Title" />
       <textarea name="body" maxLength={4000} placeholder="Instructions (no answer keys)" rows={3} />
       <label>

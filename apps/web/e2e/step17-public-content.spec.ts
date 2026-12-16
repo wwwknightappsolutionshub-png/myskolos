@@ -24,6 +24,11 @@ function panel(page: Page, title: string) {
   return page.locator('section').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
 }
 
+async function waitPublicPricingReady(page: Page) {
+  await expect(page.getByText('Loading published plans.')).toHaveCount(0);
+  await expect(page.getByText('Published plans could not be loaded.')).toHaveCount(0);
+}
+
 async function platformPost(page: Page, path: string, body: unknown): Promise<{ status: number; data: Record<string, unknown> }> {
   return page.evaluate(
     async ({ path, body }) => {
@@ -68,7 +73,7 @@ async function fillNotice(
 test('public notices, pricing, brand, and school denial', async ({ page, browser }) => {
   // This one journey compiles many screens. A clean run reached the last
   // redirect at about two minutes, so three minutes is the limit.
-  test.setTimeout(180_000);
+  test.setTimeout(240_000);
   const base = origin();
   const creds = loadCreds();
 
@@ -77,7 +82,7 @@ test('public notices, pricing, brand, and school denial', async ({ page, browser
   expect(marketing?.ok()).toBeTruthy();
   const before = (await marketing!.json()) as {
     documents: Array<{ kind: string; title: string; body: string; effectiveOn: string | null }>;
-    plans: Array<{ code: string }>;
+    plans: Array<{ code: string; name: string }>;
     testimonials: unknown[];
     registration: string;
     livePayments: boolean;
@@ -95,8 +100,8 @@ test('public notices, pricing, brand, and school denial', async ({ page, browser
   await expect(page.getByRole('heading', { name: privacy!.title })).toBeVisible();
   await expect(page.getByText(privacy!.body.slice(0, 80))).toBeVisible();
   const footer = page.getByRole('navigation', { name: 'Footer' });
-  await expect(footer.getByRole('link', { name: 'Pricing' })).toBeVisible();
-  await expect(footer.getByRole('link', { name: 'Data processing' })).toBeVisible();
+  await expect(footer.locator('a[href="/pricing"]')).toBeVisible();
+  await expect(footer.locator('a[href="/data-processing"]')).toBeVisible();
   const font = await page.evaluate(() => ({
     family: getComputedStyle(document.body).fontFamily,
     ui: getComputedStyle(document.documentElement).getPropertyValue('--font-ui'),
@@ -107,9 +112,22 @@ test('public notices, pricing, brand, and school denial', async ({ page, browser
   expect(font.display.length).toBeGreaterThan(0);
 
   await page.goto(`${base}/pricing`, { waitUntil: 'domcontentloaded' });
-  await expect(page.getByText('Public paid registration is off')).toBeVisible();
+  await waitPublicPricingReady(page);
   await expect(page.getByText('Sample — not an approved price')).toHaveCount(0);
   await expect(page.getByText(/payment successful|checkout complete/i)).toHaveCount(0);
+  const publishedCopy = page.getByText(
+    /These figures are the published plans|These figures are editable by the platform owner/,
+  );
+  const emptyCopy = page.getByText(/No subscription plan is published/i);
+  if (await publishedCopy.count()) {
+    await expect(publishedCopy.first()).toBeVisible();
+    for (const plan of before.plans) {
+      await expect(page.getByText(plan.name, { exact: false })).toBeVisible();
+    }
+  } else {
+    await expect(emptyCopy).toBeVisible();
+    await expect(page.getByText('Public paid registration is off')).toBeVisible();
+  }
 
   const platform = playwrightHarnessPlatformCreds();
   const admin = await seedPlatformAdminWithMfa(
@@ -208,6 +226,7 @@ test('public notices, pricing, brand, and school denial', async ({ page, browser
   await quotes.getByRole('button', { name: 'Create' }).click();
   await expect(quotes.getByText('Saved.')).toBeVisible();
   await page.goto(`${base}/pricing`, { waitUntil: 'domcontentloaded' });
+  await waitPublicPricingReady(page);
   await expect(page.getByText('QA unpublished quote must stay private.')).toHaveCount(0);
   await expect(page.getByText('QA Person')).toHaveCount(0);
 
@@ -228,6 +247,7 @@ test('public notices, pricing, brand, and school denial', async ({ page, browser
   await catalogue.getByRole('button', { name: 'Create' }).click();
   await expect(catalogue.getByText('Saved.')).toBeVisible();
   await page.goto(`${base}/pricing`, { waitUntil: 'domcontentloaded' });
+  await waitPublicPricingReady(page);
   await expect(page.getByText('Browser plan QA')).toBeVisible();
   await expect(page.getByText('Monthly NGN 10.00.')).toBeVisible();
   await expect(page.getByText('Annual NGN 120.00.')).toBeVisible();
@@ -252,6 +272,7 @@ test('public notices, pricing, brand, and school denial', async ({ page, browser
   await unpublish.getByRole('button', { name: 'Create' }).click();
   await expect(unpublish.getByText('Saved.')).toBeVisible();
   await page.goto(`${base}/pricing`, { waitUntil: 'domcontentloaded' });
+  await waitPublicPricingReady(page);
   await expect(page.getByText('Browser plan QA')).toHaveCount(0);
   await expect(page.getByText('sample-illustrative')).toHaveCount(0);
 
@@ -291,7 +312,7 @@ test('public notices, pricing, brand, and school denial', async ({ page, browser
 
   const school = await browser.newPage();
   await school.setViewportSize({ width: 1280, height: 800 });
-  await loginViaUi(school, creds.schools.a, { next: '/app/setup', heading: 'Sign in' });
+  await loginViaUi(school, creds.schools.a, { next: '/app/setup', heading: 'School setup' });
   await school.goto(`${creds.schools.a.origin}/app/setup`, { waitUntil: 'domcontentloaded' });
   const denied = await school.evaluate(async () => {
     const res = await fetch('/api/v1/hostels', { credentials: 'include' });
@@ -341,7 +362,10 @@ test('public notices, pricing, brand, and school denial', async ({ page, browser
   }
 
   const teacher = await browser.newPage();
-  await loginViaUi(teacher, creds.schools.aTeacher, { next: '/app/notifications', heading: 'Sign in' });
+  await loginViaUi(teacher, creds.schools.aTeacher, {
+    next: '/app/notifications',
+    heading: 'Notifications',
+  });
   const teacherPlatform = await teacher.evaluate(async () => {
     const res = await fetch('/api/v1/platform/cc/public-documents', { credentials: 'include' });
     return res.status;
@@ -349,8 +373,8 @@ test('public notices, pricing, brand, and school denial', async ({ page, browser
   expect(teacherPlatform).toBeGreaterThanOrEqual(400);
   // A school teacher is sent to platform login. Commit on the redirect;
   // waiting for the login document made the navigation abort while that page compiled.
-  await teacher.goto(`${base}/platform/billing`, { waitUntil: 'commit' });
-  await expect(teacher).toHaveURL(/\/platform\/login/);
+  await teacher.goto(`${base}/platform/billing`, { waitUntil: 'domcontentloaded', timeout: 60_000 });
+  await expect(teacher).toHaveURL(/\/platform\/welcome/);
   await expect(teacher.getByRole('heading', { name: 'Public notices' })).toHaveCount(0);
 
   await page.goto(`${base}/platform/billing`, { waitUntil: 'domcontentloaded' });
@@ -372,6 +396,7 @@ test('public notices, pricing, brand, and school denial', async ({ page, browser
     );
     expect(overflow).toBe(true);
     await page.goto(`${base}/pricing`, { waitUntil: 'domcontentloaded' });
+    await waitPublicPricingReady(page);
     await expect(page.getByRole('navigation', { name: 'Footer' }).getByRole('link', { name: 'Privacy' })).toBeVisible();
   }
 

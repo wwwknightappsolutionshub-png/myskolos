@@ -1705,6 +1705,262 @@
         ]
       }
     },
+    "/api/v1/attendance/analytics/absence-reasons": {
+      "get": {
+        "operationId": "getAttendanceAnalyticsAbsenceReasons",
+        "tags": [
+          "Attendance"
+        ],
+        "summary": "GET /attendance/analytics/absence-reasons",
+        "description": "Implemented Nest route GET /api/v1/attendance/analytics/absence-reasons. School-tenant route: host→registry tenant resolution; school-local session; tenantId in body is not authorisation.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "schoolSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/attendance/analytics/absence-reasons.csv": {
+      "get": {
+        "operationId": "getAttendanceAnalyticsAbsenceReasonsCsv",
+        "tags": [
+          "Attendance"
+        ],
+        "summary": "GET /attendance/analytics/absence-reasons.csv",
+        "description": "Implemented Nest route GET /api/v1/attendance/analytics/absence-reasons.csv. School-tenant route: host→registry tenant resolution; school-local session; tenantId in body is not authorisation.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "schoolSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/attendance/analytics/by-subject": {
+      "get": {
+        "operationId": "getAttendanceAnalyticsBySubject",
+        "tags": [
+          "Attendance"
+        ],
+        "summary": "GET /attendance/analytics/by-subject",
+        "description": "Implemented Nest route GET /api/v1/attendance/analytics/by-subject. School-tenant route: host→registry tenant resolution; school-local session; tenantId in body is not authorisation.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "schoolSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/attendance/analytics/class-comparison": {
+      "get": {
+        "operationId": "getAttendanceAnalyticsClassComparison",
+        "tags": [
+          "Attendance"
+        ],
+        "summary": "GET /attendance/analytics/class-comparison",
+        "description": "Implemented Nest route GET /api/v1/attendance/analytics/class-comparison. School-tenant route: host→registry tenant resolution; school-local session; tenantId in body is not authorisation.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "schoolSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/attendance/analytics/school-trends": {
+      "get": {
+        "operationId": "getAttendanceAnalyticsSchoolTrends",
+        "tags": [
+          "Attendance"
+        ],
+        "summary": "GET /attendance/analytics/school-trends",
+        "description": "Implemented Nest route GET /api/v1/attendance/analytics/school-trends. School-tenant route: host→registry tenant resolution; school-local session; tenantId in body is not authorisation.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "schoolSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/attendance/analytics/summary": {
+      "get": {
+        "operationId": "getAttendanceAnalyticsSummary",
+        "tags": [
+          "Attendance"
+        ],
+        "summary": "GET /attendance/analytics/summary",
+        "description": "Implemented Nest route GET /api/v1/attendance/analytics/summary. School-tenant route: host→registry tenant resolution; school-local session; tenantId in body is not authorisation.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "schoolSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/attendance/analytics/trends": {
+      "get": {
+        "operationId": "getAttendanceAnalyticsTrends",
+        "tags": [
+          "Attendance"
+        ],
+        "summary": "GET /attendance/analytics/trends",
+        "description": "Implemented Nest route GET /api/v1/attendance/analytics/trends. School-tenant route: host→registry tenant resolution; school-local session; tenantId in body is not authorisation.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "schoolSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/attendance/analytics/weekday-profile": {
+      "get": {
+        "operationId": "getAttendanceAnalyticsWeekdayProfile",
+        "tags": [
+          "Attendance"
+        ],
+        "summary": "GET /attendance/analytics/weekday-profile",
+        "description": "Implemented Nest route GET /api/v1/attendance/analytics/weekday-profile. School-tenant route: host→registry tenant resolution; school-local session; tenantId in body is not authorisation.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "schoolSessionCookie": []
+          }
+        ]
+      }
+    },
     "/api/v1/attendance/classes": {
       "get": {
         "operationId": "getAttendanceClasses",
@@ -2027,7 +2283,7 @@
           "Authentication"
         ],
         "summary": "POST /auth/login",
-        "description": "Implemented Nest route POST /api/v1/auth/login.",
+        "description": "Implemented Nest route POST /api/v1/auth/login. Unsafe method: requires trusted Origin allowlist and `x-csrf-token` (double-submit) except documented CSRF-exempt auth surfaces.",
         "parameters": [],
         "responses": {
           "200": {
@@ -2046,19 +2302,13 @@
             "$ref": "#/components/responses/Problem"
           }
         },
-        "x-myskolos-csrf": false,
+        "x-myskolos-csrf": true,
         "x-myskolos-implemented": true,
-        "security": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SchoolLoginRequest"
-              }
-            }
+        "security": [
+          {
+            "schoolSessionCookie": []
           }
-        }
+        ]
       }
     },
     "/api/v1/auth/logout": {
@@ -2552,6 +2802,47 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/PasswordResetRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/session": {
+      "post": {
+        "operationId": "postAuthSession",
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "POST /auth/session",
+        "description": "Implemented Nest route POST /api/v1/auth/session.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SchoolLoginRequest"
               }
             }
           }
@@ -5819,6 +6110,105 @@
         }
       }
     },
+    "/api/v1/homework/{taskId}/attachment": {
+      "post": {
+        "operationId": "postHomeworkBytaskIdAttachment",
+        "tags": [
+          "School"
+        ],
+        "summary": "POST /homework/{taskId}/attachment",
+        "description": "Implemented Nest route POST /api/v1/homework/{taskId}/attachment. Unsafe method: requires trusted Origin allowlist and `x-csrf-token` (double-submit) except documented CSRF-exempt auth surfaces. School-tenant route: host→registry tenant resolution; school-local session; tenantId in body is not authorisation.",
+        "parameters": [
+          {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": true,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "schoolSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/homework/{taskId}/files/{documentId}": {
+      "get": {
+        "operationId": "getHomeworkBytaskIdFilesBydocumentId",
+        "tags": [
+          "School"
+        ],
+        "summary": "GET /homework/{taskId}/files/{documentId}",
+        "description": "Implemented Nest route GET /api/v1/homework/{taskId}/files/{documentId}. School-tenant route: host→registry tenant resolution; school-local session; tenantId in body is not authorisation.",
+        "parameters": [
+          {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "documentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "schoolSessionCookie": []
+          }
+        ]
+      }
+    },
     "/api/v1/homework/{taskId}/publish": {
       "post": {
         "operationId": "postHomeworkBytaskIdPublish",
@@ -7433,6 +7823,51 @@
             }
           }
         }
+      }
+    },
+    "/api/v1/imports/{jobId}/reverse": {
+      "post": {
+        "operationId": "postImportsByjobIdReverse",
+        "tags": [
+          "Imports"
+        ],
+        "summary": "POST /imports/{jobId}/reverse",
+        "description": "Implemented Nest route POST /api/v1/imports/{jobId}/reverse. Unsafe method: requires trusted Origin allowlist and `x-csrf-token` (double-submit) except documented CSRF-exempt auth surfaces. School-tenant route: host→registry tenant resolution; school-local session; tenantId in body is not authorisation.",
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": true,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "schoolSessionCookie": []
+          }
+        ]
       }
     },
     "/api/v1/imports/guardians-template.csv": {
@@ -11458,6 +11893,70 @@
         ]
       }
     },
+    "/api/v1/performance/custom/build": {
+      "post": {
+        "operationId": "postPerformanceCustomBuild",
+        "tags": [
+          "Reports"
+        ],
+        "summary": "POST /performance/custom/build",
+        "description": "Implemented Nest route POST /api/v1/performance/custom/build. Unsafe method: requires trusted Origin allowlist and `x-csrf-token` (double-submit) except documented CSRF-exempt auth surfaces. School-tenant route: host→registry tenant resolution; school-local session; tenantId in body is not authorisation.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": true,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "schoolSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/performance/custom/fields": {
+      "get": {
+        "operationId": "getPerformanceCustomFields",
+        "tags": [
+          "Reports"
+        ],
+        "summary": "GET /performance/custom/fields",
+        "description": "Implemented Nest route GET /api/v1/performance/custom/fields. School-tenant route: host→registry tenant resolution; school-local session; tenantId in body is not authorisation.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "schoolSessionCookie": []
+          }
+        ]
+      }
+    },
     "/api/v1/performance/enrolment": {
       "get": {
         "operationId": "getPerformanceEnrolment",
@@ -11673,8 +12172,8 @@
         "tags": [
           "Platform Authentication"
         ],
-        "summary": "Platform-admin password login; returns mfa_required or enrollment_required",
-        "description": "Implemented Nest route POST /api/v1/platform/auth/login. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "summary": "POST /platform/auth/login",
+        "description": "Implemented Nest route POST /api/v1/platform/auth/login. Unsafe method: requires trusted Origin allowlist and `x-csrf-token` (double-submit) except documented CSRF-exempt auth surfaces. Platform control-plane realm; school session cookies are not accepted as authority.",
         "parameters": [],
         "responses": {
           "200": {
@@ -11693,19 +12192,13 @@
             "$ref": "#/components/responses/Problem"
           }
         },
-        "x-myskolos-csrf": false,
+        "x-myskolos-csrf": true,
         "x-myskolos-implemented": true,
-        "security": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PlatformLoginRequest"
-              }
-            }
+        "security": [
+          {
+            "platformSessionCookie": []
           }
-        }
+        ]
       }
     },
     "/api/v1/platform/auth/logout": {
@@ -12020,6 +12513,47 @@
         ]
       }
     },
+    "/api/v1/platform/auth/session": {
+      "post": {
+        "operationId": "postPlatformAuthSession",
+        "tags": [
+          "Platform Authentication"
+        ],
+        "summary": "Platform-admin password login; returns mfa_required or enrollment_required",
+        "description": "Implemented Nest route POST /api/v1/platform/auth/session. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlatformLoginRequest"
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/platform/cc/accounts": {
       "get": {
         "operationId": "getPlatformCcAccounts",
@@ -12097,6 +12631,38 @@
         ]
       }
     },
+    "/api/v1/platform/cc/analytics/api-activity": {
+      "get": {
+        "operationId": "getPlatformCcAnalyticsApiActivity",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "GET /platform/cc/analytics/api-activity",
+        "description": "Implemented Nest route GET /api/v1/platform/cc/analytics/api-activity. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      }
+    },
     "/api/v1/platform/cc/analytics/summary": {
       "get": {
         "operationId": "getPlatformCcAnalyticsSummary",
@@ -12137,6 +12703,70 @@
         ],
         "summary": "GET /platform/cc/audit-events",
         "description": "Implemented Nest route GET /api/v1/platform/cc/audit-events. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/cc/audit/history": {
+      "get": {
+        "operationId": "getPlatformCcAuditHistory",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "GET /platform/cc/audit/history",
+        "description": "Implemented Nest route GET /api/v1/platform/cc/audit/history. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/cc/audit/history.csv": {
+      "get": {
+        "operationId": "getPlatformCcAuditHistoryCsv",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "GET /platform/cc/audit/history.csv",
+        "description": "Implemented Nest route GET /api/v1/platform/cc/audit/history.csv. Platform control-plane realm; school session cookies are not accepted as authority.",
         "parameters": [],
         "responses": {
           "200": {
@@ -12358,6 +12988,38 @@
         ]
       }
     },
+    "/api/v1/platform/cc/billing/mrr": {
+      "get": {
+        "operationId": "getPlatformCcBillingMrr",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "GET /platform/cc/billing/mrr",
+        "description": "Implemented Nest route GET /api/v1/platform/cc/billing/mrr. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      }
+    },
     "/api/v1/platform/cc/brand-assets": {
       "get": {
         "operationId": "getPlatformCcBrandAssets",
@@ -12474,6 +13136,70 @@
           }
         },
         "x-myskolos-csrf": true,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/cc/config/history": {
+      "get": {
+        "operationId": "getPlatformCcConfigHistory",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "GET /platform/cc/config/history",
+        "description": "Implemented Nest route GET /api/v1/platform/cc/config/history. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/cc/config/history.csv": {
+      "get": {
+        "operationId": "getPlatformCcConfigHistoryCsv",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "GET /platform/cc/config/history.csv",
+        "description": "Implemented Nest route GET /api/v1/platform/cc/config/history.csv. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
         "x-myskolos-implemented": true,
         "security": [
           {
@@ -12627,6 +13353,206 @@
         ],
         "summary": "POST /platform/cc/entitlements",
         "description": "Implemented Nest route POST /api/v1/platform/cc/entitlements. Unsafe method: requires trusted Origin allowlist and `x-csrf-token` (double-submit) except documented CSRF-exempt auth surfaces. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": true,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/cc/feature-flags": {
+      "get": {
+        "operationId": "getPlatformCcFeatureFlags",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "GET /platform/cc/feature-flags",
+        "description": "Implemented Nest route GET /api/v1/platform/cc/feature-flags. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "postPlatformCcFeatureFlags",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "POST /platform/cc/feature-flags",
+        "description": "Implemented Nest route POST /api/v1/platform/cc/feature-flags. Unsafe method: requires trusted Origin allowlist and `x-csrf-token` (double-submit) except documented CSRF-exempt auth surfaces. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": true,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/cc/feature-flags/{code}/evaluate": {
+      "get": {
+        "operationId": "getPlatformCcFeatureFlagsBycodeEvaluate",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "GET /platform/cc/feature-flags/{code}/evaluate",
+        "description": "Implemented Nest route GET /api/v1/platform/cc/feature-flags/{code}/evaluate. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/cc/feature-flags/overrides": {
+      "get": {
+        "operationId": "getPlatformCcFeatureFlagsOverrides",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "GET /platform/cc/feature-flags/overrides",
+        "description": "Implemented Nest route GET /api/v1/platform/cc/feature-flags/overrides. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "postPlatformCcFeatureFlagsOverrides",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "POST /platform/cc/feature-flags/overrides",
+        "description": "Implemented Nest route POST /api/v1/platform/cc/feature-flags/overrides. Unsafe method: requires trusted Origin allowlist and `x-csrf-token` (double-submit) except documented CSRF-exempt auth surfaces. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": true,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/cc/feature-flags/overrides/clear": {
+      "post": {
+        "operationId": "postPlatformCcFeatureFlagsOverridesClear",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "POST /platform/cc/feature-flags/overrides/clear",
+        "description": "Implemented Nest route POST /api/v1/platform/cc/feature-flags/overrides/clear. Unsafe method: requires trusted Origin allowlist and `x-csrf-token` (double-submit) except documented CSRF-exempt auth surfaces. Platform control-plane realm; school session cookies are not accepted as authority.",
         "parameters": [],
         "responses": {
           "200": {
@@ -12986,6 +13912,38 @@
         ]
       }
     },
+    "/api/v1/platform/cc/jobs/import-export": {
+      "get": {
+        "operationId": "getPlatformCcJobsImportExport",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "GET /platform/cc/jobs/import-export",
+        "description": "Implemented Nest route GET /api/v1/platform/cc/jobs/import-export. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      }
+    },
     "/api/v1/platform/cc/me/preferences": {
       "get": {
         "operationId": "getPlatformCcMePreferences",
@@ -13088,6 +14046,164 @@
         ],
         "summary": "GET /platform/cc/modules",
         "description": "Implemented Nest route GET /api/v1/platform/cc/modules. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/cc/operations/health": {
+      "get": {
+        "operationId": "getPlatformCcOperationsHealth",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "GET /platform/cc/operations/health",
+        "description": "Implemented Nest route GET /api/v1/platform/cc/operations/health. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/cc/operations/maintenance": {
+      "get": {
+        "operationId": "getPlatformCcOperationsMaintenance",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "GET /platform/cc/operations/maintenance",
+        "description": "Implemented Nest route GET /api/v1/platform/cc/operations/maintenance. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "postPlatformCcOperationsMaintenance",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "POST /platform/cc/operations/maintenance",
+        "description": "Implemented Nest route POST /api/v1/platform/cc/operations/maintenance. Unsafe method: requires trusted Origin allowlist and `x-csrf-token` (double-submit) except documented CSRF-exempt auth surfaces. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": true,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/cc/overview/action-queue": {
+      "get": {
+        "operationId": "getPlatformCcOverviewActionQueue",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "GET /platform/cc/overview/action-queue",
+        "description": "Implemented Nest route GET /api/v1/platform/cc/overview/action-queue. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/cc/overview/action-queue.csv": {
+      "get": {
+        "operationId": "getPlatformCcOverviewActionQueueCsv",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "GET /platform/cc/overview/action-queue.csv",
+        "description": "Implemented Nest route GET /api/v1/platform/cc/overview/action-queue.csv. Platform control-plane realm; school session cookies are not accepted as authority.",
         "parameters": [],
         "responses": {
           "200": {
@@ -13368,6 +14484,100 @@
         ]
       }
     },
+    "/api/v1/platform/cc/privacy/dpa": {
+      "get": {
+        "operationId": "getPlatformCcPrivacyDpa",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "GET /platform/cc/privacy/dpa",
+        "description": "Implemented Nest route GET /api/v1/platform/cc/privacy/dpa. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "postPlatformCcPrivacyDpa",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "POST /platform/cc/privacy/dpa",
+        "description": "Implemented Nest route POST /api/v1/platform/cc/privacy/dpa. Unsafe method: requires trusted Origin allowlist and `x-csrf-token` (double-submit) except documented CSRF-exempt auth surfaces. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": true,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/cc/privacy/dpa.csv": {
+      "get": {
+        "operationId": "getPlatformCcPrivacyDpaCsv",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "GET /platform/cc/privacy/dpa.csv",
+        "description": "Implemented Nest route GET /api/v1/platform/cc/privacy/dpa.csv. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      }
+    },
     "/api/v1/platform/cc/public-documents": {
       "get": {
         "operationId": "getPlatformCcPublicDocuments",
@@ -13556,6 +14766,198 @@
         ]
       }
     },
+    "/api/v1/platform/cc/reports/lifecycle": {
+      "get": {
+        "operationId": "getPlatformCcReportsLifecycle",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "GET /platform/cc/reports/lifecycle",
+        "description": "Implemented Nest route GET /api/v1/platform/cc/reports/lifecycle. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/cc/reports/lifecycle.csv": {
+      "get": {
+        "operationId": "getPlatformCcReportsLifecycleCsv",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "GET /platform/cc/reports/lifecycle.csv",
+        "description": "Implemented Nest route GET /api/v1/platform/cc/reports/lifecycle.csv. Platform control-plane realm; school session cookies are not accepted as authority. Formula-safe private CSV export; Cache-Control private/no-store; Range denied; export audited.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/cc/reports/security-trends": {
+      "get": {
+        "operationId": "getPlatformCcReportsSecurityTrends",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "GET /platform/cc/reports/security-trends",
+        "description": "Implemented Nest route GET /api/v1/platform/cc/reports/security-trends. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/cc/reports/security-trends.csv": {
+      "get": {
+        "operationId": "getPlatformCcReportsSecurityTrendsCsv",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "GET /platform/cc/reports/security-trends.csv",
+        "description": "Implemented Nest route GET /api/v1/platform/cc/reports/security-trends.csv. Platform control-plane realm; school session cookies are not accepted as authority. Formula-safe private CSV export; Cache-Control private/no-store; Range denied; export audited.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/cc/reports/usage": {
+      "get": {
+        "operationId": "getPlatformCcReportsUsage",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "GET /platform/cc/reports/usage",
+        "description": "Implemented Nest route GET /api/v1/platform/cc/reports/usage. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/cc/reports/usage.csv": {
+      "get": {
+        "operationId": "getPlatformCcReportsUsageCsv",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "GET /platform/cc/reports/usage.csv",
+        "description": "Implemented Nest route GET /api/v1/platform/cc/reports/usage.csv. Platform control-plane realm; school session cookies are not accepted as authority. Formula-safe private CSV export; Cache-Control private/no-store; Range denied; export audited.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      }
+    },
     "/api/v1/platform/cc/restore-drills": {
       "get": {
         "operationId": "getPlatformCcRestoreDrills",
@@ -13642,6 +15044,70 @@
           }
         },
         "x-myskolos-csrf": true,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/cc/schools/registry": {
+      "get": {
+        "operationId": "getPlatformCcSchoolsRegistry",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "GET /platform/cc/schools/registry",
+        "description": "Implemented Nest route GET /api/v1/platform/cc/schools/registry. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/cc/security/denials": {
+      "get": {
+        "operationId": "getPlatformCcSecurityDenials",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "GET /platform/cc/security/denials",
+        "description": "Implemented Nest route GET /api/v1/platform/cc/security/denials. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
         "x-myskolos-implemented": true,
         "security": [
           {
@@ -13802,6 +15268,327 @@
         ]
       }
     },
+    "/api/v1/platform/cc/support/faqs": {
+      "get": {
+        "operationId": "getPlatformCcSupportFaqs",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "GET /platform/cc/support/faqs",
+        "description": "Implemented Nest route GET /api/v1/platform/cc/support/faqs. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "postPlatformCcSupportFaqs",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "POST /platform/cc/support/faqs",
+        "description": "Implemented Nest route POST /api/v1/platform/cc/support/faqs. Unsafe method: requires trusted Origin allowlist and `x-csrf-token` (double-submit) except documented CSRF-exempt auth surfaces. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": true,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/cc/support/kb": {
+      "get": {
+        "operationId": "getPlatformCcSupportKb",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "GET /platform/cc/support/kb",
+        "description": "Implemented Nest route GET /api/v1/platform/cc/support/kb. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "postPlatformCcSupportKb",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "POST /platform/cc/support/kb",
+        "description": "Implemented Nest route POST /api/v1/platform/cc/support/kb. Unsafe method: requires trusted Origin allowlist and `x-csrf-token` (double-submit) except documented CSRF-exempt auth surfaces. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": true,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/cc/support/tickets": {
+      "get": {
+        "operationId": "getPlatformCcSupportTickets",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "GET /platform/cc/support/tickets",
+        "description": "Implemented Nest route GET /api/v1/platform/cc/support/tickets. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "postPlatformCcSupportTickets",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "POST /platform/cc/support/tickets",
+        "description": "Implemented Nest route POST /api/v1/platform/cc/support/tickets. Unsafe method: requires trusted Origin allowlist and `x-csrf-token` (double-submit) except documented CSRF-exempt auth surfaces. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": true,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/cc/support/tickets/{id}": {
+      "get": {
+        "operationId": "getPlatformCcSupportTicketsByid",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "GET /platform/cc/support/tickets/{id}",
+        "description": "Implemented Nest route GET /api/v1/platform/cc/support/tickets/{id}. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/cc/support/tickets/{id}/messages": {
+      "post": {
+        "operationId": "postPlatformCcSupportTicketsByidMessages",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "POST /platform/cc/support/tickets/{id}/messages",
+        "description": "Implemented Nest route POST /api/v1/platform/cc/support/tickets/{id}/messages. Unsafe method: requires trusted Origin allowlist and `x-csrf-token` (double-submit) except documented CSRF-exempt auth surfaces. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": true,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/cc/support/tickets/{id}/status": {
+      "post": {
+        "operationId": "postPlatformCcSupportTicketsByidStatus",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "POST /platform/cc/support/tickets/{id}/status",
+        "description": "Implemented Nest route POST /api/v1/platform/cc/support/tickets/{id}/status. Unsafe method: requires trusted Origin allowlist and `x-csrf-token` (double-submit) except documented CSRF-exempt auth surfaces. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": true,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      }
+    },
     "/api/v1/platform/cc/tenants/{tenantId}/db-health": {
       "get": {
         "operationId": "getPlatformCcTenantsBytenantIdDbHealth",
@@ -13892,6 +15679,160 @@
         ]
       }
     },
+    "/api/v1/platform/cc/tenants/{tenantId}/usage": {
+      "get": {
+        "operationId": "getPlatformCcTenantsBytenantIdUsage",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "GET /platform/cc/tenants/{tenantId}/usage",
+        "description": "Implemented Nest route GET /api/v1/platform/cc/tenants/{tenantId}/usage. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/cc/tenants/{tenantId}/usage/refresh": {
+      "post": {
+        "operationId": "postPlatformCcTenantsBytenantIdUsageRefresh",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "POST /platform/cc/tenants/{tenantId}/usage/refresh",
+        "description": "Implemented Nest route POST /api/v1/platform/cc/tenants/{tenantId}/usage/refresh. Unsafe method: requires trusted Origin allowlist and `x-csrf-token` (double-submit) except documented CSRF-exempt auth surfaces. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": true,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/cc/tenants/usage": {
+      "get": {
+        "operationId": "getPlatformCcTenantsUsage",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "GET /platform/cc/tenants/usage",
+        "description": "Implemented Nest route GET /api/v1/platform/cc/tenants/usage. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/cc/tenants/usage/refresh": {
+      "post": {
+        "operationId": "postPlatformCcTenantsUsageRefresh",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "POST /platform/cc/tenants/usage/refresh",
+        "description": "Implemented Nest route POST /api/v1/platform/cc/tenants/usage/refresh. Unsafe method: requires trusted Origin allowlist and `x-csrf-token` (double-submit) except documented CSRF-exempt auth surfaces. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": true,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      }
+    },
     "/api/v1/platform/cc/testimonials": {
       "get": {
         "operationId": "getPlatformCcTestimonials",
@@ -13942,6 +15883,209 @@
             "$ref": "#/components/responses/Problem"
           },
           "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": true,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/cc/users/fleet": {
+      "get": {
+        "operationId": "getPlatformCcUsersFleet",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "GET /platform/cc/users/fleet",
+        "description": "Implemented Nest route GET /api/v1/platform/cc/users/fleet. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/cc/users/privileged-review": {
+      "get": {
+        "operationId": "getPlatformCcUsersPrivilegedReview",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "GET /platform/cc/users/privileged-review",
+        "description": "Implemented Nest route GET /api/v1/platform/cc/users/privileged-review. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/cc/webhooks/deliveries": {
+      "get": {
+        "operationId": "getPlatformCcWebhooksDeliveries",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "GET /platform/cc/webhooks/deliveries",
+        "description": "Implemented Nest route GET /api/v1/platform/cc/webhooks/deliveries. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/cc/webhooks/endpoints": {
+      "get": {
+        "operationId": "getPlatformCcWebhooksEndpoints",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "GET /platform/cc/webhooks/endpoints",
+        "description": "Implemented Nest route GET /api/v1/platform/cc/webhooks/endpoints. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "postPlatformCcWebhooksEndpoints",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "POST /platform/cc/webhooks/endpoints",
+        "description": "Implemented Nest route POST /api/v1/platform/cc/webhooks/endpoints. Unsafe method: requires trusted Origin allowlist and `x-csrf-token` (double-submit) except documented CSRF-exempt auth surfaces. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": true,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "platformSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/cc/webhooks/endpoints/{id}/test": {
+      "post": {
+        "operationId": "postPlatformCcWebhooksEndpointsByidTest",
+        "tags": [
+          "Platform"
+        ],
+        "summary": "POST /platform/cc/webhooks/endpoints/{id}/test",
+        "description": "Implemented Nest route POST /api/v1/platform/cc/webhooks/endpoints/{id}/test. Unsafe method: requires trusted Origin allowlist and `x-csrf-token` (double-submit) except documented CSRF-exempt auth surfaces. Platform control-plane realm; school session cookies are not accepted as authority.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
             "$ref": "#/components/responses/Problem"
           }
         },
@@ -20939,6 +23083,70 @@
         ]
       }
     },
+    "/api/v1/school/control-centre/audit-events": {
+      "get": {
+        "operationId": "getSchoolControlCentreAuditEvents",
+        "tags": [
+          "School"
+        ],
+        "summary": "GET /school/control-centre/audit-events",
+        "description": "Implemented Nest route GET /api/v1/school/control-centre/audit-events. School-tenant route: host→registry tenant resolution; school-local session; tenantId in body is not authorisation.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "schoolSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/school/control-centre/backup-status": {
+      "get": {
+        "operationId": "getSchoolControlCentreBackupStatus",
+        "tags": [
+          "School"
+        ],
+        "summary": "GET /school/control-centre/backup-status",
+        "description": "Implemented Nest route GET /api/v1/school/control-centre/backup-status. School-tenant route: host→registry tenant resolution; school-local session; tenantId in body is not authorisation.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "schoolSessionCookie": []
+          }
+        ]
+      }
+    },
     "/api/v1/school/control-centre/behaviour-categories": {
       "post": {
         "operationId": "postSchoolControlCentreBehaviourCategories",
@@ -21231,6 +23439,38 @@
         }
       }
     },
+    "/api/v1/school/control-centre/integration-status": {
+      "get": {
+        "operationId": "getSchoolControlCentreIntegrationStatus",
+        "tags": [
+          "School"
+        ],
+        "summary": "GET /school/control-centre/integration-status",
+        "description": "Implemented Nest route GET /api/v1/school/control-centre/integration-status. School-tenant route: host→registry tenant resolution; school-local session; tenantId in body is not authorisation.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "schoolSessionCookie": []
+          }
+        ]
+      }
+    },
     "/api/v1/school/control-centre/invitations/{invitationId}/cancel": {
       "post": {
         "operationId": "postSchoolControlCentreInvitationsByinvitationIdCancel",
@@ -21423,6 +23663,38 @@
             }
           }
         }
+      }
+    },
+    "/api/v1/school/control-centre/roles": {
+      "get": {
+        "operationId": "getSchoolControlCentreRoles",
+        "tags": [
+          "School"
+        ],
+        "summary": "GET /school/control-centre/roles",
+        "description": "Implemented Nest route GET /api/v1/school/control-centre/roles. School-tenant route: host→registry tenant resolution; school-local session; tenantId in body is not authorisation.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "schoolSessionCookie": []
+          }
+        ]
       }
     },
     "/api/v1/school/control-centre/weekly-updates": {
@@ -22293,6 +24565,70 @@
         }
       }
     },
+    "/api/v1/school/workspace": {
+      "get": {
+        "operationId": "getSchoolWorkspace",
+        "tags": [
+          "School"
+        ],
+        "summary": "GET /school/workspace",
+        "description": "Implemented Nest route GET /api/v1/school/workspace. School-tenant route: host→registry tenant resolution; school-local session; tenantId in body is not authorisation.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "schoolSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/school/workspace/campus": {
+      "patch": {
+        "operationId": "patchSchoolWorkspaceCampus",
+        "tags": [
+          "School"
+        ],
+        "summary": "PATCH /school/workspace/campus",
+        "description": "Implemented Nest route PATCH /api/v1/school/workspace/campus. Unsafe method: requires trusted Origin allowlist and `x-csrf-token` (double-submit) except documented CSRF-exempt auth surfaces. School-tenant route: host→registry tenant resolution; school-local session; tenantId in body is not authorisation.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": true,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "schoolSessionCookie": []
+          }
+        ]
+      }
+    },
     "/api/v1/staff": {
       "get": {
         "operationId": "getStaff",
@@ -22702,6 +25038,224 @@
         }
       }
     },
+    "/api/v1/staff/catalogues/assignments": {
+      "post": {
+        "operationId": "postStaffCataloguesAssignments",
+        "tags": [
+          "Staff"
+        ],
+        "summary": "POST /staff/catalogues/assignments",
+        "description": "Implemented Nest route POST /api/v1/staff/catalogues/assignments. Unsafe method: requires trusted Origin allowlist and `x-csrf-token` (double-submit) except documented CSRF-exempt auth surfaces. School-tenant route: host→registry tenant resolution; school-local session; tenantId in body is not authorisation.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": true,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "schoolSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/staff/catalogues/departments": {
+      "get": {
+        "operationId": "getStaffCataloguesDepartments",
+        "tags": [
+          "Staff"
+        ],
+        "summary": "GET /staff/catalogues/departments",
+        "description": "Implemented Nest route GET /api/v1/staff/catalogues/departments. School-tenant route: host→registry tenant resolution; school-local session; tenantId in body is not authorisation.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "schoolSessionCookie": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "postStaffCataloguesDepartments",
+        "tags": [
+          "Staff"
+        ],
+        "summary": "POST /staff/catalogues/departments",
+        "description": "Implemented Nest route POST /api/v1/staff/catalogues/departments. Unsafe method: requires trusted Origin allowlist and `x-csrf-token` (double-submit) except documented CSRF-exempt auth surfaces. School-tenant route: host→registry tenant resolution; school-local session; tenantId in body is not authorisation.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": true,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "schoolSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/staff/catalogues/employment-types": {
+      "get": {
+        "operationId": "getStaffCataloguesEmploymentTypes",
+        "tags": [
+          "Staff"
+        ],
+        "summary": "GET /staff/catalogues/employment-types",
+        "description": "Implemented Nest route GET /api/v1/staff/catalogues/employment-types. School-tenant route: host→registry tenant resolution; school-local session; tenantId in body is not authorisation.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "schoolSessionCookie": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "postStaffCataloguesEmploymentTypes",
+        "tags": [
+          "Staff"
+        ],
+        "summary": "POST /staff/catalogues/employment-types",
+        "description": "Implemented Nest route POST /api/v1/staff/catalogues/employment-types. Unsafe method: requires trusted Origin allowlist and `x-csrf-token` (double-submit) except documented CSRF-exempt auth surfaces. School-tenant route: host→registry tenant resolution; school-local session; tenantId in body is not authorisation.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": true,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "schoolSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/staff/catalogues/groups": {
+      "get": {
+        "operationId": "getStaffCataloguesGroups",
+        "tags": [
+          "Staff"
+        ],
+        "summary": "GET /staff/catalogues/groups",
+        "description": "Implemented Nest route GET /api/v1/staff/catalogues/groups. School-tenant route: host→registry tenant resolution; school-local session; tenantId in body is not authorisation.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "schoolSessionCookie": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "postStaffCataloguesGroups",
+        "tags": [
+          "Staff"
+        ],
+        "summary": "POST /staff/catalogues/groups",
+        "description": "Implemented Nest route POST /api/v1/staff/catalogues/groups. Unsafe method: requires trusted Origin allowlist and `x-csrf-token` (double-submit) except documented CSRF-exempt auth surfaces. School-tenant route: host→registry tenant resolution; school-local session; tenantId in body is not authorisation.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": true,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "schoolSessionCookie": []
+          }
+        ]
+      }
+    },
     "/api/v1/staff/invitations": {
       "post": {
         "operationId": "postStaffInvitations",
@@ -22742,6 +25296,70 @@
             }
           }
         }
+      }
+    },
+    "/api/v1/staff/satisfaction/responses": {
+      "post": {
+        "operationId": "postStaffSatisfactionResponses",
+        "tags": [
+          "Staff"
+        ],
+        "summary": "POST /staff/satisfaction/responses",
+        "description": "Implemented Nest route POST /api/v1/staff/satisfaction/responses. Unsafe method: requires trusted Origin allowlist and `x-csrf-token` (double-submit) except documented CSRF-exempt auth surfaces. School-tenant route: host→registry tenant resolution; school-local session; tenantId in body is not authorisation.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": true,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "schoolSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/staff/satisfaction/summary": {
+      "get": {
+        "operationId": "getStaffSatisfactionSummary",
+        "tags": [
+          "Staff"
+        ],
+        "summary": "GET /staff/satisfaction/summary",
+        "description": "Implemented Nest route GET /api/v1/staff/satisfaction/summary. School-tenant route: host→registry tenant resolution; school-local session; tenantId in body is not authorisation.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "schoolSessionCookie": []
+          }
+        ]
       }
     },
     "/api/v1/store/assets": {
@@ -25180,6 +27798,318 @@
         "parameters": [
           {
             "name": "studentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": true,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "schoolSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/students/board": {
+      "get": {
+        "operationId": "getStudentsBoard",
+        "tags": [
+          "Students"
+        ],
+        "summary": "GET /students/board",
+        "description": "Implemented Nest route GET /api/v1/students/board. School-tenant route: host→registry tenant resolution; school-local session; tenantId in body is not authorisation.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "schoolSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/students/class-assignment": {
+      "get": {
+        "operationId": "getStudentsClassAssignment",
+        "tags": [
+          "Students"
+        ],
+        "summary": "GET /students/class-assignment",
+        "description": "Implemented Nest route GET /api/v1/students/class-assignment. School-tenant route: host→registry tenant resolution; school-local session; tenantId in body is not authorisation.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "schoolSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/students/portal-accounts": {
+      "get": {
+        "operationId": "getStudentsPortalAccounts",
+        "tags": [
+          "Students"
+        ],
+        "summary": "GET /students/portal-accounts",
+        "description": "Implemented Nest route GET /api/v1/students/portal-accounts. School-tenant route: host→registry tenant resolution; school-local session; tenantId in body is not authorisation.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "schoolSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/support/faqs": {
+      "get": {
+        "operationId": "getSupportFaqs",
+        "tags": [
+          "School"
+        ],
+        "summary": "GET /support/faqs",
+        "description": "Implemented Nest route GET /api/v1/support/faqs. School-tenant route: host→registry tenant resolution; school-local session; tenantId in body is not authorisation.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "schoolSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/support/kb": {
+      "get": {
+        "operationId": "getSupportKb",
+        "tags": [
+          "School"
+        ],
+        "summary": "GET /support/kb",
+        "description": "Implemented Nest route GET /api/v1/support/kb. School-tenant route: host→registry tenant resolution; school-local session; tenantId in body is not authorisation.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "schoolSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/support/tickets": {
+      "get": {
+        "operationId": "getSupportTickets",
+        "tags": [
+          "School"
+        ],
+        "summary": "GET /support/tickets",
+        "description": "Implemented Nest route GET /api/v1/support/tickets. School-tenant route: host→registry tenant resolution; school-local session; tenantId in body is not authorisation.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "schoolSessionCookie": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "postSupportTickets",
+        "tags": [
+          "School"
+        ],
+        "summary": "POST /support/tickets",
+        "description": "Implemented Nest route POST /api/v1/support/tickets. Unsafe method: requires trusted Origin allowlist and `x-csrf-token` (double-submit) except documented CSRF-exempt auth surfaces. School-tenant route: host→registry tenant resolution; school-local session; tenantId in body is not authorisation.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": true,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "schoolSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/support/tickets/{id}": {
+      "get": {
+        "operationId": "getSupportTicketsByid",
+        "tags": [
+          "School"
+        ],
+        "summary": "GET /support/tickets/{id}",
+        "description": "Implemented Nest route GET /api/v1/support/tickets/{id}. School-tenant route: host→registry tenant resolution; school-local session; tenantId in body is not authorisation.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "x-myskolos-csrf": false,
+        "x-myskolos-implemented": true,
+        "security": [
+          {
+            "schoolSessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/support/tickets/{id}/messages": {
+      "post": {
+        "operationId": "postSupportTicketsByidMessages",
+        "tags": [
+          "School"
+        ],
+        "summary": "POST /support/tickets/{id}/messages",
+        "description": "Implemented Nest route POST /api/v1/support/tickets/{id}/messages. Unsafe method: requires trusted Origin allowlist and `x-csrf-token` (double-submit) except documented CSRF-exempt auth surfaces. School-tenant route: host→registry tenant resolution; school-local session; tenantId in body is not authorisation.",
+        "parameters": [
+          {
+            "name": "id",
             "in": "path",
             "required": true,
             "schema": {
@@ -29637,8 +32567,18 @@
             "type": "string",
             "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
           },
+          "teacherComment": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "records": {
-            "minItems": 1,
             "maxItems": 200,
             "type": "array",
             "items": {
@@ -29656,6 +32596,29 @@
                     "absent",
                     "late",
                     "excused"
+                  ]
+                },
+                "absenceReason": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "illness",
+                        "medical_appointment",
+                        "family_matter",
+                        "transport",
+                        "other"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "absenceAuthorised": {
+                  "type": [
+                    "boolean",
+                    "null"
                   ]
                 }
               },
@@ -32909,5 +35872,5 @@
       }
     }
   },
-  "x-myskolos-route-count": 723
+  "x-myskolos-route-count": 810
 }

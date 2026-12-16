@@ -2,6 +2,7 @@ import { doubleCsrf } from 'csrf-csrf';
 import type { Request, Response, NextFunction } from 'express';
 import type { AppEnv } from '@myskolos/contracts';
 import { cookieSecureForEnv } from './cookie-flags.js';
+import { isProvisioningCsrfExempt } from './provisioning-auth.js';
 
 export type CsrfHelpers = {
   generateCsrfToken: (
@@ -70,4 +71,9 @@ export function csrfExemptPath(path: string): boolean {
     path.startsWith('/api/v1/health/') ||
     path === '/api/v1/paystack/webhook'
   );
+}
+
+export function csrfExemptRequest(req: Request): boolean {
+  if (csrfExemptPath(req.path)) return true;
+  return isProvisioningCsrfExempt(req);
 }

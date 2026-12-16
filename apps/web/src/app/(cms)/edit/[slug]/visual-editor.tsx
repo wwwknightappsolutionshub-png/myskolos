@@ -1,5 +1,6 @@
 'use client';
 
+import { SelectMenu } from '@myskolos/ui';
 import { useEffect, useRef, useState } from 'react';
 
 type LayoutBlock = { id?: string; [key: string]: unknown };
@@ -165,13 +166,7 @@ export function VisualEditor({
         <p className="eyebrow">Marketing pages</p>
         <label>
           Page
-          <select value={slug} onChange={(event) => { window.location.href = `/edit/${event.target.value}`; }}>
-            {pages.map((page) => (
-              <option key={page.slug} value={page.slug}>
-                {page.title}
-              </option>
-            ))}
-          </select>
+          <SelectMenu value={slug} onChange={(v) => { window.location.href = `/edit/${v}`; }} options={[...pages.map((page) => ({ value: String(page.slug), label: page.title }))]} />
         </label>
         <h1>{title}</h1>
         <p>{status}</p>

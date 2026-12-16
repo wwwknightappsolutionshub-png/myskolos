@@ -1,7 +1,7 @@
 'use client';
 
 import { FormEvent, useEffect, useId, useState } from 'react';
-import { Alert } from '@myskolos/ui';
+import { Alert, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
 import { LearningLibraryShell } from '@/components/dash/LearningLibraryShell';
 
@@ -177,33 +177,11 @@ export function QuestionsArchiveClient({
         <div className="ms-tsch-pair">
           <label className="ms-label" htmlFor={`${uid}-class`}>
             Class
-            <select
-              id={`${uid}-class`}
-              className="ms-input"
-              value={classGroupId}
-              onChange={(e) => void onFilterChange(e.target.value, subjectId)}
-            >
-              {classes.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
+            <SelectMenu id={`${uid}-class`} className="ms-input" value={classGroupId} onChange={(v) => void onFilterChange(v, subjectId)} options={[...classes.map((c) => ({ value: String(c.id), label: c.name }))]} />
           </label>
           <label className="ms-label" htmlFor={`${uid}-subject`}>
             Subject
-            <select
-              id={`${uid}-subject`}
-              className="ms-input"
-              value={subjectId}
-              onChange={(e) => void onFilterChange(classGroupId, e.target.value)}
-            >
-              {subjects.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.code} — {s.name}
-                </option>
-              ))}
-            </select>
+            <SelectMenu id={`${uid}-subject`} className="ms-input" value={subjectId} onChange={(v) => void onFilterChange(classGroupId, v)} options={[...subjects.map((s) => ({ value: String(s.id), label: `${s.code} — ${s.name }` }))]} />
           </label>
         </div>
       </div>
@@ -277,31 +255,11 @@ export function QuestionsArchiveClient({
             <div className="ms-tsch-pair">
               <label className="ms-label" htmlFor={`${uid}-correct`}>
                 Correct option
-                <select
-                  id={`${uid}-correct`}
-                  className="ms-input"
-                  value={correctOption}
-                  onChange={(e) => setCorrectOption(e.target.value)}
-                >
-                  {['A', 'B', 'C', 'D'].map((o) => (
-                    <option key={o} value={o}>
-                      {o}
-                    </option>
-                  ))}
-                </select>
+                <SelectMenu id={`${uid}-correct`} className="ms-input" value={correctOption} onChange={setCorrectOption} options={[...['A', 'B', 'C', 'D'].map((o) => ({ value: String(o), label: o }))]} />
               </label>
               <label className="ms-label" htmlFor={`${uid}-diff`}>
                 Difficulty
-                <select
-                  id={`${uid}-diff`}
-                  className="ms-input"
-                  value={difficulty}
-                  onChange={(e) => setDifficulty(e.target.value)}
-                >
-                  <option value="easy">Easy</option>
-                  <option value="medium">Medium</option>
-                  <option value="hard">Hard</option>
-                </select>
+                <SelectMenu id={`${uid}-diff`} className="ms-input" value={difficulty} onChange={setDifficulty} options={[{ value: "easy", label: "Easy" }, { value: "medium", label: "Medium" }, { value: "hard", label: "Hard" }]} />
               </label>
             </div>
             <div className="ms-tsch-actions">

@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Alert, Button, TextField } from '@myskolos/ui';
+import { Alert, Button, TextField, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
 
 type Year = { id: string; name: string };
@@ -673,23 +673,11 @@ export function AdmissionsClient({
               <label className="ms-adm-sr" htmlFor={`${uid}-year-filter`}>
                 Academic year
               </label>
-              <select
-                id={`${uid}-year-filter`}
-                className="ms-input ms-adm-find-select"
-                value={yearFilter}
-                onChange={(e) => {
-                  const next = e.target.value;
+              <SelectMenu id={`${uid}-year-filter`} className="ms-input ms-adm-find-select" value={yearFilter} onChange={(v) => {
+                  const next = v;
                   setYearFilter(next);
                   void loadList(status, q, next);
-                }}
-              >
-                <option value="">Any year</option>
-                {years.map((y) => (
-                  <option key={y.id} value={y.id}>
-                    {y.name}
-                  </option>
-                ))}
-              </select>
+                }} options={[{ value: "", label: "Any year" }, ...years.map((y) => ({ value: String(y.id), label: y.name }))]} />
             </div>
             <button type="submit" className="ms-adm-btn-apply" disabled={busy}>
               Apply
@@ -745,23 +733,11 @@ export function AdmissionsClient({
                 </th>
                 <th />
                 <th>
-                  <select
-                    className="ms-input ms-adm-col-filter"
-                    value={yearFilter}
-                    aria-label="Filter by academic year"
-                    onChange={(e) => {
-                      const next = e.target.value;
+                  <SelectMenu className="ms-input ms-adm-col-filter" value={yearFilter} aria-label="Filter by academic year" onChange={(v) => {
+                      const next = v;
                       setYearFilter(next);
                       void loadList(status, q, next);
-                    }}
-                  >
-                    <option value="">Any</option>
-                    {years.map((y) => (
-                      <option key={y.id} value={y.id}>
-                        {y.name}
-                      </option>
-                    ))}
-                  </select>
+                    }} options={[{ value: "", label: "Any" }, ...years.map((y) => ({ value: String(y.id), label: y.name }))]} />
                 </th>
                 <th>
                   <input
@@ -773,19 +749,7 @@ export function AdmissionsClient({
                   />
                 </th>
                 <th>
-                  <select
-                    className="ms-input ms-adm-col-filter"
-                    value={colStatus}
-                    aria-label="Filter by status"
-                    onChange={(e) => setColStatus(e.target.value)}
-                  >
-                    <option value="">Any</option>
-                    {STATUS_META.map((s) => (
-                      <option key={s.key} value={s.key}>
-                        {s.label}
-                      </option>
-                    ))}
-                  </select>
+                  <SelectMenu className="ms-input ms-adm-col-filter" value={colStatus} aria-label="Filter by status" onChange={setColStatus} options={[{ value: "", label: "Any" }, ...STATUS_META.map((s) => ({ value: String(s.key), label: s.label }))]} />
                 </th>
               </tr>
             </thead>
@@ -911,20 +875,7 @@ export function AdmissionsClient({
               <label className="ms-label" htmlFor={`${uid}-year`}>
                 Academic year
               </label>
-              <select
-                id={`${uid}-year`}
-                className="ms-input"
-                value={yearId}
-                onChange={(e) => setYearId(e.target.value)}
-                required
-                disabled={busy || years.length === 0}
-              >
-                {years.map((y) => (
-                  <option key={y.id} value={y.id}>
-                    {y.name}
-                  </option>
-                ))}
-              </select>
+              <SelectMenu id={`${uid}-year`} className="ms-input" value={yearId} onChange={setYearId} required disabled={busy || years.length === 0} options={[...years.map((y) => ({ value: String(y.id), label: y.name }))]} />
               <div className="ms-adm-form-grid">
                 <TextField
                   id={`${uid}-gn`}
@@ -997,19 +948,7 @@ export function AdmissionsClient({
               <label className="ms-label" htmlFor={`${uid}-grel`}>
                 Relationship
               </label>
-              <select
-                id={`${uid}-grel`}
-                className="ms-input"
-                value={gRel}
-                onChange={(e) => setGRel(e.target.value)}
-                disabled={busy}
-              >
-                {['father', 'mother', 'parent', 'guardian', 'other'].map((r) => (
-                  <option key={r} value={r}>
-                    {r}
-                  </option>
-                ))}
-              </select>
+              <SelectMenu id={`${uid}-grel`} className="ms-input" value={gRel} onChange={setGRel} disabled={busy} options={[...['father', 'mother', 'parent', 'guardian', 'other'].map((r) => ({ value: String(r), label: r }))]} />
               <div className="ms-adm-modal-actions">
                 <Button type="submit" disabled={busy || !yearId}>
                   Create application

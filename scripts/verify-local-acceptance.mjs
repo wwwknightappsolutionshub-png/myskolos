@@ -132,7 +132,7 @@ async function schoolLogin(api, account) {
   const login = await request({
     ...api,
     method: 'POST',
-    path: '/api/v1/auth/login',
+    path: '/api/v1/auth/session',
     schoolHost: account.host,
     origin,
     headers: { Cookie: cookies, 'X-CSRF-Token': token },
@@ -202,7 +202,7 @@ async function platformLogin(api, account) {
   const login = await request({
     ...api,
     method: 'POST',
-    path: '/api/v1/platform/auth/login',
+    path: '/api/v1/platform/auth/session',
     origin,
     headers: { Cookie: cookies, 'X-CSRF-Token': csrf.json.csrfToken },
     body: { email: account.email, password: account.password },

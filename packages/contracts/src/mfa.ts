@@ -63,7 +63,7 @@ export const mfaOpenApiPaths = {
       security: [{ cookieAuth: [] }],
     },
   },
-  '/api/v1/platform/auth/login': {
+  '/api/v1/platform/auth/session': {
     post: {
       summary: 'Platform-admin password login; returns mfa_required or enrollment_required',
     },

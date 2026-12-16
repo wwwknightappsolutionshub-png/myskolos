@@ -1,7 +1,7 @@
 'use client';
 
 import { FormEvent, useCallback, useEffect, useState } from 'react';
-import { Alert, TextField } from '@myskolos/ui';
+import { Alert, TextField, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
 import { LibraryIssueForm } from '../portal/family-tools-client';
 
@@ -362,14 +362,7 @@ export function LibraryHoldsBoard() {
       <form className="ms-hostel-stack" onSubmit={(e) => void place(e)}>
         <label className="ms-field">
           <span className="ms-label">Title</span>
-          <select className="ms-input" name="titleId" required>
-            <option value="">Choose a title</option>
-            {titles.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.title}
-              </option>
-            ))}
-          </select>
+          <SelectMenu className="ms-input" name="titleId" required options={[{ value: "", label: "Choose a title" }, ...titles.map((t) => ({ value: String(t.id), label: t.title }))]} />
         </label>
         <TextField id="hold-student" name="studentId" label="Pupil id" required />
         <button type="submit" className="ms-led-primary" disabled={busy}>

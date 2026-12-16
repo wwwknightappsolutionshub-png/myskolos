@@ -5,14 +5,19 @@ import express from 'express';
 import type { NextFunction, Request, Response } from 'express';
 import { AppModule } from './app.module.js';
 import { loadEnv } from '@myskolos/contracts';
+import { resolveAuditClientIp, runWithAuditClientIp } from '@myskolos/db';
 import { createLogger } from '@myskolos/observability';
-import { createCsrfHelpers, csrfExemptPath } from './csrf.js';
+import { createCsrfHelpers, csrfExemptRequest } from './csrf.js';
 import { assertTrustedOrigin, isUnsafeMethod, parseOriginAllowlist } from './origin.js';
 import {
   applySecurityHeaders,
   corsExposedHeaders,
   resolveListenHost,
 } from './security-headers.js';
+import { blockAutomatedAuthClients } from './automated-client.js';
+import { registerIpSecurityMiddleware } from './ip-security-middleware.js';
+import type { Pool } from 'pg';
+import { CONTROL_POOL } from './tenant.module.js';
 
 async function bootstrap(): Promise<void> {
   const env = loadEnv(process.env);
@@ -24,6 +29,10 @@ async function bootstrap(): Promise<void> {
   if (env.CLAMAV_DB_PATH) process.env.CLAMAV_DB_PATH = env.CLAMAV_DB_PATH;
   const log = createLogger('api', env.LOG_LEVEL);
   const app = await NestFactory.create(AppModule, { logger: false, bodyParser: false });
+  const http = app.getHttpAdapter().getInstance();
+  http.disable('x-powered-by');
+  let controlPool: Pool | undefined;
+  registerIpSecurityMiddleware(http, () => controlPool, env);
   app.use(
     express.json({
       limit: '1mb',
@@ -39,6 +48,16 @@ async function bootstrap(): Promise<void> {
 
   app.use(cookieParser());
   app.use(applySecurityHeaders(env));
+  app.use(blockAutomatedAuthClients);
+  app.use((req: Request, _res: Response, next: NextFunction) => {
+    const forwarded = req.headers['x-forwarded-for'];
+    const ip = resolveAuditClientIp({
+      remoteAddress: req.socket?.remoteAddress,
+      forwardedFor: typeof forwarded === 'string' ? forwarded : null,
+      trustLoopbackProxy: env.HTTPS_TRUSTED_PROXY === '1',
+    });
+    runWithAuditClientIp(ip, () => next());
+  });
 
   const allowlist = parseOriginAllowlist(env);
   const exposed = corsExposedHeaders(env, process.env);
@@ -51,7 +70,13 @@ async function bootstrap(): Promise<void> {
       cb(null, allowlist.includes(origin));
     },
     credentials: true,
-    allowedHeaders: ['Content-Type', 'X-CSRF-Token', 'X-Forwarded-Host', 'X-MySkolOS-Internal'],
+    allowedHeaders: [
+      'Content-Type',
+      'X-CSRF-Token',
+      'X-Forwarded-Host',
+      'X-MySkolOS-Internal',
+      'X-MySkolOS-Provisioning-Key',
+    ],
     ...(exposed.length > 0 ? { exposedHeaders: exposed } : {}),
   });
 
@@ -65,7 +90,7 @@ async function bootstrap(): Promise<void> {
   });
 
   app.use((req: Request, res: Response, next: NextFunction) => {
-    if (!isUnsafeMethod(req.method) || csrfExemptPath(req.path)) {
+    if (!isUnsafeMethod(req.method) || csrfExemptRequest(req)) {
       next();
       return;
     }
@@ -79,6 +104,8 @@ async function bootstrap(): Promise<void> {
   });
 
   app.setGlobalPrefix('api/v1');
+  await app.init();
+  controlPool = app.get(CONTROL_POOL);
   const port = Number(new URL(env.API_PUBLIC_URL).port || 4000);
   const listenHost = resolveListenHost(env, process.env);
   await app.listen(port, listenHost);

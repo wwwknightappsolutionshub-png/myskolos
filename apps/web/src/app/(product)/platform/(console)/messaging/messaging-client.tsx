@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Alert, Button, TextField } from '@myskolos/ui';
+import { Alert, Button, TextField, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
 
 type Tenant = {
@@ -38,7 +38,7 @@ type Mode = 'inbox' | 'broadcast';
 
 const AUDIENCE_LABEL: Record<string, string> = {
   school_admins: 'School admins',
-  all_staff: 'Admins + teachers',
+  all_staff: 'School leads + teachers',
   all_accounts: 'All accounts',
 };
 
@@ -324,19 +324,7 @@ export function PlatformMessagingClient() {
               <form className="ms-mx-new" onSubmit={startChat}>
                 <label className="ms-field">
                   <span className="ms-label">School</span>
-                  <select
-                    className="ms-input"
-                    value={chatTenantId}
-                    onChange={(ev) => setChatTenantId(ev.target.value)}
-                    required
-                  >
-                    <option value="">Select school…</option>
-                    {tenants.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.slug}
-                      </option>
-                    ))}
-                  </select>
+                  <SelectMenu className="ms-input" value={chatTenantId} onChange={setChatTenantId} required options={[{ value: "", label: "Select school…" }, ...tenants.map((t) => ({ value: String(t.id), label: t.slug }))]} />
                 </label>
                 <TextField
                   id="mx-subject"
@@ -488,30 +476,11 @@ export function PlatformMessagingClient() {
               <div className="ms-mx-broadcast-grid">
                 <label className="ms-field">
                   <span className="ms-label">Audience</span>
-                  <select
-                    className="ms-input"
-                    value={audience}
-                    onChange={(ev) => setAudience(ev.target.value)}
-                  >
-                    <option value="school_admins">School admins</option>
-                    <option value="all_staff">Admins + teachers</option>
-                    <option value="all_accounts">All school accounts</option>
-                  </select>
+                  <SelectMenu className="ms-input" value={audience} onChange={setAudience} options={[{ value: "school_admins", label: "School leads" }, { value: "all_staff", label: "School leads + teachers" }, { value: "all_accounts", label: "All school accounts" }]} />
                 </label>
                 <label className="ms-field">
                   <span className="ms-label">Target</span>
-                  <select
-                    className="ms-input"
-                    value={broadcastTenantId}
-                    onChange={(ev) => setBroadcastTenantId(ev.target.value)}
-                  >
-                    <option value="">All ACTIVE schools</option>
-                    {tenants.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.slug}
-                      </option>
-                    ))}
-                  </select>
+                  <SelectMenu className="ms-input" value={broadcastTenantId} onChange={setBroadcastTenantId} options={[{ value: "", label: "All ACTIVE schools" }, ...tenants.map((t) => ({ value: String(t.id), label: t.slug }))]} />
                 </label>
               </div>
               <div className="ms-mx-broadcast-foot">

@@ -1,9 +1,14 @@
 'use client';
 
-import { FormEvent, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { browserApi } from '@/lib/browser-api';
 import { getPlatformMenuGroupByHref } from '@/lib/platform-control-centre';
+
+/** Stable ids — one bar per document (not useId) for consistent SSR/hydration. */
+const SEARCH_INPUT_ID = 'platform-console-school-search';
+const NOTIFY_PANEL_ID = 'platform-console-notify-panel';
+const ACCOUNT_PANEL_ID = 'platform-console-account-panel';
 
 type GrantLite = {
   id: string;
@@ -96,9 +101,6 @@ export function PlatformSessionBar({
 }) {
   const pathname = usePathname() || '/platform';
   const router = useRouter();
-  const notifyId = useId();
-  const accountIdPanel = useId();
-  const searchId = useId();
   const rootRef = useRef<HTMLElement>(null);
   const [notifyOpen, setNotifyOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -217,7 +219,7 @@ export function PlatformSessionBar({
     try {
       await browserApi('/platform/auth/logout', { method: 'POST', csrf: true });
     } finally {
-      router.replace('/platform/login');
+      router.replace('/engine/welcome');
       router.refresh();
       setSigningOut(false);
     }
@@ -240,12 +242,12 @@ export function PlatformSessionBar({
       </div>
 
       <form className="ms-plat-search" role="search" onSubmit={onSearch}>
-        <label className="ms-sr-only" htmlFor={searchId}>
+        <label className="ms-sr-only" htmlFor={SEARCH_INPUT_ID}>
           Search schools
         </label>
         <SearchIcon />
         <input
-          id={searchId}
+          id={SEARCH_INPUT_ID}
           type="search"
           value={searchQ}
           onChange={(e) => setSearchQ(e.target.value)}
@@ -269,7 +271,7 @@ export function PlatformSessionBar({
             className="ms-plat-icon-btn"
             aria-label={count ? `Notifications, ${count} open` : 'Notifications'}
             aria-expanded={notifyOpen}
-            aria-controls={notifyId}
+            aria-controls={NOTIFY_PANEL_ID}
             onClick={() => {
               const next = !notifyOpen;
               setNotifyOpen(next);
@@ -286,7 +288,12 @@ export function PlatformSessionBar({
           </button>
 
           {notifyOpen ? (
-            <div id={notifyId} className="ms-plat-notify-panel" role="region" aria-label="Notifications">
+            <div
+              id={NOTIFY_PANEL_ID}
+              className="ms-plat-notify-panel"
+              role="region"
+              aria-label="Notifications"
+            >
               <div className="ms-plat-notify-head">
                 <strong>Attention</strong>
                 <button type="button" className="ms-linkish" onClick={() => void loadNotices()}>
@@ -329,7 +336,7 @@ export function PlatformSessionBar({
             type="button"
             className="ms-plat-account-trigger"
             aria-expanded={accountOpen}
-            aria-controls={accountIdPanel}
+            aria-controls={ACCOUNT_PANEL_ID}
             aria-haspopup="menu"
             onClick={() => {
               setAccountOpen((v) => !v);
@@ -341,14 +348,14 @@ export function PlatformSessionBar({
             </span>
             <span className="ms-plat-account-meta">
               <strong>{displayName}</strong>
-              <span>Platform admin</span>
+              <span>Platform owner (Super admin)</span>
             </span>
             <ChevronIcon open={accountOpen} />
           </button>
 
           {accountOpen ? (
             <div
-              id={accountIdPanel}
+              id={ACCOUNT_PANEL_ID}
               className="ms-plat-account-panel"
               role="menu"
               aria-label="Account"

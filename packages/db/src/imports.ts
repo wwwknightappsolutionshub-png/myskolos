@@ -9,6 +9,7 @@ import {
   type StudentDirectCreateInput,
 } from './admissions.js';
 import { createStaffProfile } from './staff.js';
+import { withdrawStudent } from './student-lifecycle.js';
 import { resolveImportMaxBytes, resolveImportMaxRows } from './file-limits.js';
 import { escapeCsvCell, validateImportUpload } from './file-validation.js';
 import { parseXlsxImportTable, XLSX_MIME, type ImportTable } from './xlsx-workbook.js';
@@ -24,11 +25,12 @@ export type ImportJobStatus =
   | 'committing'
   | 'committed'
   | 'rejected'
-  | 'failed';
+  | 'failed'
+  | 'reversed';
 
 export type ImportEntityType = 'students' | 'guardians' | 'teachers';
 
-export type ImportRowStatus = 'valid' | 'invalid' | 'created' | 'skipped' | 'failed';
+export type ImportRowStatus = 'valid' | 'invalid' | 'created' | 'skipped' | 'failed' | 'reversed';
 
 export interface ImportJob {
   id: string;
@@ -1195,5 +1197,117 @@ export async function commitStudentImportAtomic(
       return getImportJob(client, accountId, jobId);
     }
     throw new TenantAccessError('IMPORT_COMMIT_FAILED', 'Import commit failed and was rolled back');
+  }
+}
+
+export function importReversalDecision(
+  status: ImportJobStatus,
+  entityType: ImportEntityType,
+): 'ok' | 'already' | 'unsupported' | 'not_committed' {
+  if (entityType !== 'students') return 'unsupported';
+  if (status === 'reversed') return 'already';
+  if (status !== 'committed') return 'not_committed';
+  return 'ok';
+}
+
+function schoolToday(): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Africa/Lagos',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+}
+
+/** Withdraw pupils created by a committed student import. Rows stay in the database. */
+export async function reverseStudentImportAtomic(
+  client: PoolClient,
+  accountId: string,
+  jobId: string,
+): Promise<ImportJob> {
+  await requireAdmin(client, accountId);
+  const existing = await client.query(`SELECT * FROM import_jobs WHERE id = $1`, [jobId]);
+  if (!existing.rows[0]) throw new TenantAccessError('IMPORT_NOT_FOUND', 'Import job not found');
+  const prior = mapJob(existing.rows[0] as Record<string, unknown>);
+  const decision = importReversalDecision(prior.status, prior.entityType);
+  if (decision === 'already') return prior;
+  if (decision === 'unsupported') {
+    throw new TenantAccessError(
+      'IMPORT_REVERSE_UNSUPPORTED',
+      'Only a student import can be reversed',
+    );
+  }
+  if (decision === 'not_committed') {
+    throw new TenantAccessError('IMPORT_NOT_COMMITTED', 'Only a committed import can be reversed');
+  }
+
+  await client.query('BEGIN');
+  try {
+    const locked = await client.query(`SELECT * FROM import_jobs WHERE id = $1 FOR UPDATE`, [jobId]);
+    const job = mapJob(locked.rows[0] as Record<string, unknown>);
+    if (job.status === 'reversed') {
+      await client.query('COMMIT');
+      return job;
+    }
+    const created = await client.query<{ result_student_id: string; row_number: number }>(
+      `SELECT result_student_id, row_number
+       FROM import_job_rows
+       WHERE import_job_id = $1 AND row_status = 'created' AND result_student_id IS NOT NULL`,
+      [jobId],
+    );
+    const studentIds = created.rows.map((r) => String(r.result_student_id));
+    if (studentIds.length > 0) {
+      const blocked = await client.query(
+        `SELECT 1
+         WHERE EXISTS (SELECT 1 FROM attendance_records WHERE student_id = ANY($1::uuid[]))
+            OR EXISTS (SELECT 1 FROM student_invoices WHERE student_id = ANY($1::uuid[]))
+            OR EXISTS (SELECT 1 FROM fee_payments WHERE student_id = ANY($1::uuid[]))
+            OR EXISTS (SELECT 1 FROM assessment_scores WHERE student_id = ANY($1::uuid[]))
+            OR EXISTS (SELECT 1 FROM behaviour_incident_students WHERE student_id = ANY($1::uuid[]))
+         LIMIT 1`,
+        [studentIds],
+      );
+      if (blocked.rows[0]) {
+        throw new TenantAccessError(
+          'IMPORT_REVERSE_BLOCKED',
+          'These pupils already have attendance, fees, marks, or a behaviour record. The import was not reversed.',
+        );
+      }
+    }
+    const today = schoolToday();
+    for (const row of created.rows) {
+      const studentId = String(row.result_student_id);
+      const profile = await client.query<{ status: string }>(
+        `SELECT status FROM student_profiles WHERE id = $1`,
+        [studentId],
+      );
+      const status = profile.rows[0] ? String(profile.rows[0].status) : '';
+      if (status === 'active') {
+        await withdrawStudent(client, accountId, studentId, {
+          withdrawalOn: today,
+          reason: `Bulk enrolment reversed (${job.importNumber})`,
+        });
+      } else if (status !== 'withdrawn') {
+        throw new TenantAccessError(
+          'IMPORT_REVERSE_BLOCKED',
+          'A pupil from this import is no longer active. The import was not reversed.',
+        );
+      }
+      await client.query(
+        `UPDATE import_job_rows SET row_status = 'reversed' WHERE import_job_id = $1 AND row_number = $2`,
+        [jobId, row.row_number],
+      );
+    }
+    await client.query(
+      `UPDATE import_jobs SET status = 'reversed', updated_at = now() WHERE id = $1`,
+      [jobId],
+    );
+    await audit(client, accountId, 'import.reverse', jobId, `${job.importNumber} reversed`);
+    await client.query('COMMIT');
+    return getImportJob(client, accountId, jobId);
+  } catch (err) {
+    await client.query('ROLLBACK');
+    if (err instanceof TenantAccessError) throw err;
+    throw new TenantAccessError('IMPORT_REVERSE_FAILED', 'Import reversal failed and was rolled back');
   }
 }

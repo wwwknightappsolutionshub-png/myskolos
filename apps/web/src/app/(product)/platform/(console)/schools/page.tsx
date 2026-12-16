@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import Link from 'next/link';
 import {
   platformApiBase,
   platformCookieHeader,
@@ -8,6 +9,34 @@ import { SchoolsWorkspace, type SchoolRow } from './schools-workspace';
 
 export const dynamic = 'force-dynamic';
 
+type RegistryPayload = {
+  schools?: Array<{
+    id: string;
+    slug: string;
+    displayName: string;
+    lifecycleState: string;
+    primaryHost: string;
+    createdAt: string;
+    usage: SchoolRow['usage'];
+  }>;
+  fleet?: {
+    schoolAccountsActive: number;
+    studentsCount: number;
+  };
+};
+
+function mapRegistryRow(row: NonNullable<RegistryPayload['schools']>[number]): SchoolRow {
+  return {
+    id: row.id,
+    slug: row.slug,
+    display_name: row.displayName,
+    lifecycle_state: row.lifecycleState,
+    primary_host: row.primaryHost,
+    created_at: row.createdAt,
+    usage: row.usage,
+  };
+}
+
 /**
  * Schools & tenants — enterprise registry workspace.
  * Control-plane metadata only (no pupil/fee records).
@@ -16,19 +45,26 @@ export default async function PlatformSchoolsPage() {
   const cookie = await platformCookieHeader();
   const base = platformApiBase();
   let tenants: SchoolRow[] | null = null;
+  let fleetAccounts: number | null = null;
+  let fleetStudents: number | null = null;
   let loadError = false;
 
   if (!cookie) {
     loadError = true;
   } else {
-    const res = await fetch(`${base}/api/v1/platform/tenants`, {
+    const res = await fetch(`${base}/api/v1/platform/cc/schools/registry`, {
       headers: { cookie },
       cache: 'no-store',
     });
     if (!res.ok) {
       loadError = true;
     } else {
-      tenants = ((await res.json()) as { tenants?: SchoolRow[] }).tenants ?? [];
+      const body = (await res.json()) as RegistryPayload;
+      tenants = (body.schools ?? []).map(mapRegistryRow);
+      if (body.fleet) {
+        fleetAccounts = body.fleet.schoolAccountsActive;
+        fleetStudents = body.fleet.studentsCount;
+      }
     }
   }
 
@@ -42,8 +78,8 @@ export default async function PlatformSchoolsPage() {
           <p className="ms-cc-kicker">School network</p>
           <h1 className="ms-display">Schools</h1>
           <p>
-            Control-plane directory, safe lifecycle, and selected-school provider actions with honest
-            gate status. This page never shows pupil or fee records.
+            Control-plane directory with B4 population rollups (counts only), lifecycle controls, and
+            gated provider actions. Pupil names, fees, and row-level records stay behind OD-13 grants.
           </p>
           <p className="ms-cc-freshness">
             Snapshot loaded <time dateTime={loadedAt}>{loadedAt}</time> · Local Target A (synthetic)
@@ -58,6 +94,15 @@ export default async function PlatformSchoolsPage() {
           </a>
         </div>
       </header>
+
+      {fleetAccounts != null ? (
+        <p className="ms-desk-note">
+          Fleet rollups (B4):{' '}
+          <strong>{fleetAccounts}</strong> active school accounts across the network ·{' '}
+          <strong>{fleetStudents ?? '—'}</strong> active student profiles (aggregated).{' '}
+          <Link href="/platform/users/fleet">Open fleet view</Link>
+        </p>
+      ) : null}
 
       <section className="ms-cc-pulse" aria-label="Registry snapshot" style={{ gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' }}>
         <div className="ms-cc-pulse-item">

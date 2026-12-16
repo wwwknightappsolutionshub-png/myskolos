@@ -1,8 +1,8 @@
 'use client';
 
-import { FormEvent, useMemo, useState } from 'react';
+import { FormEvent, useId, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Alert } from '@myskolos/ui';
+import { Alert, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
 
 type Announcement = {
@@ -56,6 +56,7 @@ export function AnnouncementsClient({
   classes: Array<{ id: string; name: string }>;
   initial: Announcement[];
 }) {
+  const uid = useId();
   const [items, setItems] = useState(initial);
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
@@ -71,6 +72,11 @@ export function AnnouncementsClient({
     () => items.filter((item) => item.status === 'published'),
     [items],
   );
+  const drafts = useMemo(
+    () => items.filter((item) => item.status !== 'published').length,
+    [items],
+  );
+  const urgentSent = useMemo(() => sent.filter((item) => item.urgent).length, [sent]);
 
   async function send(e: FormEvent) {
     e.preventDefault();
@@ -125,152 +131,198 @@ export function AnnouncementsClient({
   }
 
   return (
-    <div className="ms-ann" data-hydrated="true">
+    <div className="ms-ann-workspace" data-hydrated="true">
       {error ? (
         <Alert tone="error" role="alert">
           {error}
         </Alert>
       ) : null}
 
-      {canManage ? (
-        <form className="ms-ann-card" onSubmit={(e) => void send(e)}>
-          <h2>New announcement</h2>
-          <label className="ms-field">
-            <span className="ms-label">Title</span>
-            <input
-              className="ms-input"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              maxLength={160}
-              required
-              disabled={busy}
-              placeholder="Gate closed tomorrow"
-            />
-          </label>
-          <label className="ms-field">
-            <span className="ms-label">Message</span>
-            <textarea
-              className="ms-input ms-ann-body"
-              value={body}
-              onChange={(e) => setBody(e.target.value.slice(0, BODY_MAX))}
-              required
-              disabled={busy}
-              rows={6}
-              maxLength={BODY_MAX}
-              placeholder="Write it as you would say it to a parent at the gate."
-            />
-            <em className="ms-ann-count">
-              {body.length}/{BODY_MAX}
-            </em>
-          </label>
-          <label className="ms-field">
-            <span className="ms-label">Who sees it</span>
-            <select
-              className="ms-input"
-              value={audienceType}
-              onChange={(e) => setAudienceType(e.target.value)}
-              disabled={busy}
-            >
-              {AUDIENCE_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          {audienceType === 'class' ? (
-            <label className="ms-field">
-              <span className="ms-label">Class</span>
-              <select
-                className="ms-input"
-                value={classGroupId}
-                onChange={(e) => setClassGroupId(e.target.value)}
-                required
-                disabled={busy}
-              >
-                {classes.map((klass) => (
-                  <option key={klass.id} value={klass.id}>
-                    {klass.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ) : null}
+      <div className="ms-ann-kpis" aria-label="Announcement summary">
+        <div className="ms-ann-kpi">
+          <strong>{sent.length}</strong>
+          <span>Sent</span>
+        </div>
+        <div className="ms-ann-kpi">
+          <strong>{urgentSent}</strong>
+          <span>Urgent sent</span>
+        </div>
+        <div className="ms-ann-kpi">
+          <strong>{drafts}</strong>
+          <span>Not published</span>
+        </div>
+      </div>
 
-          <label className="ms-field ms-medics-check">
-            <input
-              type="checkbox"
-              checked={urgent}
-              onChange={(e) => setUrgent(e.target.checked)}
-              disabled={busy}
-            />
-            <span>
-              Urgent
-              <small className="ms-led-meta">
-                Goes out straight away. Quiet hours (school policy, default 21:00–06:00 Africa/Lagos)
-                are bypassed for this announcement and the bypass is recorded against your name.
-                Ordinary notices wait until quiet hours end — they are not deleted.
-              </small>
-            </span>
-          </label>
-          <label className="ms-field ms-medics-check">
-            <input
-              type="checkbox"
-              checked={emailFamilies}
-              onChange={(e) => setEmailFamilies(e.target.checked)}
-              disabled={busy}
-            />
-            <span>
-              Also email families
-              <small className="ms-led-meta">
-                The whole announcement goes to every parent with an email address. An email cannot
-                be withdrawn. Parents can unsubscribe from announcement emails.
-              </small>
-            </span>
-          </label>
-          <label className="ms-field ms-medics-check">
-            <input
-              type="checkbox"
-              checked={showOnWebsite}
-              onChange={(e) => setShowOnWebsite(e.target.checked)}
-              disabled={busy}
-            />
-            <span>
-              Show on the school website
-              <small className="ms-led-meta">Anyone on the internet can read this. Never a pupil.</small>
-            </span>
-          </label>
+      <div className={`ms-ann-layout${canManage ? '' : ' is-readonly'}`}>
+        {canManage ? (
+          <section className="ms-ann-panel" aria-labelledby={`${uid}-compose`}>
+            <header className="ms-ann-panel-head">
+              <p className="ms-ann-kicker">Compose</p>
+              <h2 id={`${uid}-compose`}>New announcement</h2>
+            </header>
+            <p className="ms-ann-lede">
+              Published notices appear in the portal for the audience you pick. Sending also records your name
+              against delivery options.
+            </p>
 
-          <button type="submit" className="ms-ann-send" disabled={busy}>
-            {busy ? 'Sending…' : 'Send announcement'}
-          </button>
-        </form>
-      ) : null}
+            <form className="ms-ann-compose-form" onSubmit={(e) => void send(e)}>
+              <div className="ms-ann-compose-grid">
+                <label className="ms-field" htmlFor={`${uid}-title`}>
+                  <span className="ms-label">Title</span>
+                  <input
+                    id={`${uid}-title`}
+                    className="ms-input"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    maxLength={160}
+                    required
+                    disabled={busy}
+                    placeholder="Gate closed tomorrow"
+                  />
+                </label>
+                <label className="ms-field" htmlFor={`${uid}-body`}>
+                  <span className="ms-label">Message</span>
+                  <textarea
+                    id={`${uid}-body`}
+                    className="ms-input ms-ann-body"
+                    value={body}
+                    onChange={(e) => setBody(e.target.value.slice(0, BODY_MAX))}
+                    required
+                    disabled={busy}
+                    rows={6}
+                    maxLength={BODY_MAX}
+                    placeholder="Write it as you would say it to a parent at the gate."
+                  />
+                  <em className="ms-ann-count">
+                    {body.length}/{BODY_MAX}
+                  </em>
+                </label>
+              </div>
 
-      <section className="ms-ann-sent">
-        <h2>Sent</h2>
-        {sent.length === 0 ? (
-          <p className="ms-ann-empty">Nothing has been announced yet.</p>
-        ) : (
-          <ul>
-            {sent.map((item) => (
-              <li key={item.id}>
-                <Link href={`/app/announcements/${item.id}`}>
-                  <strong>
-                    {item.title}
-                    {item.urgent ? <em className="ms-ann-urgent">Urgent</em> : null}
-                  </strong>
+              <div className="ms-ann-compose-audience">
+                <label className="ms-field" htmlFor={`${uid}-audience`}>
+                  <span className="ms-label">Who sees it</span>
+                  <SelectMenu
+                    id={`${uid}-audience`}
+                    className="ms-input"
+                    value={audienceType}
+                    onChange={setAudienceType}
+                    disabled={busy}
+                    options={AUDIENCE_OPTIONS.map((opt) => ({
+                      value: String(opt.value),
+                      label: opt.label,
+                    }))}
+                  />
+                </label>
+                {audienceType === 'class' ? (
+                  <label className="ms-field" htmlFor={`${uid}-class`}>
+                    <span className="ms-label">Class</span>
+                    <SelectMenu
+                      id={`${uid}-class`}
+                      className="ms-input"
+                      value={classGroupId}
+                      onChange={setClassGroupId}
+                      required
+                      disabled={busy}
+                      options={classes.map((klass) => ({
+                        value: String(klass.id),
+                        label: klass.name,
+                      }))}
+                    />
+                  </label>
+                ) : null}
+              </div>
+
+              <fieldset className="ms-ann-options">
+                <legend>Delivery options</legend>
+                <label className="ms-ann-option">
+                  <input
+                    type="checkbox"
+                    checked={urgent}
+                    onChange={(e) => setUrgent(e.target.checked)}
+                    disabled={busy}
+                  />
                   <span>
-                    {sentWhen(item.publishedAt)}
-                    {sentWhen(item.publishedAt) ? ' · ' : ''}
-                    {audienceLabel(item)}
+                    <strong>Urgent</strong>
+                    <small>
+                      Sends immediately and bypasses quiet hours (school policy, default 21:00–06:00 Africa/Lagos).
+                      The bypass is recorded against your name.
+                    </small>
                   </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+                </label>
+                <label className="ms-ann-option">
+                  <input
+                    type="checkbox"
+                    checked={emailFamilies}
+                    onChange={(e) => setEmailFamilies(e.target.checked)}
+                    disabled={busy}
+                  />
+                  <span>
+                    <strong>Also email families</strong>
+                    <small>
+                      Emails every parent with an address. Email cannot be withdrawn; parents may unsubscribe from
+                      announcement emails.
+                    </small>
+                  </span>
+                </label>
+                <label className="ms-ann-option">
+                  <input
+                    type="checkbox"
+                    checked={showOnWebsite}
+                    onChange={(e) => setShowOnWebsite(e.target.checked)}
+                    disabled={busy}
+                  />
+                  <span>
+                    <strong>Show on the school website</strong>
+                    <small>Public on the internet. Never shown to pupils as a website visitor flow.</small>
+                  </span>
+                </label>
+              </fieldset>
+
+              <div className="ms-ann-actions">
+                <button type="submit" className="ms-ann-send" disabled={busy}>
+                  {busy ? 'Sending…' : 'Send announcement'}
+                </button>
+              </div>
+            </form>
+          </section>
+        ) : null}
+
+        <section className="ms-ann-panel" aria-labelledby={`${uid}-sent`}>
+          <header className="ms-ann-panel-head">
+            <p className="ms-ann-kicker">History</p>
+            <h2 id={`${uid}-sent`}>Sent announcements</h2>
+          </header>
+          <p className="ms-ann-lede">
+            Open a notice for full text, audience and delivery record. Families see published items in the portal.
+          </p>
+          {sent.length === 0 ? (
+            <p className="ms-ann-empty">Nothing has been announced yet.</p>
+          ) : (
+            <ul className="ms-ann-history-list">
+              {sent.map((item) => (
+                <li key={item.id}>
+                  <Link href={`/app/announcements/${item.id}`}>
+                    <span className="ms-ann-history-title">
+                      {item.title}
+                      <span className="ms-ann-tags">
+                        {item.urgent ? <em className="ms-ann-tag ms-ann-tag--urgent">Urgent</em> : null}
+                        {item.emailFamilies ? <em className="ms-ann-tag ms-ann-tag--email">Email</em> : null}
+                        {item.showOnWebsite ? <em className="ms-ann-tag ms-ann-tag--web">Website</em> : null}
+                      </span>
+                    </span>
+                    <span className="ms-ann-history-meta">
+                      {sentWhen(item.publishedAt)}
+                      {sentWhen(item.publishedAt) ? ' · ' : ''}
+                      {audienceLabel(item)}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

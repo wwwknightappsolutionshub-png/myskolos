@@ -89,28 +89,49 @@ export function PushOptIn() {
 
   if (status === 'idle') return null;
 
+  const statusLabel =
+    status === 'on'
+      ? 'Registered'
+      : status === 'denied'
+        ? 'Blocked in browser'
+        : status === 'unavailable'
+          ? 'Not supported'
+          : 'Not enabled';
+  const statusPillClass =
+    status === 'on'
+      ? 'ms-notif-pill ms-notif-pill--on'
+      : status === 'denied'
+        ? 'ms-notif-pill ms-notif-pill--warn'
+        : 'ms-notif-pill';
+
   return (
-    <section className="ms-desk-panel" aria-labelledby="push-opt-in-heading">
-      <h2 id="push-opt-in-heading" style={{ marginTop: 0 }}>
-        Device alerts
-      </h2>
-      <p style={{ color: 'var(--ms-muted)' }}>
-        Optional lock-screen alerts with a generic title only (no marks, fees, or child names). You
-        can skip this; sign-in still works.
-      </p>
-      {error ? <Alert tone="error">{error}</Alert> : null}
-      {note ? <Alert tone="info">{note}</Alert> : null}
-      {status === 'unavailable' ? (
-        <p>This browser does not support Web Push.</p>
-      ) : status === 'denied' ? (
-        <p>Alerts are off in the browser. That does not block using the school app.</p>
-      ) : status === 'on' ? (
-        <p>This device is registered for generic school alerts.</p>
-      ) : (
-        <Button type="button" variant="secondary" onClick={() => void enable()}>
-          Turn on device alerts
-        </Button>
-      )}
+    <section className="ms-notif-panel ms-notif-push" aria-labelledby="push-opt-in-heading">
+      <header className="ms-notif-panel-head">
+        <p className="ms-notif-kicker">Optional</p>
+        <h2 id="push-opt-in-heading">Device alerts</h2>
+      </header>
+      <div className="ms-notif-push-body">
+        <p>
+          Lock-screen alerts use a generic title only (no marks, fees, or child names). You can skip
+          this; sign-in still works.
+        </p>
+        <div className="ms-notif-status">
+          <span className={statusPillClass}>{statusLabel}</span>
+        </div>
+        {error ? <Alert tone="error">{error}</Alert> : null}
+        {note ? <Alert tone="info">{note}</Alert> : null}
+        {status === 'unavailable' ? (
+          <p>This browser does not support Web Push.</p>
+        ) : status === 'denied' ? (
+          <p>Alerts are off in the browser. That does not block using the school app.</p>
+        ) : status === 'on' ? (
+          <p>This device is registered for generic school alerts.</p>
+        ) : (
+          <Button type="button" variant="secondary" onClick={() => void enable()}>
+            Turn on device alerts
+          </Button>
+        )}
+      </div>
     </section>
   );
 }

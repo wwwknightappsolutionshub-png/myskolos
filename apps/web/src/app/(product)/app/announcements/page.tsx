@@ -2,6 +2,7 @@ import { Alert } from '@myskolos/ui';
 import { fetchMeServer, serverApiFetch } from '@/lib/server-api';
 import { SchoolModuleShell } from '@/components/dash/SchoolDash';
 import { AnnouncementsClient } from './announcements-client';
+import './announcements-board.css';
 
 export const dynamic = 'force-dynamic';
 

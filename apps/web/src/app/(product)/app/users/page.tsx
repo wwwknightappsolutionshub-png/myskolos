@@ -2,6 +2,7 @@ import { Alert } from '@myskolos/ui';
 import { fetchMeServer, serverApiFetch } from '@/lib/server-api';
 import { SchoolModuleShell } from '@/components/dash/SchoolDash';
 import { UsersClient } from './users-client';
+import './users-board.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,8 +11,8 @@ export default async function SchoolUsersPage() {
   if (!me) return <Alert tone="error">Session required.</Alert>;
   if (!me.roles.includes('school_admin')) {
     return (
-      <SchoolModuleShell title="School users" purpose="Administrator access is required.">
-        <Alert tone="error">School administrator access is required for the account directory.</Alert>
+      <SchoolModuleShell title="School users" purpose="School lead access is required.">
+        <Alert tone="error">School School lead access is required for the account directory.</Alert>
       </SchoolModuleShell>
     );
   }

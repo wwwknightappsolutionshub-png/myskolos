@@ -181,6 +181,13 @@ const PasswordResetConfirmSchema = z
   })
   .strict();
 
+export const schoolPasswordChangeSchema = z
+  .object({
+    currentPassword: z.string().min(1).max(1024),
+    newPassword: z.string().min(8).max(1024),
+  })
+  .strict();
+
 const PlatformLoginRequestSchema = z
   .object({
     email: z.string().email().max(254),
@@ -281,6 +288,7 @@ export const openApiComponentSchemas: Record<string, Record<string, unknown>> = 
   SchoolLoginRequest: fromZod(SchoolLoginRequestSchema, 'SchoolLoginRequest'),
   PasswordResetRequest: fromZod(PasswordResetRequestSchema, 'PasswordResetRequest'),
   PasswordResetConfirm: fromZod(PasswordResetConfirmSchema, 'PasswordResetConfirm'),
+  SchoolPasswordChange: fromZod(schoolPasswordChangeSchema, 'SchoolPasswordChange'),
   MfaEnrollConfirm: fromZod(mfaEnrollConfirmSchema, 'MfaEnrollConfirm'),
   MfaChallengeTotp: fromZod(mfaChallengeTotpSchema, 'MfaChallengeTotp'),
   MfaChallengeRecovery: fromZod(mfaChallengeRecoverySchema, 'MfaChallengeRecovery'),
@@ -424,14 +432,15 @@ export const openApiComponentSchemas: Record<string, Record<string, unknown>> = 
 /** Map METHOD path → request body component schema name (when a Zod contract exists). */
 export const requestBodySchemaByOperation: Record<string, string> = {
   'POST /api/v1/onboarding/schools': 'ProvisionSchoolRequest',
-  'POST /api/v1/auth/login': 'SchoolLoginRequest',
+  'POST /api/v1/auth/session': 'SchoolLoginRequest',
   'POST /api/v1/auth/password-reset/request': 'PasswordResetRequest',
   'POST /api/v1/auth/password-reset/confirm': 'PasswordResetConfirm',
+  'POST /api/v1/auth/password': 'SchoolPasswordChange',
   'POST /api/v1/auth/mfa/enroll/confirm': 'MfaEnrollConfirm',
   'POST /api/v1/auth/mfa/challenge': 'MfaChallengeTotp',
   'POST /api/v1/auth/mfa/challenge/recovery': 'MfaChallengeRecovery',
   'POST /api/v1/auth/mfa/admin/reset': 'MfaAdminReset',
-  'POST /api/v1/platform/auth/login': 'PlatformLoginRequest',
+  'POST /api/v1/platform/auth/session': 'PlatformLoginRequest',
   'POST /api/v1/platform/auth/bootstrap': 'PlatformBootstrapRequest',
   'POST /api/v1/platform/auth/mfa/enroll/confirm': 'MfaEnrollConfirm',
   'POST /api/v1/platform/auth/mfa/challenge': 'MfaChallengeTotp',

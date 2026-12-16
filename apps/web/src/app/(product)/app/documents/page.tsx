@@ -2,6 +2,7 @@ import { Alert } from '@myskolos/ui';
 import { fetchMeServer, serverApiFetch } from '@/lib/server-api';
 import { SchoolModuleShell } from '@/components/dash/SchoolDash';
 import { DocumentsClient } from './documents-client';
+import './documents-board.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,8 +11,8 @@ export default async function DocumentsPage() {
   if (!me) return <Alert tone="error">Session required.</Alert>;
   if (!me.roles.includes('school_admin')) {
     return (
-      <SchoolModuleShell title="Documents" purpose="Administrator access is required.">
-        <Alert tone="error">Secure document management requires a school administrator.</Alert>
+      <SchoolModuleShell title="Documents" purpose="School lead access is required.">
+        <Alert tone="error">Secure document management requires a school lead.</Alert>
       </SchoolModuleShell>
     );
   }

@@ -45,6 +45,12 @@ export default function PlatformSecurityAuditPage() {
           </p>
         </div>
         <div className="ms-cc-page-actions">
+          <a className="ms-cc-page-btn" href="/platform/security-audit/denials">
+            Denials &amp; grants
+          </a>
+          <a className="ms-cc-page-btn" href="/platform/security-audit/history">
+            Operator audit history
+          </a>
           <a className="ms-cc-page-btn" href="/platform/support-grants">
             Support grants
           </a>

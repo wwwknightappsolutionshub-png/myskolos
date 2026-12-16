@@ -2,7 +2,7 @@
 
 import { FormEvent, useState } from 'react';
 import Link from 'next/link';
-import { Alert, Button, TextField } from '@myskolos/ui';
+import { Alert, Button, TextField, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
 
 type Staff = {
@@ -16,6 +16,9 @@ type Staff = {
   startedOn: string | null;
   endedOn: string | null;
   accountEmail: string | null;
+  accountStatus: string | null;
+  phoneWhatsapp: string | null;
+  addressLine: string | null;
   bankName: string | null;
   accountName: string | null;
   accountNumber: string | null;
@@ -62,6 +65,8 @@ export function StaffDetailClient({
   const [familyName, setFamilyName] = useState(initial.familyName);
   const [jobTitle, setJobTitle] = useState(initial.jobTitle ?? '');
   const [department, setDepartment] = useState(initial.department ?? '');
+  const [phone, setPhone] = useState(initial.phoneWhatsapp ?? '');
+  const [address, setAddress] = useState(initial.addressLine ?? '');
   const [startedOn, setStartedOn] = useState(initial.startedOn ?? '');
   const [endedOn, setEndedOn] = useState(initial.endedOn ?? '');
   const [employmentStatus, setEmploymentStatus] = useState(initial.employmentStatus);
@@ -88,6 +93,8 @@ export function StaffDetailClient({
         familyName,
         jobTitle: jobTitle || null,
         department: department || null,
+        phoneWhatsapp: phone || null,
+        addressLine: address || null,
         startedOn: startedOn || null,
         endedOn: endedOn || null,
         employmentStatus,
@@ -153,6 +160,7 @@ export function StaffDetailClient({
             {staff.staffNumber}
             {staff.accountEmail ? ` · ${staff.accountEmail}` : ' · no linked login'}
             {` · ${staff.employmentStatus}`}
+            {staff.accountStatus ? ` · login ${staff.accountStatus}` : ''}
           </p>
         </div>
       </div>
@@ -185,6 +193,19 @@ export function StaffDetailClient({
           label="Department"
           value={department}
           onChange={(e) => setDepartment(e.target.value)}
+        />
+        <TextField
+          id="detail-phone"
+          label="Phone"
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+          maxLength={40}
+        />
+        <TextField
+          id="detail-address"
+          label="Address"
+          value={address}
+          onChange={(e) => setAddress(e.target.value)}
         />
         <TextField
           id="detail-started"
@@ -225,15 +246,7 @@ export function StaffDetailClient({
         ) : null}
         <label htmlFor="staff-status">
           Employment status
-          <select
-            id="staff-status"
-            value={employmentStatus}
-            onChange={(e) => setEmploymentStatus(e.target.value)}
-          >
-            <option value="active">active</option>
-            <option value="inactive">inactive</option>
-            <option value="suspended">suspended</option>
-          </select>
+          <SelectMenu id="staff-status" value={employmentStatus} onChange={setEmploymentStatus} options={[{ value: "active", label: "active" }, { value: "inactive", label: "inactive" }, { value: "suspended", label: "suspended" }]} />
         </label>
         <Button type="submit" disabled={busy}>
           Save profile
@@ -259,14 +272,7 @@ export function StaffDetailClient({
       <form onSubmit={onAddItem} style={{ display: 'grid', gap: '0.75rem', maxWidth: '28rem' }}>
         <label htmlFor="pay-kind">
           Item kind
-          <select
-            id="pay-kind"
-            value={kind}
-            onChange={(e) => setKind(e.target.value as 'earning' | 'deduction')}
-          >
-            <option value="earning">earning</option>
-            <option value="deduction">deduction</option>
-          </select>
+          <SelectMenu id="pay-kind" value={kind} onChange={(v) => setKind(v as 'earning' | 'deduction')} options={[{ value: "earning", label: "earning" }, { value: "deduction", label: "deduction" }]} />
         </label>
         <TextField
           id="pay-code"

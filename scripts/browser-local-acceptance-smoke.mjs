@@ -45,7 +45,7 @@ async function main() {
     await page.getByLabel('Password').click();
     await page.getByLabel('Password').pressSequentially(a.password, { delay: 5 });
     const loginWait = page.waitForResponse(
-      (r) => r.url().includes('/api/v1/auth/login') && r.request().method() === 'POST',
+      (r) => r.url().includes('/api/v1/auth/session') && r.request().method() === 'POST',
       { timeout: 45_000 },
     );
     await page.getByRole('button', { name: /Continue|Sign in/ }).click();
@@ -82,7 +82,7 @@ async function main() {
     await page.getByLabel('Password').click();
     await page.getByLabel('Password').pressSequentially(p.password, { delay: 5 });
     const loginWait = page.waitForResponse(
-      (r) => r.url().includes('/platform/auth/login') && r.request().method() === 'POST',
+      (r) => r.url().includes('/platform/auth/session') && r.request().method() === 'POST',
       { timeout: 45_000 },
     );
     await page.getByRole('button', { name: 'Sign in' }).click();
@@ -93,7 +93,7 @@ async function main() {
     await page.getByLabel('Authenticator code').waitFor({ timeout: 45_000 });
     await page.getByLabel('Authenticator code').pressSequentially(totp(p.totpSecret), { delay: 5 });
     await page.getByRole('button', { name: 'Verify' }).click();
-    await page.waitForURL((url) => url.pathname.startsWith('/platform') && !url.pathname.includes('/login'), {
+    await page.waitForURL((url) => url.pathname.startsWith('/platform') && !url.pathname.includes('/engine/welcome'), {
       timeout: 45_000,
     });
     checks.push({

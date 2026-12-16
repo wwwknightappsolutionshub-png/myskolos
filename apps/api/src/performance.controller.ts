@@ -7,6 +7,7 @@ import {
   HttpCode,
   Inject,
   Patch,
+  Post,
   Query,
   Req,
   Res,
@@ -30,6 +31,9 @@ import {
   performanceEnrolment,
   performanceRecording,
   updatePerformanceSettings,
+  CUSTOM_REPORT_FIELDS,
+  buildCustomReport,
+  type CustomReportTemplate,
 } from '@myskolos/db';
 import { TENANT_CONNECTIONS, TENANT_REGISTRY } from './tenant.module.js';
 import { SCHOOL_SESSION, SchoolSessionService } from './session.service.js';
@@ -205,6 +209,41 @@ export class PerformanceController {
         getPerformanceSettings(c, principal.accountId),
       );
       return { tenantId: principal.tenantId, ...settings };
+    } catch (err) {
+      this.mapErr(err);
+    }
+  }
+
+  @Get('custom/fields')
+  async customReportFields(@Req() req: Request, @Headers('x-forwarded-host') forwardedHost?: string) {
+    await this.tenantFor(req, forwardedHost);
+    return { fields: CUSTOM_REPORT_FIELDS };
+  }
+
+  @Post('custom/build')
+  @HttpCode(200)
+  async customReportBuild(
+    @Req() req: Request,
+    @Body() body: unknown,
+    @Headers('x-forwarded-host') forwardedHost?: string,
+  ) {
+    const { principal, record } = await this.tenantFor(req, forwardedHost);
+    const payload = body as {
+      template?: CustomReportTemplate;
+      fields?: string[];
+      academicYearId?: string;
+      classGroupId?: string | null;
+    };
+    try {
+      const report = await this.connections.withTenantClient(record, (c) =>
+        buildCustomReport(c, principal.accountId, {
+          template: payload.template ?? 'attendance_enrolment',
+          fields: Array.isArray(payload.fields) ? payload.fields : [],
+          academicYearId: String(payload.academicYearId ?? ''),
+          classGroupId: payload.classGroupId ?? null,
+        }),
+      );
+      return { tenantId: principal.tenantId, report };
     } catch (err) {
       this.mapErr(err);
     }

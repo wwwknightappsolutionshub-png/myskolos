@@ -192,6 +192,46 @@
   {
     "file": "attendance.controller.ts",
     "method": "GET",
+    "path": "/api/v1/attendance/analytics/absence-reasons"
+  },
+  {
+    "file": "attendance.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/attendance/analytics/absence-reasons.csv"
+  },
+  {
+    "file": "attendance.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/attendance/analytics/by-subject"
+  },
+  {
+    "file": "attendance.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/attendance/analytics/class-comparison"
+  },
+  {
+    "file": "attendance.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/attendance/analytics/school-trends"
+  },
+  {
+    "file": "attendance.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/attendance/analytics/summary"
+  },
+  {
+    "file": "attendance.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/attendance/analytics/trends"
+  },
+  {
+    "file": "attendance.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/attendance/analytics/weekday-profile"
+  },
+  {
+    "file": "attendance.controller.ts",
+    "method": "GET",
     "path": "/api/v1/attendance/classes"
   },
   {
@@ -303,6 +343,11 @@
     "file": "auth.controller.ts",
     "method": "POST",
     "path": "/api/v1/auth/password-reset/request"
+  },
+  {
+    "file": "auth.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/auth/session"
   },
   {
     "file": "auth.controller.ts",
@@ -702,6 +747,16 @@
   {
     "file": "homework.controller.ts",
     "method": "POST",
+    "path": "/api/v1/homework/{taskId}/attachment"
+  },
+  {
+    "file": "homework.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/homework/{taskId}/files/{documentId}"
+  },
+  {
+    "file": "homework.controller.ts",
+    "method": "POST",
     "path": "/api/v1/homework/{taskId}/publish"
   },
   {
@@ -903,6 +958,11 @@
     "file": "imports.controller.ts",
     "method": "POST",
     "path": "/api/v1/imports/{jobId}/mapping"
+  },
+  {
+    "file": "imports.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/imports/{jobId}/reverse"
   },
   {
     "file": "imports.controller.ts",
@@ -1431,6 +1491,16 @@
   },
   {
     "file": "performance.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/performance/custom/build"
+  },
+  {
+    "file": "performance.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/performance/custom/fields"
+  },
+  {
+    "file": "performance.controller.ts",
     "method": "GET",
     "path": "/api/v1/performance/enrolment"
   },
@@ -1505,6 +1575,11 @@
     "path": "/api/v1/platform/auth/mfa/enroll/start"
   },
   {
+    "file": "platform-auth.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/auth/session"
+  },
+  {
     "file": "platform-cc.controller.ts",
     "method": "GET",
     "path": "/api/v1/platform/cc/accounts"
@@ -1517,12 +1592,27 @@
   {
     "file": "platform-cc.controller.ts",
     "method": "GET",
+    "path": "/api/v1/platform/cc/analytics/api-activity"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
     "path": "/api/v1/platform/cc/analytics/summary"
   },
   {
     "file": "platform-cc.controller.ts",
     "method": "GET",
     "path": "/api/v1/platform/cc/audit-events"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/audit/history"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/audit/history.csv"
   },
   {
     "file": "platform-cc.controller.ts",
@@ -1552,6 +1642,11 @@
   {
     "file": "platform-cc.controller.ts",
     "method": "GET",
+    "path": "/api/v1/platform/cc/billing/mrr"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
     "path": "/api/v1/platform/cc/brand-assets"
   },
   {
@@ -1568,6 +1663,16 @@
     "file": "platform-cc.controller.ts",
     "method": "POST",
     "path": "/api/v1/platform/cc/config"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/config/history"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/config/history.csv"
   },
   {
     "file": "platform-cc.controller.ts",
@@ -1593,6 +1698,36 @@
     "file": "platform-cc.controller.ts",
     "method": "POST",
     "path": "/api/v1/platform/cc/entitlements"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/feature-flags"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/feature-flags"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/feature-flags/{code}/evaluate"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/feature-flags/overrides"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/feature-flags/overrides"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/feature-flags/overrides/clear"
   },
   {
     "file": "platform-cc.controller.ts",
@@ -1642,6 +1777,11 @@
   {
     "file": "platform-cc.controller.ts",
     "method": "GET",
+    "path": "/api/v1/platform/cc/jobs/import-export"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
     "path": "/api/v1/platform/cc/me/preferences"
   },
   {
@@ -1658,6 +1798,31 @@
     "file": "platform-cc.controller.ts",
     "method": "GET",
     "path": "/api/v1/platform/cc/modules"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/operations/health"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/operations/maintenance"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/operations/maintenance"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/overview/action-queue"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/overview/action-queue.csv"
   },
   {
     "file": "platform-payment-setup.controller.ts",
@@ -1697,6 +1862,21 @@
   {
     "file": "platform-cc.controller.ts",
     "method": "GET",
+    "path": "/api/v1/platform/cc/privacy/dpa"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/privacy/dpa"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/privacy/dpa.csv"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
     "path": "/api/v1/platform/cc/public-documents"
   },
   {
@@ -1727,6 +1907,36 @@
   {
     "file": "platform-cc.controller.ts",
     "method": "GET",
+    "path": "/api/v1/platform/cc/reports/lifecycle"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/reports/lifecycle.csv"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/reports/security-trends"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/reports/security-trends.csv"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/reports/usage"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/reports/usage.csv"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
     "path": "/api/v1/platform/cc/restore-drills"
   },
   {
@@ -1738,6 +1948,16 @@
     "file": "platform-cc.controller.ts",
     "method": "POST",
     "path": "/api/v1/platform/cc/restore/execute"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/schools/registry"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/security/denials"
   },
   {
     "file": "platform-cc.controller.ts",
@@ -1762,6 +1982,51 @@
   {
     "file": "platform-cc.controller.ts",
     "method": "GET",
+    "path": "/api/v1/platform/cc/support/faqs"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/support/faqs"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/support/kb"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/support/kb"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/support/tickets"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/support/tickets"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/support/tickets/{id}"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/support/tickets/{id}/messages"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/support/tickets/{id}/status"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
     "path": "/api/v1/platform/cc/tenants/{tenantId}/db-health"
   },
   {
@@ -1772,12 +2037,62 @@
   {
     "file": "platform-cc.controller.ts",
     "method": "GET",
+    "path": "/api/v1/platform/cc/tenants/{tenantId}/usage"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/tenants/{tenantId}/usage/refresh"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/tenants/usage"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/tenants/usage/refresh"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
     "path": "/api/v1/platform/cc/testimonials"
   },
   {
     "file": "platform-cc.controller.ts",
     "method": "POST",
     "path": "/api/v1/platform/cc/testimonials"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/users/fleet"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/users/privileged-review"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/webhooks/deliveries"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/webhooks/endpoints"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/webhooks/endpoints"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/cc/webhooks/endpoints/{id}/test"
   },
   {
     "file": "platform-cc.controller.ts",
@@ -2686,6 +3001,16 @@
   },
   {
     "file": "school-control.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/school/control-centre/audit-events"
+  },
+  {
+    "file": "school-control.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/school/control-centre/backup-status"
+  },
+  {
+    "file": "school-control.controller.ts",
     "method": "POST",
     "path": "/api/v1/school/control-centre/behaviour-categories"
   },
@@ -2726,6 +3051,11 @@
   },
   {
     "file": "school-control.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/school/control-centre/integration-status"
+  },
+  {
+    "file": "school-control.controller.ts",
     "method": "POST",
     "path": "/api/v1/school/control-centre/invitations/{invitationId}/cancel"
   },
@@ -2748,6 +3078,11 @@
     "file": "school-control.controller.ts",
     "method": "PATCH",
     "path": "/api/v1/school/control-centre/quiet-hours"
+  },
+  {
+    "file": "school-control.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/school/control-centre/roles"
   },
   {
     "file": "school-control.controller.ts",
@@ -2870,6 +3205,16 @@
     "path": "/api/v1/school/subjects/{subjectId}"
   },
   {
+    "file": "school.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/school/workspace"
+  },
+  {
+    "file": "school.controller.ts",
+    "method": "PATCH",
+    "path": "/api/v1/school/workspace/campus"
+  },
+  {
     "file": "staff.controller.ts",
     "method": "GET",
     "path": "/api/v1/staff"
@@ -2922,7 +3267,52 @@
   {
     "file": "staff.controller.ts",
     "method": "POST",
+    "path": "/api/v1/staff/catalogues/assignments"
+  },
+  {
+    "file": "staff.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/staff/catalogues/departments"
+  },
+  {
+    "file": "staff.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/staff/catalogues/departments"
+  },
+  {
+    "file": "staff.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/staff/catalogues/employment-types"
+  },
+  {
+    "file": "staff.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/staff/catalogues/employment-types"
+  },
+  {
+    "file": "staff.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/staff/catalogues/groups"
+  },
+  {
+    "file": "staff.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/staff/catalogues/groups"
+  },
+  {
+    "file": "staff.controller.ts",
+    "method": "POST",
     "path": "/api/v1/staff/invitations"
+  },
+  {
+    "file": "staff.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/staff/satisfaction/responses"
+  },
+  {
+    "file": "staff.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/staff/satisfaction/summary"
   },
   {
     "file": "store.controller.ts",
@@ -3228,6 +3618,51 @@
     "file": "students.controller.ts",
     "method": "POST",
     "path": "/api/v1/students/{studentId}/withdraw"
+  },
+  {
+    "file": "students.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/students/board"
+  },
+  {
+    "file": "students.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/students/class-assignment"
+  },
+  {
+    "file": "students.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/students/portal-accounts"
+  },
+  {
+    "file": "support-help.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/support/faqs"
+  },
+  {
+    "file": "support-help.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/support/kb"
+  },
+  {
+    "file": "support-help.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/support/tickets"
+  },
+  {
+    "file": "support-help.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/support/tickets"
+  },
+  {
+    "file": "support-help.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/support/tickets/{id}"
+  },
+  {
+    "file": "support-help.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/support/tickets/{id}/messages"
   },
   {
     "file": "assignments.controller.ts",

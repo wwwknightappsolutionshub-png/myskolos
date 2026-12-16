@@ -10,6 +10,7 @@ import {
   Req,
   Res,
   UnauthorizedException,
+  NotFoundException,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import type { AppEnv } from '@myskolos/contracts';
@@ -46,6 +47,7 @@ const breakGlassLog = createLogger('platform-break-glass');
 import { CONTROL_POOL, ENV } from './tenant.module.js';
 import { cookieSecureForEnv } from './cookie-flags.js';
 import { rejectClientDbSelectors } from './host.js';
+import { requestClientIp, runPlatformAuthEndpoint } from './auth-security-helpers.js';
 
 function secretsEqual(provided: string, expected: string): boolean {
   const a = createHash('sha256').update(provided).digest();
@@ -176,8 +178,14 @@ export class PlatformAuthController {
   }
 
   @Post('login')
+  @HttpCode(404)
+  platformLoginRetired(): never {
+    throw new NotFoundException({ code: 'AUTH_LOGIN_RETIRED' });
+  }
+
+  @Post('session')
   @HttpCode(200)
-  async login(
+  async establishPlatformSession(
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
     @Body() body: Record<string, unknown>,
@@ -191,11 +199,16 @@ export class PlatformAuthController {
       throw new ForbiddenException({ code: 'PLATFORM_HEADER_AUTH_DISABLED' });
     }
     try {
-      const outcome = await loginPlatformAccount(this.controlPool, {
-        email,
-        password,
-        idleMinutes: this.env.SESSION_IDLE_TIMEOUT_MINUTES,
-        absoluteHours: this.env.SESSION_ABSOLUTE_TIMEOUT_HOURS,
+      const outcome = await runPlatformAuthEndpoint(this.controlPool, {
+        clientIp: requestClientIp(req, this.env),
+        endpoint: 'platform_login',
+        run: () =>
+          loginPlatformAccount(this.controlPool, {
+            email,
+            password,
+            idleMinutes: this.env.SESSION_IDLE_TIMEOUT_MINUTES,
+            absoluteHours: this.env.SESSION_ABSOLUTE_TIMEOUT_HOURS,
+          }),
       });
       if (outcome.kind === 'enrollment_required') {
         this.clearChallengeCookie(res);
@@ -408,6 +421,7 @@ export class PlatformAuthController {
       email: account?.email ?? null,
       mfaEnabled: account?.mfaEnabled ?? false,
       status: session.authLevel === 'enrollment_required' ? 'enrollment_required' : 'authenticated',
+      roleLabel: 'Platform owner (Super admin)' as const,
     };
   }
 

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   autoMapImportHeaders,
+  importReversalDecision,
   mappingCoversRequired,
   normalizeImportHeader,
 } from '../imports.js';
@@ -19,6 +20,13 @@ test('auto-map recognises common spreadsheet aliases', () => {
   assert.equal(mappingCoversRequired(mapped, 'students'), true);
   assert.equal(normalizeImportHeader('First Name'), 'first_name');
   assert.ok(headers.length > 0);
+});
+
+test('only a committed student import can be reversed', () => {
+  assert.equal(importReversalDecision('committed', 'students'), 'ok');
+  assert.equal(importReversalDecision('reversed', 'students'), 'already');
+  assert.equal(importReversalDecision('committed', 'guardians'), 'unsupported');
+  assert.equal(importReversalDecision('preview_ready', 'students'), 'not_committed');
 });
 
 test('incomplete mapping fails required check', () => {

@@ -104,7 +104,7 @@ async function main() {
   jar = mergeCookies(csrf0.headers['set-cookie']);
   const csrfToken = (JSON.parse(csrf0.body) as { csrfToken: string }).csrfToken;
 
-  const login = await req('POST', '/api/v1/auth/login', {
+  const login = await req('POST', '/api/v1/auth/session', {
     headers: {
       Cookie: jar,
       'x-csrf-token': csrfToken,

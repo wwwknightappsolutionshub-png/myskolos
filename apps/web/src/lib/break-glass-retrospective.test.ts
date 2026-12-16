@@ -30,6 +30,6 @@ test('retrospectiveSubmitErrorMessage maps known API codes', () => {
     /already has/,
   );
   assert.match(retrospectiveSubmitErrorMessage(400, { code: 'GRANT_INVALID' }), /invalid/i);
-  assert.match(retrospectiveSubmitErrorMessage(401, { code: 'PLATFORM_AUTH_REQUIRED' }), /sign-in/i);
+  assert.match(retrospectiveSubmitErrorMessage(401, { code: 'PLATFORM_AUTH_REQUIRED' }), /welcome/i);
   assert.match(retrospectiveSubmitErrorMessage(500, null), /Could not record/);
 });

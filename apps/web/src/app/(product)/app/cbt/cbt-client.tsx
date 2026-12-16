@@ -1,7 +1,7 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
-import { Alert } from '@myskolos/ui';
+import { Alert, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
 import { DashBoard } from '@/components/dash/DashLayout';
 
@@ -300,19 +300,7 @@ export function CbtClient({
             <h3 className="ms-led-h">Schedule exam</h3>
             <label className="ms-label" htmlFor="cbt-paper">
               Final paper
-              <select
-                id="cbt-paper"
-                className="ms-input"
-                value={paperId}
-                disabled={busy}
-                onChange={(e) => setPaperId(e.target.value)}
-              >
-                {papers.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.className} — {p.title} ({p.durationMinutes} min)
-                  </option>
-                ))}
-              </select>
+              <SelectMenu id="cbt-paper" className="ms-input" value={paperId} disabled={busy} onChange={setPaperId} options={[...papers.map((p) => ({ value: String(p.id), label: `${p.className} — ${p.title} (${p.durationMinutes} min)` }))]} />
             </label>
             <label className="ms-label" htmlFor="cbt-start">
               Starts

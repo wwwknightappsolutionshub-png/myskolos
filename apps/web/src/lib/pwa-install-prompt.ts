@@ -6,7 +6,7 @@ export const PWA_INSTALL_DISMISS_KEY = 'myskolos.pwa-install.dismissed';
 export function pwaInstallPromptSurface(pathname: string): boolean {
   const path = (pathname.split('?')[0] || '/').replace(/\/+$/, '') || '/';
   if (path.startsWith('/platform') || path.startsWith('/admin')) return false;
-  return path === '/' || path === '/login' || path === '/app';
+  return path === '/' || path === '/welcome' || path === '/app';
 }
 
 export function pwaIsStandaloneDisplay(input: {

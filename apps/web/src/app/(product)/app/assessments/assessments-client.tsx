@@ -1,7 +1,7 @@
 'use client';
 
 import { FormEvent, useCallback, useEffect, useId, useMemo, useState } from 'react';
-import { Alert } from '@myskolos/ui';
+import { Alert, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
 
 type Offering = {
@@ -19,6 +19,7 @@ type Assessment = {
   status: string;
   maxScore: number;
   weight?: number | null;
+  dueOn?: string | null;
   className: string;
   subjectCode: string;
   academicTermId: string;
@@ -72,6 +73,9 @@ export function AssessmentsClient({
   const [type, setType] = useState('test');
   const [maxScore, setMaxScore] = useState('40');
   const [weight, setWeight] = useState('40');
+  const [dueOn, setDueOn] = useState('');
+  const [find, setFind] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
   const [openOnCreate, setOpenOnCreate] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -117,6 +121,15 @@ export function AssessmentsClient({
     return c;
   }, [assessments]);
 
+  const visible = useMemo(() => {
+    const needle = find.trim().toLowerCase();
+    return assessments.filter((row) => {
+      if (statusFilter && row.status !== statusFilter) return false;
+      if (!needle) return true;
+      return `${row.title} ${row.assessmentType} ${row.subjectCode}`.toLowerCase().includes(needle);
+    });
+  }, [assessments, find, statusFilter]);
+
   async function create(e: FormEvent) {
     e.preventDefault();
     if (!offeringId || !termId) return;
@@ -134,6 +147,7 @@ export function AssessmentsClient({
           assessmentType: type,
           maxScore: Number(maxScore),
           weight: weight.trim() === '' ? null : Number(weight),
+          ...(dueOn ? { dueOn } : {}),
           status: openOnCreate ? 'open' : 'draft',
         }),
       });
@@ -175,48 +189,30 @@ export function AssessmentsClient({
         <div className="ms-asm-context-fields">
           <label className="ms-label" htmlFor={`${uid}-offering`}>
             Class / subject
-            <select
-              id={`${uid}-offering`}
-              className="ms-input"
-              value={offeringId}
-              onChange={(e) => {
-                const next = e.target.value;
+            <SelectMenu id={`${uid}-offering`} className="ms-input" value={offeringId} onChange={(v) => {
+                const next = v;
                 setOfferingId(next);
                 const yearId = offerings.find((o) => o.id === next)?.academicYearId;
                 setTermId(terms.find((t) => t.academicYearId === yearId)?.id ?? '');
                 setMessage(null);
               }}
               disabled={offerings.length === 0}
-            >
-              {offerings.length === 0 ? (
-                <option value="">No assigned offerings</option>
-              ) : (
-                offerings.map((o) => (
-                  <option key={o.id} value={o.id}>
-                    {offeringLabel(o)} ({o.academicYearName})
-                  </option>
-                ))
-              )}
-            </select>
+              options={[
+                ...(offerings.length === 0
+                  ? [{ value: '', label: 'No assigned offerings' }]
+                  : offerings.map((o) => ({
+                      value: String(o.id),
+                      label: `${offeringLabel(o)} (${o.academicYearName})`,
+                    }))),
+              ]}
+            />
           </label>
           <label className="ms-label" htmlFor={`${uid}-term`}>
             Term
-            <select
-              id={`${uid}-term`}
-              className="ms-input"
-              value={termId}
-              onChange={(e) => {
-                setTermId(e.target.value);
+            <SelectMenu id={`${uid}-term`} className="ms-input" value={termId} onChange={(v) => {
+                setTermId(v);
                 setMessage(null);
-              }}
-              disabled={matchingTerms.length === 0}
-            >
-              {matchingTerms.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name} ({t.startsOn} – {t.endsOn})
-                </option>
-              ))}
-            </select>
+              }} disabled={matchingTerms.length === 0} options={[...matchingTerms.map((t) => ({ value: String(t.id), label: `${t.name} (${t.startsOn} – ${t.endsOn})` }))]} />
           </label>
         </div>
       </section>
@@ -258,6 +254,14 @@ export function AssessmentsClient({
                 <h2 id={`${uid}-list`}>Assessments this term</h2>
                 <p className="ms-asm-hint">Open an assessment to enter scores for enrolled pupils.</p>
               </div>
+              <input
+                className="ms-input"
+                value={find}
+                onChange={(e) => setFind(e.target.value)}
+                placeholder="Search title or type"
+                aria-label="Search assessments"
+              />
+              <SelectMenu className="ms-input" value={statusFilter} aria-label="Assessment status" onChange={setStatusFilter} options={[{ value: "", label: "Any status" }, { value: "draft", label: "Draft" }, { value: "open", label: "Open" }, { value: "closed", label: "Closed" }]} />
               <button
                 type="button"
                 className="ms-asm-btn-primary"
@@ -292,18 +296,7 @@ export function AssessmentsClient({
                   </label>
                   <label className="ms-label" htmlFor={`${uid}-type`}>
                     Type
-                    <select
-                      id={`${uid}-type`}
-                      className="ms-input"
-                      value={type}
-                      onChange={(e) => setType(e.target.value)}
-                      disabled={busy}
-                    >
-                      <option value="classwork">Classwork</option>
-                      <option value="test">Test</option>
-                      <option value="exam">Exam</option>
-                      <option value="other">Other</option>
-                    </select>
+                    <SelectMenu id={`${uid}-type`} className="ms-input" value={type} onChange={setType} disabled={busy} options={[{ value: "classwork", label: "Classwork" }, { value: "test", label: "Test" }, { value: "exam", label: "Exam" }, { value: "other", label: "Other" }]} />
                   </label>
                   <label className="ms-label" htmlFor={`${uid}-max`}>
                     Maximum score
@@ -316,6 +309,17 @@ export function AssessmentsClient({
                       value={maxScore}
                       onChange={(e) => setMaxScore(e.target.value)}
                       required
+                      disabled={busy}
+                    />
+                  </label>
+                  <label className="ms-label" htmlFor={`${uid}-due`}>
+                    Date
+                    <input
+                      id={`${uid}-due`}
+                      className="ms-input"
+                      type="date"
+                      value={dueOn}
+                      onChange={(e) => setDueOn(e.target.value)}
                       disabled={busy}
                     />
                   </label>
@@ -354,7 +358,7 @@ export function AssessmentsClient({
               </form>
             ) : null}
 
-            {assessments.length === 0 && !loading ? (
+            {visible.length === 0 && !loading ? (
               <div className="ms-asm-empty">
                 <p>No assessments for this class and term yet</p>
                 <span>Add a test, classwork, or exam, then enter scores for each pupil.</span>
@@ -366,7 +370,7 @@ export function AssessmentsClient({
               </div>
             ) : (
               <ul className="ms-asm-cards">
-                {assessments.map((a) => {
+                {visible.map((a) => {
                   const canScore = a.status === 'open';
                   return (
                     <li key={a.id} className="ms-asm-card">
@@ -379,6 +383,12 @@ export function AssessmentsClient({
                           <span className="ms-asm-type">{a.assessmentType}</span>
                           <span className="ms-asm-dot">·</span>
                           Max {a.maxScore}
+                          {a.dueOn ? (
+                            <>
+                              <span className="ms-asm-dot">·</span>
+                              {a.dueOn}
+                            </>
+                          ) : null}
                           {a.weight != null ? (
                             <>
                               <span className="ms-asm-dot">·</span>

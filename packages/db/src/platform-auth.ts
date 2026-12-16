@@ -8,6 +8,7 @@ import { newId } from './migrate.js';
 import { hashToken } from './provisioning.js';
 import { hashPassword, verifyPassword } from './password.js';
 import { createPlatformMfaChallenge } from './platform-mfa.js';
+import { loginLockoutActive, loginLockoutExpired, LOGIN_LOCKOUT_HOURS } from './login-lockout.js';
 
 export type PlatformSessionAuthLevel = 'full' | 'enrollment_required';
 
@@ -30,17 +31,49 @@ export type PlatformLoginOutcome =
 
 type ControlClient = Pool | PoolClient;
 
-/** Platform login: 3 failures in 5 minutes blocks further tries for the window. */
+/** Platform login: 3 failures in 5 minutes suspends the email for {@link LOGIN_LOCKOUT_HOURS}. */
 export const PLATFORM_LOGIN_MAX_FAILED_ATTEMPTS = 3;
 export const PLATFORM_LOGIN_RATE_WINDOW_MINUTES = 5;
+export { LOGIN_LOCKOUT_HOURS };
 const MAX_FAILED_ATTEMPTS = PLATFORM_LOGIN_MAX_FAILED_ATTEMPTS;
 const WINDOW_MINUTES = PLATFORM_LOGIN_RATE_WINDOW_MINUTES;
+const PLATFORM_SESSION_IDLE_CAP_MINUTES = 60;
+const PLATFORM_SESSION_ABSOLUTE_CAP_HOURS = 8;
 
 export function normalizePlatformEmail(email: string): string {
   return email.trim().toLowerCase();
 }
 
+async function clearExpiredPlatformLoginLock(
+  client: ControlClient,
+  emailNormalized: string,
+): Promise<void> {
+  await client.query(
+    `UPDATE platform_accounts SET login_locked_at = NULL
+     WHERE email_normalized = $1 AND login_locked_at IS NOT NULL
+       AND login_locked_at <= now() - ($2 || ' hours')::interval`,
+    [emailNormalized, String(LOGIN_LOCKOUT_HOURS)],
+  );
+}
+
 async function assertNotRateLimited(client: ControlClient, emailNormalized: string): Promise<void> {
+  await clearExpiredPlatformLoginLock(client, emailNormalized);
+  const locked = await client.query<{ login_locked_at: Date | null }>(
+    `SELECT login_locked_at FROM platform_accounts
+     WHERE email_normalized = $1 AND login_locked_at IS NOT NULL`,
+    [emailNormalized],
+  );
+  if (locked.rowCount && locked.rows[0]?.login_locked_at) {
+    if (loginLockoutExpired(locked.rows[0].login_locked_at)) {
+      await clearExpiredPlatformLoginLock(client, emailNormalized);
+    } else if (loginLockoutActive(locked.rows[0].login_locked_at)) {
+      throw new TenantAccessError(
+        'AUTH_LOGIN_LOCKED',
+        `Sign-in suspended for ${LOGIN_LOCKOUT_HOURS} hours after failed attempts`,
+      );
+    }
+  }
+
   const result = await client.query<{ c: string }>(
     `SELECT count(*)::text AS c FROM platform_login_attempts
      WHERE email_normalized = $1 AND success = false
@@ -48,7 +81,15 @@ async function assertNotRateLimited(client: ControlClient, emailNormalized: stri
     [emailNormalized, String(WINDOW_MINUTES)],
   );
   if (Number(result.rows[0]?.c ?? 0) >= MAX_FAILED_ATTEMPTS) {
-    throw new TenantAccessError('AUTH_RATE_LIMITED', 'Too many login attempts');
+    await client.query(
+      `UPDATE platform_accounts SET login_locked_at = COALESCE(login_locked_at, now())
+       WHERE email_normalized = $1 AND status = 'active'`,
+      [emailNormalized],
+    );
+    throw new TenantAccessError(
+      'AUTH_LOGIN_LOCKED',
+      `Sign-in suspended for ${LOGIN_LOCKOUT_HOURS} hours after failed attempts`,
+    );
   }
 }
 
@@ -61,10 +102,12 @@ async function insertSession(
     authLevel: PlatformSessionAuthLevel;
   },
 ): Promise<PlatformSessionInfo> {
+  const idleMinutes = Math.min(Math.max(1, input.idleMinutes), PLATFORM_SESSION_IDLE_CAP_MINUTES);
+  const absoluteHours = Math.min(Math.max(1, input.absoluteHours), PLATFORM_SESSION_ABSOLUTE_CAP_HOURS);
   const token = randomBytes(32).toString('base64url');
   const sessionId = newId();
-  const expiresAt = new Date(Date.now() + input.idleMinutes * 60_000);
-  const absoluteExpiresAt = new Date(Date.now() + input.absoluteHours * 3_600_000);
+  const expiresAt = new Date(Date.now() + idleMinutes * 60_000);
+  const absoluteExpiresAt = new Date(Date.now() + absoluteHours * 3_600_000);
   await client.query(
     `INSERT INTO platform_sessions (
        id, account_id, token_hash, expires_at, absolute_expires_at, auth_level
@@ -162,6 +205,23 @@ export async function loginPlatformAccount(
       `INSERT INTO platform_login_attempts (email_normalized, success) VALUES ($1, false)`,
       [emailNormalized],
     );
+    const failed = await client.query<{ c: string }>(
+      `SELECT count(*)::text AS c FROM platform_login_attempts
+       WHERE email_normalized = $1 AND success = false
+         AND created_at > now() - ($2 || ' minutes')::interval`,
+      [emailNormalized, String(WINDOW_MINUTES)],
+    );
+    if (Number(failed.rows[0]?.c ?? 0) >= MAX_FAILED_ATTEMPTS) {
+      await client.query(
+        `UPDATE platform_accounts SET login_locked_at = COALESCE(login_locked_at, now())
+         WHERE email_normalized = $1 AND status = 'active'`,
+        [emailNormalized],
+      );
+      throw new TenantAccessError(
+        'AUTH_LOGIN_LOCKED',
+        `Sign-in suspended for ${LOGIN_LOCKOUT_HOURS} hours after failed attempts`,
+      );
+    }
     throw new TenantAccessError('AUTH_FAILED', 'Invalid credentials');
   }
   await client.query(

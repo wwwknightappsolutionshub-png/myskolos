@@ -20,6 +20,9 @@ import {
   TenantRegistry,
   accountHasRole,
   listStudents,
+  classAssignmentSheet,
+  listStudentPortalAccounts,
+  loadEnrolmentBoard,
   updateStudent,
   createStudentDirect,
   linkGuardian,
@@ -91,23 +94,66 @@ export class StudentsController {
     @Query('q') q: string | undefined,
     @Query('status') status: StudentStatus | undefined,
     @Query('classGroupId') classGroupId: string | undefined,
+    @Query('classArmId') classArmId: string | undefined,
+    @Query('gradeLevelId') gradeLevelId: string | undefined,
+    @Query('campusId') campusId: string | undefined,
     @Query('sort') sort: 'name' | 'admission' | 'enrolled' | undefined,
     @Query('limit') limit: string | undefined,
     @Query('offset') offset: string | undefined,
     @Headers('x-forwarded-host') forwardedHost?: string,
   ) {
     const { principal, record } = await this.tenantFor(req, forwardedHost);
-    const result = await this.connections.withTenantClient(record, (c) =>
-      listStudents(c, {
-        ...(q ? { q } : {}),
-        ...(status ? { status } : {}),
-        ...(classGroupId ? { classGroupId } : {}),
-        ...(sort ? { sort } : {}),
-        ...(limit ? { limit: Number(limit) } : {}),
-        ...(offset ? { offset: Number(offset) } : {}),
-      }),
-    );
-    return { tenantId: principal.tenantId, ...result };
+    try {
+      const result = await this.connections.withTenantClient(record, (c) =>
+        listStudents(c, {
+          ...(q ? { q } : {}),
+          ...(status ? { status } : {}),
+          ...(classGroupId ? { classGroupId } : {}),
+          ...(classArmId ? { classArmId } : {}),
+          ...(gradeLevelId ? { gradeLevelId } : {}),
+          ...(campusId ? { campusId } : {}),
+          ...(sort ? { sort } : {}),
+          ...(limit ? { limit: Number(limit) } : {}),
+          ...(offset ? { offset: Number(offset) } : {}),
+        }),
+      );
+      return { tenantId: principal.tenantId, ...result };
+    } catch (err) {
+      this.mapErr(err);
+    }
+  }
+
+  @Get('class-assignment')
+  async classAssignment(@Req() req: Request, @Headers('x-forwarded-host') forwardedHost?: string) {
+    const { principal, record } = await this.tenantFor(req, forwardedHost);
+    try {
+      const sheet = await this.connections.withTenantClient(record, (c) =>
+        classAssignmentSheet(c, principal.accountId),
+      );
+      return { tenantId: principal.tenantId, ...sheet };
+    } catch (err) {
+      this.mapErr(err);
+    }
+  }
+
+  @Get('portal-accounts')
+  async portalAccounts(@Req() req: Request, @Headers('x-forwarded-host') forwardedHost?: string) {
+    const { principal, record } = await this.tenantFor(req, forwardedHost);
+    try {
+      const accounts = await this.connections.withTenantClient(record, (c) =>
+        listStudentPortalAccounts(c, principal.accountId),
+      );
+      return { tenantId: principal.tenantId, accounts };
+    } catch (err) {
+      this.mapErr(err);
+    }
+  }
+
+  @Get('board')
+  async board(@Req() req: Request, @Headers('x-forwarded-host') forwardedHost?: string) {
+    const { principal, record } = await this.tenantFor(req, forwardedHost);
+    const board = await this.connections.withTenantClient(record, (c) => loadEnrolmentBoard(c));
+    return { tenantId: principal.tenantId, board };
   }
 
   @Get(':studentId')

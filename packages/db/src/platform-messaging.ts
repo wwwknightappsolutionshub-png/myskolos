@@ -1,6 +1,7 @@
 import type { Pool, PoolClient } from 'pg';
 import { TenantAccessError } from './errors.js';
 import { newId } from './migrate.js';
+import { assertPlatformFeatureFlag } from './platform-feature-flags.js';
 import type { TenantConnectionManager } from './connection-manager.js';
 import type { TenantRecord } from './registry.js';
 import { createInAppNotification } from './messaging.js';
@@ -112,6 +113,8 @@ export async function createPlatformBroadcast(
   broadcast: PlatformBroadcast;
   deliveries: Array<{ tenantId: string; status: string; recipientCount: number }>;
 }> {
+  await assertPlatformFeatureFlag(controlPool, { code: 'platform_tenant_broadcasts' });
+
   const title = input.title.trim();
   const body = input.body.trim();
   if (!title || !body) {

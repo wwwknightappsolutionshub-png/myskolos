@@ -9,8 +9,8 @@ describe('pwa manifest', () => {
     const b = buildPwaManifest('http://accept-b.lab.localhost:3000');
     assert.equal(pwaAudienceForHostname('accept-a.lab.localhost'), 'school');
     assert.equal(a.id, 'http://accept-a.lab.localhost:3000/');
-    assert.equal(a.start_url, 'http://accept-a.lab.localhost:3000/login');
-    assert.equal(b.start_url, 'http://accept-b.lab.localhost:3000/login');
+    assert.equal(a.start_url, 'http://accept-a.lab.localhost:3000/welcome');
+    assert.equal(b.start_url, 'http://accept-b.lab.localhost:3000/welcome');
     assert.notEqual(a.id, b.id);
     assert.notEqual(a.start_url, b.start_url);
     assert.equal(a.scope, 'http://accept-a.lab.localhost:3000/');

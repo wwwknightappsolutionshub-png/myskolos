@@ -20,7 +20,7 @@ test('admin creates payroll from Start new; teacher cannot see other staff', asy
   await page.getByLabel('Given name').fill('Ada');
   await page.getByLabel('Family name').fill(familyName);
   await page.getByLabel('Job title').fill('Teacher');
-  await page.getByLabel('Department').fill('Science');
+  await page.locator('#staff-dept').fill('Science');
   await page.getByRole('button', { name: 'Create staff' }).click();
   await expect(page.getByText(/HR profile .+ saved/i)).toBeVisible({ timeout: 15_000 });
 

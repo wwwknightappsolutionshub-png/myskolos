@@ -55,7 +55,10 @@ export const onboardingOpenApiPaths = {
           },
         },
         '400': { description: 'Invalid input or provisioning failure (fail closed)' },
-        '403': { description: 'Provisioning disabled in production without enablement' },
+        '403': {
+          description:
+            'Provisioning disabled in production, or missing platform operator session / provisioning key',
+        },
       },
     },
   },

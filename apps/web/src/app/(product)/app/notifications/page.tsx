@@ -3,6 +3,7 @@ import { Alert } from '@myskolos/ui';
 import { fetchMeServer, serverApiFetch } from '@/lib/server-api';
 import { SchoolModuleShell } from '@/components/dash/SchoolDash';
 import { NotificationsClient } from './notifications-client';
+import './notifications-board.css';
 
 export const dynamic = 'force-dynamic';
 

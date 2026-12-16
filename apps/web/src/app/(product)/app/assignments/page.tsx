@@ -11,7 +11,7 @@ export default async function AssignmentsPage() {
   const canEdit = me.roles.includes('school_admin');
   if (!canEdit) {
     return (
-      <SchoolModuleShell title="Assignments" purpose="Administrator access is required.">
+      <SchoolModuleShell title="Assignments" purpose="School lead access is required.">
         <Alert tone="error">Only school administrators can manage staff assignments.</Alert>
       </SchoolModuleShell>
     );

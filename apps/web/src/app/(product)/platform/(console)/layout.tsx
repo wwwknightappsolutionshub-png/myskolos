@@ -5,7 +5,6 @@ import {
   platformNeedsMfaEnrollment,
 } from '@/lib/platform-session';
 import { PlatformNav } from './platform-nav';
-import { PlatformSessionBar } from './session-bar';
 import { PlatformShell } from './platform-shell';
 import '../platform-console.css';
 
@@ -17,19 +16,15 @@ export const dynamic = 'force-dynamic';
  */
 export default async function PlatformConsoleLayout({ children }: { children: ReactNode }) {
   const me = await fetchPlatformMe();
-  if (!me) redirect('/platform/login');
+  if (!me) redirect('/engine/welcome');
   if (platformNeedsMfaEnrollment(me)) redirect('/platform/security/mfa');
 
   return (
     <PlatformShell
       nav={<PlatformNav />}
-      topbar={
-        <PlatformSessionBar
-          email={me.email}
-          accountId={me.accountId}
-          mfaEnabled={Boolean(me.mfaEnabled)}
-        />
-      }
+      sessionEmail={me.email}
+      sessionAccountId={me.accountId}
+      sessionMfaEnabled={Boolean(me.mfaEnabled)}
     >
       {children}
     </PlatformShell>

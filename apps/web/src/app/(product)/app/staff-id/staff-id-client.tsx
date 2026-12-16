@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useId, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Alert } from '@myskolos/ui';
+import { Alert, SelectMenu } from '@myskolos/ui';
 import { browserApi, browserCsrfToken } from '@/lib/browser-api';
 import { PupilsIdQr } from '../pupils-id/pupils-id-qr';
 
@@ -423,19 +423,7 @@ export function StaffIdClient({
               <label className="ms-pid-sr" htmlFor={`${uid}-session`}>
                 Session
               </label>
-              <select
-                id={`${uid}-session`}
-                className="ms-input ms-pid-find-select"
-                value={sessionId}
-                onChange={(e) => setSessionId(e.target.value)}
-              >
-                <option value="">Select session</option>
-                {years.map((y) => (
-                  <option key={y.id} value={y.id}>
-                    {y.name}
-                  </option>
-                ))}
-              </select>
+              <SelectMenu id={`${uid}-session`} className="ms-input ms-pid-find-select" value={sessionId} onChange={setSessionId} options={[{ value: "", label: "Select session" }, ...years.map((y) => ({ value: String(y.id), label: y.name }))]} />
             </div>
             <div className="ms-pid-find-field">
               <label className="ms-pid-sr" htmlFor={`${uid}-name`}>

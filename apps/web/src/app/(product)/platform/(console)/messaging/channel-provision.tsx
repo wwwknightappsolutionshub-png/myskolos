@@ -1,7 +1,7 @@
 'use client';
 
 import { FormEvent, useEffect, useState } from 'react';
-import { Alert, Button, TextField } from '@myskolos/ui';
+import { Alert, Button, TextField, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
 import { SmsOutboxPanel } from './sms-outbox-panel';
 import { PushOutboxPanel } from './push-outbox-panel';
@@ -133,12 +133,7 @@ export function ChannelProvisionPanel() {
         <form onSubmit={(e) => void onSave(e)}>
           <label>
             SMS adapter
-            <select name="smsAdapter" defaultValue={settings.smsAdapter}>
-              <option value="none">None</option>
-              <option value="outbox">Lab outbox</option>
-              <option value="twilio">Twilio</option>
-              <option value="custom_http">Custom HTTP</option>
-            </select>
+            <SelectMenu name="smsAdapter" defaultValue={settings.smsAdapter} options={[{ value: "none", label: "None" }, { value: "outbox", label: "Lab outbox" }, { value: "twilio", label: "Twilio" }, { value: "custom_http", label: "Custom HTTP" }]} />
           </label>
           <label>
             <input type="checkbox" name="smsPlatformEnabled" defaultChecked={settings.smsPlatformEnabled} /> SMS
@@ -188,11 +183,7 @@ export function ChannelProvisionPanel() {
           />
           <label>
             Push adapter
-            <select name="pushAdapter" defaultValue={settings.pushAdapter}>
-              <option value="none">None</option>
-              <option value="outbox">Lab outbox</option>
-              <option value="web_push">Web Push (VAPID)</option>
-            </select>
+            <SelectMenu name="pushAdapter" defaultValue={settings.pushAdapter} options={[{ value: "none", label: "None" }, { value: "outbox", label: "Lab outbox" }, { value: "web_push", label: "Web Push (VAPID)" }]} />
           </label>
           <label>
             <input

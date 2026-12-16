@@ -1,8 +1,11 @@
 'use client';
 
 import { FormEvent, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Alert } from '@myskolos/ui';
+import { Alert, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
+import { AttendanceRegisterAnalytics } from './attendance-analytics-panels';
+import { AbsenceReasonSchoolPanel } from './absence-reason-panel';
+import './attendance-board.css';
 
 type Klass = {
   id: string;
@@ -13,6 +16,7 @@ type Klass = {
   academicYearEndsOn?: string | null;
 };
 type Status = 'present' | 'absent' | 'late' | 'excused';
+type AbsenceReason = 'illness' | 'medical_appointment' | 'family_matter' | 'transport' | 'other';
 type Pupil = {
   studentId: string;
   enrolmentId: string;
@@ -20,6 +24,8 @@ type Pupil = {
   givenName: string;
   familyName: string;
   status: Status | null;
+  absenceReason?: AbsenceReason | null;
+  absenceAuthorised?: boolean | null;
   recordedAt: string | null;
 };
 type Register = {
@@ -34,6 +40,13 @@ type Register = {
 };
 
 const STATUSES: Status[] = ['present', 'absent', 'late', 'excused'];
+const ABSENCE_REASONS: { id: AbsenceReason; label: string }[] = [
+  { id: 'illness', label: 'Illness' },
+  { id: 'medical_appointment', label: 'Medical appointment' },
+  { id: 'family_matter', label: 'Family matter' },
+  { id: 'transport', label: 'Transport' },
+  { id: 'other', label: 'Other' },
+];
 
 function todayIso(): string {
   return new Intl.DateTimeFormat('en-CA', {
@@ -83,12 +96,15 @@ export function AttendanceClient({
   const [register, setRegister] = useState<Register | null>(null);
   const [marks, setMarks] = useState<Record<string, Status | ''>>({});
   const [saved, setSaved] = useState<Record<string, Status>>({});
+  const [reasons, setReasons] = useState<Record<string, AbsenceReason | ''>>({});
+  const [authorised, setAuthorised] = useState<Record<string, boolean>>({});
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [printStamp, setPrintStamp] = useState('');
   const [loadedOnce, setLoadedOnce] = useState(false);
   const [teacherComment, setTeacherComment] = useState('');
+  const [viewTab, setViewTab] = useState<'register' | 'summary' | 'trends' | 'notes' | 'reasons'>('register');
 
   const selectedClass = classes.find((c) => c.id === classGroupId) ?? null;
 
@@ -145,12 +161,18 @@ export function AttendanceClient({
       setTeacherComment(data.register.teacherComment ?? '');
       const next: Record<string, Status | ''> = {};
       const confirmed: Record<string, Status> = {};
+      const nextReasons: Record<string, AbsenceReason | ''> = {};
+      const nextAuth: Record<string, boolean> = {};
       for (const p of data.register.pupils) {
         next[p.studentId] = p.status ?? '';
         if (p.status) confirmed[p.studentId] = p.status;
+        nextReasons[p.studentId] = p.absenceReason ?? '';
+        nextAuth[p.studentId] = p.absenceAuthorised === true;
       }
       setMarks(next);
       setSaved(confirmed);
+      setReasons(nextReasons);
+      setAuthorised(nextAuth);
     } finally {
       setBusy(false);
       setLoadedOnce(true);
@@ -186,7 +208,13 @@ export function AttendanceClient({
         ? []
         : Object.entries(marks)
             .filter(([, status]) => status)
-            .map(([studentId, status]) => ({ studentId, status: status as Status }));
+            .map(([studentId, status]) => ({
+              studentId,
+              status: status as Status,
+              absenceReason:
+                status === 'absent' || status === 'excused' ? reasons[studentId] || null : null,
+              absenceAuthorised: status === 'absent' ? authorised[studentId] === true : null,
+            }));
     setBusy(true);
     setError(null);
     setMessage(null);
@@ -205,12 +233,18 @@ export function AttendanceClient({
       setTeacherComment(data.register.teacherComment ?? '');
       const confirmed: Record<string, Status> = {};
       const next: Record<string, Status | ''> = {};
+      const nextReasons: Record<string, AbsenceReason | ''> = {};
+      const nextAuth: Record<string, boolean> = {};
       for (const p of data.register.pupils) {
         next[p.studentId] = p.status ?? '';
         if (p.status) confirmed[p.studentId] = p.status;
+        nextReasons[p.studentId] = p.absenceReason ?? '';
+        nextAuth[p.studentId] = p.absenceAuthorised === true;
       }
       setMarks(next);
       setSaved(confirmed);
+      setReasons(nextReasons);
+      setAuthorised(nextAuth);
       setMessage(window === 'past' && teacherLocked ? 'Comment saved for this date.' : 'Register saved.');
     } finally {
       setBusy(false);
@@ -256,6 +290,47 @@ export function AttendanceClient({
       ) : null}
       {message ? <Alert role="status">{message}</Alert> : null}
 
+      <div className="ms-att-tabs ms-att-no-print" role="tablist" aria-label="Register views">
+        {(
+          [
+            ['register', 'Register'],
+            ['summary', 'Summary'],
+            ['trends', 'Trends'],
+            ['notes', 'Notes'],
+            ...(isAdmin ? ([['reasons', 'Absence reasons']] as const) : []),
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={viewTab === id}
+            onClick={() => setViewTab(id)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {viewTab === 'reasons' ? (
+        <section className="ms-att-panel">
+          <AbsenceReasonSchoolPanel anchorDate={date} />
+        </section>
+      ) : null}
+      {viewTab !== 'register' && viewTab !== 'reasons' ? (
+        <section className="ms-att-panel">
+          <AttendanceRegisterAnalytics
+            tab={viewTab}
+            classGroupId={classGroupId}
+            anchorDate={date}
+            teacherComment={teacherComment}
+            onTeacherCommentChange={setTeacherComment}
+            canEditNotes={Boolean(canSaveComment || (canMark && viewTab === 'notes'))}
+          />
+        </section>
+      ) : null}
+
+      {viewTab === 'register' ? (
       <section className="ms-att-panel" aria-labelledby={`${uid}-dir`}>
         <div className="ms-att-panel-head">
           <div className="ms-att-title-row">
@@ -314,21 +389,7 @@ export function AttendanceClient({
               <label className="ms-att-sr" htmlFor={`${uid}-class`}>
                 Class
               </label>
-              <select
-                id={`${uid}-class`}
-                className="ms-input ms-att-find-select"
-                value={classGroupId}
-                onChange={(e) => setClassGroupId(e.target.value)}
-                required
-                disabled={busy || classes.length === 0}
-              >
-                <option value="">{classes.length === 0 ? 'No classes in scope' : 'Select one'}</option>
-                {classes.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name} ({c.academicYearName})
-                  </option>
-                ))}
-              </select>
+              <SelectMenu id={`${uid}-class`} className="ms-input ms-att-find-select" value={classGroupId} onChange={setClassGroupId} required disabled={busy || classes.length === 0} options={[{ value: "", label: classes.length === 0 ? 'No classes in scope' : 'Select one' }, ...classes.map((c) => ({ value: String(c.id), label: `${c.name} (${c.academicYearName})` }))]} />
             </div>
             <div className="ms-att-find-field">
               <label className="ms-att-sr" htmlFor={`${uid}-date`}>
@@ -387,13 +448,14 @@ export function AttendanceClient({
                   <th scope="col">Admission #</th>
                   <th scope="col">Pupil</th>
                   <th scope="col">Status</th>
+                  <th scope="col">Absence</th>
                   <th scope="col">Save state</th>
                 </tr>
               </thead>
               <tbody>
                 {!loadedOnce && busy ? (
                   <tr className="ms-att-empty-row">
-                    <td colSpan={4}>
+                    <td colSpan={5}>
                       <div className="ms-att-empty-board">
                         <p className="ms-att-empty-title">Opening register…</p>
                       </div>
@@ -401,7 +463,7 @@ export function AttendanceClient({
                   </tr>
                 ) : !register ? (
                   <tr className="ms-att-empty-row">
-                    <td colSpan={4}>
+                    <td colSpan={5}>
                       <div className="ms-att-empty-board">
                         <p className="ms-att-empty-title">
                           {classes.length === 0
@@ -428,7 +490,7 @@ export function AttendanceClient({
                   </tr>
                 ) : filteredPupils.length === 0 ? (
                   <tr className="ms-att-empty-row">
-                    <td colSpan={4}>
+                    <td colSpan={5}>
                       <div className="ms-att-empty-board">
                         <p className="ms-att-empty-title">
                           {register.pupils.length === 0
@@ -447,7 +509,13 @@ export function AttendanceClient({
                   filteredPupils.map((p) => {
                     const current = marks[p.studentId] ?? '';
                     const persisted = saved[p.studentId];
-                    const dirty = Boolean(current) && current !== persisted;
+                    const reasonNow =
+                      current === 'absent' || current === 'excused' ? reasons[p.studentId] || '' : '';
+                    const authNow = current === 'absent' ? authorised[p.studentId] === true : false;
+                    const dirty =
+                      (Boolean(current) && current !== persisted) ||
+                      reasonNow !== (p.absenceReason ?? '') ||
+                      (current === 'absent' && authNow !== (p.absenceAuthorised === true));
                     return (
                       <tr key={p.studentId}>
                         <td className="ms-att-num">{p.admissionNumber}</td>
@@ -483,6 +551,39 @@ export function AttendanceClient({
                               </button>
                             ))}
                           </div>
+                        </td>
+                        <td>
+                          {current === 'absent' || current === 'excused' ? (
+                            <div className="ms-att-absence">
+                              <label className="ms-att-sr" htmlFor={`${uid}-reason-${p.studentId}`}>
+                                Absence reason
+                              </label>
+                              <SelectMenu id={`${uid}-reason-${p.studentId}`} className="ms-input" value={reasons[p.studentId] ?? ''} disabled={busy || !canMark} onChange={(v) => setReasons((prev) => ({
+                                    ...prev,
+                                    [p.studentId]: v as AbsenceReason | '',
+                                  }))} options={[{ value: "", label: "No reason recorded" }, ...ABSENCE_REASONS.map((reason) => ({ value: String(reason.id), label: reason.label }))]} />
+                              {current === 'absent' ? (
+                                <label className="ms-att-auth">
+                                  <input
+                                    type="checkbox"
+                                    checked={authorised[p.studentId] === true}
+                                    disabled={busy || !canMark}
+                                    onChange={(e) =>
+                                      setAuthorised((prev) => ({
+                                        ...prev,
+                                        [p.studentId]: e.target.checked,
+                                      }))
+                                    }
+                                  />
+                                  Authorised absence
+                                </label>
+                              ) : (
+                                <span className="ms-att-auth">Excused absences are authorised</span>
+                              )}
+                            </div>
+                          ) : (
+                            <span className="ms-muted">—</span>
+                          )}
                         </td>
                         <td>
                           <span
@@ -525,6 +626,7 @@ export function AttendanceClient({
           {printStamp ? ` · printed ${printStamp}` : ''} · school-local data
         </p>
       </section>
+      ) : null}
     </div>
   );
 }
@@ -622,19 +724,7 @@ export function SubjectPeriodAttendanceClient({
         Marks for your assigned subjects. This is in addition to the class daily register.
       </p>
       <form className="ms-att-command-find" onSubmit={(e) => { e.preventDefault(); void load(); }}>
-        <select
-          className="ms-input ms-att-find-select"
-          value={offeringId}
-          onChange={(e) => setOfferingId(e.target.value)}
-          disabled={busy || offerings.length === 0}
-        >
-          <option value="">Select one</option>
-          {offerings.map((o) => (
-            <option key={o.offeringId} value={o.offeringId}>
-              {o.className} · {o.subjectName}
-            </option>
-          ))}
-        </select>
+        <SelectMenu className="ms-input ms-att-find-select" value={offeringId} onChange={setOfferingId} disabled={busy || offerings.length === 0} options={[{ value: "", label: "Select one" }, ...offerings.map((o) => ({ value: String(o.offeringId), label: `${o.className} · ${o.subjectName }` }))]} />
         <input
           className="ms-input ms-att-find-input"
           type="date"
@@ -664,24 +754,10 @@ export function SubjectPeriodAttendanceClient({
                     {p.givenName} {p.familyName}
                   </td>
                   <td>
-                    <select
-                      className="ms-input ms-att-status"
-                      value={marks[p.studentId] ?? ''}
-                      disabled={busy || !canEdit}
-                      onChange={(e) =>
-                        setMarks((prev) => ({
+                    <SelectMenu className="ms-input ms-att-status" value={marks[p.studentId] ?? ''} disabled={busy || !canEdit} onChange={(v) => setMarks((prev) => ({
                           ...prev,
-                          [p.studentId]: e.target.value as Status | '',
-                        }))
-                      }
-                    >
-                      <option value="">Unmarked</option>
-                      {STATUSES.map((s) => (
-                        <option key={s} value={s}>
-                          {s}
-                        </option>
-                      ))}
-                    </select>
+                          [p.studentId]: v as Status | '',
+                        }))} options={[{ value: "", label: "Unmarked" }, ...STATUSES.map((s) => ({ value: String(s), label: s }))]} />
                   </td>
                 </tr>
               ))}

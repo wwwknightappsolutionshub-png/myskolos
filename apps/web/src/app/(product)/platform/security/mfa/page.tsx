@@ -89,7 +89,7 @@ export default function PlatformMfaEnrollPage() {
         <Button
           type="button"
           onClick={() => {
-            router.replace('/platform/login');
+            router.replace('/engine/welcome');
             router.refresh();
           }}
         >

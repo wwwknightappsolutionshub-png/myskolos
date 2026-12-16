@@ -59,7 +59,9 @@ The owner approved the catalogue on 2026-10-26 (ADR-015). Historical labels **P0
 | UI/body type | Anek Latin, self-hosted |
 | School login | School-local accounts and sessions. No global school-user index, no cross-school account linking, no “find my school by email” (OD-02, ADR-003). |
 | Host pattern | Option A: school hosts under `*.myskolos.com` with host-only cookies (OD-07). DNS and certificates are **not** issued. |
-| Support access | Time-limited grants with scope, reason, approval, expiry, revocation and audit (OD-13). |
+| Support access | Time-limited grants with scope, reason, approval, expiry, revocation and audit (OD-13). Row-level school pupil/finance/staff records stay grant-gated. Platform fleet views may use **B4 aggregates only** (ADR-017). |
+| Platform Control Centre build | Full vertical slices only: control-plane persistence, APIs, authz, UI, and recorded tests. No thin shell pages. Catalog `CONNECTED` only with evidence (`platform-control-centre.ts`). Owner 2026-12-03. |
+| BVN (OD-29) | Collection stays **off**. Do not relax rules or product gates without a new owner decision. |
 | Secrets policy | No production secrets in the repo. Managed store or a root-owned file outside the repo (OD-42, ADR-016). The product that will hold production secrets is still **open**. |
 | Reference screenshots | Disposition recorded (OD-39). A sanitisation scan is still required before unsanitised images are shared or used as fixtures. |
 | Data target | Synthetic data only (Target A) until the owner records Target B go (OD-43). |
@@ -68,7 +70,25 @@ The owner approved the catalogue on 2026-10-26 (ADR-015). Historical labels **P0
 | UK hosting | 2026-11-09 the owner accepts UK hosting of Nigerian school data as a planning direction. There is **no** counsel opinion in the repository. Do not claim NDPA compliance. |
 | Payroll payout | Offline approve, then bank-export or a manual transfer mark, is in scope. A live Paystack payout stays fail-closed without a secret reference. |
 
-**Still open (do not turn these into implemented facts):** production host size, operating system image, storage product and region, backup-key holder, single-server written risk acceptance, DNS/TLS issuance, live email/SMS/WhatsApp/Paystack, statutory payroll formulas, public data-processing agreement, and the dependency decisions in section K.
+**Still open (do not turn these into implemented facts):** exact Contabo storage SKU and purchased host sizes (WP-19F fixes planning direction and minimum three-host shape; quote at purchase), first-host OS distribution/version in runbook, DNS/TLS issuance, live email/SMS/WhatsApp/Paystack, statutory payroll formulas, public data-processing agreement. WP-19C dependency deferrals are **DONE-VERIFIED** (2026-12-13). WP-19F production **planning** decisions are **DONE-VERIFIED** (2026-12-13); no server purchased.
+
+### Platform Owner Control Centre — owner directive (2026-12-03)
+
+**Build standard (option A — comprehensive):** Every Platform Control Centre module in scope must ship as a complete local product slice: migrations on the control plane (and tenant DB only where the workflow requires it), versioned HTTP APIs under `/api/v1/platform/...`, server-side authorisation, web UI wired to real endpoints, and automated tests (unit and/or integration and/or e2e as appropriate). Thin placeholder pages, fake empty tables, and `CONNECTED` catalog labels without passing tests are not acceptable.
+
+**OD-13 — option B4 (aggregates only):** Platform operators may see **authorised aggregates** derived from scheduled rollups and control-plane billing data: per-school and fleet totals such as student, teacher, guardian, and staff **counts**; login/MFA summaries where sourced from control-plane or grant-safe telemetry; MRR and subscription metrics from the SaaS ledger. They may **not** browse a cross-tenant searchable directory of school users (names, emails, pupil rows, fee ledgers) without an approved OD-13 support grant. School-admin **PII** remains grant-gated. Aggregates must not include fields that re-identify individuals across tenants. Rollup jobs use registry-mapped tenant credentials, fail closed on unknown tenants, and record job outcomes on the control plane (`tenant_usage_rollups`, ADR-017).
+
+**OD-29 — not relaxed:** Bank Verification Number collection remains prohibited in product and agent rules.
+
+**Unchanged:** OD-02 school-local identity, one-school-one-database tenant isolation, OD-14 public child self-registration off, OD-28 AI on pupil data off, OD-12/OD-43 Target A synthetic until Target B go, no production GA or SLA claims from local work alone.
+
+**Roadmap interaction (rule `86`):** Platform CC vertical slices authorised by this directive may proceed in parallel with the current §6.2 engineering step. They do **not** authorise master-roadmap Steps 16–21 (live providers, Contabo production, DNS/TLS, pilot, GA) while Steps 1–15 remain incomplete.
+
+**Implementation tracking:** Cursor todos and evidence files under `docs/evidence/`; catalog honesty in `apps/web/src/lib/platform-control-centre.ts`.
+
+### Step 19 — WP-19F, WP-19G, and WP-19H classification (owner 2026-12-13)
+
+**WP-19F**, **WP-19G**, and **WP-19H** are **informational / statutory** packages. They hold production-planning decisions (§H), a synthetic deploy-rehearsal checklist, and an off-host backup/restore drill. They **do not block** local engineering, other Step 19 packages, or **Step 19 exit** (§K7). Missing an isolated Linux host, off-host storage, or a Contabo quote is **not** a Target A roadmap stopper. **Contabo purchase, live rehearsal on a host, off-host backup/restore proof, DNS/TLS, and measured RPO/RTO** belong to **Steps 16–21** (and §K5/K6 checklists when hosts exist) — not to blocking local Target A completion. **Production rollback runbook notes** are statutory with deploy/backup packages, not a separate Step 19 blocker; local migration/restore rollback is evidenced in **WP-19D**.
 
 ### Branding and frontend requirements
 
@@ -142,7 +162,7 @@ The worker uses an in-process job queue. Redis and BullMQ are **not** the implem
 
 ### Deployment shape (planned, not running)
 
-Production planning uses container images defined in `infra/deploy/production.compose.yml`: a reverse proxy, web, API, worker, PostgreSQL, and a Redis service. Public ports on that template are 80 and 443. Redis is on an internal network and is not published.
+Production planning uses container images defined in `infra/deploy/production.compose.yml`: a reverse proxy, web, API, worker, and PostgreSQL. Public ports on that template are 80 and 443. **Redis was removed from the production template** (WP-19F, 2026-12-13); the application queue does not use Redis.
 
 That file is a **single-host template**. The approved planning architecture is three failure domains (section H). The template does not implement three domains, and the owner has not signed a written single-server exception.
 
@@ -158,7 +178,7 @@ Owner decision 2026-11-10: the only public marketing home that ships is the one 
 
 `pnpm dev:web` listens on port **3000**. Production compose builds this image and Caddy publishes ports 80 and 443 to it. There is no `src/app/page.tsx`. `/` is `src/app/(cms)/page.tsx`: a published Payload page whose slug is `home`. Other public pages live under `src/app/(marketing)/` (`/about`, `/contact`, `/pricing`, `/privacy`, `/terms`, `/security`, `/resources`, `/modules`, `/data-processing`). Contact posts to `/api/marketing/contact`. The marketing code lives in `apps/web/src/marketing-cms/`.
 
-School and platform routes stay in the same app: `/login`, `/platform/login`, `/onboarding`, and `/app`. Middleware only redirects `/app/*` when the school session cookie is missing. School hosts such as `school-a.test.localhost` are allowed dev origins on this app. Per-school public pages are `/site`, which is WEB-01, not the platform marketing site.
+School and platform routes stay in the same app: `/welcome`, `/engine/welcome`, `/onboarding`, and `/app` (legacy `/login`, `/sign-in`, and `/platform/sign-in` show a branded 404 with Return Home; credential APIs use `POST /api/v1/auth/session` and `POST /api/v1/platform/auth/session`). Middleware only redirects `/app/*` when the school session cookie is missing. School hosts such as `school-a.test.localhost` are allowed dev origins on this app. Per-school public pages are `/site`, which is WEB-01, not the platform marketing site.
 
 The static folder `myskolos-landing/` and the second app `apps/marketing` (`@myskolos/marketing`, port 3010) were removed on 2026-11-10 so they would not be committed beside this home. Do not add either back.
 
@@ -420,7 +440,7 @@ Sample provider names in tests are fixtures. They are not commercial contracts.
 
 `docs/26` allowed a single VPS only with that written acceptance. **No such acceptance is recorded.** The production compose file is still a single-host template and must not be described as the three-domain design.
 
-**Network:** public 80 and 443 only, plus a narrow administrative path. SSH keys, not password login, not root SSH. School databases are not reachable from the public internet. Redis in the production template has no published port.
+**Network:** public 80 and 443 only, plus a narrow administrative path. SSH keys, not password login, not root SSH. School databases are not reachable from the public internet.
 
 **DNS and TLS:** Option A host pattern is decided. Names and certificates are **not** issued.
 
@@ -428,13 +448,25 @@ Sample provider names in tests are fixtures. They are not commercial contracts.
 
 **Database placement:** PostgreSQL on the database domain, one database per school, runtime role limited to data changes.
 
-**Redis:** the production template starts `redis:7-alpine` with a password and append-only file, on an internal network. The image tag is not pinned to a digest. The template does not set a memory cap, eviction policy, TLS, or a restricted command user. The API and worker do **not** set `REDIS_URL` and do **not** depend on Redis. The local development compose file publishes Redis on `127.0.0.1:6379` with the placeholder password `local_redis_only_change_me`. That placeholder is a local default, not a production secret, and it is not a reason to start Redis.
+**Redis:** **OWNER DECISION 2026-12-13 (WP-19F):** remove the unused Redis service from the production compose template. The worker uses an in-process queue, not Redis. The local development compose file may still publish Redis on `127.0.0.1:6379` with the placeholder password `local_redis_only_change_me` for optional local experiments; that placeholder is not a production secret. Reintroducing Redis in production would require a new owner decision and would reopen WP-19E-style runtime evidence.
 
 **Logging and monitoring:** logs must omit secrets and child data. Health checks exist. A monitoring checklist is not evidence that alerts are running.
 
 **Deploy and rollback:** images must be built from a known revision, migrations run before traffic, and a rollback must be possible without deleting school databases. None of that has been executed on a production host.
 
-**Unresolved on purpose:** CPU, RAM and disk size; operating system image; storage product and storage region; whether the unused Redis service stays; who holds the backup key; key-rotation calendar.
+**WP-19F owner decisions (2026-12-13) — planning only, no purchase:**
+
+| # | Topic | Decision |
+|---|---|---|
+| 1 | Off-host storage | Contabo, **UK planning region (Portsmouth)**. Product/tier at **purchase**; no SKU in repo. |
+| 2 | Backup-key holder | **Platform operator (product owner)**; offline custody **not** only on production hosts. |
+| 3 | Failure domains | **Three domains**; **no** single-server exception. |
+| 4 | Hosts and sizing | **Minimum three** Linux servers (role-aligned); CPU/RAM/disk from **quote at purchase**. |
+| 5 | OS image | **Linux amd64**, Docker-capable; exact distro/version at **first host build** → runbook. |
+| 6 | Redis | **Removed** from production template (see above). |
+| 7 | Key rotation | Annual January review; **7 days** after suspected exposure; **30 days** after privileged access ends. |
+
+Evidence: `docs/evidence/wp-19f-production-planning-2026-12-13.md`. Compose validator and Redis template tests after removal.
 
 ---
 
@@ -447,8 +479,8 @@ Sample provider names in tests are fixtures. They are not commercial contracts.
 | RTO | No more than 4 hours to restore service | Internal engineering target. **Not measured.** |
 | Method | Encrypted full backup plus continuous WAL archiving | Design. WAL shipping off-host is **not** running. |
 | Encryption | AES-256-GCM envelope (`scripts/backup-envelope.mjs`, header `MSBK`) | Used for local files. |
-| Key custody | Key stored apart from database passwords and apart from the backup files | Holder **not chosen**. A key that lives only on the production server does not survive loss of that server. |
-| Off-host copy | Required for platform recovery | **Not built** (WP-19H). A copy on a school PC does not meet the target. |
+| Key custody | Key stored apart from database passwords and apart from the backup files | **WP-19F (2026-12-13):** platform operator offline holder, not only on production hosts. Rotation calendar recorded in section H. **Not verified** on a production host. |
+| Off-host copy | Required for platform recovery | **Not built** — WP-19H **statutory NOT RUN** (not a Step 19 stopper; owner 2026-12-13). A copy on a school PC does not meet the target. |
 | Restore test | Required on a disposable database before any production claim | See WP-19D below. |
 
 **WP-19D is accepted only as a local scratch rehearsal (2026-11-10):**
@@ -508,7 +540,7 @@ The sequence is locked. Do not add, remove, or reorder steps.
 
 | Step | Scope | Status |
 |---|---|---|
-| 19 | Rehearsal, migration, backup, restore, rollback | **NOT COMPLETE** |
+| 19 | Rehearsal, migration, backup, restore, rollback | **DONE-VERIFIED** (local Target A, 2026-12-13 §K7). Statutory F/G/H not run on production infra. Not a production launch. |
 | 20 | Controlled production pilot | **NOT STARTED** |
 | 21 | Full production deploy and handover | **NOT STARTED** |
 
@@ -519,40 +551,49 @@ Waves 1–9 are accepted complete. Do not rebuild them without a demonstrated de
 | Package | Status | Meaning |
 |---|---|---|
 | WP-19A | **PASS — ACCEPTED** | API end-to-end: 73 passed, 73 run. |
-| WP-19B | **OPEN** | Browser end-to-end. Latest **full** run: 102 passed, 1 failed, 2 did not run, exit 1. The failure was `apps/web/e2e/platform-integrations.spec.ts` (tests 80–81 did not run because the file is serial). A later run of **that file only** passed 3/3 after a test-only recovery. That file pass does **not** close WP-19B. Acceptance is exactly 105 passed, 0 failed, 0 skipped, 0 not run, exit 0, both servers stopped, both ports released, no harness cleanup failure, ordinary school rows kept, test-school cleanup safe, no live providers. |
-| WP-19C | **Assessed** | Four dependency advisories and five owner decisions remain open. No package was upgraded. |
+| WP-19B | **DONE-VERIFIED** | Browser end-to-end. **2026-12-13:** `pnpm test:e2e:browser:phased` — **105 passed** (phases 39+20+8+6+8+24), 0 failed, 0 skipped, 0 not run, harness exit **0**, ~26 minutes, ports 3000/4000, `PLAYWRIGHT_BROWSERS_PATH=.cache/ms-playwright`. API/web trees terminated; `browser-e2e cleanup complete`; no `HARNESS CLEANUP FAILED`. Synthetic tenants only; no live providers. Prior full run same date failed 31/3/71 not run (a11y, announcements, assessments). |
+| WP-19C | **DONE-VERIFIED** | **2026-12-13:** Owner **defers all five** handbook items (keep current pins; no lockfile change). `pnpm audit --prod`: **13** findings (1 critical, 5 high, 7 moderate). `pnpm audit` (full tree): **15** (1 critical, 5 high, 9 moderate). `pnpm install --frozen-lockfile --offline --ignore-scripts`: exit **0**, already up to date. WP-19C closes the five recorded decisions only — not a claim of zero advisories or prod security sign-off. |
 | WP-19D | **PASS — ACCEPTED** | Local scratch migration, controlled failure, and isolated restore only. Not production recovery. |
-| WP-19E | **BLOCKED** | No disposable Redis runtime was available. Static reading of the compose file is not a runtime pass. |
-| WP-19F | **Input collection complete; production readiness PARTIAL** | Host, backup and key-recovery inputs recorded. No server purchased. |
-| WP-19G | **BLOCKED** | No isolated Linux environment. A Windows compile is not a deployment. |
-| WP-19H | **NOT STARTED** | Encrypted off-host backup and an actual restore from that copy. |
+| WP-19E | **DONE-N/A** | **2026-12-13:** Owner removed unused Redis from production template (WP-19F). No production Redis runtime proof required unless Redis is reintroduced. |
+| WP-19F | **STATUTORY — DONE** | **2026-12-13:** Seven planning decisions recorded (§H + K4). **Not a Step 19 stopper.** Informs purchase before Steps 16–21; no host bought. |
+| WP-19G | **STATUTORY — NOT RUN** | Deploy-rehearsal checklist when an isolated Linux environment exists. **Not a Step 19 stopper** (owner 2026-12-13). Not run on this PC (2026-11-10 recheck). |
+| WP-19H | **STATUTORY — NOT RUN** | Off-host encrypted backup and restore drill when storage exists. **Not a Step 19 stopper** (owner 2026-12-13). Run before production recovery claims (Steps 16–21). |
 
-One green package does not close another. Step 19 stays incomplete until every gate has its own evidence.
+One green package does not close another. Step 19 exit (§K7): **blocking** packages only; WP-19F, WP-19G, and WP-19H are statutory and do not hold exit open.
 
 ### Integrations browser failure (why WP-19B stayed open)
 
 On the full run, test 79 waited 30 seconds for `GET /api/v1/platform/integrations?kind=…`. The trace showed Chromium report `net::ERR_NETWORK_IO_SUSPENDED` on the first list request (about 74 ms, HTTP status -1). The Email tab was already selected, and clicking it does not send a second request. The correction is only in the test helper `openSample`: if the sample option is missing, wait for the real list request, reload when that tab is already selected, require HTTP success, then require the option. Timeouts were not increased. Application code was not changed. The suspension was **not** reproduced on the 3/3 rerun, so the reload branch is not proven. A separate child-portal stall (announcements click, same class of browser error, a later server log of HTTP 200 after about 78 seconds) did not recur on the 102/1/2 run and remains unexplained. Do not hide either stall by raising timeouts.
 
-### Dependency advisories (WP-19C, still open)
+### Dependency advisories (WP-19C register)
 
-Audit on 2026-11-10. `pnpm audit --prod` reported critical 0, high 0, moderate 2, low 1. Dev audit added one moderate. Combined four. `pnpm install --frozen-lockfile --offline --ignore-scripts` was already up to date. No lockfile change.
+**Audit rerun 2026-12-13:** `pnpm audit --prod` → 13 vulnerabilities (1 critical, 5 high, 7 moderate). `pnpm audit` → 15 (1 critical, 5 high, 9 moderate). `pnpm install --frozen-lockfile --offline --ignore-scripts` → exit 0. No lockfile edit.
 
-| Package | Severity | Why it was not patched |
-|---|---|---|
-| `deepmerge` 4.3.1 | Low | Payload 3.92.1 pins 4.3.1 exactly. No 4.3.2 exists on npm. GitHub’s first patched version is null. Used by Payload’s deep merge. |
-| `esbuild` 0.18.20 | Moderate | Pulled by a deprecated loader under drizzle-kit. The advisory is the esbuild **dev server**. The loader does not call that server. Forcing 0.25 breaks the declared pin. Not the MySkolOS production server. |
-| `uuid` 8.3.2 | Moderate | Pulled by ExcelJS 4.4.0, which only uses `v4`. The patched line is a major upgrade. No 8.x fix. |
-| `minimatch` 10.2.6 | Moderate | Dev-only, via ESLint 10. The fix is minimatch 11, outside the declared range. |
+**Historical 2026-11-10:** prod critical 0, high 0, moderate 2, low 1; dev added one moderate (four advisory lines in the old register).
 
-`pnpm peers check` exits non-zero because of the Next.js range and because older ESLint plugins do not declare ESLint 10. Dev-only. Not changed.
+**Owner decisions recorded 2026-12-13 (WP-19C DONE-VERIFIED) — defer until upstream pin moves:**
+
+| # | Item | Owner decision | Rationale (unchanged) |
+|---|---|---|---|
+| 1 | `deepmerge` 4.3.1 | **Defer** | Payload pins 4.3.1 exactly; no patched 4.x on npm. |
+| 2 | `esbuild` 0.18.20 (drizzle-kit loader) | **Defer** | Dev-tool path; advisory targets esbuild dev server, not MySkolOS runtime. |
+| 3 | `uuid` 8.3.2 via ExcelJS | **Defer** | ExcelJS 4.4.0; fix is major-line only. |
+| 4 | `minimatch` 10 (ESLint dev) | **Defer** | Fix requires minimatch 11 outside declared range. |
+| 5 | Next.js 15.5.28 vs Payload peer | **Defer** | No separate Next 16 upgrade approved. |
+
+Other 2026-12-13 audit lines (e.g. `cross-spawn` via `cross-env`, `ws` via Payload, DOMPurify, Zip/unzipper paths, additional Next moderates) are **not** retagged as accepted by WP-19C; no upgrade was attempted in this package. Revisit on a future dependency pass or when a compatible in-range fix exists.
+
+`pnpm peers check` still exits non-zero (Next range; ESLint 10 plugin peers). Dev-only peer metadata — not changed.
 
 ### Redis (WP-19E)
 
-Docker, Podman, nerdctl and `redis-server` were not installed. Nothing was listening on port 6379. WSL exists as `C:\Windows\System32\wsl.exe` (default version 2) but `wsl -l -q` listed no distribution. Redis was not installed to manufacture a pass.
+**2026-12-13:** Closed **DONE-N/A** — production template no longer includes Redis (WP-19F). Historical note (2026-11-10): no disposable Redis runtime was available when Redis was still in the template.
 
 ### Deployment rehearsal (WP-19G)
 
-Rechecked 2026-11-10. No Docker Desktop, no Podman, no VirtualBox, no VMware. Hyper-V listing was denied on this PC. No Linux host, container, rehearsal database, or public address was created. `scripts/local-pg-backup.mjs` was not run.
+**Statutory, not a stopper (owner 2026-12-13).** Run the §K5 checklist when an isolated Linux environment already exists; do not install Docker/WSL solely to clear a gate.
+
+Rechecked 2026-11-10. No Docker Desktop, no Podman, no VirtualBox, no VMware. Hyper-V listing was denied on this PC. No Linux host, container, rehearsal database, or public address was created. **NOT RUN** — acceptable for Step 19 exit under the owner classification above.
 
 ---
 
@@ -564,23 +605,25 @@ Do not insert extra roadmap steps. Work in this order.
 
 - **Objective:** Close the browser gate.
 - **Prerequisites:** local PostgreSQL, `.env` for the lab, ports free (the harness has used 3740 and 4740).
-- **Work:** `pnpm test:e2e:browser` for the full serial set of 105 tests. Fix only a demonstrated product or test defect. Do not raise the 30 second timeout to absorb `ERR_NETWORK_IO_SUSPENDED`.
+- **Work:** `pnpm test:e2e:browser` for the full serial set of 105 tests, or `pnpm test:e2e:browser:phased` for the same coverage in six labeled phases (one provision, one API/web lifecycle, one cleanup — same Playwright config, no relaxed authz or timeouts). The harness preflight: refuses busy web/API ports, installs Chromium to `.cache/ms-playwright` when missing (stable path, not Cursor sandbox temp), retries provision once on PostgreSQL drop, and gives the API child a 4GB heap budget. Fix only a demonstrated product or test defect. Do not raise the 30 second timeout to absorb `ERR_NETWORK_IO_SUSPENDED`.
 - **Acceptance:** 105 passed, 0 failed, 0 skipped, 0 not run, exit 0, both server trees stopped, ports released, no `HARNESS CLEANUP FAILED`, ordinary schools preserved, test schools removed, no live providers.
 - **Owner decision:** No, unless a product change is architectural.
-- **Status:** OPEN.
+- **Status:** **DONE-VERIFIED** (2026-12-13 phased run; evidence above).
+- **Test evidence:** `pnpm test:e2e:browser:phased` exit 0; phases 1–6 PASS; 105 tests total; cleanup OK.
 
 ### K2. WP-19C — dependency decisions
 
 - **Objective:** Record whether each residual advisory stays until the upstream pin moves.
 - **Work:** No upgrade unless it is a compatible release that exists and stays inside the declared range. No `--force`, no new dependencies, no major upgrades without approval.
 - **Acceptance:** Owner decision recorded for each item below, or a lockfile change plus a targeted install check.
-- **Owner decision:** **Yes. All five are open.**
-  1. Keep `deepmerge` 4.3.1 until a real release, or later change Payload.
-  2. Keep the esbuild 0.18.20 loader pin, or later replace `@esbuild-kit`.
-  3. Keep ExcelJS on `uuid` 8.3.2, or later approve an ExcelJS change.
-  4. Keep `minimatch` 10 until ESLint depends on 11.
-  5. Keep Next.js 15.5.28 beside the unmet Payload peer, or approve a separate Next 16 upgrade.
-- **Status:** OPEN. These do not by themselves close Step 19. Zero critical/high findings is not “the product is secure”.
+- **Owner decision (recorded 2026-12-13):** **Defer all five** — keep current pins; no lockfile change in WP-19C.
+  1. **Defer** `deepmerge` 4.3.1 until Payload publishes a fix or CMS stack changes.
+  2. **Defer** esbuild 0.18.20 loader pin; revisit with drizzle-kit / `@esbuild-kit` replacement later.
+  3. **Defer** ExcelJS on `uuid` 8.3.2 until an approved ExcelJS upgrade.
+  4. **Defer** `minimatch` 10 until ESLint ecosystem depends on 11.
+  5. **Defer** Next.js 15.5.28 beside Payload peer; Next 16 needs a separate approved project.
+- **Status:** **DONE-VERIFIED** (2026-12-13). Audit + frozen install evidence in §J dependency register. Does not close Step 19 or claim zero advisories.
+- **Test evidence:** `pnpm audit --prod`; `pnpm audit`; `pnpm install --frozen-lockfile --offline --ignore-scripts` (exit 0, 2026-12-13).
 
 ### K3. WP-19E — Redis runtime
 
@@ -588,43 +631,51 @@ Do not insert extra roadmap steps. Work in this order.
 - **Prerequisites:** An existing disposable runtime. Do not install Docker, Podman, WSL distributions, or Redis in order to pass.
 - **Work:** Run only against that disposable instance. Do not change the compose password into a real secret. Do not point the lab at production.
 - **Acceptance:** Runtime evidence, or a continued BLOCKED record. Static review is not a pass.
-- **Owner decision:** Whether to keep the unused Redis service at all; image digest; memory limit; private-network TLS; restricted command user. These matter only if Redis stays.
-- **Status:** BLOCKED.
+- **Owner decision (2026-12-13, WP-19F):** **Remove** unused Redis from the production template. Digest, memory cap, TLS, and command restrictions apply only if Redis is reintroduced.
+- **Status:** **DONE-N/A** (2026-12-13). Redis removed from `infra/deploy/production.compose.yml`.
 
-### K4. WP-19F — production choices still blocking purchase
+### K4. WP-19F — production planning register (statutory)
 
+- **Classification (owner 2026-12-13):** **Informational / statutory.** Records decisions needed before Contabo purchase (Steps 16–21). **Does not block** local work or Step 19 exit (§K7).
 - **Objective:** Turn planning inputs into owner decisions. Do not buy or provision during documentation work.
-- **Owner decisions still open:**
-  1. Storage product and storage region.
-  2. Backup-key holder, and that the key is not stored only on the production host.
-  3. Three failure domains, or a single server with a written time limit.
-  4. Server count, CPU, RAM and disk. Planning figures are not measurements.
-  5. Operating system image.
-  6. Keep or remove unused Redis.
-  7. Key-rotation calendar (after exposure, after a person leaves, and on a named schedule).
-- **Status:** PARTIAL. Local engineering is not blocked by these. Production purchase is.
+- **Owner decisions (recorded 2026-12-13):**
+  1. **Off-host storage:** Contabo, UK planning region (Portsmouth); product/tier at purchase — no SKU in repo.
+  2. **Backup-key holder:** platform operator (product owner); offline custody not only on production hosts.
+  3. **Architecture:** three failure domains; no single-server exception.
+  4. **Sizing:** minimum three Linux hosts; CPU/RAM/disk from Contabo quote at purchase.
+  5. **OS:** Linux amd64, Docker-capable; exact distro/version at first host build → deployment runbook.
+  6. **Redis:** remove from production template (implemented).
+  7. **Key rotation:** annual January review; within 7 days of suspected exposure; within 30 days after privileged key access ends.
+- **Work (2026-12-13):** Handbook §H register; `docs/evidence/wp-19f-production-planning-2026-12-13.md`; production compose Redis removed; `validate-production-compose.mjs` and `redis-startup-args.test.mjs` updated.
+- **Acceptance:** All seven decisions recorded; no purchase or provision.
+- **Status:** **STATUTORY — DONE** (2026-12-13). Register complete; **not a roadmap stopper**. Purchase and live infra evidence remain Steps 16–21 / WP-19H — not a launch claim.
+- **Test evidence:** `node scripts/validate-production-compose.mjs`; `node --test scripts/redis-startup-args.test.mjs` (results in evidence file).
 
-### K5. WP-19G — synthetic deployment rehearsal
+### K5. WP-19G — synthetic deployment rehearsal (statutory)
 
+- **Classification (owner 2026-12-13):** **Informational / statutory.** Rehearsal checklist for when a host exists. **Does not block** local work or Step 19 exit (§K7).
 - **Objective:** Boot the production-shaped stack on an **already isolated** Linux environment using synthetic data only.
 - **Prerequisites:** That environment must already exist. Do not install Docker or WSL to create it.
 - **Work:** Build images, start services, confirm PostgreSQL is not public, exercise two schools, restart the worker, then destroy the rehearsal. Do not use one server silently as the production design while the single-server exception is unsigned.
-- **Acceptance:** Smoke evidence from that environment. A local Windows build is not acceptance.
-- **Status:** BLOCKED.
+- **Acceptance:** Smoke evidence from that environment when run. A local Windows build is not that evidence. **Absence of a host is not BLOCKED** for Step 19 under owner 2026-12-13.
+- **Status:** **STATUTORY — NOT RUN** (2026-11-10 environment recheck). Not a stopper.
 
-### K6. WP-19H — off-host backup and restore
+### K6. WP-19H — off-host backup and restore (statutory)
 
+- **Classification (owner 2026-12-13):** **Informational / statutory.** Off-host backup and restore drill when storage exists. **Does not block** local work or Step 19 exit (§K7).
 - **Objective:** Encrypted backup to storage that is not the database host, then restore onto a disposable database.
-- **Prerequisites:** K4 storage product and key holder.
+- **Prerequisites:** WP-19F storage direction and key holder (recorded). Actual off-host storage at purchase or lab equivalent.
 - **Work:** Full backup plus enough WAL to support the one-hour target. Restore with the official isolated restore tool or its production equivalent. Never restore over `school_control` or a live school database.
-- **Acceptance:** Timed restore notes. Until then, do not claim RPO or RTO.
-- **Status:** NOT STARTED.
+- **Acceptance:** Timed restore notes when run. Until then, do not claim RPO or RTO on a production host.
+- **Status:** **STATUTORY — NOT RUN**. Not a stopper.
 
 ### K7. Step 19 exit
 
-- **Objective:** All of K1–K6 accepted, plus rollback notes.
-- **Acceptance:** Each gate’s own evidence. Step 19 then becomes DONE-VERIFIED for **rehearsal**, still not a production launch.
-- **Status:** NOT COMPLETE.
+- **Objective:** **Blocking** gates accepted for local Target A. **Statutory** packages K4 (WP-19F), K5 (WP-19G), and K6 (WP-19H), plus **production** rollback runbook notes, do **not** hold exit open (owner 2026-12-13). Local migration/restore rollback: **WP-19D** (accepted).
+- **Blocking for exit (all satisfied 2026-12-13):** WP-19A (**PASS — ACCEPTED**), WP-19D (**PASS — ACCEPTED**), K1 WP-19B (**DONE-VERIFIED**), K2 WP-19C (**DONE-VERIFIED**), K3 WP-19E (**DONE-N/A**).
+- **Statutory (non-blocking):** K4 WP-19F (**DONE**), K5 WP-19G (**NOT RUN**), K6 WP-19H (**NOT RUN**). Run G/H (and record production rollback notes) before production deploy and before RPO/RTO claims — Steps 16–21.
+- **Acceptance:** Each **blocking** gate has evidence. Step 19 is **DONE-VERIFIED** for **local Target A rehearsal**, still not a production launch.
+- **Status:** **DONE-VERIFIED** (2026-12-13). Statutory F/G/H remain **NOT RUN** on production infra.
 
 ### K8. Step 20 — controlled pilot
 
@@ -682,11 +733,12 @@ Browser runs go through `scripts/browser-e2e.mjs`. On this Windows machine the h
 | 2026-11-10 targeted file only | `PLAYWRIGHT_WEB_PORT=3740 PLAYWRIGHT_API_PORT=4740 pnpm test:e2e:browser -- --workers=1 --max-failures=0 e2e/platform-integrations.spec.ts` | **3 passed, exit 0**, about 1.2 minutes. Ports free afterwards. Ordinary tenants 2 / test tenants 0 before and after. **Does not close WP-19B.** |
 | 2026-11-10 WP-19C | `pnpm audit` | 4 residual advisories, no upgrade |
 | 2026-11-10 WP-19C | frozen lockfile install | Already up to date, exit 0 |
+| 2026-12-13 WP-19C | `pnpm audit --prod` / `pnpm audit` / frozen lockfile install | Prod **13** (1 critical, 5 high, 7 moderate); full **15**; install exit **0**. Owner **defer all five** handbook items — **WP-19C DONE-VERIFIED**. |
 | 2026-11-10 WP-19D | scratch migrate / fail / restore | **PASS** for that lab only |
 | 2026-11-10 | `pnpm --filter @myskolos/db exec tsc -p tsconfig.json --noEmit --pretty false` and `pnpm --filter @myskolos/db build` | Exit 0 after the migration connection pin |
 | WP-19E runtime | Redis | **NOT RUN** (no runtime) |
-| WP-19G | Live deploy smoke | **NOT RUN** |
-| WP-19H | Off-host restore | **NOT RUN** |
+| WP-19G | Live deploy smoke | **NOT RUN** — statutory; not a Step 19 stopper (owner 2026-12-13) |
+| WP-19H | Off-host restore | **NOT RUN** — statutory; not a Step 19 stopper (owner 2026-12-13) |
 | Historical Gitleaks 8.24.3 local scan 2026-11-09 | Secret scan | A past local scan is not a claim that the tree is free of secrets, and CI has not run it |
 
 Required cases that must stay in the suites: school A versus school B; role and record-scope denial; guardian-child links; grant expiry and revocation; duplicate payment events; migration retry; private files; queue replay; finance and result integrity.
@@ -708,7 +760,7 @@ This documentation task did **not** re-run the 105 browser tests or the API end-
 7. After a correction, run the targeted test that proves that correction. A green file does not close a suite that was not run.
 8. Status claims must match commands that were actually run. Use PASS, PARTIAL, FAIL, BLOCKED, or NOT RUN.
 9. After relevant work, update **this handbook**. Do not create a parallel tracker.
-10. Stop at the package boundary. Do not start Step 20 or 21 while Step 19 is open. Do not start live vendors, Contabo purchase, DNS, or TLS during local work.
+10. Stop at the package boundary. Do not start Step 20 or 21 without handbook prerequisites (Step 19 **DONE-VERIFIED**, OD-12 Target B, privacy/residency, statutory infra where required). Do not start live vendors, Contabo purchase, DNS, or TLS during ordinary local product work unless the owner opens that phase.
 11. Material architecture and security decisions need the owner. Do not invent a vendor, a price, a region, a legal role, or a compliance claim.
 12. One school, one database. Fail closed.
 13. Synthetic data only until Target B is explicitly approved.
@@ -786,7 +838,7 @@ Set `PLAYWRIGHT_WEB_PORT` and `PLAYWRIGHT_API_PORT` when the default ports are b
 
 ### Deployment commands
 
-`infra/deploy/production.compose.yml` is a template. Do not start it against the developer’s real `.env` or against `school_control` as a production rehearsal. There is no accepted production deploy command in this handbook because WP-19G did not run.
+`infra/deploy/production.compose.yml` is a template. Do not start it against the developer’s real `.env` or against `school_control` as a production rehearsal. WP-19G live smoke is **statutory** and has **not** been run; that is **not** a Step 19 stopper (owner 2026-12-13). Run §K5 before production deploy.
 
 ### Cleanup that is safe
 
@@ -813,6 +865,12 @@ This handbook intentionally contains **no** live connection strings, passwords, 
 | 2026-11-09 | Owner accepts UK hosting as planning direction; Gitleaks local scan recorded | Not a compliance opinion. Not a CI result. |
 | 2026-11-10 | WP-19A API end-to-end 73/73 accepted | API gate only. |
 | 2026-11-10 | Full browser run 102/1/2, exit 1 | WP-19B remains open. |
+| 2026-12-13 | Full browser run `pnpm test:e2e:browser`: 31/3/71 not run, exit 1 (~48 min). Cleanup OK. Failures: a11y timeout, announcements publish loopback timeout, assessments create 500 | WP-19B remained open. |
+| 2026-12-13 | Phased browser `pnpm test:e2e:browser:phased`: **105/105 PASS**, exit 0 (~26 min). Phases 1–6 green. `browser-e2e cleanup complete`. Harness terminal evidence 978388. | **WP-19B DONE-VERIFIED.** Step 19 still open (WP-19C/E/F/G/H). |
+| 2026-12-13 | WP-19C: owner defer all five dependency items; `pnpm audit --prod` (13), `pnpm audit` (15), frozen lockfile install exit 0; no lockfile change | **WP-19C DONE-VERIFIED.** Step 19 still open (WP-19E/F/G/H). |
+| 2026-12-13 | WP-19F: seven production planning decisions; Redis removed from production compose; compose validator + redis template tests | **WP-19F statutory DONE.** WP-19E **DONE-N/A.** Step 19 still open (WP-19H, §K7). No purchase. |
+| 2026-12-13 | Owner: WP-19F and WP-19G are **informational/statutory**, not Step 19 stoppers | §K7 exit excludes F/G; purchase and Linux rehearsal deferred to Steps 16–21 / optional §K5 run. |
+| 2026-12-13 | Owner: WP-19H **informational/statutory**, not a Step 19 stopper; §K7 **DONE-VERIFIED** (local Target A) | Step 19 closed for blocking gates. F/G/H NOT RUN on prod infra. Steps 20–21 still gated (OD-12, etc.). |
 | 2026-11-10 | `openSample` reloads or changes tab once, then requires the list HTTP 200. File retest 3/3. Typecheck of `apps/web` exit 0 | Test-only. Suspension not reproduced. Application integrations client unchanged. |
 | 2026-11-10 | WP-19C audit, no lockfile edit | Four advisories and five decisions open. |
 | 2026-11-10 | `applyMigrations` reserves one pool client. Scratch migrate, forced 092 failure, checksum rejection, encrypted dump, isolated restore all passed on disposable databases | Local rehearsal only. `packages/db/dist` was rebuilt. School SQL files were not edited. |
@@ -824,6 +882,8 @@ This handbook intentionally contains **no** live connection strings, passwords, 
 | 2026-11-11 | **v0.0.2.** Email, Paystack, messaging, and provider-centre credentials are sealed with the existing `v1$` AES-256-GCM format. Credential create, replace, clear, test, enable/disable, failure, and denied access write audit records without the secret. | Local control-centre credential protection. Not a production deployment. |
 | 2026-11-11 | **v0.0.2 follow-up.** Omitted Paystack secret fields no longer clear a stored reference. A disposable database confirmed ciphertext, runtime resolution, legacy rewrite, and audit rollback. | Local credential hardening. Production key provisioning and rotation are not verified. |
 | 2026-11-11 | **v0.0.3.** The public homepage headline is “Fees, results, families. One school record.” Small uppercase labels above marketing headlines are removed, and em dashes are removed from marketing copy. The small-screen menu button is a three-line hamburger. | Public marketing copy. Not a production deployment. |
+| 2026-12-03 | Owner directive: Platform CC full vertical slices; OD-13 **B4 aggregates only** (ADR-017); OD-29 not relaxed. Control migration `025_tenant_usage_rollups`. | Governs platform dashboard work and rollup pipeline. |
+| 2026-12-03 | Platform CC sidebar IA (G0.5): twelve primary destinations, six rail accordions in `platform-control-centre.ts` + `platform-nav.tsx`. | Navigation-only; module depth unchanged. |
 
 ### Defect corrections worth keeping
 
@@ -833,13 +893,13 @@ This handbook intentionally contains **no** live connection strings, passwords, 
 ### Risks the owner still carries
 
 - Browser stalls classified as `ERR_NETWORK_IO_SUSPENDED` are unexplained. They are not closed by a single green file.
-- No production host, disk, OS image, storage product, or backup-key holder.
+- No production host purchased; exact storage SKU and host sizes come from a future Contabo quote.
 - No off-host restore, so RPO and RTO are unmeasured.
-- Redis is in the production template and unused by the application, with no runtime proof.
+- First-host OS distro/version must be written in the deployment runbook at provision time.
 - Four transitive advisories have no safe in-range patch.
 - Local Git is on branch `main`. The baseline commit is `bc506e40689b398dd9417cf4fe6f17d960a096fa`, message `Initial MySkolOS repository baseline`. It was pushed to `origin` (`https://github.com/wwwknightappsolutionshub-png/myskolos.git`) on 2026-11-11. The commit excludes `.env`, `.data/`, Playwright credentials, test output, keys, dumps, and build output. The 59 historical snapshot folders stay outside the tree at `C:\Users\Knight Hub\Desktop\MySkolOS-historical-snapshots-20261110`. A GitHub push is not a server deployment and does not complete Step 19.
 - `.cursor/rules/*.mdc` still describe older file paths in places. Where a rule and this handbook disagree on **status or canonical location**, this handbook wins. The security rules in those files (tenant isolation, no fake success, no Git unless asked) still apply.
 
 ---
 
-*End of handbook. Next authorised engineering package is WP-19B (open), without skipping the blocked packages’ evidence rules and without declaring Step 19 complete.*
+*End of handbook. Step 19 **DONE-VERIFIED** for local Target A (§K7, 2026-12-13). WP-19F/G/H are **statutory** — run before production deploy/recovery claims. Steps 20–21 stay gated on OD-12 Target B, privacy/residency, and statutory infra evidence — not automatic from Step 19 alone.*

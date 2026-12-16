@@ -10,7 +10,7 @@ export default async function ImportsPage() {
   if (!me) return <Alert tone="error">Session required.</Alert>;
   if (!me.roles.includes('school_admin')) {
     return (
-      <SchoolModuleShell title="Imports" purpose="Administrator access is required.">
+      <SchoolModuleShell title="Imports" purpose="School lead access is required.">
         <Alert tone="error">CSV and XLSX imports require a school administrator.</Alert>
       </SchoolModuleShell>
     );

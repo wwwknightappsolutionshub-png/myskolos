@@ -99,7 +99,7 @@ export default function MfaEnrollPage() {
         <Button
           type="button"
           onClick={() => {
-            router.replace('/login');
+            router.replace('/welcome');
             router.refresh();
           }}
         >

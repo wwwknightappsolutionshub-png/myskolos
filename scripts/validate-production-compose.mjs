@@ -17,8 +17,6 @@ const required = [
   'APP_ENCRYPTION_KEY:?',
   'CSRF_SECRET:?',
   'POSTGRES_PASSWORD:?',
-  '/run/secrets/redis_password',
-  'environment: REDIS_PASSWORD',
   'healthcheck:',
   'logging:',
   'condition: service_healthy',
@@ -32,7 +30,7 @@ if (missing.length || secretLiteral || hardcodedUrl || requirePassArg) {
   console.error(`production-compose FAIL — missing ${missing.join(', ') || 'none'}; secret literal ${secretLiteral}; hardcoded url ${hardcodedUrl}; requirepass argument ${requirePassArg}`);
   process.exit(1);
 }
-const services = ['proxy', 'web', 'api', 'worker', 'postgres', 'redis'];
+const services = ['proxy', 'web', 'api', 'worker', 'postgres'];
 const absent = services.filter((name) => !text.includes(`\n  ${name}:`));
 if (absent.length) {
   console.error(`production-compose FAIL — missing services ${absent.join(', ')}`);

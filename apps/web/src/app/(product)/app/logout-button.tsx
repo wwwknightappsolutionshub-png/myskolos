@@ -41,7 +41,7 @@ export function LogoutButton({
     try {
       await browserApi('/auth/logout', { method: 'POST', csrf: true });
     } finally {
-      router.replace('/login');
+      router.replace('/welcome');
       router.refresh();
       setBusy(false);
     }

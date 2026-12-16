@@ -16,6 +16,7 @@
     "test:migrations": "node --import tsx --test src/integration/migrations.test.ts",
     "test:tenant-isolation": "node --import tsx --test src/integration/tenant-isolation.test.ts",
     "test:clamav-engine": "node ../../scripts/run-clamav-engine-tests.mjs",
+    "migrate:control": "node --import tsx src/scripts/apply-control-migrations.ts",
     "setup:local": "node --import tsx src/scripts/setup-local.ts",
     "seed:local-acceptance": "node --import tsx src/scripts/seed-local-acceptance.ts",
     "seed:accounts-hub": "node --import tsx src/scripts/seed-accounts-hub-sample.ts",

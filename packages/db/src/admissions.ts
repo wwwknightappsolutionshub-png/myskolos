@@ -236,7 +236,46 @@ export interface StudentProfile {
   /** Latest active enrolment (directory enrichment; may be null). */
   classGroupId: string | null;
   className: string | null;
+  classArmId: string | null;
+  classArmName: string | null;
+  campusId: string | null;
+  campusName: string | null;
+  gradeName: string | null;
+  educationStage: string | null;
   enrolledOn: string | null;
+}
+
+export interface EnrolmentClassRow {
+  classGroupId: string;
+  name: string;
+  gradeName: string | null;
+  educationStage: string | null;
+  campusId: string | null;
+  campusName: string | null;
+  capacity: number | null;
+  enrolled: number;
+  status: string;
+  formTeacher: string | null;
+}
+
+export interface EnrolmentBoard {
+  yearId: string | null;
+  yearName: string | null;
+  termName: string | null;
+  enrolled: number;
+  newThisTerm: number;
+  capacityPercent: number | null;
+  activeClasses: number;
+  transferredThisTerm: number;
+  byStage: Array<{ stage: string; count: number }>;
+  byClass: EnrolmentClassRow[];
+  byStatus: Array<{ status: string; count: number }>;
+}
+
+/** Filled seats divided by classes that have a capacity. Null when no seats are set. */
+export function enrolmentCapacityPercent(filled: number, seats: number): number | null {
+  if (!Number.isFinite(filled) || !Number.isFinite(seats) || seats <= 0) return null;
+  return Math.round((filled / seats) * 1000) / 10;
 }
 
 export interface StudentEnrolment {
@@ -657,8 +696,25 @@ function mapStudent(r: Record<string, unknown>): StudentProfile {
     transferReason: r.transfer_reason ? String(r.transfer_reason) : null,
     classGroupId: r.class_group_id ? String(r.class_group_id) : null,
     className: r.class_name ? String(r.class_name) : null,
+    classArmId: r.class_arm_id ? String(r.class_arm_id) : null,
+    classArmName: r.class_arm_name ? String(r.class_arm_name) : null,
+    campusId: r.campus_id ? String(r.campus_id) : null,
+    campusName: r.campus_name ? String(r.campus_name) : null,
+    gradeName: r.grade_name ? String(r.grade_name) : null,
+    educationStage: r.education_stage ? String(r.education_stage) : null,
     enrolledOn: r.enrolled_on ? isoDate(r.enrolled_on as Date | string) : null,
   };
+}
+
+const STUDENT_UUID =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function requireFilterId(raw: string, label: string): string {
+  const id = raw.trim();
+  if (!STUDENT_UUID.test(id)) {
+    throw new TenantAccessError('STUDENT_INVALID', `${label} is not a valid id`);
+  }
+  return id;
 }
 
 function normalizeGender(raw: string | null | undefined): StudentGender | null {
@@ -674,6 +730,9 @@ export async function listStudents(
     q?: string;
     status?: StudentStatus;
     classGroupId?: string;
+    classArmId?: string;
+    gradeLevelId?: string;
+    campusId?: string;
     sort?: 'name' | 'admission' | 'enrolled';
     limit?: number;
     offset?: number;
@@ -684,16 +743,27 @@ export async function listStudents(
   const clauses: string[] = [];
   const params: unknown[] = [];
   if (filter.status) {
+    if (!['active', 'withdrawn', 'inactive', 'graduated', 'transferred'].includes(filter.status)) {
+      throw new TenantAccessError('STUDENT_INVALID', 'Unknown student status');
+    }
     params.push(filter.status);
     clauses.push(`s.status = $${params.length}`);
   }
   if (filter.classGroupId) {
-    const classGroupId = filter.classGroupId.trim();
-    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(classGroupId)) {
-      throw new TenantAccessError('STUDENT_INVALID', 'classGroupId is required');
-    }
-    params.push(classGroupId);
+    params.push(requireFilterId(filter.classGroupId, 'classGroupId'));
     clauses.push(`e.class_group_id = $${params.length}`);
+  }
+  if (filter.classArmId) {
+    params.push(requireFilterId(filter.classArmId, 'classArmId'));
+    clauses.push(`e.class_arm_id = $${params.length}`);
+  }
+  if (filter.gradeLevelId) {
+    params.push(requireFilterId(filter.gradeLevelId, 'gradeLevelId'));
+    clauses.push(`cg.grade_level_id = $${params.length}`);
+  }
+  if (filter.campusId) {
+    params.push(requireFilterId(filter.campusId, 'campusId'));
+    clauses.push(`cg.campus_id = $${params.length}`);
   }
   if (filter.q?.trim()) {
     const tokens = filter.q
@@ -723,13 +793,16 @@ export async function listStudents(
   const fromSql = `
     FROM student_profiles s
     LEFT JOIN LATERAL (
-      SELECT se.class_group_id, se.started_on
+      SELECT se.class_group_id, se.class_arm_id, se.started_on
       FROM student_enrolments se
       WHERE se.student_id = s.id AND se.status = 'enrolled'
       ORDER BY se.started_on DESC
       LIMIT 1
     ) e ON true
     LEFT JOIN class_groups cg ON cg.id = e.class_group_id
+    LEFT JOIN class_arms arm ON arm.id = e.class_arm_id
+    LEFT JOIN campuses camp ON camp.id = cg.campus_id
+    LEFT JOIN grade_levels gl ON gl.id = cg.grade_level_id
   `;
 
   const count = await client.query(
@@ -738,7 +811,9 @@ export async function listStudents(
   );
   params.push(limit, offset);
   const result = await client.query(
-    `SELECT s.*, e.class_group_id, e.started_on AS enrolled_on, cg.name AS class_name
+    `SELECT s.*, e.class_group_id, e.class_arm_id, e.started_on AS enrolled_on, cg.name AS class_name,
+            arm.name AS class_arm_name, cg.campus_id, camp.name AS campus_name,
+            gl.display_name AS grade_name, gl.education_stage
      ${fromSql}
      ${where}
      ORDER BY ${order}
@@ -753,18 +828,155 @@ export async function listStudents(
   };
 }
 
+/** Live enrolment figures for the current academic year. Counts come from stored pupils and classes. */
+export async function loadEnrolmentBoard(client: PoolClient): Promise<EnrolmentBoard> {
+  const todayRow = await client.query(
+    `SELECT (CURRENT_TIMESTAMP AT TIME ZONE 'Africa/Lagos')::date AS today`,
+  );
+  const today = todayRow.rows[0]?.today;
+  const year = await client.query(
+    `SELECT id, name FROM academic_years WHERE is_current = true ORDER BY starts_on DESC LIMIT 1`,
+  );
+  const yearId = year.rows[0] ? String(year.rows[0].id) : null;
+  const yearName = year.rows[0] ? String(year.rows[0].name) : null;
+  const term = await client.query(
+    `SELECT name, starts_on, ends_on FROM academic_terms
+     WHERE $1::date BETWEEN starts_on AND ends_on
+     ORDER BY starts_on DESC LIMIT 1`,
+    [today],
+  );
+  const termName = term.rows[0] ? String(term.rows[0].name) : null;
+  const termStart = term.rows[0]?.starts_on ?? null;
+  const termEnd = term.rows[0]?.ends_on ?? null;
+
+  const enrolled = await client.query(
+    `SELECT count(*)::int AS c FROM student_profiles WHERE status = 'active'`,
+  );
+  const newThisTerm =
+    termStart && termEnd
+      ? await client.query(
+          `SELECT count(*)::int AS c FROM student_profiles
+           WHERE status = 'active'
+             AND (created_at AT TIME ZONE 'Africa/Lagos')::date BETWEEN $1::date AND $2::date`,
+          [termStart, termEnd],
+        )
+      : { rows: [{ c: 0 }] };
+  const transferred =
+    termStart && termEnd
+      ? await client.query(
+          `SELECT count(*)::int AS c FROM student_profiles
+           WHERE status = 'transferred'
+             AND transfer_on BETWEEN $1::date AND $2::date`,
+          [termStart, termEnd],
+        )
+      : { rows: [{ c: 0 }] };
+  const activeClasses = yearId
+    ? await client.query(
+        `SELECT count(*)::int AS c FROM class_groups
+         WHERE academic_year_id = $1 AND status = 'active'`,
+        [yearId],
+      )
+    : { rows: [{ c: 0 }] };
+  const seats = yearId
+    ? await client.query(
+        `SELECT COALESCE(sum(sub.enrolled), 0)::int AS filled,
+                COALESCE(sum(sub.capacity), 0)::int AS seats
+         FROM (
+           SELECT c.capacity,
+                  (SELECT count(*)::int FROM student_enrolments e
+                   WHERE e.class_group_id = c.id
+                     AND e.academic_year_id = c.academic_year_id
+                     AND e.status = 'enrolled') AS enrolled
+           FROM class_groups c
+           WHERE c.academic_year_id = $1 AND c.status = 'active' AND c.capacity IS NOT NULL
+         ) sub`,
+        [yearId],
+      )
+    : { rows: [{ filled: 0, seats: 0 }] };
+  const stages = yearId
+    ? await client.query(
+        `SELECT COALESCE(g.education_stage, 'OTHER') AS stage, count(e.id)::int AS c
+         FROM student_enrolments e
+         JOIN class_groups c ON c.id = e.class_group_id
+         LEFT JOIN grade_levels g ON g.id = c.grade_level_id
+         WHERE e.status = 'enrolled' AND e.academic_year_id = $1
+         GROUP BY 1`,
+        [yearId],
+      )
+    : { rows: [] };
+  const statuses = await client.query(
+    `SELECT status, count(*)::int AS c FROM student_profiles GROUP BY status`,
+  );
+  const classes = yearId
+    ? await client.query(
+        `SELECT c.id, c.name, c.capacity, c.status, c.campus_id,
+                g.display_name AS grade_name, g.education_stage,
+                camp.name AS campus_name,
+                (SELECT count(*)::int FROM student_enrolments e
+                 WHERE e.class_group_id = c.id AND e.status = 'enrolled'
+                   AND e.academic_year_id = c.academic_year_id) AS enrolled,
+                (SELECT sp.given_name || ' ' || sp.family_name
+                 FROM form_teacher_assignments f
+                 JOIN staff_profiles sp ON sp.id = f.staff_profile_id
+                 WHERE f.class_group_id = c.id AND f.status = 'active'
+                 LIMIT 1) AS form_teacher
+         FROM class_groups c
+         LEFT JOIN grade_levels g ON g.id = c.grade_level_id
+         LEFT JOIN campuses camp ON camp.id = c.campus_id
+         WHERE c.academic_year_id = $1
+         ORDER BY COALESCE(g.sequence_no, 2147483647), c.name`,
+        [yearId],
+      )
+    : { rows: [] };
+
+  const stageOrder = ['KG', 'PRIMARY', 'JSS', 'SSS', 'OTHER'];
+  const stageMap = new Map(stages.rows.map((r) => [String(r.stage), Number(r.c)]));
+  return {
+    yearId,
+    yearName,
+    termName,
+    enrolled: Number(enrolled.rows[0]?.c ?? 0),
+    newThisTerm: Number(newThisTerm.rows[0]?.c ?? 0),
+    capacityPercent: enrolmentCapacityPercent(
+      Number(seats.rows[0]?.filled ?? 0),
+      Number(seats.rows[0]?.seats ?? 0),
+    ),
+    activeClasses: Number(activeClasses.rows[0]?.c ?? 0),
+    transferredThisTerm: Number(transferred.rows[0]?.c ?? 0),
+    byStage: stageOrder.map((stage) => ({ stage, count: stageMap.get(stage) ?? 0 })),
+    byClass: classes.rows.map((r) => ({
+      classGroupId: String(r.id),
+      name: String(r.name),
+      gradeName: r.grade_name ? String(r.grade_name) : null,
+      educationStage: r.education_stage ? String(r.education_stage) : null,
+      campusId: r.campus_id ? String(r.campus_id) : null,
+      campusName: r.campus_name ? String(r.campus_name) : null,
+      capacity: r.capacity == null ? null : Number(r.capacity),
+      enrolled: Number(r.enrolled ?? 0),
+      status: String(r.status),
+      formTeacher: r.form_teacher ? String(r.form_teacher) : null,
+    })),
+    byStatus: statuses.rows.map((r) => ({ status: String(r.status), count: Number(r.c) })),
+  };
+}
+
 export async function getStudent(client: PoolClient, studentId: string): Promise<StudentProfile> {
   const result = await client.query(
-    `SELECT s.*, e.class_group_id, e.started_on AS enrolled_on, cg.name AS class_name
+    `SELECT s.*, e.class_group_id, e.class_arm_id, e.started_on AS enrolled_on, cg.name AS class_name,
+            arm.name AS class_arm_name, cg.campus_id, camp.name AS campus_name,
+            gl.display_name AS grade_name, gl.education_stage
      FROM student_profiles s
      LEFT JOIN LATERAL (
-       SELECT se.class_group_id, se.started_on
+       SELECT se.class_group_id, se.class_arm_id, se.started_on
        FROM student_enrolments se
        WHERE se.student_id = s.id AND se.status = 'enrolled'
        ORDER BY se.started_on DESC
        LIMIT 1
      ) e ON true
      LEFT JOIN class_groups cg ON cg.id = e.class_group_id
+     LEFT JOIN class_arms arm ON arm.id = e.class_arm_id
+     LEFT JOIN campuses camp ON camp.id = cg.campus_id
+     LEFT JOIN grade_levels gl ON gl.id = cg.grade_level_id
      WHERE s.id = $1`,
     [studentId],
   );

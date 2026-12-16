@@ -13,7 +13,8 @@ export const PWA_NEVER_CACHE_PREFIXES = [
   '/app/',
   '/platform/',
   '/admin',
-  '/login',
+  '/welcome',
+  '/engine/',
   '/onboarding',
   '/payload',
 ] as const;

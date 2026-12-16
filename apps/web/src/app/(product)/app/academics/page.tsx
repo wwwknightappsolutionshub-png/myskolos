@@ -2,6 +2,9 @@ import { Alert } from '@myskolos/ui';
 import { fetchMeServer, serverApiFetch } from '@/lib/server-api';
 import { SchoolModuleShell } from '@/components/dash/SchoolDash';
 import { AcademicsClient } from './academics-client';
+import { ClassDesk } from './class-desk';
+import type { EnrolmentBoard } from '../students/enrolment-board';
+import '../students/enrol.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,6 +36,7 @@ export default async function AcademicsPage({
     offeringsRes,
     gradingRes,
     boundariesRes,
+    boardRes,
   ] = await Promise.all([
     serverApiFetch('/api/v1/school/academic-years'),
     serverApiFetch('/api/v1/school/grade-levels'),
@@ -44,6 +48,7 @@ export default async function AcademicsPage({
     serverApiFetch('/api/v1/school/class-subject-offerings'),
     serverApiFetch('/api/v1/school/grading-scheme'),
     serverApiFetch('/api/v1/school/grading-boundaries'),
+    serverApiFetch('/api/v1/students/board'),
   ]);
 
   if (
@@ -184,6 +189,12 @@ export default async function AcademicsPage({
       title="Academics"
       purpose="Years, terms, classes and subjects for this school. Changes save only after the server confirms."
     >
+      <ClassDesk
+        canEdit={me.roles.includes('school_admin')}
+        board={
+          boardRes.ok ? ((await boardRes.json()) as { board: EnrolmentBoard }).board : null
+        }
+      />
       <AcademicsClient
         canEdit={me.roles.includes('school_admin')}
         initialTab={initialTab}

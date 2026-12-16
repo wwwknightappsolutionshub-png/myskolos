@@ -15,6 +15,7 @@ export default function PlatformBillingPage() {
       title="Billing"
       purpose="MySkolOS subscription administration for schools as customers — not parent fee collection."
       actions={[
+        { href: '/platform/billing/mrr', label: 'Revenue & MRR' },
         { href: '/platform/schools', label: 'Schools' },
         { href: '/platform/reports', label: 'Reports', primary: true },
       ]}

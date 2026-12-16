@@ -1,7 +1,7 @@
 'use client';
 
 import { FormEvent, useId, useMemo, useState } from 'react';
-import { Alert } from '@myskolos/ui';
+import { Alert, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
 
 type Staff = {
@@ -399,16 +399,7 @@ export function AssignmentsClient({
                 placeholder="Filter staff, class or year…"
                 aria-label="Filter form-teacher assignments"
               />
-              <select
-                className="ms-input ms-asg-find-select"
-                value={formStatus}
-                onChange={(e) => setFormStatus(e.target.value)}
-                aria-label="Filter by status"
-              >
-                <option value="">Any status</option>
-                <option value="active">Active</option>
-                <option value="ended">Ended</option>
-              </select>
+              <SelectMenu className="ms-input ms-asg-find-select" value={formStatus} onChange={setFormStatus} aria-label="Filter by status" options={[{ value: "", label: "Any status" }, { value: "active", label: "Active" }, { value: "ended", label: "Ended" }]} />
             </div>
           </div>
 
@@ -509,16 +500,7 @@ export function AssignmentsClient({
                 placeholder="Filter staff, class or subject…"
                 aria-label="Filter teaching assignments"
               />
-              <select
-                className="ms-input ms-asg-find-select"
-                value={teachStatus}
-                onChange={(e) => setTeachStatus(e.target.value)}
-                aria-label="Filter by status"
-              >
-                <option value="">Any status</option>
-                <option value="active">Active</option>
-                <option value="ended">Ended</option>
-              </select>
+              <SelectMenu className="ms-input ms-asg-find-select" value={teachStatus} onChange={setTeachStatus} aria-label="Filter by status" options={[{ value: "", label: "Any status" }, { value: "active", label: "Active" }, { value: "ended", label: "Ended" }]} />
             </div>
           </div>
 
@@ -674,20 +656,7 @@ export function AssignmentsClient({
                   disabled={busy}
                   aria-label="Family name"
                 />
-                <select
-                  className="ms-input"
-                  value={accountId}
-                  onChange={(e) => setAccountId(e.target.value)}
-                  disabled={busy}
-                  aria-label="Teacher account"
-                >
-                  <option value="">Not linked</option>
-                  {unlinkedTeachers.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.displayName} ({a.email})
-                    </option>
-                  ))}
-                </select>
+                <SelectMenu className="ms-input" value={accountId} onChange={setAccountId} disabled={busy} aria-label="Teacher account" options={[{ value: "", label: "Not linked" }, ...unlinkedTeachers.map((a) => ({ value: String(a.id), label: `${a.displayName} (${a.email})` }))]} />
                 <button type="submit" className="ms-asg-btn-primary" disabled={busy}>
                   Create staff
                 </button>
@@ -719,38 +688,24 @@ export function AssignmentsClient({
                 <label className="ms-label" htmlFor={`${uid}-t-staff`}>
                   Staff
                 </label>
-                <select
-                  id={`${uid}-t-staff`}
-                  className="ms-input"
-                  value={teachStaffId}
-                  onChange={(e) => setTeachStaffId(e.target.value)}
-                  required
-                  disabled={busy}
-                >
-                  {assignableStaff.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.givenName} {s.familyName} ({s.staffNumber})
-                    </option>
-                  ))}
-                </select>
+                <SelectMenu id={`${uid}-t-staff`} className="ms-input" value={teachStaffId} onChange={setTeachStaffId} required disabled={busy} options={[...assignableStaff.map((s) => ({ value: String(s.id), label: `${s.givenName} ${s.familyName} (${s.staffNumber})` }))]} />
                 <label className="ms-label" htmlFor={`${uid}-t-off`}>
                   Class-subject offering
                 </label>
-                <select
+                <SelectMenu
                   id={`${uid}-t-off`}
                   className="ms-input"
                   value={teachOfferingId}
-                  onChange={(e) => setTeachOfferingId(e.target.value)}
+                  onChange={setTeachOfferingId}
                   required
                   disabled={busy}
-                >
-                  {offerings.map((o) => (
-                    <option key={o.id} value={o.id}>
-                      {className.get(o.classGroupId)} / {subjectName.get(o.subjectId)} (
-                      {yearName.get(o.academicYearId)})
-                    </option>
-                  ))}
-                </select>
+                  options={[
+                    ...offerings.map((o) => ({
+                      value: String(o.id),
+                      label: `${className.get(o.classGroupId)} / ${subjectName.get(o.subjectId)} (${yearName.get(o.academicYearId)})`,
+                    })),
+                  ]}
+                />
                 <label className="ms-label" htmlFor={`${uid}-t-start`}>
                   Starts on
                 </label>
@@ -777,37 +732,11 @@ export function AssignmentsClient({
                 <label className="ms-label" htmlFor={`${uid}-f-staff`}>
                   Staff
                 </label>
-                <select
-                  id={`${uid}-f-staff`}
-                  className="ms-input"
-                  value={formStaffId}
-                  onChange={(e) => setFormStaffId(e.target.value)}
-                  required
-                  disabled={busy}
-                >
-                  {assignableStaff.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.givenName} {s.familyName} ({s.staffNumber})
-                    </option>
-                  ))}
-                </select>
+                <SelectMenu id={`${uid}-f-staff`} className="ms-input" value={formStaffId} onChange={setFormStaffId} required disabled={busy} options={[...assignableStaff.map((s) => ({ value: String(s.id), label: `${s.givenName} ${s.familyName} (${s.staffNumber})` }))]} />
                 <label className="ms-label" htmlFor={`${uid}-f-class`}>
                   Class
                 </label>
-                <select
-                  id={`${uid}-f-class`}
-                  className="ms-input"
-                  value={formClassId}
-                  onChange={(e) => setFormClassId(e.target.value)}
-                  required
-                  disabled={busy}
-                >
-                  {classes.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name} ({yearName.get(c.academicYearId) ?? ''})
-                    </option>
-                  ))}
-                </select>
+                <SelectMenu id={`${uid}-f-class`} className="ms-input" value={formClassId} onChange={setFormClassId} required disabled={busy} options={[...classes.map((c) => ({ value: String(c.id), label: `${c.name} (${yearName.get(c.academicYearId) ?? ''})` }))]} />
                 <label className="ms-label" htmlFor={`${uid}-f-start`}>
                   Starts on
                 </label>

@@ -13,6 +13,7 @@ export default function PlatformConfigurationPage() {
       title="Configuration"
       purpose="Approved platform-wide settings. Secrets stay in env/secret refs — never echoed in the UI."
       actions={[
+        { href: '/platform/configuration/history', label: 'Change history' },
         { href: '/platform/email', label: 'Email settings' },
         { href: '/platform/operations', label: 'Operations', primary: true },
       ]}

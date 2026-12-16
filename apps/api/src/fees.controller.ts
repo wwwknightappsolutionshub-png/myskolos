@@ -51,6 +51,7 @@ import {
   voidInvoice,
 } from '@myskolos/db';
 import { CONTROL_POOL, TENANT_CONNECTIONS, TENANT_REGISTRY } from './tenant.module.js';
+import { auditAndAlertSchoolSecurity } from './auth-security-helpers.js';
 import { startStaffFeeCheckout } from './paystack-dispatch.js';
 import { SCHOOL_SESSION, SchoolSessionService } from './session.service.js';
 import { applyPrivateDownloadHeaders, rejectRangeRequests } from './transfer-security.js';
@@ -459,6 +460,15 @@ export class FeesController {
             : {}),
         }),
       );
+      await auditAndAlertSchoolSecurity({
+        controlPool: this.controlPool,
+        connections: this.connections,
+        tenant: record,
+        action: 'security.finance_payment_recorded',
+        summary: `Manual fee payment recorded (${payment.id})`,
+        actorAccountId: principal.accountId,
+        actorEmail: principal.email,
+      });
       return { tenantId: principal.tenantId, payment };
     } catch (err) {
       this.mapErr(err);

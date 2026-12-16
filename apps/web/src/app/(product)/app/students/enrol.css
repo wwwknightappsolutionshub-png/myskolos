@@ -1,0 +1,332 @@
+.ms-enrol,
+.ms-classdesk {
+  display: grid;
+  gap: 0.85rem;
+  margin-bottom: 1rem;
+}
+
+.ms-enrol-kpis,
+.ms-classdesk-head {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.ms-enrol-kpis article,
+.ms-enrol-grid article,
+.ms-classdesk {
+  background: #fff;
+  border: 1px solid #d4e2ea;
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+}
+
+.ms-enrol-kpis p,
+.ms-enrol h2,
+.ms-classdesk h2 {
+  margin: 0;
+  color: #52697d;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.ms-enrol-kpis strong {
+  display: block;
+  margin: 0.2rem 0;
+  color: #00203f;
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.6rem;
+}
+
+.ms-enrol-kpis span,
+.ms-enrol-empty,
+.ms-classdesk p {
+  color: #52697d;
+  font-size: 0.82rem;
+}
+
+.ms-enrol-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 1.4fr 0.7fr;
+  gap: 0.75rem;
+}
+
+.ms-enrol-stages,
+.ms-enrol-classes,
+.ms-enrol-links {
+  list-style: none;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.ms-enrol-stages li,
+.ms-enrol-classes li {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr 2rem;
+  gap: 0.45rem;
+  align-items: center;
+  color: #102a43;
+  font-size: 0.86rem;
+}
+
+.ms-enrol-track {
+  display: block;
+  height: 8px;
+  border-radius: 99px;
+  background: #eaf2f7;
+  overflow: hidden;
+}
+
+.ms-enrol-track span {
+  display: block;
+  height: 100%;
+  background: #007ea7;
+}
+
+.ms-enrol-links a {
+  color: #004e89;
+  font-weight: 600;
+}
+
+.ms-classdesk table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.ms-classdesk th,
+.ms-classdesk td {
+  text-align: left;
+  padding: 0.45rem 0.35rem;
+  border-bottom: 1px solid #eaf2f7;
+  color: #102a43;
+}
+
+.ms-classdesk th {
+  color: #52697d;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.ms-classdesk-tools,
+.ms-classdesk-assign {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 0.85rem;
+  align-items: end;
+  margin: 0.6rem 0;
+}
+
+.ms-classdesk-tools label,
+.ms-classdesk-assign label {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 650;
+  color: #00203f;
+}
+
+.ms-classdesk-tools label:first-child {
+  flex: 1 1 14rem;
+  min-width: min(100%, 12rem);
+}
+
+.ms-classdesk-tools .ms-classdesk-level {
+  flex: 0 0 auto;
+  min-width: 10.5rem;
+}
+
+.ms-classdesk-tools .ms-classdesk-level .ms-select {
+  min-width: 10.5rem;
+}
+
+.ms-classdesk-assign .ms-select {
+  min-width: 12rem;
+}
+
+.ms-classdesk .ms-select-trigger,
+.ms-classdesk input.ms-input {
+  min-height: 2.45rem;
+}
+
+@media (max-width: 900px) {
+  .ms-enrol-kpis,
+  .ms-enrol-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Student portal logins (admin) */
+.ms-stu-logins {
+  margin-bottom: 1.15rem;
+}
+
+.ms-stu-logins-panel .ms-stu-panel-head {
+  align-items: flex-start;
+}
+
+.ms-stu-logins-kicker {
+  margin: 0 0 0.25rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #007ea7;
+}
+
+.ms-stu-logins-head-copy h2 {
+  margin: 0;
+}
+
+.ms-stu-logins-head-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  justify-content: flex-end;
+}
+
+.ms-stu-logins-stat {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 6.5rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: 12px;
+  border: 1px solid #e4ecf2;
+  background: #f7fafc;
+  text-align: center;
+}
+
+.ms-stu-logins-stat strong {
+  color: #00203f;
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.35rem;
+  font-weight: 750;
+  line-height: 1.1;
+}
+
+.ms-stu-logins-stat > span {
+  color: #52697d;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.ms-stu-logins-lede {
+  margin: -0.25rem 0 1rem;
+  padding: 0 0 0 0.45rem;
+  max-width: 42rem;
+  color: #52697d;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.ms-stu-logins-panel > .ms-alert {
+  margin: 0 0 0.85rem 0.45rem;
+}
+
+.ms-stu-logins-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(17rem, 22rem);
+  gap: 1rem;
+  padding-left: 0.45rem;
+  align-items: start;
+}
+
+.ms-stu-logins-card {
+  background: linear-gradient(180deg, #f7fafc 0%, #fff 2.5rem);
+  border: 1px solid #e4ecf2;
+  border-radius: 14px;
+  padding: 1rem 1.05rem 1.1rem;
+  min-width: 0;
+}
+
+.ms-stu-logins-card h3 {
+  margin: 0 0 0.65rem;
+  color: #00203f;
+  font-size: 0.95rem;
+  font-weight: 750;
+}
+
+.ms-stu-logins-create {
+  border-color: color-mix(in srgb, #007ea7 22%, #e4ecf2);
+  box-shadow: 0 1px 0 rgb(0 32 63 / 4%);
+}
+
+.ms-stu-logins-create-hint {
+  margin: -0.35rem 0 0.85rem;
+  color: #52697d;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.ms-stu-logins-empty {
+  margin: 0;
+  color: #52697d;
+  font-size: 0.88rem;
+}
+
+.ms-stu-logins-table-wrap {
+  max-height: min(16rem, 38vh);
+}
+
+.ms-stu-logins-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 650;
+  line-height: 1.2;
+  background: #eaf2f7;
+  color: #52697d;
+}
+
+.ms-stu-logins-pill[data-state='active'] {
+  background: color-mix(in srgb, #007ea7 14%, #eaf7f0);
+  color: #0d5c4a;
+}
+
+.ms-stu-logins-pill[data-state='disabled'],
+.ms-stu-logins-pill[data-state='locked'] {
+  background: color-mix(in srgb, #c62828 10%, #fff);
+  color: #8b1e1e;
+}
+
+.ms-stu-logins-form {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.ms-stu-logins-form .ms-field,
+.ms-stu-logins-form .ms-select {
+  max-width: 100%;
+}
+
+.ms-stu-logins-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-top: 0.25rem;
+}
+
+.ms-stu-logins-actions .ms-led-primary {
+  justify-self: start;
+  width: auto;
+  min-width: 9rem;
+}
+
+@media (max-width: 960px) {
+  .ms-stu-logins-body {
+    grid-template-columns: 1fr;
+  }
+
+  .ms-stu-logins-head-meta {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}

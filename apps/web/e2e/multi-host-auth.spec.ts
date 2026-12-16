@@ -21,7 +21,7 @@ test('unauthenticated visitor is redirected from /app to /login', async ({ brows
   const ctx = await contextForOrigin(browser, creds.schools.a.origin);
   const page = await ctx.newPage();
   await page.goto('/app/setup');
-  await expect(page).toHaveURL(/\/login/);
+  await expect(page).toHaveURL(/\/welcome/);
   await ctx.close();
 });
 
@@ -84,11 +84,11 @@ test('School A session cookie cannot access School B /auth/me', async ({ browser
     })),
   );
   const bPage = await bCtx.newPage();
-  await bPage.goto('/login');
+  await bPage.goto('/welcome');
   const me = await pageFetch(bPage, '/api/v1/auth/me');
   expect(me.status).toBe(401);
   await bPage.goto('/app/setup');
-  await expect(bPage).toHaveURL(/\/login/);
+  await expect(bPage).toHaveURL(/\/welcome/);
   await aCtx.close();
   await bCtx.close();
 });
@@ -98,9 +98,9 @@ test('logout revokes session; protected page requires login again', async ({ bro
   const page = await ctx.newPage();
   await loginAs(page, creds.schools.a);
   await page.getByRole('button', { name: 'Sign out' }).click();
-  await expect(page).toHaveURL(/\/login/);
+  await expect(page).toHaveURL(/\/welcome/);
   await page.goto('/app');
-  await expect(page).toHaveURL(/\/login/);
+  await expect(page).toHaveURL(/\/welcome/);
   await ctx.close();
 });
 
@@ -120,10 +120,10 @@ test('/auth/me returns school-local identity after login', async ({ browser }) =
 test('open-redirect next= param is rejected', async ({ browser }) => {
   const ctx = await contextForOrigin(browser, creds.schools.a.origin);
   const page = await ctx.newPage();
-  await page.goto(`${creds.schools.a.origin}/login?next=https://evil.example/phish`);
+  await page.goto(`${creds.schools.a.origin}/welcome?next=https://evil.example/phish`);
   await fillPasswordLogin(page, creds.schools.a.email, creds.schools.a.password);
   const loginResponse = page.waitForResponse(
-    (res) => res.url().includes('/api/v1/auth/login') && res.request().method() === 'POST',
+    (res) => res.url().includes('/api/v1/auth/session') && res.request().method() === 'POST',
     { timeout: 20_000 },
   );
   await signInButton(page).click();
@@ -227,16 +227,16 @@ test('client-injected X-Forwarded-Host cannot switch tenant via proxy', async ()
 test('suspended school remains inaccessible', async ({ browser }) => {
   const ctx = await contextForOrigin(browser, creds.schools.suspended.origin);
   const page = await ctx.newPage();
-  await page.goto('/login');
+  await page.goto('/welcome');
   await fillPasswordLogin(page, creds.schools.suspended.email, creds.schools.suspended.password);
   const loginResponse = page.waitForResponse(
-    (res) => res.url().includes('/api/v1/auth/login') && res.request().method() === 'POST',
+    (res) => res.url().includes('/api/v1/auth/session') && res.request().method() === 'POST',
   );
   await signInButton(page).click();
   const res = await loginResponse;
   expect(res.status()).toBeGreaterThanOrEqual(400);
   await expect(page.getByText(/Unable to sign in/i)).toBeVisible();
   await page.goto('/app/setup');
-  await expect(page).toHaveURL(/\/login/);
+  await expect(page).toHaveURL(/\/welcome/);
   await ctx.close();
 });

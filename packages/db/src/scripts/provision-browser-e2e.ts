@@ -46,6 +46,14 @@ async function main(): Promise<void> {
   const passwordSuspended = synthPassword('S');
   const passwordTeacherA = synthPassword('TA');
   const teacherEmail = 'teacher.a@example.test';
+  const passwordBursarA = synthPassword('BU');
+  const bursarEmail = 'bursar.a@example.test';
+  const passwordLibrarianA = synthPassword('LI');
+  const librarianEmail = 'librarian.a@example.test';
+  const passwordHealthA = synthPassword('HO');
+  const healthEmail = 'health.a@example.test';
+  const passwordParentA = synthPassword('PA');
+  const parentEmail = 'parent.a@example.test';
 
   const env = await createTestEnv();
   try {
@@ -115,6 +123,66 @@ async function main(): Promise<void> {
         emailLabel: teacherEmail,
       }),
     );
+    const bursarA = await env.connections.withTenantClient(a, (client) =>
+      createSchoolAccount(client, {
+        email: bursarEmail,
+        password: passwordBursarA,
+        displayName: 'Bursar A',
+        roleId: 'bursar',
+      }),
+    );
+    const mfaBursar = await env.connections.withTenantClient(a, (client) =>
+      activateMfaForTests(client, {
+        accountId: bursarA.id,
+        encryptionKey,
+        emailLabel: bursarEmail,
+      }),
+    );
+    const librarianA = await env.connections.withTenantClient(a, (client) =>
+      createSchoolAccount(client, {
+        email: librarianEmail,
+        password: passwordLibrarianA,
+        displayName: 'Librarian A',
+        roleId: 'librarian',
+      }),
+    );
+    const mfaLibrarian = await env.connections.withTenantClient(a, (client) =>
+      activateMfaForTests(client, {
+        accountId: librarianA.id,
+        encryptionKey,
+        emailLabel: librarianEmail,
+      }),
+    );
+    const healthA = await env.connections.withTenantClient(a, (client) =>
+      createSchoolAccount(client, {
+        email: healthEmail,
+        password: passwordHealthA,
+        displayName: 'Health Officer A',
+        roleId: 'health_officer',
+      }),
+    );
+    const mfaHealth = await env.connections.withTenantClient(a, (client) =>
+      activateMfaForTests(client, {
+        accountId: healthA.id,
+        encryptionKey,
+        emailLabel: healthEmail,
+      }),
+    );
+    const parentA = await env.connections.withTenantClient(a, (client) =>
+      createSchoolAccount(client, {
+        email: parentEmail,
+        password: passwordParentA,
+        displayName: 'Parent A',
+        roleId: 'parent',
+      }),
+    );
+    const mfaParent = await env.connections.withTenantClient(a, (client) =>
+      activateMfaForTests(client, {
+        accountId: parentA.id,
+        encryptionKey,
+        emailLabel: parentEmail,
+      }),
+    );
     const adminB = await env.connections.withTenantClient(b, (client) =>
       createSchoolAccount(client, {
         email: sharedEmail,
@@ -158,6 +226,38 @@ async function main(): Promise<void> {
           email: teacherEmail,
           password: passwordTeacherA,
           totpSecret: mfaTeacher.secretBase32,
+        },
+        aBursar: {
+          tenantId: a.id,
+          host: schoolAHost,
+          origin: `http://${schoolAHost}:${webPort}`,
+          email: bursarEmail,
+          password: passwordBursarA,
+          totpSecret: mfaBursar.secretBase32,
+        },
+        aLibrarian: {
+          tenantId: a.id,
+          host: schoolAHost,
+          origin: `http://${schoolAHost}:${webPort}`,
+          email: librarianEmail,
+          password: passwordLibrarianA,
+          totpSecret: mfaLibrarian.secretBase32,
+        },
+        aHealthOfficer: {
+          tenantId: a.id,
+          host: schoolAHost,
+          origin: `http://${schoolAHost}:${webPort}`,
+          email: healthEmail,
+          password: passwordHealthA,
+          totpSecret: mfaHealth.secretBase32,
+        },
+        aParent: {
+          tenantId: a.id,
+          host: schoolAHost,
+          origin: `http://${schoolAHost}:${webPort}`,
+          email: parentEmail,
+          password: passwordParentA,
+          totpSecret: mfaParent.secretBase32,
         },
         b: {
           tenantId: b.id,

@@ -458,3 +458,55 @@ test('performance reports: recording default, teacher scope, settings, export, t
     .expect(403);
   assert.equal(cross.body.code, 'TERM_NOT_FOUND');
 });
+
+test('performance custom report: allowlisted fields, admin build, teacher denied', { timeout: 120000 }, async () => {
+  const admin = await loginSession(app, hostA, { email: adminEmail, password });
+  const teacher = await loginSession(app, hostA, { email: teacherEmail, password });
+
+  const year = await postWithSession(
+    app,
+    hostA,
+    '/api/v1/school/academic-years',
+    { name: `Custom ${stamp}`, startsOn: '2026-09-01', endsOn: '2027-07-31' },
+    admin,
+    201,
+  );
+  const yearId = year.body.academicYear.id as string;
+
+  const fields = await request(app.getHttpServer())
+    .get('/api/v1/performance/custom/fields')
+    .set('Host', hostA)
+    .set('Cookie', admin.cookies)
+    .expect(200);
+  assert.ok(Array.isArray(fields.body.fields?.attendance_enrolment));
+  assert.equal(fields.body.fields.attendance_enrolment.includes('studentName'), true);
+  assert.equal(fields.body.fields.attendance_enrolment.includes('behaviourNarrative'), false);
+
+  const built = await postWithSession(
+    app,
+    hostA,
+    '/api/v1/performance/custom/build',
+    {
+      template: 'attendance_enrolment',
+      fields: ['studentName', 'className'],
+      academicYearId: yearId,
+    },
+    admin,
+    200,
+  );
+  assert.ok(Array.isArray(built.body.report?.rows));
+
+  const teacherDenied = await postWithSession(
+    app,
+    hostA,
+    '/api/v1/performance/custom/build',
+    {
+      template: 'attendance_enrolment',
+      fields: ['studentName'],
+      academicYearId: yearId,
+    },
+    teacher,
+    403,
+  );
+  assert.equal(teacherDenied.body.code, 'ROLE_REQUIRED');
+});

@@ -753,7 +753,16 @@ export async function performanceAcademic(
   const scope = await loadTermScope(client, accountId, academicTermId);
   const classIds = scope.classes.map((c) => c.id);
   if (classIds.length === 0) {
-    return { term: scope.term.name, yearName: scope.yearName, startsOn: scope.term.startsOn, endsOn: scope.term.endsOn, classes: [] };
+    return {
+      term: scope.term.name,
+      yearName: scope.yearName,
+      startsOn: scope.term.startsOn,
+      endsOn: scope.term.endsOn,
+      releasedOnly: true,
+      source: 'issued_report_cards',
+      classes: [],
+      subjects: [],
+    };
   }
   const rows = await client.query(
     `SELECT rc.class_group_id, c.name AS class_name,
@@ -780,6 +789,23 @@ export async function performanceAcademic(
       averagePercent: r.avg_percent == null ? null : Math.round(Number(r.avg_percent) * 100) / 100,
     }))
     .sort((a, b) => compareClassLadderNames(a.className, b.className));
+  const subjects = await client.query(
+    `SELECT elem->>'subjectName' AS subject_name,
+            avg((elem->>'termPercent')::numeric) AS average_percent,
+            count(*)::int AS cards
+     FROM report_cards rc
+     CROSS JOIN LATERAL jsonb_array_elements(
+       CASE WHEN jsonb_typeof(rc.payload->'subjects') = 'array' THEN rc.payload->'subjects' ELSE '[]'::jsonb END
+     ) elem
+     WHERE rc.status = 'issued'
+       AND rc.academic_term_id = $1
+       AND rc.class_group_id = ANY($2::uuid[])
+       AND (elem->>'termPercent') ~ '^[0-9]+(\\.[0-9]+)?$'
+       AND coalesce(elem->>'subjectName', '') <> ''
+     GROUP BY elem->>'subjectName'
+     ORDER BY average_percent DESC NULLS LAST`,
+    [scope.term.id, classIds],
+  );
   return {
     term: scope.term.name,
     yearName: scope.yearName,
@@ -788,6 +814,11 @@ export async function performanceAcademic(
     releasedOnly: true,
     source: 'issued_report_cards',
     classes,
+    subjects: subjects.rows.map((row) => ({
+      subjectName: String(row.subject_name),
+      averagePercent: Math.round(Number(row.average_percent) * 10) / 10,
+      cards: Number(row.cards ?? 0),
+    })),
   };
 }
 
@@ -835,7 +866,7 @@ export async function performanceAttendance(
     ? await client.query(
         `SELECT ar.student_id, s.given_name, s.family_name, s.admission_number, e.class_group_id, c.name AS class_name,
                 count(*)::int AS marked,
-                count(*) FILTER (WHERE ar.status IN ('present','late'))::int AS attended
+                count(*) FILTER (WHERE ar.status IN ('present','late','excused'))::int AS attended
          FROM attendance_records ar
          JOIN attendance_sessions ses ON ses.id = ar.session_id
          JOIN student_profiles s ON s.id = ar.student_id
@@ -848,23 +879,27 @@ export async function performanceAttendance(
       )
     : { rows: [] as Array<Record<string, unknown>> };
 
-  const oftenAbsent = rates.rows
-    .map((r) => {
-      const marked = Number(r.marked);
-      const attended = Number(r.attended);
-      const percent = marked === 0 ? 100 : (attended / marked) * 100;
-      return {
-        studentId: String(r.student_id),
-        name: `${String(r.given_name)} ${String(r.family_name)}`.trim(),
-        admissionNumber: String(r.admission_number),
-        className: String(r.class_name),
-        marked,
-        attended,
-        percent: Math.round(percent * 10) / 10,
-      };
-    })
-    .filter((r) => r.percent < scope.attendanceLinePercent)
-    .sort((a, b) => a.percent - b.percent)
+  const mapStudentRate = (r: Record<string, unknown>) => {
+    const marked = Number(r.marked);
+    const attended = Number(r.attended);
+    const percent = marked === 0 ? null : Math.round((attended / marked) * 1000) / 10;
+    return {
+      studentId: String(r.student_id),
+      name: `${String(r.given_name)} ${String(r.family_name)}`.trim(),
+      admissionNumber: String(r.admission_number),
+      className: String(r.class_name),
+      marked,
+      attended,
+      percent,
+    };
+  };
+  const studentSummaries = rates.rows
+    .map(mapStudentRate)
+    .filter((r) => r.marked > 0)
+    .sort((a, b) => (a.percent ?? 100) - (b.percent ?? 100))
+    .slice(0, 500);
+  const oftenAbsent = studentSummaries
+    .filter((r) => r.percent != null && r.percent < scope.attendanceLinePercent)
     .slice(0, 200);
 
   const missing: Array<{ className: string; days: number; dates: string[] }> = [];
@@ -893,6 +928,7 @@ export async function performanceAttendance(
     weeks,
     weekGrid,
     oftenAbsent,
+    studentSummaries,
     missingRegisters: missing,
   };
 }

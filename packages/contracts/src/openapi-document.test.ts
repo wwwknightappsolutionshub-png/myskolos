@@ -6,7 +6,7 @@ import { openApiComponentSchemas, requestBodySchemaByOperation } from './openapi
 test('OpenAPI builder covers supplied routes without inventing extras', () => {
   const routes = [
     { method: 'GET', path: '/api/v1/health/live' },
-    { method: 'POST', path: '/api/v1/auth/login' },
+    { method: 'POST', path: '/api/v1/auth/session' },
     { method: 'GET', path: '/api/v1/students' },
     { method: 'POST', path: '/api/v1/fees/schedules' },
     { method: 'POST', path: '/api/v1/payroll/runs/{runId}/finalize' },
@@ -21,8 +21,8 @@ test('OpenAPI builder covers supplied routes without inventing extras', () => {
   const ops = listOpenApiOperations(doc);
   assert.equal(ops.length, routes.length);
   assert.equal(doc['x-myskolos-route-count'], routes.length);
-  assert.ok(doc.paths['/api/v1/auth/login']!.post!.requestBody);
-  assert.deepEqual(doc.paths['/api/v1/auth/login']!.post!.security, []);
+  assert.ok(doc.paths['/api/v1/auth/session']!.post!.requestBody);
+  assert.deepEqual(doc.paths['/api/v1/auth/session']!.post!.security, []);
   assert.ok(
     (doc.paths['/api/v1/students']!.get!.security?.[0] as { schoolSessionCookie?: string[] })
       ?.schoolSessionCookie,
@@ -40,7 +40,7 @@ test('component schemas include Problem and key request contracts', () => {
   assert.ok(openApiComponentSchemas.FeeScheduleCreate);
   assert.ok(openApiComponentSchemas.MfaChallengeTotp);
   assert.equal(requestBodySchemaByOperation['POST /api/v1/fees/schedules'], 'FeeScheduleCreate');
-  assert.equal(requestBodySchemaByOperation['POST /api/v1/auth/login'], 'SchoolLoginRequest');
+  assert.equal(requestBodySchemaByOperation['POST /api/v1/auth/session'], 'SchoolLoginRequest');
   assert.equal(
     requestBodySchemaByOperation['POST /api/v1/school/payment-setup/request'],
     'PaymentSetupRequest',

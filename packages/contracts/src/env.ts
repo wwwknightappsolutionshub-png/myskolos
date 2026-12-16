@@ -19,7 +19,7 @@ export const envSchema = z.object({
   TRUSTED_HOST_SUFFIX: z.string().default('.localhost'),
   SESSION_COOKIE_NAME: z.string().default('school_session'),
   SESSION_IDLE_TIMEOUT_MINUTES: z.coerce.number().int().positive().default(30),
-  SESSION_ABSOLUTE_TIMEOUT_HOURS: z.coerce.number().int().positive().default(12),
+  SESSION_ABSOLUTE_TIMEOUT_HOURS: z.coerce.number().int().positive().default(8),
   /** Short-lived MFA challenge cookie after password success (host-only). */
   MFA_CHALLENGE_COOKIE_NAME: z.string().default('ms_mfa_challenge'),
   /** Control-plane platform administrator session (host-only; separate from school_session). */
@@ -32,6 +32,11 @@ export const envSchema = z.object({
    */
   PLATFORM_BOOTSTRAP_SECRET: z.string().min(32).optional(),
   ALLOW_PLATFORM_MFA_BREAK_GLASS: z.enum(['0', '1']).optional(),
+  /**
+   * Shared secret for controlled school provisioning (HTTP header). Minimum 32 chars when set.
+   * Never expose to the browser — web server actions / ops tooling only.
+   */
+  TENANT_PROVISIONING_SECRET: z.string().min(32).optional(),
   CSRF_SECRET: z.string().min(16),
   /** AES key material for MFA TOTP secrets at rest (base64 32-byte or scrypt-derived). */
   APP_ENCRYPTION_KEY: z.string().min(16),
@@ -87,6 +92,8 @@ export const envSchema = z.object({
    * Engineering default applied in API when unset (60). Not a binding product quota.
    */
   FILE_UPLOAD_RATE_PER_HOUR: z.coerce.number().int().positive().optional(),
+  /** Public result-checker PIN attempts per tenant host + IP per minute (in-process; default 12). */
+  RESULT_PIN_CHECK_RATE_PER_MINUTE: z.coerce.number().int().positive().optional(),
   /**
    * Deployment posture. `staging` / `production` require HTTPS public URL, non-localhost
    * trusted host suffix, and (with NODE_ENV=production) orchestrated/clamav scanner.
@@ -113,6 +120,11 @@ function isHttpsUrl(url: string): boolean {
 }
 
 export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
+  if (String(source.NODE_DEBUG ?? '').trim()) {
+    throw new Error(
+      'Environment validation failed:\nNODE_DEBUG: debug mode is forbidden for MySkolOS runtimes',
+    );
+  }
   const parsed = envSchema.safeParse(source);
   if (!parsed.success) {
     const issues = parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`);
@@ -144,6 +156,11 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
   }
 
   if (stagingOrProd) {
+    if (env.LOG_LEVEL === 'debug' || env.LOG_LEVEL === 'trace') {
+      throw new Error(
+        'Environment validation failed:\nLOG_LEVEL: staging/production reject debug and trace logging',
+      );
+    }
     if (!isHttpsUrl(env.APP_PUBLIC_URL) || !isHttpsUrl(env.API_PUBLIC_URL)) {
       throw new Error(
         'Environment validation failed:\nAPP_PUBLIC_URL/API_PUBLIC_URL: staging/production require https:// public URLs (TLS at reverse proxy)',

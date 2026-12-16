@@ -7,7 +7,8 @@
  * 4) Cleanup tenant DBs
  */
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, mkdirSync, writeFileSync, readdirSync } from 'node:fs';
+import { BROWSER_E2E_PHASES } from './browser-e2e-phases.mjs';
 import { createServer } from 'node:net';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,6 +18,67 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const credFile = join(root, '.playwright', 'credentials.json');
 const webPort = process.env.PLAYWRIGHT_WEB_PORT || '3000';
 const apiPort = process.env.PLAYWRIGHT_API_PORT || '4000';
+const defaultBrowsersPath = join(root, '.cache', 'ms-playwright');
+
+function headlessShellReady(dir) {
+  if (!existsSync(dir)) return false;
+  for (const name of readdirSync(dir)) {
+    if (!name.startsWith('chromium_headless_shell')) continue;
+    for (const sub of ['chrome-headless-shell-win64', 'chrome-headless-shell-win32', 'chrome-linux', 'chrome-mac']) {
+      const exe =
+        process.platform === 'win32'
+          ? join(dir, name, sub, 'chrome-headless-shell.exe')
+          : join(dir, name, sub, 'chrome-headless-shell');
+      if (existsSync(exe)) return true;
+    }
+  }
+  return false;
+}
+
+function ensurePlaywrightBrowsers() {
+  const dir = process.env.PLAYWRIGHT_BROWSERS_PATH || defaultBrowsersPath;
+  process.env.PLAYWRIGHT_BROWSERS_PATH = dir;
+  mkdirSync(dir, { recursive: true });
+  if (headlessShellReady(dir)) return;
+  console.log(`Installing Playwright Chromium to ${dir}…`);
+  const inst = run(process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm', [
+    '--filter',
+    '@myskolos/web',
+    'exec',
+    'playwright',
+    'install',
+    'chromium',
+  ]);
+  if (inst.status !== 0 || !headlessShellReady(dir)) {
+    console.error(
+      'test:e2e:browser BLOCKED — Playwright Chromium missing. Run: pnpm --filter @myskolos/web exec playwright install chromium',
+    );
+    process.exit(inst.status ?? 1);
+  }
+}
+
+async function assertPortsAvailable() {
+  const busy = [];
+  for (const port of [Number(webPort), Number(apiPort)]) {
+    if (!(await portIsFree(port))) busy.push(String(port));
+  }
+  if (busy.length > 0) {
+    console.error(
+      `test:e2e:browser BLOCKED — port(s) already in use: ${busy.join(', ')}. Stop other Next/API/E2E processes.`,
+    );
+    process.exit(1);
+  }
+}
+
+function provisionSchools() {
+  return run(process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm', [
+    '--filter',
+    '@myskolos/db',
+    'exec',
+    'tsx',
+    'src/scripts/provision-browser-e2e.ts',
+  ]);
+}
 
 function loadDotEnv() {
   const file = join(root, '.env');
@@ -55,6 +117,22 @@ async function waitHttp(url, attempts = 180) {
     await sleep(1000);
   }
   throw new Error(`Service not reachable: ${url}`);
+}
+
+/** Compile Next auth proxy routes before the first Playwright login (avoids CSRF cold-start races). */
+async function warmSchoolAuthCompile(schoolHost) {
+  const base = `http://127.0.0.1:${webPort}`;
+  const headers = { Host: schoolHost };
+  const paths = ['/welcome', '/api/v1/auth/csrf'];
+  for (const path of paths) {
+    const res = await fetch(`${base}${path}`, {
+      headers,
+      signal: AbortSignal.timeout(120_000),
+    });
+    if (!res.ok && res.status !== 404) {
+      console.warn(`[warm] ${path} HTTP ${res.status}`);
+    }
+  }
 }
 
 function start(cmd, args, env) {
@@ -162,6 +240,52 @@ async function stopServer(child, label) {
   return problems;
 }
 
+function parseHarnessArgs(argv) {
+  const phased = argv.includes('--phased');
+  const playwrightArgs = argv.filter((a) => a !== '--phased');
+  return { phased, playwrightArgs };
+}
+
+function assertPhaseCoverage() {
+  const e2eDir = join(root, 'apps', 'web', 'e2e');
+  const onDisk = readdirSync(e2eDir)
+    .filter((f) => f.endsWith('.spec.ts'))
+    .sort();
+  const inPhases = BROWSER_E2E_PHASES.flatMap((p) =>
+    p.files.map((f) => f.replace(/^e2e\//, '')),
+  ).sort();
+  if (onDisk.join('\n') !== inPhases.join('\n')) {
+    const missing = onDisk.filter((f) => !inPhases.includes(f));
+    const extra = inPhases.filter((f) => !onDisk.includes(f));
+    throw new Error(
+      `browser-e2e phases do not match apps/web/e2e/*.spec.ts (missing=${missing.join(',')}; extra=${extra.join(',')})`,
+    );
+  }
+}
+
+function runPlaywright(credFile, origins, specFiles, playwrightArgs) {
+  return run(process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm', [
+    '--filter',
+    '@myskolos/web',
+    'exec',
+    'playwright',
+    'test',
+    '--config=playwright.config.ts',
+    ...specFiles,
+    ...playwrightArgs,
+  ], {
+    env: {
+      ...process.env,
+      PLAYWRIGHT_CREDENTIALS_FILE: credFile,
+      PLAYWRIGHT_WEB_PORT: webPort,
+      PLAYWRIGHT_API_PORT: apiPort,
+      PLAYWRIGHT_BASE_URL: `http://127.0.0.1:${webPort}`,
+      PLAYWRIGHT_BROWSERS_PATH: process.env.PLAYWRIGHT_BROWSERS_PATH,
+      WEB_ORIGIN_ALLOWLIST: origins,
+    },
+  });
+}
+
 async function cleanupTenants() {
   const cleanup = run(process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm', [
     '--filter',
@@ -181,6 +305,9 @@ async function main() {
   process.env.PLAYWRIGHT_API_PORT = apiPort;
   process.env.PLAYWRIGHT_BASE_URL = `http://127.0.0.1:${webPort}`;
 
+  await assertPortsAvailable();
+  ensurePlaywrightBrowsers();
+
   // Check playwright binary
   const pwCheck = run(
     process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm',
@@ -195,13 +322,12 @@ async function main() {
   }
 
   console.log('Provisioning synthetic School A/B…');
-  const prov = run(process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm', [
-    '--filter',
-    '@myskolos/db',
-    'exec',
-    'tsx',
-    'src/scripts/provision-browser-e2e.ts',
-  ]);
+  let prov = provisionSchools();
+  if (prov.status !== 0 || !existsSync(credFile)) {
+    console.warn('Provisioning failed — retrying once after 3s (PostgreSQL 57P01 / idle drop)…');
+    await sleep(3000);
+    prov = provisionSchools();
+  }
   if (prov.status !== 0 || !existsSync(credFile)) {
     console.error('test:e2e:browser FAILED — provisioning did not write credentials');
     process.exit(prov.status ?? 1);
@@ -229,6 +355,9 @@ async function main() {
       ['--filter', '@myskolos/api', 'exec', 'tsx', 'src/main.ts'],
       {
         NODE_ENV: 'test',
+        NODE_OPTIONS: process.env.NODE_OPTIONS?.includes('max-old-space-size')
+          ? process.env.NODE_OPTIONS
+          : [process.env.NODE_OPTIONS, '--max-old-space-size=4096'].filter(Boolean).join(' '),
         WEB_ORIGIN_ALLOWLIST: origins,
         APP_PUBLIC_URL: creds.schools.a.origin,
         API_PUBLIC_URL: `http://127.0.0.1:${apiPort}`,
@@ -259,29 +388,47 @@ async function main() {
     );
     // Bind to 127.0.0.1 — *.test.localhost still resolves to loopback for Host header
     await waitHttp(`http://127.0.0.1:${webPort}/`);
+    console.log('Warming School A auth routes…');
+    await warmSchoolAuthCompile(creds.schools.a.host);
 
-    console.log('Running Playwright…');
-    const extraPlaywrightArgs = process.argv.slice(2);
-    const pw = run(
-      process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm',
-      [
-        '--filter',
-        '@myskolos/web',
-        'exec',
-        'playwright',
-        'test',
-        '--config=playwright.config.ts',
-        ...extraPlaywrightArgs,
-      ],
-      {
-        env: {
-          ...process.env,
-          PLAYWRIGHT_CREDENTIALS_FILE: credFile,
-          WEB_ORIGIN_ALLOWLIST: origins,
-        },
-      },
-    );
-    exitCode = pw.status ?? 1;
+    const { phased, playwrightArgs } = parseHarnessArgs(process.argv.slice(2));
+    if (phased) {
+      assertPhaseCoverage();
+      console.log(
+        `Running Playwright in ${BROWSER_E2E_PHASES.length} phases (one provision, shared servers)…`,
+      );
+      const failedPhases = [];
+      for (let i = 0; i < BROWSER_E2E_PHASES.length; i++) {
+        const phase = BROWSER_E2E_PHASES[i];
+        console.log('');
+        console.log(
+          `========== WP-19B phase ${phase.id}/${BROWSER_E2E_PHASES.length}: ${phase.label} ==========`,
+        );
+        console.log(`Specs: ${phase.files.join(', ')}`);
+        const pw = runPlaywright(credFile, origins, phase.files, playwrightArgs);
+        const phaseExit = pw.status ?? 1;
+        if (phaseExit !== 0) {
+          failedPhases.push(phase.id);
+          console.error(`Phase ${phase.id} FAILED (playwright exit ${phaseExit})`);
+        } else {
+          console.log(`Phase ${phase.id} PASSED`);
+        }
+      }
+      console.log('');
+      if (failedPhases.length > 0) {
+        console.error(
+          `Phased browser E2E finished with failing phase(s): ${failedPhases.join(', ')}`,
+        );
+        exitCode = 1;
+      } else {
+        console.log('Phased browser E2E: all phases passed (full WP-19B spec coverage).');
+        exitCode = 0;
+      }
+    } else {
+      console.log('Running Playwright…');
+      const pw = runPlaywright(credFile, origins, [], playwrightArgs);
+      exitCode = pw.status ?? 1;
+    }
   } catch (err) {
     console.error('test:e2e:browser FAILED —', err instanceof Error ? err.message : String(err));
     exitCode = 1;

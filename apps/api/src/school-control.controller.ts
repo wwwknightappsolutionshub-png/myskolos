@@ -5,6 +5,7 @@ import {
   ForbiddenException,
   Get,
   Headers,
+  Query,
   HttpCode,
   Inject,
   Param,
@@ -66,12 +67,16 @@ import {
   setOwnBvn,
   setOwnStaffPhoto,
   ensureOwnStaffProfile,
+  listSchoolAuditEvents,
+  listSchoolRoles,
   listSchoolDeletionRequests,
   listWeeklyParentNotes,
   reviewAccountDeletionRequest,
   runWeeklyParentUpdates,
   uploadSchoolDocument,
   upsertSchoolProfile,
+  getSchoolTenantBackupStatus,
+  schoolPaystackUiConnected,
 } from '@myskolos/db';
 import { dispatchTransactionalEmail } from './email-dispatch.js';
 import { CONTROL_POOL, TENANT_CONNECTIONS, TENANT_REGISTRY } from './tenant.module.js';
@@ -100,6 +105,76 @@ export class SchoolControlController {
       throw new ForbiddenException({ code: err.code, message: err.message });
     }
     throw err;
+  }
+
+  @Get('roles')
+  async roles(@Req() req: Request, @Headers('x-forwarded-host') forwardedHost?: string) {
+    const { principal, record } = await this.tenantFor(req, forwardedHost);
+    try {
+      const roles = await this.connections.withTenantClient(record, (c) =>
+        listSchoolRoles(c, principal.accountId),
+      );
+      return { tenantId: principal.tenantId, roles };
+    } catch (err) {
+      this.mapErr(err);
+    }
+  }
+
+  @Get('audit-events')
+  async auditEvents(
+    @Req() req: Request,
+    @Query('limit') limit?: string,
+    @Query('offset') offset?: string,
+    @Query('actorAccountId') actorAccountId?: string,
+    @Headers('x-forwarded-host') forwardedHost?: string,
+  ) {
+    const { principal, record } = await this.tenantFor(req, forwardedHost);
+    try {
+      const page = await this.connections.withTenantClient(record, (c) =>
+        listSchoolAuditEvents(c, principal.accountId, {
+          limit: limit ? Number(limit) : 50,
+          offset: offset ? Number(offset) : 0,
+          ...(actorAccountId ? { actorAccountId } : {}),
+        }),
+      );
+      return { tenantId: principal.tenantId, ...page };
+    } catch (err) {
+      this.mapErr(err);
+    }
+  }
+
+  @Get('backup-status')
+  async backupStatus(@Req() req: Request, @Headers('x-forwarded-host') forwardedHost?: string) {
+    const { principal, record } = await this.tenantFor(req, forwardedHost);
+    try {
+      await this.connections.withTenantClient(record, async (c) => {
+        const admin = await accountHasRole(c, principal.accountId, 'school_admin');
+        if (!admin) throw new TenantAccessError('ROLE_REQUIRED', 'school_admin required');
+      });
+      const status = await getSchoolTenantBackupStatus(this.controlPool, principal.tenantId);
+      return { tenantId: principal.tenantId, status, restoreAvailable: false };
+    } catch (err) {
+      this.mapErr(err);
+    }
+  }
+
+  @Get('integration-status')
+  async integrationStatus(@Req() req: Request, @Headers('x-forwarded-host') forwardedHost?: string) {
+    const { principal, record } = await this.tenantFor(req, forwardedHost);
+    try {
+      const payload = await this.connections.withTenantClient(record, async (c) => {
+        const admin = await accountHasRole(c, principal.accountId, 'school_admin');
+        if (!admin) throw new TenantAccessError('ROLE_REQUIRED', 'school_admin required');
+        const school = await getSchoolChannelActivation(c);
+        const view = await describeTenantChannels(this.controlPool, principal.tenantId, school);
+        const paystack = await schoolPaystackUiConnected(this.controlPool, c);
+        const backup = await getSchoolTenantBackupStatus(this.controlPool, principal.tenantId);
+        return { channels: view.channels, paystackConnected: paystack, backup };
+      });
+      return { tenantId: principal.tenantId, ...payload };
+    } catch (err) {
+      this.mapErr(err);
+    }
   }
 
   @Get('channels')

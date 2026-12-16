@@ -114,7 +114,17 @@ async function seed() {
         { label: 'FAQ', href: '/#faq' },
         { label: 'Get started', href: '/#join' },
       ],
-      footerLinks: [],
+      footerLinks: [
+        { label: 'Modules', href: '/modules' },
+        { label: 'Security', href: '/security' },
+        { label: 'Pricing', href: '/pricing' },
+        { label: 'Resources', href: '/resources' },
+        { label: 'About', href: '/about' },
+        { label: 'Contact', href: '/contact' },
+        { label: 'Privacy', href: '/privacy' },
+        { label: 'Data processing', href: '/data-processing' },
+        { label: 'Terms', href: '/terms' },
+      ],
       footerModules: [
         { label: 'Fees & payments', href: '/features-fees' },
         { label: 'Results & report sheets', href: '/features-results' },

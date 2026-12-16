@@ -1,7 +1,7 @@
 'use client';
 
 import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Button, TextField } from '@myskolos/ui';
+import { Alert, Button, TextField, SelectMenu } from '@myskolos/ui';
 import { ccGet, ccPost } from '@/lib/platform-cc-api';
 import { browserApi } from '@/lib/browser-api';
 
@@ -59,6 +59,7 @@ export function LiveAccountsPanel() {
             <thead>
               <tr>
                 <th>Email</th>
+                <th>Role</th>
                 <th>Status</th>
                 <th>MFA</th>
                 <th>Sessions</th>
@@ -69,6 +70,7 @@ export function LiveAccountsPanel() {
               {data.map((a) => (
                 <tr key={String(a.id)}>
                   <td>{String(a.email)}</td>
+                  <td>{String(a.roleLabel ?? 'Platform owner (Super admin)')}</td>
                   <td>
                     <span className="ms-sg-status">{String(a.status)}</span>
                   </td>
@@ -348,31 +350,11 @@ export function LiveSchoolsLifecyclePanel() {
         <label className="ms-label" htmlFor="life-tenant">
           Tenant
         </label>
-        <select
-          id="life-tenant"
-          className="ms-input"
-          value={tenantId}
-          onChange={(ev) => setTenantId(ev.target.value)}
-        >
-          {tenants.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.slug} ({t.lifecycle_state})
-            </option>
-          ))}
-        </select>
+        <SelectMenu id="life-tenant" className="ms-input" value={tenantId} onChange={setTenantId} options={[...tenants.map((t) => ({ value: String(t.id), label: `${t.slug} (${t.lifecycle_state})` }))]} />
         <label className="ms-label" htmlFor="life-state">
           To state
         </label>
-        <select
-          id="life-state"
-          className="ms-input"
-          value={toState}
-          onChange={(ev) => setToState(ev.target.value)}
-        >
-          <option value="SUSPENDING">SUSPENDING</option>
-          <option value="SUSPENDED">SUSPENDED</option>
-          <option value="ACTIVE">ACTIVE</option>
-        </select>
+        <SelectMenu id="life-state" className="ms-input" value={toState} onChange={setToState} options={[{ value: "SUSPENDING", label: "SUSPENDING" }, { value: "SUSPENDED", label: "SUSPENDED" }, { value: "ACTIVE", label: "ACTIVE" }]} />
         <TextField
           id="life-reason"
           label="Reason"

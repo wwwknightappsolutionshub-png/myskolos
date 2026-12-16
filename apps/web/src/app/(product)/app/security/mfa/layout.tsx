@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
  */
 export default async function MfaEnrollLayout({ children }: { children: ReactNode }) {
   const me = await fetchMeServer();
-  if (!me) redirect('/login?next=/app/security/mfa');
+  if (!me) redirect('/welcome?next=/app/security/mfa');
   if (me.mfaEnabled && me.authLevel === 'full') {
     redirect('/app');
   }

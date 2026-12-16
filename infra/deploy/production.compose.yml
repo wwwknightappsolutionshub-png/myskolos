@@ -128,46 +128,6 @@ services:
         max-size: "10m"
         max-file: "5"
 
-  redis:
-    image: redis:7-alpine
-    restart: unless-stopped
-    # The password is mounted as a file. It is not a process argument, a container environment value, or a health-check argument.
-    # Host variable REDIS_PASSWORD must be set. Compose reads it into the secret file at start.
-    secrets:
-      - redis_password
-    entrypoint: ["sh", "-c"]
-    command:
-      - |
-        set -eu
-        umask 077
-        test -s /run/secrets/redis_password
-        awk 'NR>1 && length($$0)>0 { exit 1 }' /run/secrets/redis_password
-        {
-          printf '%s' 'requirepass "'
-          tr -d '\r\n' < /run/secrets/redis_password | sed 's/\\/\\\\/g; s/"/\\"/g'
-          printf '"\n%s\n' 'appendonly yes'
-        } > /tmp/redis.conf
-        exec redis-server /tmp/redis.conf
-    expose:
-      - "6379"
-    volumes:
-      - redisdata:/data
-    networks:
-      - private
-    healthcheck:
-      test:
-        - CMD-SHELL
-        - |
-          awk 'BEGIN{getline p < "/run/secrets/redis_password"; sub(/\r$$/,"",p); if (p=="") exit 1; gsub(/\\/,"\\\\",p); gsub(/"/,"\\\"",p); printf "AUTH \"%s\"\nPING\n", p}' | redis-cli --no-auth-warning | grep -qx PONG
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "5"
-
 networks:
   edge:
     driver: bridge
@@ -177,8 +137,3 @@ networks:
 
 volumes:
   pgdata:
-  redisdata:
-
-secrets:
-  redis_password:
-    environment: REDIS_PASSWORD

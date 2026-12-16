@@ -33,7 +33,8 @@ export default async function PlatformOperationsPage() {
       title="Operations"
       purpose="Control-plane run state and incidents — not school academic operations."
       actions={[
-        { href: '/platform/health', label: 'Health detail' },
+        { href: '/platform/operations/health', label: 'Ops health desk' },
+        { href: '/platform/health', label: 'Control-plane probe' },
         { href: '/platform/security-audit', label: 'Security audit', primary: true },
       ]}
       stats={[

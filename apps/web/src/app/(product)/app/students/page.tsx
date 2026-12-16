@@ -2,6 +2,9 @@ import { Alert } from '@myskolos/ui';
 import { fetchMeServer, serverApiFetch } from '@/lib/server-api';
 import { SchoolModuleShell } from '@/components/dash/SchoolDash';
 import { StudentsClient } from './students-client';
+import { EnrolmentBoardView, type EnrolmentBoard } from './enrolment-board';
+import { StudentLoginsPanel } from './student-logins-panel';
+import './enrol.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -9,10 +12,15 @@ export default async function StudentsPage() {
   const me = await fetchMeServer();
   if (!me) return <Alert tone="error">Session required.</Alert>;
 
-  const [stuRes, yearsRes, classesRes] = await Promise.all([
-    serverApiFetch('/api/v1/students?limit=100&sort=name'),
+  const [stuRes, yearsRes, classesRes, boardRes, campusesRes, gradesRes, armsRes] =
+    await Promise.all([
+    serverApiFetch('/api/v1/students?limit=25&sort=name'),
     serverApiFetch('/api/v1/school/academic-years'),
     serverApiFetch('/api/v1/school/classes'),
+    serverApiFetch('/api/v1/students/board'),
+    serverApiFetch('/api/v1/school/campuses'),
+    serverApiFetch('/api/v1/school/grade-levels'),
+    serverApiFetch('/api/v1/school/class-arms'),
   ]);
   if (!stuRes.ok || !yearsRes.ok || !classesRes.ok) {
     return (
@@ -45,6 +53,20 @@ export default async function StudentsPage() {
   const classes = (await classesRes.json()) as {
     classes: Array<{ id: string; name: string; academicYearId: string }>;
   };
+  const board = boardRes.ok
+    ? ((await boardRes.json()) as { board: EnrolmentBoard }).board
+    : null;
+  const campuses = campusesRes.ok
+    ? ((await campusesRes.json()) as { campuses: Array<{ id: string; name: string }> }).campuses
+    : [];
+  const grades = gradesRes.ok
+    ? ((await gradesRes.json()) as { gradeLevels: Array<{ id: string; displayName: string }> })
+        .gradeLevels
+    : [];
+  const arms = armsRes.ok
+    ? ((await armsRes.json()) as { arms: Array<{ id: string; name: string; classGroupId: string }> })
+        .arms
+    : [];
 
   return (
     <SchoolModuleShell
@@ -53,6 +75,7 @@ export default async function StudentsPage() {
       actions={[
         { href: '/app/guardians', label: 'Guardians' },
         { href: '/app/admissions', label: 'Admissions', primary: true },
+        { href: '/app/students/class-assignment', label: 'Class assignment' },
       ]}
       destinations={[
         { href: '/app/guardians', label: 'Guardians', detail: 'Family links' },
@@ -61,10 +84,15 @@ export default async function StudentsPage() {
         { href: '/app/fees', label: 'Accounts & Ledger', detail: 'Invoices' },
       ]}
     >
+      {board ? <EnrolmentBoardView board={board} /> : <Alert>Enrolment figures are unavailable.</Alert>}
+      {me.roles.includes('school_admin') ? <StudentLoginsPanel /> : null}
       <StudentsClient
         canEdit={me.roles.includes('school_admin')}
         years={years.academicYears}
         classes={classes.classes}
+        campuses={campuses}
+        grades={grades}
+        arms={arms}
         initial={students}
       />
     </SchoolModuleShell>

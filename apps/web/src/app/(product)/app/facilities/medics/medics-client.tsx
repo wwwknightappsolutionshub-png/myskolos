@@ -2,7 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
-import { Alert } from '@myskolos/ui';
+import { Alert, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
 import { SickbayVisitForm } from './sickbay-visit-form';
 import { ClinicToolsClient } from './clinic-tools-client';
@@ -558,22 +558,11 @@ export function MedicsClient({
               </label>
               <label className="ms-field">
                 <span className="ms-label">Class</span>
-                <select
-                  className="ms-input"
-                  value={healthClass}
-                  onChange={(e) => {
-                    const value = e.target.value;
+                <SelectMenu className="ms-input" value={healthClass} onChange={(v) => {
+                    const value = v;
                     setHealthClass(value);
                     void loadHealthRoster({ classGroupId: value });
-                  }}
-                >
-                  <option value="">All classes</option>
-                  {classes.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
+                  }} options={[{ value: "", label: "All classes" }, ...classes.map((c) => ({ value: String(c.id), label: c.name }))]} />
               </label>
             </form>
           </section>

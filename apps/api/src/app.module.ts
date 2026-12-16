@@ -58,6 +58,7 @@ import { HostelsController } from './hostels.controller.js';
 import { StoreController } from './store.controller.js';
 import { MedicsController } from './medics.controller.js';
 import { CalendarController } from './calendar.controller.js';
+import { SupportHelpController } from './support-help.controller.js';
 import { GradeLogbookController } from './grade-logbook.controller.js';
 import { TenantModule } from './tenant.module.js';
 import { SCHOOL_SESSION, SchoolSessionService } from './session.service.js';
@@ -127,6 +128,7 @@ import { QuietHoursScheduler } from './quiet-hours.scheduler.js';
     StoreController,
     MedicsController,
     CalendarController,
+    SupportHelpController,
   ],
   providers: [
     SchoolSessionService,

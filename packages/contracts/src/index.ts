@@ -1,5 +1,12 @@
 export { envSchema, loadEnv, type AppEnv } from './env.js';
 export {
+  SCHOOL_AUTH_SESSION_API,
+  PLATFORM_AUTH_SESSION_API,
+  SCHOOL_AUTH_LOGIN_API_RETIRED,
+  PLATFORM_AUTH_LOGIN_API_RETIRED,
+  SENSITIVE_AUTH_POST_PATHS,
+} from './auth-surface-paths.js';
+export {
   ProvisionSchoolRequestSchema,
   ProvisionSchoolResponseSchema,
   onboardingOpenApiPaths,
@@ -105,6 +112,9 @@ export {
   PaymentReverseSchema,
   PaymentRefundSchema,
   ResultPinSaleCreateSchema,
+  ResultPinBatchGenerateSchema,
+  ResultPinVoidSchema,
+  ResultCheckerCheckSchema,
 } from './fees.js';
 export {
   PayPeriodCreateSchema,
@@ -331,4 +341,4 @@ export {
   listOpenApiOperations,
   type ImplementedRoute,
 } from './openapi-document.js';
-export { openApiComponentSchemas, requestBodySchemaByOperation } from './openapi-schemas.js';
+export { openApiComponentSchemas, requestBodySchemaByOperation, schoolPasswordChangeSchema } from './openapi-schemas.js';

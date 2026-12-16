@@ -13,7 +13,7 @@ export default async function ReportCardsPage() {
     me.roles.includes('school_admin') || me.roles.includes('teacher');
   if (!allowed) {
     return (
-      <SchoolModuleShell title="Report Cards" purpose="Teacher or administrator access is required.">
+      <SchoolModuleShell title="Report Cards" purpose="Teacher or School lead access is required.">
         <Alert tone="error">Only school administrators and teachers can manage report cards.</Alert>
       </SchoolModuleShell>
     );

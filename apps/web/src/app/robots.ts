@@ -6,7 +6,22 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: '*',
       allow: '/',
-      disallow: ['/app/', '/api/', '/login', '/onboarding', '/platform/'],
+      disallow: [
+        '/app/',
+        '/api/',
+        '/welcome',
+        '/welcome/',
+        '/engine/',
+        '/onboarding',
+        '/onboarding/',
+        '/platform/',
+        '/staff/invitations/',
+        '/admin/',
+        '/login',
+        '/login/',
+        '/welcome',
+        '/welcome/',
+      ],
     },
     sitemap: absoluteMarketingUrl('/sitemap.xml'),
   };

@@ -1,7 +1,7 @@
 'use client';
 
 import { FormEvent, useCallback, useEffect, useState } from 'react';
-import { Alert, TextField } from '@myskolos/ui';
+import { Alert, TextField, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
 
 type Location = { id: string; name: string; code: string; active: boolean };
@@ -163,24 +163,11 @@ export function StoreRequisitionsBoard() {
         <TextField id="req-dept" name="departmentLabel" label="Class or department" required />
         <label className="ms-field">
           <span className="ms-label">Item</span>
-          <select className="ms-input" name="itemId" required value={itemId} onChange={(e) => void loadSizes(e.target.value)}>
-            <option value="">Choose an item</option>
-            {items.map((i) => (
-              <option key={i.id} value={i.id}>
-                {i.name}
-              </option>
-            ))}
-          </select>
+          <SelectMenu className="ms-input" name="itemId" required value={itemId} onChange={(v) => void loadSizes(v)} options={[{ value: "", label: "Choose an item" }, ...items.map((i) => ({ value: String(i.id), label: i.name }))]} />
         </label>
         <label className="ms-field">
           <span className="ms-label">Size</span>
-          <select className="ms-input" name="sizeId" required>
-            {sizes.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.label}
-              </option>
-            ))}
-          </select>
+          <SelectMenu className="ms-input" name="sizeId" required options={[...sizes.map((s) => ({ value: String(s.id), label: s.label }))]} />
         </label>
         <TextField id="req-qty" name="qty" label="Quantity" type="number" required />
         <TextField id="req-note" name="note" label="Note" />
@@ -307,24 +294,11 @@ export function StorePacksBoard() {
         <TextField id="pack-name" name="name" label="Pack name" required />
         <label className="ms-field">
           <span className="ms-label">Item</span>
-          <select className="ms-input" name="itemId" required value={itemId} onChange={(e) => void loadSizes(e.target.value)}>
-            <option value="">Choose an item</option>
-            {items.map((i) => (
-              <option key={i.id} value={i.id}>
-                {i.name}
-              </option>
-            ))}
-          </select>
+          <SelectMenu className="ms-input" name="itemId" required value={itemId} onChange={(v) => void loadSizes(v)} options={[{ value: "", label: "Choose an item" }, ...items.map((i) => ({ value: String(i.id), label: i.name }))]} />
         </label>
         <label className="ms-field">
           <span className="ms-label">Size</span>
-          <select className="ms-input" name="sizeId" required>
-            {sizes.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.label}
-              </option>
-            ))}
-          </select>
+          <SelectMenu className="ms-input" name="sizeId" required options={[...sizes.map((s) => ({ value: String(s.id), label: s.label }))]} />
         </label>
         <TextField id="pack-qty" name="qty" label="Quantity" type="number" required />
         <button type="submit" className="ms-led-primary">

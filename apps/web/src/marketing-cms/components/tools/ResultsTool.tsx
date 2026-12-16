@@ -1,5 +1,6 @@
 'use client';
 
+import { SelectMenu } from '@myskolos/ui';
 import React, { useMemo, useState } from 'react';
 
 type Row = { id: number; name: string; ca: string; exam: string };
@@ -117,18 +118,11 @@ export function ResultsTool() {
         <div className="tool-controls">
           <label>
             CA weight
-            <select value={caWeight} onChange={(e) => setCaWeight(Number(e.target.value))}>
-              <option value={30}>30 / 70</option>
-              <option value={40}>40 / 60</option>
-              <option value={50}>50 / 50</option>
-            </select>
+            <SelectMenu value={String(caWeight)} onChange={(v) => setCaWeight(Number(v))} options={[{ value: String(30), label: "30 / 70" }, { value: String(40), label: "40 / 60" }, { value: String(50), label: "50 / 50" }]} />
           </label>
           <label>
             Grade scale
-            <select value={scale} onChange={(e) => setScale(e.target.value)}>
-              <option value="common">Common (A from 70)</option>
-              <option value="strict">Strict (A from 75)</option>
-            </select>
+            <SelectMenu value={scale} onChange={setScale} options={[{ value: "common", label: "Common (A from 70)" }, { value: "strict", label: "Strict (A from 75)" }]} />
           </label>
         </div>
         <div className="tool-stats">

@@ -13,6 +13,7 @@ export default function PlatformServicesPage() {
       title="Services"
       purpose="Shared platform services schools consume — email, modules, and worker receipts. Device push stays deferred."
       actions={[
+        { href: '/platform/services/flags', label: 'Feature flags' },
         { href: '/platform/email', label: 'Email delivery' },
         { href: '/platform/configuration', label: 'Configuration', primary: true },
       ]}

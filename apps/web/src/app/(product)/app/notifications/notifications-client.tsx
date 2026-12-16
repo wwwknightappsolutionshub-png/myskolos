@@ -1,9 +1,8 @@
 'use client';
 
-import { FormEvent, useEffect, useState } from 'react';
-import { Alert, Button, TextField } from '@myskolos/ui';
+import { FormEvent, useEffect, useId, useState } from 'react';
+import { Alert, Button, TextField, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
-import { DashBoard } from '@/components/dash/DashLayout';
 import { PushOptIn } from './push-opt-in';
 
 type Notification = {
@@ -23,6 +22,7 @@ export function NotificationsClient({
   roles: string[];
   classes: Array<{ id: string; name: string }>;
 }) {
+  const uid = useId();
   const isAdmin = roles.includes('school_admin');
   const isTeacher = roles.includes('teacher');
   const canBroadcast = isAdmin || isTeacher;
@@ -141,84 +141,124 @@ export function NotificationsClient({
   }
 
   return (
-    <div className="ms-mod" data-hydrated="true">
+    <div className="ms-notif-workspace" data-hydrated="true">
       {error ? <Alert tone="error">{error}</Alert> : null}
       {message ? <Alert tone="info">{message}</Alert> : null}
-      <PushOptIn />
 
-      <DashBoard title="Quiet hours" subtitle="Your inbox wait window">
-        {!qhLoaded ? (
-          <p style={{ color: 'var(--ms-muted)' }}>Loading saved quiet hours…</p>
-        ) : (
-          <form
-            className="ms-staff-form"
-            onSubmit={async (e) => {
-              e.preventDefault();
-              setBusy(true);
-              setError(null);
-              setMessage(null);
-              try {
-                const res = await browserApi('/notifications/quiet-hours', {
-                  method: 'PATCH',
-                  body: JSON.stringify({ enabled: qhEnabled, startsAt: qhStart, endsAt: qhEnd }),
-                });
-                const data = (await res.json()) as { message?: string; code?: string };
-                if (!res.ok) {
-                  setError(data.message || data.code || 'Could not save quiet hours.');
-                  return;
+      <div className="ms-notif-kpis" aria-label="Notification summary">
+        <div className="ms-notif-kpi">
+          <strong>{unread}</strong>
+          <span>Unread</span>
+        </div>
+        <div className="ms-notif-kpi">
+          <strong>{items.length}</strong>
+          <span>In inbox</span>
+        </div>
+        <div className="ms-notif-kpi">
+          <strong>{deferredCount}</strong>
+          <span>Waiting (quiet hours)</span>
+        </div>
+        <div className={`ms-notif-kpi${qhNow ? ' ms-notif-kpi--live' : ''}`}>
+          <strong>{qhNow ? 'On' : 'Off'}</strong>
+          <span>Quiet hours now</span>
+        </div>
+      </div>
+
+      <div className="ms-notif-prefs">
+        <PushOptIn />
+
+        <section className="ms-notif-panel" aria-labelledby={`${uid}-qh`}>
+          <header className="ms-notif-panel-head">
+            <p className="ms-notif-kicker">Delivery window</p>
+            <h2 id={`${uid}-qh`}>Quiet hours</h2>
+          </header>
+          <p className="ms-notif-lede">
+            During quiet hours, interruptive notices wait until the window ends — they are not deleted.
+          </p>
+          {!qhLoaded ? (
+            <p className="ms-notif-empty">Loading saved quiet hours…</p>
+          ) : (
+            <form
+              className="ms-notif-qh-form"
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setBusy(true);
+                setError(null);
+                setMessage(null);
+                try {
+                  const res = await browserApi('/notifications/quiet-hours', {
+                    method: 'PATCH',
+                    body: JSON.stringify({ enabled: qhEnabled, startsAt: qhStart, endsAt: qhEnd }),
+                  });
+                  const data = (await res.json()) as { message?: string; code?: string };
+                  if (!res.ok) {
+                    setError(data.message || data.code || 'Could not save quiet hours.');
+                    return;
+                  }
+                  setMessage('Quiet hours saved.');
+                  await refreshQuietHours();
+                  await refresh();
+                } finally {
+                  setBusy(false);
                 }
-                setMessage('Quiet hours saved. Unsaved times were not active.');
-                await refreshQuietHours();
-                await refresh();
-              } finally {
-                setBusy(false);
-              }
-            }}
-          >
-            <p style={{ color: 'var(--ms-muted)', marginTop: 0 }}>
-              Time zone {qhZone}. Default school window is 21:00–06:00 overnight. Notices wait until the
-              window ends; they are not thrown away. {qhSource === 'account' ? 'You have a personal override.' : 'You currently follow the school default.'}{' '}
-              {qhNow ? 'Quiet hours are in effect now.' : 'Quiet hours are not in effect now.'}{' '}
-              {deferredCount > 0 ? `${deferredCount} notice(s) waiting.` : null}{' '}
-              {qhDirty ? 'These times are not saved yet.' : 'Showing the saved setting.'}
-            </p>
-            <label className="ms-field ms-medics-check">
-              <input
-                type="checkbox"
-                checked={qhEnabled}
-                onChange={(e) => {
-                  setQhEnabled(e.target.checked);
-                  setQhDirty(true);
-                }}
-              />
-              <span>Hold interruptive notices during this window</span>
-            </label>
-            <TextField
-              id="qh-start"
-              label="Starts"
-              type="time"
-              value={qhStart}
-              onChange={(ev) => {
-                setQhStart(ev.target.value);
-                setQhDirty(true);
               }}
-            />
-            <TextField
-              id="qh-end"
-              label="Ends"
-              type="time"
-              value={qhEnd}
-              onChange={(ev) => {
-                setQhEnd(ev.target.value);
-                setQhDirty(true);
-              }}
-            />
-            <Button type="submit" disabled={busy}>
-              {busy ? 'Saving…' : 'Save my quiet hours'}
-            </Button>
-          </form>
-        )}
-      </DashBoard>
+            >
+              <label className="ms-notif-check">
+                <input
+                  type="checkbox"
+                  checked={qhEnabled}
+                  onChange={(e) => {
+                    setQhEnabled(e.target.checked);
+                    setQhDirty(true);
+                  }}
+                />
+                <span>Hold interruptive notices during this window</span>
+              </label>
+              <div className="ms-notif-status">
+                <span className={`ms-notif-pill${qhNow ? ' ms-notif-pill--on' : ''}`}>
+                  {qhNow ? 'Quiet hours active' : 'Outside quiet hours'}
+                </span>
+                <span className={`ms-notif-pill${qhSource === 'account' ? ' ms-notif-pill--on' : ''}`}>
+                  {qhSource === 'account' ? 'Personal override' : 'School default'}
+                </span>
+                {qhDirty ? <span className="ms-notif-pill ms-notif-pill--warn">Unsaved changes</span> : null}
+              </div>
+              <p className="ms-notif-qh-meta">
+                Time zone <strong>{qhZone}</strong>. Typical overnight window{' '}
+                <strong>21:00–06:00</strong>.
+                {deferredCount > 0 ? ` ${deferredCount} notice(s) waiting to deliver.` : null}
+              </p>
+              <div className="ms-notif-time-grid">
+                <TextField
+                  id={`${uid}-qh-start`}
+                  label="Starts"
+                  type="time"
+                  value={qhStart}
+                  onChange={(ev) => {
+                    setQhStart(ev.target.value);
+                    setQhDirty(true);
+                  }}
+                />
+                <TextField
+                  id={`${uid}-qh-end`}
+                  label="Ends"
+                  type="time"
+                  value={qhEnd}
+                  onChange={(ev) => {
+                    setQhEnd(ev.target.value);
+                    setQhDirty(true);
+                  }}
+                />
+              </div>
+              <div className="ms-notif-actions">
+                <Button type="submit" disabled={busy}>
+                  {busy ? 'Saving…' : 'Save quiet hours'}
+                </Button>
+              </div>
+            </form>
+          )}
+        </section>
+      </div>
 
       {canBroadcast && composeOpen ? (
         <div
@@ -257,17 +297,7 @@ export function NotificationsClient({
             {isAdmin ? (
               <label className="ms-staff-select" htmlFor="n-audience">
                 Audience
-                <select
-                  id="n-audience"
-                  value={audience}
-                  onChange={(ev) => setAudience(ev.target.value)}
-                >
-                  <option value="staff">Teachers / staff</option>
-                  <option value="guardians">Parents / guardians</option>
-                  <option value="students">Students</option>
-                  <option value="school">Everyone with an account</option>
-                  <option value="class">One class</option>
-                </select>
+                <SelectMenu id="n-audience" value={audience} onChange={setAudience} options={[{ value: "staff", label: "Teachers / staff" }, { value: "guardians", label: "Parents / guardians" }, { value: "students", label: "Students" }, { value: "school", label: "Everyone with an account" }, { value: "class", label: "One class" }]} />
               </label>
             ) : null}
             {isAdmin ? (
@@ -289,18 +319,7 @@ export function NotificationsClient({
             {(isTeacher || audience === 'class') && classes.length > 0 ? (
               <label className="ms-staff-select" htmlFor="n-class">
                 Class
-                <select
-                  id="n-class"
-                  value={classGroupId}
-                  onChange={(ev) => setClassGroupId(ev.target.value)}
-                  required
-                >
-                  {classes.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
+                <SelectMenu id="n-class" value={classGroupId} onChange={setClassGroupId} required options={[...classes.map((c) => ({ value: String(c.id), label: c.name }))]} />
               </label>
             ) : null}
             <div className="ms-staff-actions">
@@ -316,13 +335,20 @@ export function NotificationsClient({
         </div>
       ) : null}
 
-      <DashBoard title={`Inbox (${unread} unread)`} subtitle="Newest first">
-        <div className="ms-staff-toolbar">
-          <div />
-          <div className="ms-staff-toolbar-right">
+      <section className="ms-notif-panel" aria-labelledby={`${uid}-inbox`}>
+        <div className="ms-notif-inbox-head">
+          <header className="ms-notif-panel-head ms-notif-inbox-title">
+            <div>
+              <p className="ms-notif-kicker">Inbox</p>
+              <h2 id={`${uid}-inbox`}>
+                {unread} unread · notifications
+              </h2>
+            </div>
+          </header>
+          <div className="ms-notif-inbox-actions">
             {canBroadcast ? (
               <Button type="button" onClick={() => setComposeOpen(true)}>
-                + Add New
+                + Add new
               </Button>
             ) : null}
             <Button type="button" variant="secondary" onClick={() => void markAll()}>
@@ -330,28 +356,30 @@ export function NotificationsClient({
             </Button>
           </div>
         </div>
-        <ul className="ms-mod-inbox">
-          {items.map((n) => (
-            <li key={n.id} className="ms-mod-inbox-item" data-read={n.readAt ? 'true' : 'false'}>
-              <strong>{n.title}</strong>
-              <p style={{ margin: '0.35rem 0' }}>{n.body}</p>
-              <div className="ms-mod-inbox-meta">
-                <span>{n.kind}</span>
-                <time>{new Date(n.createdAt).toLocaleString()}</time>
-                {!n.readAt ? (
-                  <Button type="button" variant="secondary" onClick={() => void markOne(n.id)}>
-                    Mark read
-                  </Button>
-                ) : null}
-                {n.href ? <a href={n.href}>Open</a> : null}
-              </div>
-            </li>
-          ))}
-          {items.length === 0 ? (
-            <li style={{ color: 'var(--ms-muted)' }}>No notifications yet.</li>
-          ) : null}
-        </ul>
-      </DashBoard>
+        <p className="ms-notif-lede">Newest first. School and platform broadcasts appear here.</p>
+        {items.length === 0 ? (
+          <p className="ms-notif-empty">No notifications yet.</p>
+        ) : (
+          <ul className="ms-notif-inbox-list">
+            {items.map((n) => (
+              <li key={n.id} className="ms-notif-inbox-item" data-read={n.readAt ? 'true' : 'false'}>
+                <strong>{n.title}</strong>
+                <p>{n.body}</p>
+                <div className="ms-notif-inbox-meta">
+                  <span>{n.kind}</span>
+                  <time dateTime={n.createdAt}>{new Date(n.createdAt).toLocaleString()}</time>
+                  {!n.readAt ? (
+                    <Button type="button" variant="secondary" onClick={() => void markOne(n.id)}>
+                      Mark read
+                    </Button>
+                  ) : null}
+                  {n.href ? <a href={n.href}>Open</a> : null}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }

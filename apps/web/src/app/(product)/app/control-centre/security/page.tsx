@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Alert } from '@myskolos/ui';
 import { fetchMeServer } from '@/lib/server-api';
 import { CtrlCard, CtrlPage } from '../ctrl-kit';
+import { SchoolAuditLog } from './audit-log-client';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,7 +17,7 @@ export default async function ControlSecurityPage() {
   return (
     <CtrlPage
       title="Security"
-      detail="Two-factor authentication for your owner account."
+      detail="Two-factor authentication and the school audit log."
     >
       <CtrlCard>
         <div className="ms-ccpg-row">
@@ -35,6 +36,7 @@ export default async function ControlSecurityPage() {
           )}
         </div>
       </CtrlCard>
+      <SchoolAuditLog />
     </CtrlPage>
   );
 }

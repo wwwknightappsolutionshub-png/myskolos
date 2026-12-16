@@ -1,10 +1,10 @@
 'use client';
 
-import { FormEvent, useMemo, useState } from 'react';
+import { FormEvent, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Alert, Button, TextField } from '@myskolos/ui';
+import { Alert, Button, TextField, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
-import { DashBoard } from '@/components/dash/DashLayout';
+import { staffDirectorySummary } from './staff-summary';
 
 type Staff = {
   id: string;
@@ -34,6 +34,10 @@ type Member = {
   roleId: string;
   roleLabel: string;
   status: 'invited' | 'active' | 'inactive' | 'suspended' | 'hr_only';
+  jobTitle?: string | null;
+  department?: string | null;
+  phone?: string | null;
+  employmentStatus?: string | null;
 };
 
 type InviteRole = { id: string; label: string };
@@ -55,9 +59,11 @@ const STATUS_LABEL: Record<Member['status'], string> = {
   hr_only: 'HR only',
 };
 
+const PAGE_SIZE = 25;
+
 const FALLBACK_ROLES: InviteRole[] = [
   { id: 'teacher', label: 'Teacher' },
-  { id: 'school_admin', label: 'Admin' },
+  { id: 'school_admin', label: 'School lead' },
   { id: 'bursar', label: 'Bursar' },
   { id: 'health_officer', label: 'Health officer' },
   { id: 'librarian', label: 'Librarian' },
@@ -70,11 +76,15 @@ export function StaffClient({
   teacherAccounts,
   members: initialMembers,
   inviteRoles,
+  satisfactionAverage = null,
+  satisfactionResponses = 0,
 }: {
   staff: Staff[];
   teacherAccounts: Teacher[];
   members: Member[];
   inviteRoles: InviteRole[];
+  satisfactionAverage?: number | null;
+  satisfactionResponses?: number;
 }) {
   const [view, setView] = useState<View>('list');
   const [staff, setStaff] = useState(initialStaff);
@@ -82,6 +92,8 @@ export function StaffClient({
   const [q, setQ] = useState('');
   const [roleFilter, setRoleFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [departmentFilter, setDepartmentFilter] = useState('all');
+  const [page, setPage] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -107,16 +119,31 @@ export function StaffClient({
     [teacherAccounts],
   );
 
+  const summary = useMemo(() => staffDirectorySummary(members), [members]);
+  const departments = useMemo(
+    () =>
+      Array.from(
+        new Set(members.map((m) => m.department?.trim()).filter((value): value is string => Boolean(value))),
+      ).sort((a, b) => a.localeCompare(b)),
+    [members],
+  );
   const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase();
     return members.filter((m) => {
       if (roleFilter !== 'all' && m.roleId !== roleFilter) return false;
       if (statusFilter !== 'all' && m.status !== statusFilter) return false;
+      if (departmentFilter !== 'all' && (m.department ?? '') !== departmentFilter) return false;
       if (!needle) return true;
-      const hay = `${m.name} ${m.email ?? ''} ${m.staffNumber ?? ''}`.toLowerCase();
+      const hay = `${m.name} ${m.email ?? ''} ${m.staffNumber ?? ''} ${m.department ?? ''} ${m.jobTitle ?? ''}`.toLowerCase();
       return hay.includes(needle);
     });
-  }, [members, q, roleFilter, statusFilter]);
+  }, [members, q, roleFilter, statusFilter, departmentFilter]);
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const visible = filtered.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
+
+  useEffect(() => {
+    setPage(0);
+  }, [q, roleFilter, statusFilter, departmentFilter]);
 
   async function refresh() {
     const res = await browserApi('/staff', { method: 'GET', csrf: false });
@@ -208,12 +235,14 @@ export function StaffClient({
   }
 
   function exportCsv() {
-    const header = ['Name', 'Email', 'Role', 'Profile', 'Status'];
+    const header = ['Name', 'Staff number', 'Department', 'Role', 'Email', 'Phone', 'Status'];
     const rows = filtered.map((m) => [
       m.name,
-      m.email ?? '',
-      m.roleLabel,
       m.staffNumber ?? '',
+      m.department ?? '',
+      m.roleLabel,
+      m.email ?? '',
+      m.phone ?? '',
       STATUS_LABEL[m.status],
     ]);
     const csv = [header, ...rows]
@@ -242,84 +271,127 @@ export function StaffClient({
 
       {view === 'list' ? (
         <>
-          <div className="ms-staff-toolbar">
-            <div className="ms-staff-toolbar-left">
-              <button type="button" className="ms-cc-page-btn" onClick={exportCsv}>
-                Export
-              </button>
-              <button type="button" className="ms-cc-page-btn" onClick={() => window.print()}>
-                Print
-              </button>
+          <section className="ms-staff-card ms-staff-card--actions" aria-label="Staff actions">
+            <header className="ms-staff-card__head">
+              <div>
+                <p className="ms-staff-card__kicker">Actions</p>
+                <h2>Manage people</h2>
+              </div>
+            </header>
+            <div className="ms-staff-toolbar">
+              <div className="ms-staff-toolbar-left">
+                <button type="button" className="ms-cc-page-btn" onClick={exportCsv}>
+                  Export
+                </button>
+                <button type="button" className="ms-cc-page-btn" onClick={() => window.print()}>
+                  Print
+                </button>
+              </div>
+              <div className="ms-staff-toolbar-right">
+                <Link className="ms-cc-page-btn" href="/app/imports">
+                  Import teachers (CSV / XLSX)
+                </Link>
+                <button type="button" className="ms-cc-page-btn" onClick={() => setView('hr')}>
+                  Add HR profile
+                </button>
+                <button
+                  type="button"
+                  className="ms-cc-page-btn ms-cc-page-btn--primary"
+                  onClick={() => {
+                    resetAlerts();
+                    setView('invite');
+                  }}
+                >
+                  Invite staff
+                </button>
+              </div>
             </div>
-            <div className="ms-staff-toolbar-right">
-              <Link className="ms-cc-page-btn" href="/app/imports">
-                Import teachers (CSV / XLSX)
-              </Link>
-              <button type="button" className="ms-cc-page-btn" onClick={() => setView('hr')}>
-                Add HR profile
-              </button>
-              <button
-                type="button"
-                className="ms-cc-page-btn ms-cc-page-btn--primary"
-                onClick={() => {
-                  resetAlerts();
-                  setView('invite');
-                }}
-              >
-                Invite staff
-              </button>
-            </div>
-          </div>
+          </section>
 
+          <section className="ms-staff-card ms-staff-card--overview" aria-label="Staff counts">
+            <header className="ms-staff-card__head">
+              <div>
+                <p className="ms-staff-card__kicker">Overview</p>
+                <h2>Headcount</h2>
+              </div>
+            </header>
+            <div className="ms-staff-kpis">
+            <article>
+              <span>Total</span>
+              <strong>{summary.total}</strong>
+            </article>
+            <article>
+              <span>Active</span>
+              <strong>{summary.active}</strong>
+            </article>
+            <article>
+              <span>Invited</span>
+              <strong>{summary.invited}</strong>
+            </article>
+            <article>
+              <span>Inactive</span>
+              <strong>{summary.inactive}</strong>
+            </article>
+            <article>
+              <span>Suspended</span>
+              <strong>{summary.suspended}</strong>
+            </article>
+            <article>
+              <span>HR only</span>
+              <strong>{summary.hrOnly}</strong>
+            </article>
+            </div>
+            <p className="ms-staff-note">
+              Counts use the staff records in this school.
+              {satisfactionAverage != null
+                ? ` Staff satisfaction (stored responses): ${satisfactionAverage} / 5 from ${satisfactionResponses} response${satisfactionResponses === 1 ? '' : 's'}.`
+                : ' No staff satisfaction responses yet — staff can rate when a survey is open.'}
+            </p>
+          </section>
+
+          <div className="ms-staff-directory-grid">
+          <section className="ms-staff-card ms-staff-card--directory" aria-label="Staff directory">
+            <header className="ms-staff-card__head">
+              <div>
+                <p className="ms-staff-card__kicker">Directory</p>
+                <h2>People in this school</h2>
+              </div>
+            </header>
+            <p className="ms-staff-card__lede">
+              Invited logins and HR-only profiles. Open Manage for contracts, salary, and assignments.
+            </p>
           <div className="ms-staff-filters">
             <TextField
               id="staff-search"
               label="Search"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Name or email"
+              placeholder="Name, email, or staff number"
             />
             <label className="ms-staff-select" htmlFor="staff-role-filter">
               Role
-              <select
-                id="staff-role-filter"
-                value={roleFilter}
-                onChange={(e) => setRoleFilter(e.target.value)}
-              >
-                <option value="all">All roles</option>
-                {roles.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.label}
-                  </option>
-                ))}
-              </select>
+              <SelectMenu id="staff-role-filter" value={roleFilter} onChange={setRoleFilter} options={[{ value: "all", label: "All roles" }, ...roles.map((r) => ({ value: String(r.id), label: r.label }))]} />
             </label>
             <label className="ms-staff-select" htmlFor="staff-status-filter">
               Status
-              <select
-                id="staff-status-filter"
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-              >
-                <option value="all">All</option>
-                <option value="invited">Invited</option>
-                <option value="active">Active</option>
-                <option value="hr_only">HR only</option>
-                <option value="inactive">Inactive</option>
-                <option value="suspended">Suspended</option>
-              </select>
+              <SelectMenu id="staff-status-filter" value={statusFilter} onChange={setStatusFilter} options={[{ value: "all", label: "All" }, { value: "invited", label: "Invited" }, { value: "active", label: "Active" }, { value: "hr_only", label: "HR only" }, { value: "inactive", label: "Inactive" }, { value: "suspended", label: "Suspended" }]} />
+            </label>
+            <label className="ms-staff-select" htmlFor="staff-department-filter">
+              Department
+              <SelectMenu id="staff-department-filter" value={departmentFilter} onChange={setDepartmentFilter} options={[{ value: "all", label: "All departments" }, ...departments.map((name) => ({ value: String(name), label: name }))]} />
             </label>
           </div>
 
-          <DashBoard title="Directory" subtitle="Invited logins and HR-only profiles in this school">
           <div className="ms-plat-table-wrap ms-staff-table-wrap">
             <table className="ms-plat-table">
               <thead>
                 <tr>
                   <th scope="col">Name</th>
-                  <th scope="col">Email</th>
+                  <th scope="col">Staff number</th>
+                  <th scope="col">Department</th>
                   <th scope="col">Role</th>
-                  <th scope="col">Profile</th>
+                  <th scope="col">Email</th>
+                  <th scope="col">Phone</th>
                   <th scope="col">Status</th>
                   <th scope="col">
                     Manage
@@ -327,19 +399,23 @@ export function StaffClient({
                 </tr>
               </thead>
               <tbody>
-                {filtered.length === 0 ? (
+                {visible.length === 0 ? (
                   <tr>
-                    <td colSpan={6} style={{ color: 'var(--ms-muted)' }}>
-                      No people yet. Invite a staff member, or add an HR-only profile.
+                    <td colSpan={8} style={{ color: 'var(--ms-muted)' }}>
+                      {members.length === 0
+                        ? 'No people yet. Invite a staff member, or add an HR-only profile.'
+                        : 'No people match this search.'}
                     </td>
                   </tr>
                 ) : (
-                  filtered.map((row) => (
+                  visible.map((row) => (
                     <tr key={row.key}>
                       <td>{row.name}</td>
-                      <td>{row.email ?? '—'}</td>
-                      <td>{row.roleLabel}</td>
                       <td>{row.staffNumber ?? '—'}</td>
+                      <td>{row.department ?? '—'}</td>
+                      <td>{row.roleLabel}</td>
+                      <td>{row.email ?? '—'}</td>
+                      <td>{row.phone ?? '—'}</td>
                       <td>
                         <span
                           className={
@@ -367,18 +443,55 @@ export function StaffClient({
             </table>
           </div>
           <p className="ms-staff-count">
-            {filtered.length} {filtered.length === 1 ? 'person' : 'people'}
-            {staff.length ? ` · ${staff.length} HR profile${staff.length === 1 ? '' : 's'}` : ''}
+            Showing {visible.length} of {filtered.length}
+            {filtered.length !== members.length ? ` matching · ${members.length} in this school` : ''}
           </p>
-          </DashBoard>
+          {pageCount > 1 ? (
+            <div className="ms-staff-pager">
+              <button type="button" disabled={page === 0} onClick={() => setPage((n) => Math.max(0, n - 1))}>
+                Previous
+              </button>
+              <span>
+                Page {page + 1} of {pageCount}
+              </span>
+              <button
+                type="button"
+                disabled={page + 1 >= pageCount}
+                onClick={() => setPage((n) => Math.min(pageCount - 1, n + 1))}
+              >
+                Next
+              </button>
+            </div>
+          ) : null}
+          </section>
+          <aside className="ms-staff-card ms-staff-card--side" aria-label="Role summary">
+            <header className="ms-staff-card__head">
+              <div>
+                <p className="ms-staff-card__kicker">Summary</p>
+                <h2>By role</h2>
+              </div>
+            </header>
+            <p>Teacher logins {summary.teaching}</p>
+            <p>Other staff logins {summary.nonTeaching}</p>
+            <p>HR only {summary.hrOnly}</p>
+            <p className="ms-staff-side-muted">Sex is not recorded on staff profiles.</p>
+          </aside>
+          </div>
         </>
       ) : null}
 
       {view === 'invite' ? (
-        <DashBoard
-          title="Invite a staff member"
-          subtitle="They set a password from a one-time link. Email delivery is a later phase — copy the accept link after you send."
-        >
+        <section className="ms-staff-card ms-staff-card--flow">
+          <header className="ms-staff-card__head">
+            <div>
+              <p className="ms-staff-card__kicker">Invite</p>
+              <h2>Invite a staff member</h2>
+            </div>
+          </header>
+          <p className="ms-staff-card__lede">
+            They set a password from a one-time link. Email delivery is a later phase — copy the accept
+            link after you send.
+          </p>
           <div className="ms-staff-callout">
             <strong>Onboarding several teachers at once?</strong>
             <p>
@@ -399,13 +512,7 @@ export function StaffClient({
             />
             <label className="ms-staff-select" htmlFor="invite-role">
               Role
-              <select id="invite-role" value={role} onChange={(e) => setRole(e.target.value)}>
-                {roles.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.label}
-                  </option>
-                ))}
-              </select>
+              <SelectMenu id="invite-role" value={role} onChange={setRole} options={[...roles.map((r) => ({ value: String(r.id), label: r.label }))]} />
             </label>
             <div className="ms-staff-two">
               <TextField
@@ -440,14 +547,20 @@ export function StaffClient({
               </Button>
             </div>
           </form>
-        </DashBoard>
+        </section>
       ) : null}
 
       {view === 'created' && created ? (
-        <DashBoard
-          title="Invitation created"
-          subtitle={`Copy this link and send it to ${created.email}. It expires in 7 days and can only be used once.`}
-        >
+        <section className="ms-staff-card ms-staff-card--flow">
+          <header className="ms-staff-card__head">
+            <div>
+              <p className="ms-staff-card__kicker">Invitation</p>
+              <h2>Invitation created</h2>
+            </div>
+          </header>
+          <p className="ms-staff-card__lede">
+            Copy this link and send it to {created.email}. It expires in 7 days and can only be used once.
+          </p>
           <div className="ms-staff-callout">
             <label htmlFor="accept-link">Accept link</label>
             <div className="ms-staff-copy-row">
@@ -481,14 +594,21 @@ export function StaffClient({
               View staff
             </Button>
           </div>
-        </DashBoard>
+        </section>
       ) : null}
 
       {view === 'hr' ? (
-        <DashBoard
-          title="Add an HR profile"
-          subtitle="School-local record without a login. Use for payroll or assignments, then link an invited account later."
-        >
+        <section className="ms-staff-card ms-staff-card--flow">
+          <header className="ms-staff-card__head">
+            <div>
+              <p className="ms-staff-card__kicker">HR profile</p>
+              <h2>Add an HR profile</h2>
+            </div>
+          </header>
+          <p className="ms-staff-card__lede">
+            School-local record without a login. Use for payroll or assignments, then link an invited
+            account later.
+          </p>
           <form onSubmit={onCreateHr} className="ms-staff-form">
             <div className="ms-staff-two">
               <TextField
@@ -536,18 +656,7 @@ export function StaffClient({
             />
             <label className="ms-staff-select" htmlFor="staff-account">
               Linked teacher account (optional)
-              <select
-                id="staff-account"
-                value={accountId}
-                onChange={(e) => setAccountId(e.target.value)}
-              >
-                <option value="">None</option>
-                {unlinkedTeachers.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.displayName} ({t.email})
-                  </option>
-                ))}
-              </select>
+              <SelectMenu id="staff-account" value={accountId} onChange={setAccountId} options={[{ value: "", label: "None" }, ...unlinkedTeachers.map((t) => ({ value: String(t.id), label: `${t.displayName} (${t.email})` }))]} />
             </label>
             <div className="ms-staff-actions">
               <Button type="button" variant="secondary" onClick={() => setView('list')}>
@@ -558,7 +667,7 @@ export function StaffClient({
               </Button>
             </div>
           </form>
-        </DashBoard>
+        </section>
       ) : null}
     </div>
   );

@@ -10,8 +10,8 @@ export default async function TimesheetPage() {
   if (!me) return <Alert tone="error">Session required.</Alert>;
   if (!me.roles.includes('school_admin')) {
     return (
-      <SchoolModuleShell title="Timesheet" purpose="Administrator access is required.">
-        <Alert tone="error">School administrator access is required for timesheet authoring.</Alert>
+      <SchoolModuleShell title="Timesheet" purpose="School lead access is required.">
+        <Alert tone="error">School School lead access is required for timesheet authoring.</Alert>
       </SchoolModuleShell>
     );
   }

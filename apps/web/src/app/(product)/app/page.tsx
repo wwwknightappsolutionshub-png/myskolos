@@ -22,6 +22,7 @@ import {
 import { HostelsClient } from './facilities/hostels/hostels-client';
 import { isStorekeeperDesk } from '@/lib/staff-desk';
 import { AdminBrief, type AdminBriefOverview } from './admin-brief';
+import { HomeBoardView, type HomeBoardData } from './home-board';
 import { RevenueTrajectoryPanel, type HubSnapshot } from './fees/finance-dashboard';
 
 export const dynamic = 'force-dynamic';
@@ -50,6 +51,7 @@ type AdminOverview = AdminBriefOverview & {
   invoicesOutstandingKobo: number;
   announcementsPublished: number;
   schoolAccounts: number;
+  home?: HomeBoardData;
 };
 
 type TeacherDashContext = {
@@ -60,7 +62,10 @@ type TeacherDashContext = {
     academicYearName: string;
     status: string;
   }>;
+  home?: HomeBoardData;
 };
+
+type HomeNote = { title: string; createdAt: string; href: string | null };
 
 export default async function AppHomePage() {
   const me = await fetchMeServer();
@@ -175,6 +180,21 @@ export default async function AppHomePage() {
           financeHub = body.hub;
         }
       }
+    }
+  }
+
+  let homeNotes: HomeNote[] = [];
+  if (isAdmin || (isTeacher && !isAdmin)) {
+    const noteRes = await serverApiFetch('/api/v1/notifications');
+    if (noteRes.ok) {
+      const body = (await noteRes.json()) as {
+        notifications?: Array<{ title?: string; createdAt?: string; href?: string | null }>;
+      };
+      homeNotes = (body.notifications ?? []).slice(0, 4).map((note) => ({
+        title: note.title ?? 'Notification',
+        createdAt: note.createdAt ?? '',
+        href: note.href ?? null,
+      }));
     }
   }
 
@@ -364,6 +384,11 @@ export default async function AppHomePage() {
         ]}
       >
         <RoleDeskCards cards={teacherCards} label="Teaching tools" />
+        {teacherCtx?.home ? (
+          <HomeBoardView audience="teacher" home={teacherCtx.home} notifications={homeNotes} />
+        ) : (
+          <Alert tone="error">Class overview is unavailable.</Alert>
+        )}
         <DashBoard title="Form-class assignments" subtitle="Active assignment only">
           {(teacherCtx?.formClassAssignments?.length ?? 0) > 0 ? (
             <ul className="ms-ov-grant-feed">
@@ -406,14 +431,21 @@ export default async function AppHomePage() {
       <>
         {overviewError ? <Alert tone="error">{overviewError}</Alert> : null}
         {overview ? (
-          <AdminBrief
-            displayName={me.displayName}
-            schoolName={schoolLabel}
-            overview={overview}
-            checklist={onboardingChecklist ?? []}
-            sosBanner={sosBanner}
-            openDisputes={openDisputes}
-          />
+          <>
+            <AdminBrief
+              displayName={me.displayName}
+              schoolName={schoolLabel}
+              overview={overview}
+              checklist={onboardingChecklist ?? []}
+              sosBanner={sosBanner}
+              openDisputes={openDisputes}
+            />
+            {overview.home ? (
+              <HomeBoardView audience="admin" home={overview.home} notifications={homeNotes} />
+            ) : (
+              <Alert tone="error">The school overview did not include the home figures.</Alert>
+            )}
+          </>
         ) : null}
       </>
     );

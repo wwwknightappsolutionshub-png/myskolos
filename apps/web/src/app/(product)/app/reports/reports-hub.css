@@ -1,0 +1,344 @@
+.ms-hub {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.ms-hub-back {
+  margin: 0 0 1rem;
+  font-size: 0.9rem;
+}
+
+.ms-hub-back a {
+  color: #004e89;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ms-hub-back a:hover {
+  text-decoration: underline;
+}
+
+.ms-perf-collapse .ms-perf-collapse-head {
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.ms-perf-collapse-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
+.ms-perf-collapse-toggle:focus-visible {
+  outline: 2px solid #007ea7;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.ms-perf-collapse-chevron {
+  flex-shrink: 0;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-top: 0.45rem;
+  border-right: 2px solid #004e89;
+  border-bottom: 2px solid #004e89;
+  transform: rotate(-45deg);
+  transition: transform 0.15s ease;
+}
+
+.ms-perf-collapse:not(.is-open) .ms-perf-collapse-chevron {
+  transform: rotate(45deg);
+}
+
+.ms-perf-collapse-titles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 0.75rem;
+}
+
+.ms-perf-collapse-titles h2 {
+  margin: 0;
+}
+
+.ms-perf-collapse-count {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #52697d;
+}
+
+.ms-perf-collapse-actions {
+  flex-shrink: 0;
+}
+
+.ms-perf-collapse-body {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.ms-perf-collapse-body > .ms-led-meta:first-child {
+  margin-top: 0;
+}
+
+.ms-perf-custom-composer {
+  display: grid;
+  gap: 1rem;
+  padding: 1.1rem 1.25rem;
+  margin-bottom: 1.25rem;
+  border-radius: 14px;
+  border: 1px solid #c5d9e6;
+  background: linear-gradient(165deg, #f4fafd 0%, #e8f2f8 48%, #f8fbfd 100%);
+  box-shadow: 0 10px 28px #00203f0f;
+}
+
+.ms-perf-custom-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+}
+
+.ms-perf-custom-kicker {
+  margin: 0 0 0.2rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #007ea7;
+}
+
+.ms-perf-custom-title {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 1.25rem;
+  color: #00203f;
+}
+
+.ms-perf-custom-lede {
+  margin: 0;
+  max-width: 38rem;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: #52697d;
+}
+
+.ms-perf-custom-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ms-perf-custom-preview-btn {
+  min-width: 9.5rem;
+}
+
+.ms-perf-custom-toolbar {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  background: #ffffffcc;
+  border: 1px solid #d4e2ea;
+}
+
+.ms-perf-custom-toolbar-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #004e89;
+}
+
+.ms-perf-custom-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.ms-perf-custom-chip {
+  font: inherit;
+  font-size: 0.84rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid #b8cfdf;
+  background: #fff;
+  color: #334e63;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.ms-perf-custom-chip:hover {
+  border-color: #007ea7;
+  color: #00203f;
+}
+
+.ms-perf-custom-chip.is-on {
+  border-color: #004e89;
+  background: linear-gradient(135deg, #004e89, #007ea7);
+  color: #fff;
+  box-shadow: 0 4px 14px #004e8926;
+}
+
+.ms-perf-custom-chip:focus-visible {
+  outline: 2px solid #007ea7;
+  outline-offset: 2px;
+}
+
+.ms-perf-custom-count {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #52697d;
+}
+
+.ms-perf-custom-hint {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #52697d;
+  font-style: italic;
+}
+
+.ms-perf-custom-composer .ms-perf-collapse {
+  margin-top: 0.25rem;
+  background: #fff;
+  border-radius: 10px;
+}
+
+.ms-hub-hero h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.35rem;
+  color: #00203f;
+}
+
+.ms-hub-hero p {
+  margin: 0;
+  color: #52697d;
+  font-size: 0.9rem;
+  max-width: 52rem;
+}
+
+.ms-hub-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.25rem;
+  background: #eaf2f7;
+  border: 1px solid #d4e2ea;
+  border-radius: 10px;
+}
+
+.ms-hub-cats button {
+  font: inherit;
+  border: none;
+  background: transparent;
+  color: #52697d;
+  padding: 0.4rem 0.75rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.ms-hub-cats button.is-active {
+  background: #fff;
+  color: #00203f;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 32, 63, 0.08);
+}
+
+.ms-hub-open {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: start;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 0.35rem;
+  padding: 0.45rem 1rem;
+  border-radius: 8px;
+  background: #004e89;
+  color: #fff !important;
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.ms-hub-open:hover {
+  background: #007ea7;
+}
+
+.ms-hub > p,
+.ms-hub-cards span {
+  margin: 0;
+  color: #52697d;
+  font-size: 0.86rem;
+}
+
+.ms-hub-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ms-hub-tools .ms-input {
+  width: auto;
+  flex: 1 1 12rem;
+  min-width: 10rem;
+  max-width: 22rem;
+}
+
+.ms-hub-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.ms-hub-cards li {
+  display: grid;
+  gap: 0.35rem;
+  justify-items: start;
+  align-content: start;
+  background: #fff;
+  border: 1px solid #d4e2ea;
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+}
+
+.ms-hub-cards p {
+  margin: 0;
+  color: #007ea7;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.ms-hub-cards h2 {
+  margin: 0;
+  color: #00203f;
+  font-size: 1rem;
+}
+
+.ms-hub-cards a {
+  color: #004e89;
+  font-weight: 700;
+}
+
+@media (max-width: 900px) {
+  .ms-hub-cards {
+    grid-template-columns: 1fr;
+  }
+}

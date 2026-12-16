@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Alert, Button, NavIcon, TextField, type NavIconName } from '@myskolos/ui';
+import { Alert, Button, NavIcon, TextField, type NavIconName, SelectMenu } from '@myskolos/ui';
 import { browserApi, browserCsrfToken } from '@/lib/browser-api';
 
 export type FeePaymentRiskValue = 'too_new' | 'low' | 'medium' | 'high' | 'critical';
@@ -1281,19 +1281,7 @@ export function StudentDetailClient({
                   />
                   <label className="ms-label" htmlFor={`${uid}-gender`}>
                     Gender
-                    <select
-                      id={`${uid}-gender`}
-                      className="ms-input"
-                      value={gender}
-                      onChange={(e) => setGender(e.target.value)}
-                      disabled={busy}
-                    >
-                      <option value="">—</option>
-                      <option value="female">female</option>
-                      <option value="male">male</option>
-                      <option value="other">other</option>
-                      <option value="unspecified">unspecified</option>
-                    </select>
+                    <SelectMenu id={`${uid}-gender`} className="ms-input" value={gender} onChange={setGender} disabled={busy} options={[{ value: "", label: "—" }, { value: "female", label: "female" }, { value: "male", label: "male" }, { value: "other", label: "other" }, { value: "unspecified", label: "unspecified" }]} />
                   </label>
                   <TextField
                     id={`${uid}-em`}
@@ -1562,19 +1550,7 @@ export function StudentDetailClient({
               <label className="ms-label" htmlFor={`${uid}-grel`}>
                 Relationship
               </label>
-              <select
-                id={`${uid}-grel`}
-                className="ms-input"
-                value={gRel}
-                onChange={(e) => setGRel(e.target.value)}
-                disabled={busy}
-              >
-                {['father', 'mother', 'parent', 'guardian', 'other'].map((r) => (
-                  <option key={r} value={r}>
-                    {r}
-                  </option>
-                ))}
-              </select>
+              <SelectMenu id={`${uid}-grel`} className="ms-input" value={gRel} onChange={setGRel} disabled={busy} options={[...['father', 'mother', 'parent', 'guardian', 'other'].map((r) => ({ value: String(r), label: r }))]} />
               <div className="ms-sdp-form-actions">
                 <Button type="submit" disabled={busy}>
                   Link guardian
@@ -1646,40 +1622,16 @@ export function StudentDetailClient({
               <div className="ms-sdp-form-grid">
                 <label className="ms-label" htmlFor={`${uid}-bkind`}>
                   Kind
-                  <select
-                    id={`${uid}-bkind`}
-                    className="ms-input"
-                    value={behKind}
-                    onChange={(e) => {
-                      setBehKind(e.target.value as 'commendation' | 'concern');
+                  <SelectMenu id={`${uid}-bkind`} className="ms-input" value={behKind} onChange={(v) => {
+                      setBehKind(v as 'commendation' | 'concern');
                       setBehCategoryId('');
-                    }}
-                    disabled={busy}
-                  >
-                    <option value="commendation">commendation</option>
-                    <option value="concern">concern</option>
-                  </select>
+                    }} disabled={busy} options={[{ value: "commendation", label: "commendation" }, { value: "concern", label: "concern" }]} />
                 </label>
                 {bundle.behaviour.pointsEnabled ? (
                   <label className="ms-label" htmlFor={`${uid}-bcat`}>
                     Category
-                    <select
-                      id={`${uid}-bcat`}
-                      className="ms-input"
-                      value={behCategoryId}
-                      onChange={(e) => setBehCategoryId(e.target.value)}
-                      required
-                      disabled={busy}
-                    >
-                      <option value="">Choose category</option>
-                      {(bundle.behaviour.categories ?? [])
-                        .filter((c) => c.kind === behKind)
-                        .map((c) => (
-                          <option key={c.id} value={c.id}>
-                            {c.name} ({c.points} pts)
-                          </option>
-                        ))}
-                    </select>
+                    <SelectMenu id={`${uid}-bcat`} className="ms-input" value={behCategoryId} onChange={setBehCategoryId} required disabled={busy} options={[{ value: "", label: "Choose category" }, ...(bundle.behaviour.categories ?? [])
+                        .filter((c) => c.kind === behKind).map((c) => ({ value: String(c.id), label: `${c.name} (${c.points} pts)` }))]} />
                   </label>
                 ) : null}
                 <TextField
@@ -1736,22 +1688,9 @@ export function StudentDetailClient({
               <div className="ms-sdp-form-grid">
                 <label className="ms-label" htmlFor={`${uid}-dtype`}>
                   Action type
-                  <select
-                    id={`${uid}-dtype`}
-                    className="ms-input"
-                    value={discType}
-                    onChange={(e) =>
-                      setDiscType(
-                        e.target.value as 'warning' | 'detention' | 'suspension' | 'exclusion',
-                      )
-                    }
-                    disabled={busy}
-                  >
-                    <option value="warning">warning</option>
-                    <option value="detention">detention</option>
-                    <option value="suspension">suspension</option>
-                    <option value="exclusion">exclusion</option>
-                  </select>
+                  <SelectMenu id={`${uid}-dtype`} className="ms-input" value={discType} onChange={(v) => setDiscType(
+                        v as 'warning' | 'detention' | 'suspension' | 'exclusion',
+                      )} disabled={busy} options={[{ value: "warning", label: "warning" }, { value: "detention", label: "detention" }, { value: "suspension", label: "suspension" }, { value: "exclusion", label: "exclusion" }]} />
                 </label>
                 <TextField
                   id={`${uid}-ds`}
@@ -2448,43 +2387,28 @@ export function StudentDetailClient({
                   <label className="ms-label" htmlFor={`${uid}-new-class`}>
                     New Class
                   </label>
-                  <select
+                  <SelectMenu
                     id={`${uid}-new-class`}
                     className="ms-input"
                     value={newClassId}
-                    onChange={(e) => onNewClassChange(e.target.value)}
+                    onChange={(v) => onNewClassChange(v)}
                     required
                     disabled={busy || !!modalMsg || bundle.promote.options.length === 0}
-                  >
-                    {bundle.promote.options.length === 0 ? (
-                      <option value="">No promote options</option>
-                    ) : (
-                      bundle.promote.options.map((o) => (
-                        <option key={o.id} value={o.id}>
-                          {o.name} · {o.gradeName} (+{o.stepAbove})
-                        </option>
-                      ))
-                    )}
-                  </select>
+                    options={[
+                      ...(bundle.promote.options.length === 0
+                        ? [{ value: '', label: 'No promote options' }]
+                        : bundle.promote.options.map((o) => ({
+                            value: String(o.id),
+                            label: `${o.name} · ${o.gradeName} (+${o.stepAbove})`,
+                          }))),
+                    ]}
+                  />
                 </div>
               </div>
               <label className="ms-label" htmlFor={`${uid}-new-teacher`}>
                 New Class Teacher
               </label>
-              <select
-                id={`${uid}-new-teacher`}
-                className="ms-input"
-                value={newTeacherId}
-                onChange={(e) => setNewTeacherId(e.target.value)}
-                disabled={busy || !!modalMsg}
-              >
-                <option value="">— optional —</option>
-                {bundle.promote.teachers.map((t) => (
-                  <option key={t.staffProfileId} value={t.staffProfileId}>
-                    {t.displayName}
-                  </option>
-                ))}
-              </select>
+              <SelectMenu id={`${uid}-new-teacher`} className="ms-input" value={newTeacherId} onChange={setNewTeacherId} disabled={busy || !!modalMsg} options={[{ value: "", label: "— optional —" }, ...bundle.promote.teachers.map((t) => ({ value: String(t.staffProfileId), label: t.displayName }))]} />
               <div className="ms-stu-modal-actions">
                 <Button
                   type="submit"
@@ -2541,21 +2465,7 @@ export function StudentDetailClient({
               <label className="ms-label" htmlFor={`${uid}-tc-class`}>
                 New class
               </label>
-              <select
-                id={`${uid}-tc-class`}
-                className="ms-input"
-                value={transferClassId}
-                onChange={(e) => setTransferClassId(e.target.value)}
-                required
-                disabled={busy || !!modalMsg}
-              >
-                <option value="">Select class</option>
-                {(bundle.classTransfer?.options ?? []).map((o) => (
-                  <option key={o.id} value={o.id}>
-                    {o.name} · {o.gradeName}
-                  </option>
-                ))}
-              </select>
+              <SelectMenu id={`${uid}-tc-class`} className="ms-input" value={transferClassId} onChange={setTransferClassId} required disabled={busy || !!modalMsg} options={[{ value: "", label: "Select class" }, ...(bundle.classTransfer?.options ?? []).map((o) => ({ value: String(o.id), label: `${o.name} · ${o.gradeName }` }))]} />
               <div className="ms-stu-modal-actions">
                 <Button type="submit" disabled={busy || !!modalMsg || !transferClassId}>
                   Confirm class transfer

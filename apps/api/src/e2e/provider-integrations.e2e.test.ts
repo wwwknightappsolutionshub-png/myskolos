@@ -732,7 +732,7 @@ test('provider security, tenant isolation, fees, payroll, BVN, and AI boundaries
   const unknown = await postUnsafe(
     app,
     `unknown.prov.${stamp}.test.localhost`,
-    '/api/v1/auth/login',
+    '/api/v1/auth/session',
     { email: adminEmail, password },
     403,
   );

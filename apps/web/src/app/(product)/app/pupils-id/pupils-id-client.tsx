@@ -1,7 +1,7 @@
 'use client';
 
 import { FormEvent, useEffect, useId, useMemo, useState } from 'react';
-import { Alert } from '@myskolos/ui';
+import { Alert, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
 import { PupilsIdQr } from './pupils-id-qr';
 
@@ -365,42 +365,17 @@ export function PupilsIdClient({
               <label className="ms-pid-sr" htmlFor={`${uid}-session`}>
                 Session
               </label>
-              <select
-                id={`${uid}-session`}
-                className="ms-input ms-pid-find-select"
-                value={sessionId}
-                onChange={(e) => {
-                  const next = e.target.value;
+              <SelectMenu id={`${uid}-session`} className="ms-input ms-pid-find-select" value={sessionId} onChange={(v) => {
+                  const next = v;
                   setSessionId(next);
                   setClassId('');
-                }}
-              >
-                <option value="">Select session</option>
-                {years.map((y) => (
-                  <option key={y.id} value={y.id}>
-                    {y.name}
-                  </option>
-                ))}
-              </select>
+                }} options={[{ value: "", label: "Select session" }, ...years.map((y) => ({ value: String(y.id), label: y.name }))]} />
             </div>
             <div className="ms-pid-find-field">
               <label className="ms-pid-sr" htmlFor={`${uid}-class`}>
                 Student class
               </label>
-              <select
-                id={`${uid}-class`}
-                className="ms-input ms-pid-find-select"
-                value={classId}
-                disabled={!sessionId}
-                onChange={(e) => setClassId(e.target.value)}
-              >
-                <option value="">Any class</option>
-                {yearClasses.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
+              <SelectMenu id={`${uid}-class`} className="ms-input ms-pid-find-select" value={classId} disabled={!sessionId} onChange={setClassId} options={[{ value: "", label: "Any class" }, ...yearClasses.map((c) => ({ value: String(c.id), label: c.name }))]} />
             </div>
             <div className="ms-pid-find-field">
               <label className="ms-pid-sr" htmlFor={`${uid}-name`}>

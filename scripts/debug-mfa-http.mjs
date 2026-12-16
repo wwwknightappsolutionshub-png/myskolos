@@ -74,7 +74,7 @@ function mergeCookies(jar, setCookie) {
 const jar = [];
 const csrf1 = await request('/api/v1/auth/csrf');
 mergeCookies(jar, csrf1.setCookie);
-const login = await request('/api/v1/auth/login', {
+const login = await request('/api/v1/auth/session', {
   method: 'POST',
   headers: { 'x-csrf-token': csrf1.json.csrfToken },
   body: { email: a.email, password: a.password },

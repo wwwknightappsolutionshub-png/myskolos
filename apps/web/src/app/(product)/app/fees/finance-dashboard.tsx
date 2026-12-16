@@ -172,12 +172,14 @@ function WeekBarChart({ hub }: { hub: HubSnapshot }) {
 export function FinanceDashboard({
   hub,
   busy,
+  canRemind = true,
   onRemind,
   onOpenLedger,
   filters,
 }: {
   hub: HubSnapshot;
   busy: boolean;
+  canRemind?: boolean;
   onRemind: () => void;
   onOpenLedger: () => void;
   filters?: ReactNode;
@@ -191,10 +193,10 @@ export function FinanceDashboard({
       const res = await browserApi('/school/payment-setup', { method: 'GET', csrf: false });
       if (!res.ok || cancelled) return;
       const body = (await res.json()) as {
-        setup?: { connected?: boolean; connectionLabel?: string };
+        setup?: { acceptPaystack?: boolean; connectionLabel?: string };
       };
       if (cancelled || !body.setup) return;
-      setCardConnected(Boolean(body.setup.connected));
+      setCardConnected(Boolean(body.setup.acceptPaystack));
       setCardLabel(body.setup.connectionLabel || 'Card payments not set up');
     })();
     return () => {
@@ -225,7 +227,13 @@ export function FinanceDashboard({
       <div className="ms-fin-rate-head">
         <h2 className="ms-fin-title">Accounts analytics</h2>
         <div className="ms-fin-rate-actions">
-          <button type="button" className="ms-fin-remind" onClick={onRemind} disabled={busy}>
+          <button
+            type="button"
+            className="ms-fin-remind"
+            onClick={onRemind}
+            disabled={busy || !canRemind}
+            title={!canRemind ? 'Select an academic year and term first' : undefined}
+          >
             <BellIcon />
             Batch reminders
           </button>

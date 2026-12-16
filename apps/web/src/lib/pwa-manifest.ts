@@ -37,7 +37,7 @@ export function buildPwaManifest(origin: string): PwaManifest {
   const audience = pwaAudienceForHostname(hostname);
   const base = parsed.origin;
   const schoolLabel = hostname.split('.')[0] || 'school';
-  const startPath = audience === 'school' ? '/login' : '/';
+  const startPath = audience === 'school' ? '/welcome' : '/';
   const startUrl = `${base}${startPath}`;
   return {
     id: `${base}/`,

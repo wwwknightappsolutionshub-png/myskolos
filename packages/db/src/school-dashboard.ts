@@ -2,7 +2,10 @@
  * School-tenant dashboard aggregates and directories (no cross-tenant access).
  */
 import type { PoolClient } from 'pg';
+import { loadHomeKpiMetrics } from './home-kpi-metrics.js';
+import { canViewCalendar } from './calendar.js';
 import { TenantAccessError } from './errors.js';
+import { authorisedHomeworkClassIds } from './homework.js';
 import { accountHasRole } from './school-setup.js';
 
 export type SchoolAdminClassCollection = {
@@ -39,6 +42,33 @@ export type SchoolAdminBrief = {
   attendanceWeeks: SchoolAdminAttendanceWeek[];
 };
 
+export type HomeMarkCounts = {
+  present: number;
+  late: number;
+  absent: number;
+  excused: number;
+};
+
+export type HomeWeek = HomeMarkCounts & { weekStart: string };
+
+export type HomeBoard = {
+  pupils: number;
+  attendanceToday: HomeMarkCounts & { attendedPercent: number | null };
+  homeworkDue: number;
+  openBehaviourIncidents: number | null;
+  behaviourConductPercent: number | null;
+  onTrackPercent: number | null;
+  achievingTargetPercent: number | null;
+  attendanceLinePercent: number;
+  attendanceTodayLabel: 'Excellent' | 'On Track' | 'Needs attention' | null;
+  weeks: HomeWeek[];
+  previousTermName: string | null;
+  previousTermWeeks: HomeWeek[];
+  classes: Array<{ className: string; levelName: string | null; enrolled: number; issuedAverage: number | null }>;
+  subjects: Array<{ subjectName: string; averagePercent: number; cards: number }>;
+  events: Array<{ title: string; eventDate: string }>;
+};
+
 export type SchoolAdminOverview = {
   studentsActive: number;
   studentsTotal: number;
@@ -50,15 +80,32 @@ export type SchoolAdminOverview = {
   announcementsPublished: number;
   schoolAccounts: number;
   brief: SchoolAdminBrief;
+  home: HomeBoard;
 };
+
+/** Share of marks that count as attending. Excused is included. Absent is not. No reason is used. */
+export function attendedShare(counts: HomeMarkCounts): number | null {
+  const marked = counts.present + counts.late + counts.absent + counts.excused;
+  if (marked <= 0) return null;
+  return Math.round(((counts.present + counts.late + counts.excused) / marked) * 1000) / 10;
+}
 
 function isoDate(d: Date | string | null | undefined): string | null {
   if (!d) return null;
-  if (typeof d === 'string') return d.slice(0, 10);
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
+  if (d instanceof Date) {
+    const y = d.getUTCFullYear();
+    const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(d.getUTCDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+  if (typeof d === 'string') {
+    const trimmed = d.trim();
+    if (/^\d{4}-\d{2}-\d{2}/.test(trimmed)) return trimmed.slice(0, 10);
+    const parsed = new Date(trimmed);
+    if (!Number.isNaN(parsed.getTime())) return isoDate(parsed);
+    return null;
+  }
+  return null;
 }
 
 function mondayOf(d: Date): Date {
@@ -85,7 +132,7 @@ export async function getSchoolAdminOverview(client: PoolClient): Promise<School
   );
   const attendance = await client.query(
     `SELECT count(*)::int AS c FROM attendance_sessions
-     WHERE session_date = (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date`,
+     WHERE session_date = (CURRENT_TIMESTAMP AT TIME ZONE 'Africa/Lagos')::date`,
   );
   const invoices = await client.query(
     `SELECT count(*)::int AS issued,
@@ -150,7 +197,7 @@ export async function getSchoolAdminOverview(client: PoolClient): Promise<School
   const classes = await client.query(`SELECT count(*)::int AS c FROM class_groups`);
   const markedToday = await client.query(
     `SELECT count(DISTINCT class_group_id)::int AS c FROM attendance_sessions
-     WHERE session_date = (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date`,
+     WHERE session_date = (CURRENT_TIMESTAMP AT TIME ZONE 'Africa/Lagos')::date`,
   );
   const lastMarked = await client.query(
     `SELECT max(session_date) AS d FROM attendance_sessions`,
@@ -319,6 +366,256 @@ export async function getSchoolAdminOverview(client: PoolClient): Promise<School
       })),
       attendanceWeeks: weeks,
     },
+    home: await loadHomeBoard(client, {
+      classIds: null,
+      homeworkClassIds: null,
+      behaviourAccountId: null,
+      includeEvents: true,
+      yearId,
+    }),
+  };
+}
+
+function emptyMarks(): HomeMarkCounts {
+  return { present: 0, late: 0, absent: 0, excused: 0 };
+}
+
+function asMarks(row: Record<string, unknown> | undefined): HomeMarkCounts {
+  return {
+    present: Number(row?.present ?? 0),
+    late: Number(row?.late ?? 0),
+    absent: Number(row?.absent ?? 0),
+    excused: Number(row?.excused ?? 0),
+  };
+}
+
+async function markTotals(
+  client: PoolClient,
+  classIds: string[] | null,
+  from: string,
+  to: string,
+): Promise<Map<string, HomeMarkCounts>> {
+  const rows = await client.query(
+    `SELECT date_trunc('week', s.session_date)::date AS week_start,
+            count(*) FILTER (WHERE r.status = 'present')::int AS present,
+            count(*) FILTER (WHERE r.status = 'late')::int AS late,
+            count(*) FILTER (WHERE r.status = 'absent')::int AS absent,
+            count(*) FILTER (WHERE r.status = 'excused')::int AS excused
+     FROM attendance_records r
+     JOIN attendance_sessions s ON s.id = r.session_id
+     WHERE s.session_date BETWEEN $2::date AND $3::date
+       AND ($1::uuid[] IS NULL OR s.class_group_id = ANY($1::uuid[]))
+     GROUP BY 1`,
+    [classIds, from, to],
+  );
+  return new Map(
+    rows.rows.map((row) => [isoDate(row.week_start as Date | string) ?? '', asMarks(row)]),
+  );
+}
+
+function fillWeeks(starts: string[], found: Map<string, HomeMarkCounts>): HomeWeek[] {
+  return starts.map((weekStart) => ({ weekStart, ...(found.get(weekStart) ?? emptyMarks()) }));
+}
+
+export async function loadHomeBoard(
+  client: PoolClient,
+  input: {
+    classIds: string[] | null;
+    homeworkClassIds: string[] | null;
+    behaviourAccountId: string | null;
+    includeEvents: boolean;
+    yearId: string | null;
+  },
+): Promise<HomeBoard> {
+  const todayRow = await client.query(
+    `SELECT (CURRENT_TIMESTAMP AT TIME ZONE 'Africa/Lagos')::date AS today`,
+  );
+  const today = isoDate(todayRow.rows[0]?.today as Date | string) ?? '1970-01-01';
+  const thisMonday = mondayOf(new Date(`${today}T00:00:00Z`));
+  const weekStarts: string[] = [];
+  for (let i = 4; i >= 0; i -= 1) {
+    const start = new Date(thisMonday);
+    start.setUTCDate(start.getUTCDate() - i * 7);
+    weekStarts.push(isoDate(start) ?? today);
+  }
+  const todayMarks = await client.query(
+    `SELECT count(*) FILTER (WHERE r.status = 'present')::int AS present,
+            count(*) FILTER (WHERE r.status = 'late')::int AS late,
+            count(*) FILTER (WHERE r.status = 'absent')::int AS absent,
+            count(*) FILTER (WHERE r.status = 'excused')::int AS excused
+     FROM attendance_records r
+     JOIN attendance_sessions s ON s.id = r.session_id
+     WHERE s.session_date = $2::date
+       AND ($1::uuid[] IS NULL OR s.class_group_id = ANY($1::uuid[]))`,
+    [input.classIds, today],
+  );
+  const attendanceToday = asMarks(todayMarks.rows[0]);
+  const weeks = fillWeeks(
+    weekStarts,
+    await markTotals(client, input.classIds, weekStarts[0] ?? today, today),
+  );
+
+  const currentTerm = await client.query(
+    `SELECT id, name, starts_on FROM academic_terms
+     WHERE $1::date BETWEEN starts_on AND ends_on
+     ORDER BY starts_on DESC LIMIT 1`,
+    [today],
+  );
+  let previousTermName: string | null = null;
+  let previousTermWeeks: HomeWeek[] = [];
+  if (currentTerm.rows[0]) {
+    const prior = await client.query(
+      `SELECT name, starts_on, ends_on FROM academic_terms
+       WHERE ends_on < $1::date
+       ORDER BY ends_on DESC LIMIT 1`,
+      [currentTerm.rows[0].starts_on],
+    );
+    if (prior.rows[0]) {
+      previousTermName = String(prior.rows[0].name);
+      const end = isoDate(prior.rows[0].ends_on as Date | string) ?? today;
+      const endMonday = mondayOf(new Date(`${end}T00:00:00Z`));
+      const priorStarts: string[] = [];
+      for (let i = 4; i >= 0; i -= 1) {
+        const start = new Date(endMonday);
+        start.setUTCDate(start.getUTCDate() - i * 7);
+        const iso = isoDate(start) ?? end;
+        const termStart = isoDate(prior.rows[0].starts_on as Date | string) ?? iso;
+        if (iso >= termStart) priorStarts.push(iso);
+      }
+      if (priorStarts.length > 0) {
+        previousTermWeeks = fillWeeks(
+          priorStarts,
+          await markTotals(client, input.classIds, priorStarts[0] ?? end, end),
+        );
+      }
+    }
+  }
+
+  const pupils = await client.query(
+    `SELECT count(*)::int AS c FROM student_enrolments
+     WHERE status = 'enrolled'
+       AND ($1::uuid IS NULL OR academic_year_id = $1)
+       AND ($2::uuid[] IS NULL OR class_group_id = ANY($2::uuid[]))`,
+    [input.yearId, input.classIds],
+  );
+  const homework = await client.query(
+    `SELECT count(*)::int AS c FROM homework_tasks
+     WHERE published_at IS NOT NULL
+       AND due_on >= $2::date
+       AND due_on < $2::date + 7
+       AND ($1::uuid[] IS NULL OR class_group_id = ANY($1::uuid[]))`,
+    [input.homeworkClassIds, today],
+  );
+  const behaviour = input.behaviourAccountId
+    ? await client.query(
+        `SELECT count(*)::int AS c FROM behaviour_incidents
+         WHERE status = 'open' AND (created_by = $1 OR assigned_to = $1)`,
+        [input.behaviourAccountId],
+      )
+    : await client.query(`SELECT count(*)::int AS c FROM behaviour_incidents WHERE status = 'open'`);
+
+  const classRows = await client.query(
+    `SELECT c.name AS class_name, g.display_name AS level_name,
+            count(e.id) FILTER (WHERE e.status = 'enrolled')::int AS enrolled
+     FROM class_groups c
+     LEFT JOIN grade_levels g ON g.id = c.grade_level_id
+     LEFT JOIN student_enrolments e
+       ON e.class_group_id = c.id
+      AND ($1::uuid IS NULL OR e.academic_year_id = $1)
+     WHERE ($2::uuid[] IS NULL OR c.id = ANY($2::uuid[]))
+     GROUP BY c.name, g.display_name, g.sequence_no
+     HAVING count(e.id) FILTER (WHERE e.status = 'enrolled') > 0
+     ORDER BY COALESCE(g.sequence_no, 2147483647), c.name
+     LIMIT 16`,
+    [input.yearId, input.classIds],
+  );
+  const averages = await client.query(
+    `SELECT c.name AS class_name,
+            avg(
+              CASE
+                WHEN (rc.payload->>'average') ~ '^[0-9]+(\\.[0-9]+)?$'
+                THEN (rc.payload->>'average')::numeric
+                ELSE NULL
+              END
+            ) AS average_percent
+     FROM report_cards rc
+     JOIN class_groups c ON c.id = rc.class_group_id
+     WHERE rc.status = 'issued'
+       AND ($1::uuid IS NULL OR rc.academic_year_id = $1)
+       AND ($2::uuid[] IS NULL OR rc.class_group_id = ANY($2::uuid[]))
+     GROUP BY c.name`,
+    [input.yearId, input.classIds],
+  );
+  const averageByClass = new Map(
+    averages.rows.map((row) => [
+      String(row.class_name),
+      row.average_percent == null ? null : Math.round(Number(row.average_percent) * 10) / 10,
+    ]),
+  );
+  const subjects = await client.query(
+    `SELECT elem->>'subjectName' AS subject_name,
+            avg((elem->>'termPercent')::numeric) AS average_percent,
+            count(*)::int AS cards
+     FROM report_cards rc
+     CROSS JOIN LATERAL jsonb_array_elements(
+       CASE WHEN jsonb_typeof(rc.payload->'subjects') = 'array' THEN rc.payload->'subjects' ELSE '[]'::jsonb END
+     ) elem
+     WHERE rc.status = 'issued'
+       AND ($1::uuid IS NULL OR rc.academic_year_id = $1)
+       AND ($2::uuid[] IS NULL OR rc.class_group_id = ANY($2::uuid[]))
+       AND (elem->>'termPercent') ~ '^[0-9]+(\\.[0-9]+)?$'
+       AND coalesce(elem->>'subjectName', '') <> ''
+     GROUP BY elem->>'subjectName'
+     ORDER BY average_percent DESC NULLS LAST
+     LIMIT 8`,
+    [input.yearId, input.classIds],
+  );
+  const events = input.includeEvents
+    ? await client.query(
+        `SELECT title, event_date FROM calendar_events
+         WHERE COALESCE(ends_on, event_date) >= $1::date
+         ORDER BY event_date ASC
+         LIMIT 5`,
+        [today],
+      )
+    : { rows: [] as Array<Record<string, unknown>> };
+
+  const attendedPercent = attendedShare(attendanceToday);
+  const kpis = await loadHomeKpiMetrics(client, {
+    yearId: input.yearId,
+    classIds: input.classIds,
+    attendedPercentToday: attendedPercent,
+  });
+  const showBehaviourScore = input.behaviourAccountId == null;
+
+  return {
+    pupils: Number(pupils.rows[0]?.c ?? 0),
+    attendanceToday: { ...attendanceToday, attendedPercent },
+    homeworkDue: Number(homework.rows[0]?.c ?? 0),
+    openBehaviourIncidents: Number(behaviour.rows[0]?.c ?? 0),
+    behaviourConductPercent: showBehaviourScore ? kpis.behaviourConductPercent : null,
+    onTrackPercent: kpis.onTrackPercent,
+    achievingTargetPercent: kpis.achievingTargetPercent,
+    attendanceLinePercent: kpis.attendanceLinePercent,
+    attendanceTodayLabel: kpis.attendanceTodayLabel,
+    weeks,
+    previousTermName,
+    previousTermWeeks,
+    classes: classRows.rows.map((row) => ({
+      className: String(row.class_name),
+      levelName: row.level_name == null ? null : String(row.level_name),
+      enrolled: Number(row.enrolled ?? 0),
+      issuedAverage: averageByClass.get(String(row.class_name)) ?? null,
+    })),
+    subjects: subjects.rows.map((row) => ({
+      subjectName: String(row.subject_name),
+      averagePercent: Math.round(Number(row.average_percent) * 10) / 10,
+      cards: Number(row.cards ?? 0),
+    })),
+    events: events.rows.map((row) => ({
+      title: String(row.title),
+      eventDate: isoDate(row.event_date as Date | string) ?? '',
+    })),
   };
 }
 
@@ -333,6 +630,7 @@ export type TeacherDashboardContext = {
     academicYearName: string;
     status: string;
   }>;
+  home: HomeBoard;
 };
 
 export async function getTeacherDashboardContext(
@@ -344,7 +642,19 @@ export async function getTeacherDashboardContext(
     [accountId],
   );
   if (!staff.rowCount) {
-    return { staffProfileId: null, teachingAssignmentCount: 0, formClassAssignments: [] };
+    const admin = await accountHasRole(client, accountId, 'school_admin');
+    return {
+      staffProfileId: null,
+      teachingAssignmentCount: 0,
+      formClassAssignments: [],
+      home: await loadHomeBoard(client, {
+        classIds: admin ? null : [],
+        homeworkClassIds: admin ? null : [],
+        behaviourAccountId: admin ? null : accountId,
+        includeEvents: await canViewCalendar(client, accountId),
+        yearId: null,
+      }),
+    };
   }
   const staffId = String(staff.rows[0]!.id);
   const teaching = await client.query(
@@ -364,17 +674,29 @@ export async function getTeacherDashboardContext(
      ORDER BY COALESCE(g.sequence_no, 2147483647) ASC, class_name`,
     [staffId],
   );
+  const formClassAssignments = form.rows.map((r) => ({
+    id: String(r.id),
+    classGroupId: String(r.class_group_id),
+    className: String(r.class_name),
+    academicYearId: String(r.academic_year_id),
+    academicYearName: String(r.year_name),
+    status: String(r.status),
+  }));
+  const admin = await accountHasRole(client, accountId, 'school_admin');
+  const homeworkScope = admin
+    ? { classIds: null as string[] | null }
+    : await authorisedHomeworkClassIds(client, accountId);
   return {
     staffProfileId: staffId,
     teachingAssignmentCount: Number(teaching.rows[0]?.c ?? 0),
-    formClassAssignments: form.rows.map((r) => ({
-      id: String(r.id),
-      classGroupId: String(r.class_group_id),
-      className: String(r.class_name),
-      academicYearId: String(r.academic_year_id),
-      academicYearName: String(r.year_name),
-      status: String(r.status),
-    })),
+    formClassAssignments,
+    home: await loadHomeBoard(client, {
+      classIds: admin ? null : formClassAssignments.map((row) => row.classGroupId),
+      homeworkClassIds: homeworkScope.classIds,
+      behaviourAccountId: admin ? null : accountId,
+      includeEvents: await canViewCalendar(client, accountId),
+      yearId: formClassAssignments[0]?.academicYearId ?? null,
+    }),
   };
 }
 

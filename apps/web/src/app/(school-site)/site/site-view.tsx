@@ -62,7 +62,7 @@ export function SitePageView({
               {item.title}
             </Link>
           ))}
-          <Link className="ms-site-login" href="/login">
+          <Link className="ms-site-login" href="/welcome">
             Sign in
           </Link>
         </nav>

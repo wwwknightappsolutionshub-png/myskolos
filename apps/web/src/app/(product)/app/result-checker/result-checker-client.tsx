@@ -1,7 +1,7 @@
 'use client';
 
 import { FormEvent, useMemo, useState } from 'react';
-import { Alert } from '@myskolos/ui';
+import { Alert, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
 
 type TermRow = {
@@ -271,19 +271,7 @@ export function ResultCheckerClient({
             <div className="ms-rpins-row">
               <div className="ms-rpins-field" style={{ minWidth: '14rem' }}>
                 <label htmlFor="pin-term">Term</label>
-                <select
-                  id="pin-term"
-                  className="ms-input"
-                  value={termId}
-                  onChange={(e) => setTermId(e.target.value)}
-                  required
-                >
-                  {sortedTerms.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {termLabel(t)}
-                    </option>
-                  ))}
-                </select>
+                <SelectMenu id="pin-term" className="ms-input" value={termId} onChange={setTermId} required options={[...sortedTerms.map((t) => ({ value: String(t.id), label: termLabel(t) }))]} />
               </div>
               <div className="ms-rpins-field">
                 <label htmlFor="pin-qty">How many PINs</label>

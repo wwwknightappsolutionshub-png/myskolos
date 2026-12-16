@@ -32,8 +32,8 @@ test.describe('Slice 3 PWA — host-scoped manifest, fail-closed worker', () => 
     const manB = JSON.parse(b.body) as { id: string; start_url: string; scope: string };
     expect(manA.id).toBe(`${schoolA.origin}/`);
     expect(manB.id).toBe(`${schoolB.origin}/`);
-    expect(manA.start_url).toBe(`${schoolA.origin}/login`);
-    expect(manB.start_url).toBe(`${schoolB.origin}/login`);
+    expect(manA.start_url).toBe(`${schoolA.origin}/welcome`);
+    expect(manB.start_url).toBe(`${schoolB.origin}/welcome`);
     expect(manA.start_url).not.toBe(manB.start_url);
     expect(manA.scope).toBe(`${schoolA.origin}/`);
   });

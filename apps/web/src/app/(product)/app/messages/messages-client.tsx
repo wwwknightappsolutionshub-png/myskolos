@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Alert, Button, TextField } from '@myskolos/ui';
+import { Alert, Button, TextField, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
 
 type Thread = {
@@ -286,19 +286,7 @@ export function MessagesClient({
             />
             <label className="ms-field">
               <span className="ms-label">With</span>
-              <select
-                className="ms-input"
-                value={destinationKey}
-                onChange={(ev) => setDestinationKey(ev.target.value)}
-                required
-              >
-                <option value="">Select who you can write to…</option>
-                {destinations.map((d) => (
-                  <option key={d.key} value={d.key}>
-                    {d.label} ({d.roleLabel})
-                  </option>
-                ))}
-              </select>
+              <SelectMenu className="ms-input" value={destinationKey} onChange={setDestinationKey} required options={[{ value: "", label: "Select who you can write to…" }, ...destinations.map((d) => ({ value: String(d.key), label: `${d.label} (${d.roleLabel})` }))]} />
             </label>
             <Button type="submit" disabled={busy || !destinationKey}>
               Start

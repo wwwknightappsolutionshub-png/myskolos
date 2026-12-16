@@ -88,10 +88,10 @@ test.describe('MKT-01 marketing site', () => {
     await page.goto(`${BASE}/contact`, { waitUntil: 'networkidle' });
     const form = page.getByTestId('marketing-contact-form');
     await expect(form).toHaveAttribute('data-hydrated', 'true', { timeout: 20_000 });
-    await page.getByLabel('Your name').fill('Test Operator');
-    await page.getByLabel('Work email').fill('operator@school.example');
-    await page.getByLabel('School or organisation').fill('Synthetic Academy');
-    await page
+    await form.getByLabel('Your name').fill('Test Operator');
+    await form.getByLabel('Work email').fill('operator@school.example');
+    await form.getByLabel('School or organisation').fill('Synthetic Academy');
+    await form
       .getByLabel('Message')
       .fill('Evaluating MySkolOS for a local pilot with synthetic data only.');
     const responsePromise = page.waitForResponse(
@@ -124,7 +124,7 @@ test.describe('MKT-01 marketing site', () => {
     expect(robots.ok()).toBeTruthy();
     const robotsText = await robots.text();
     expect(robotsText).toContain('Disallow: /app/');
-    expect(robotsText).toContain('Disallow: /login');
+    expect(robotsText).toContain('Disallow: /welcome');
     expect(robotsText).toContain('Disallow: /onboarding');
     expect(robotsText).toContain('Disallow: /platform/');
 
@@ -135,17 +135,33 @@ test.describe('MKT-01 marketing site', () => {
       expect(xml).toContain(path);
     }
     expect(xml).not.toContain('/app/');
-    expect(xml).not.toContain('/login');
+    expect(xml).not.toContain('/welcome');
   });
 
-  test('pricing page does not invent amounts', async ({ page }) => {
+  test('pricing page shows published plans truthfully', async ({ page, request }) => {
+    const api = await request.get(`${BASE}/api/v1/public/marketing`);
+    expect(api.ok()).toBeTruthy();
+    const marketing = (await api.json()) as {
+      plans: Array<{ code: string; name: string }>;
+    };
     await page.goto(`${BASE}/pricing`, { waitUntil: 'domcontentloaded' });
     await expect(page.getByText('Loading published plans.')).toHaveCount(0);
     const body = await page.locator('main#main').innerText();
-    expect(body).toMatch(
-      /No subscription plan is published|These figures are editable by the platform owner/,
+    expect(body).not.toMatch(/Sample — not an approved price/i);
+    expect(body).not.toMatch(/payment successful|checkout complete/i);
+    const showsPublished = /These figures are the published plans|These figures are editable by the platform owner/.test(
+      body,
     );
-    expect(body).not.toMatch(/₦\s*\d/);
-    expect(body.toLowerCase()).not.toContain('per student / month');
+    const showsEmpty = /No subscription plan is published/i.test(body);
+    expect(showsPublished || showsEmpty).toBeTruthy();
+    if (showsEmpty) {
+      expect(body).toMatch(/Public paid registration is off/i);
+      expect(body).not.toMatch(/₦\s*\d/);
+    } else {
+      expect(showsPublished).toBeTruthy();
+      for (const plan of marketing.plans) {
+        expect(body).toContain(plan.name);
+      }
+    }
   });
 });

@@ -2,6 +2,7 @@ import { Alert } from '@myskolos/ui';
 import { fetchMeServer, serverApiFetch } from '@/lib/server-api';
 import { SchoolModuleShell } from '@/components/dash/SchoolDash';
 import { HomeworkClient } from './homework-client';
+import './homework-board.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,8 +12,8 @@ export default async function HomeworkPage() {
   const allowed = me.roles.includes('school_admin') || me.roles.includes('teacher');
   if (!allowed) {
     return (
-      <SchoolModuleShell title="Homework" purpose="Teacher or school administrator access is required.">
-        <Alert tone="error">Teacher or school administrator access is required to author homework.</Alert>
+      <SchoolModuleShell title="Homework" purpose="Teacher or school School lead access is required.">
+        <Alert tone="error">Teacher or school School lead access is required to author homework.</Alert>
       </SchoolModuleShell>
     );
   }

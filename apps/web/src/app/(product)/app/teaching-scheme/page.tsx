@@ -17,7 +17,7 @@ export default async function TeachingSchemePage() {
         title="Teaching Scheme"
         lede="Staff teaching outlines for supervisor review. Your role cannot open this library."
       >
-        <Alert tone="error">Teacher or school administrator access is required.</Alert>
+        <Alert tone="error">Teacher or school School lead access is required.</Alert>
       </LearningLibraryShell>
     );
   }

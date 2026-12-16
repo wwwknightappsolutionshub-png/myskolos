@@ -8,6 +8,7 @@ import type { AppEnv } from '@myskolos/contracts';
  */
 export function applySecurityHeaders(env: AppEnv) {
   return (_req: Request, res: Response, next: NextFunction): void => {
+    res.removeHeader('Server');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Frame-Options', 'DENY');
     res.setHeader('Referrer-Policy', 'no-referrer');

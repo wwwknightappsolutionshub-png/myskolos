@@ -48,7 +48,7 @@ export const contactLayout = [
     ],
     buttons: [
       { label: 'Begin school setup', href: '/onboarding', variant: 'primary' },
-      { label: 'Sign in', href: '/login', variant: 'secondary' },
+      { label: 'Sign in', href: '/welcome', variant: 'secondary' },
     ],
   },
   {

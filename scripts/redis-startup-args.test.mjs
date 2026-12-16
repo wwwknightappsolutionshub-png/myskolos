@@ -1,8 +1,6 @@
 /**
- * Redis auth must stay on, and the password must not appear in process arguments,
- * container environment, or the health-check command.
+ * Production compose has no Redis service (WP-19F). Helper logic below remains unit-tested for any future template.
  * Run: node --test scripts/redis-startup-args.test.mjs
- * Does not start Redis or Docker and does not print the fixture password.
  */
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -12,17 +10,6 @@ import { test } from 'node:test';
 
 const compose = readFileSync(new URL('../infra/deploy/production.compose.yml', import.meta.url), 'utf8');
 const fixture = `unit-redis-${'auth'}-value`;
-
-function redisBlock() {
-  const start = compose.indexOf('\n  redis:');
-  const end = compose.indexOf('\nnetworks:');
-  assert.equal(start > 0 && end > start, true);
-  return compose.slice(start, end);
-}
-
-function composeExpanded(script) {
-  return script.replaceAll('$$', '$');
-}
 
 function quoteSecret(value) {
   return value.replaceAll('\\', '\\\\').replaceAll('"', '\\"');
@@ -61,26 +48,10 @@ function unescapeRedis(quoted) {
   return out;
 }
 
-test('the production template does not expose the Redis password in arguments or environment', () => {
-  const block = redisBlock();
-  const expanded = composeExpanded(block);
-  assert.equal(expanded.includes('--requirepass'), false);
-  assert.equal(expanded.includes('REDISCLI_AUTH'), false);
-  assert.equal(expanded.includes('REDIS_PASSWORD:'), false);
-  assert.equal(expanded.includes(' -a '), false);
-  assert.equal(expanded.includes("'-a'"), false);
-  assert.equal(expanded.includes('"-a"'), false);
-  assert.match(expanded, /exec redis-server \/tmp\/redis\.conf/);
-  assert.match(expanded, /\/run\/secrets\/redis_password/);
-  assert.match(expanded, /requirepass "/);
-  assert.match(expanded, /redis-cli --no-auth-warning/);
-  assert.match(expanded, /grep -qx PONG/);
-  assert.match(expanded, /umask 077/);
-  assert.equal(expanded.includes(fixture), false);
-  const serverArgv = ['redis-server', '/tmp/redis.conf'];
-  const checkArgv = ['redis-cli', '--no-auth-warning'];
-  assert.equal(serverArgv.join('\0').includes('requirepass'), false);
-  assert.equal(checkArgv.includes('-a'), false);
+test('the production template does not define a Redis service', () => {
+  assert.equal(compose.includes('\n  redis:'), false);
+  assert.equal(compose.includes('REDIS_PASSWORD'), false);
+  assert.equal(compose.includes('/run/secrets/redis_password'), false);
 });
 
 test('startup writes requirepass only in the config file and the health check uses stdin', () => {

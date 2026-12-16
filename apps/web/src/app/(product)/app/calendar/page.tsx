@@ -2,6 +2,7 @@ import { Alert } from '@myskolos/ui';
 import { fetchMeServer } from '@/lib/server-api';
 import { SchoolModuleShell } from '@/components/dash/SchoolDash';
 import { CalendarClient } from './calendar-client';
+import './calendar-board.css';
 
 export const dynamic = 'force-dynamic';
 

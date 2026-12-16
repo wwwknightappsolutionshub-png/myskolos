@@ -1,8 +1,10 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   ForbiddenException,
   Get,
+  Header,
   Headers,
   Inject,
   Param,
@@ -11,7 +13,7 @@ import {
   Req,
 } from '@nestjs/common';
 import type { Request } from 'express';
-import { SubjectAttendanceSaveSchema } from '@myskolos/contracts';
+import { AttendanceSaveSchema, SubjectAttendanceSaveSchema } from '@myskolos/contracts';
 import {
   TenantAccessError,
   TenantConnectionManager,
@@ -26,6 +28,15 @@ import {
   listSubjectPeriodOfferings,
   saveAttendanceRegister,
   saveSubjectAttendanceRegister,
+  attendanceRegisterSummary,
+  attendanceRegisterTrends,
+  attendanceBySubjectPeriod,
+  absenceReasonAnalytics,
+  renderAbsenceReasonCsv,
+  attendanceSchoolTrends,
+  attendanceWeekdayProfile,
+  attendanceClassComparisons,
+  type TrendGranularity,
 } from '@myskolos/db';
 import { TENANT_CONNECTIONS, TENANT_REGISTRY } from './tenant.module.js';
 import { SCHOOL_SESSION, SchoolSessionService } from './session.service.js';
@@ -109,35 +120,203 @@ export class AttendanceController {
   @Put('sessions')
   async saveSession(
     @Req() req: Request,
-    @Body()
-    body: {
-      classGroupId?: string;
-      date?: string;
-      teacherComment?: string | null;
-      records?: Array<{ studentId?: string; status?: string }>;
-    },
+    @Body() body: unknown,
     @Headers('x-forwarded-host') forwardedHost?: string,
   ) {
+    const parsed = AttendanceSaveSchema.safeParse(body);
+    if (!parsed.success) {
+      throw new BadRequestException({ code: 'ATTENDANCE_INVALID', message: 'Register payload is invalid' });
+    }
     const { principal, record } = await this.tenantFor(req, forwardedHost);
     try {
       const register = await this.connections.withTenantClient(record, async (c) => {
         await assertCanManageClassRegister(
           c,
           principal.accountId,
-          String(body.classGroupId ?? ''),
-          String(body.date ?? ''),
+          parsed.data.classGroupId,
+          parsed.data.date,
         );
         return saveAttendanceRegister(c, principal.accountId, {
-          classGroupId: String(body.classGroupId ?? ''),
-          date: String(body.date ?? ''),
-          teacherComment: body.teacherComment ?? null,
-          records: (body.records ?? []).map((r) => ({
-            studentId: String(r.studentId ?? ''),
-            status: String(r.status ?? ''),
+          classGroupId: parsed.data.classGroupId,
+          date: parsed.data.date,
+          teacherComment: parsed.data.teacherComment ?? null,
+          records: parsed.data.records.map((r) => ({
+            studentId: r.studentId,
+            status: r.status,
+            absenceReason: r.absenceReason ?? null,
+            absenceAuthorised: r.absenceAuthorised ?? null,
           })),
         });
       });
       return { tenantId: principal.tenantId, register };
+    } catch (err) {
+      this.mapErr(err);
+    }
+  }
+
+  @Get('analytics/summary')
+  async analyticsSummary(
+    @Req() req: Request,
+    @Query('classGroupId') classGroupId: string | undefined,
+    @Query('from') from: string | undefined,
+    @Query('to') to: string | undefined,
+    @Headers('x-forwarded-host') forwardedHost?: string,
+  ) {
+    const { principal, record } = await this.tenantFor(req, forwardedHost);
+    try {
+      const summary = await this.connections.withTenantClient(record, (c) =>
+        attendanceRegisterSummary(c, principal.accountId, String(classGroupId ?? ''), String(from ?? ''), String(to ?? '')),
+      );
+      return { tenantId: principal.tenantId, summary };
+    } catch (err) {
+      this.mapErr(err);
+    }
+  }
+
+  @Get('analytics/trends')
+  async analyticsTrends(
+    @Req() req: Request,
+    @Query('classGroupId') classGroupId: string | undefined,
+    @Query('from') from: string | undefined,
+    @Query('to') to: string | undefined,
+    @Query('granularity') granularity: string | undefined,
+    @Headers('x-forwarded-host') forwardedHost?: string,
+  ) {
+    const { principal, record } = await this.tenantFor(req, forwardedHost);
+    const gran: TrendGranularity =
+      granularity === 'week' ? 'week' : granularity === 'month' ? 'month' : 'day';
+    try {
+      const trends = await this.connections.withTenantClient(record, (c) =>
+        attendanceRegisterTrends(
+          c,
+          principal.accountId,
+          String(classGroupId ?? ''),
+          String(from ?? ''),
+          String(to ?? ''),
+          gran,
+        ),
+      );
+      return { tenantId: principal.tenantId, trends };
+    } catch (err) {
+      this.mapErr(err);
+    }
+  }
+
+  @Get('analytics/absence-reasons.csv')
+  @Header('Content-Type', 'text/csv; charset=utf-8')
+  @Header('Content-Disposition', 'attachment; filename="absence-reasons.csv"')
+  async analyticsAbsenceReasonsCsv(
+    @Req() req: Request,
+    @Query('from') from: string | undefined,
+    @Query('to') to: string | undefined,
+    @Headers('x-forwarded-host') forwardedHost?: string,
+  ) {
+    const { principal, record } = await this.tenantFor(req, forwardedHost);
+    try {
+      const report = await this.connections.withTenantClient(record, (c) =>
+        absenceReasonAnalytics(c, principal.accountId, String(from ?? ''), String(to ?? '')),
+      );
+      return renderAbsenceReasonCsv(report);
+    } catch (err) {
+      this.mapErr(err);
+    }
+  }
+
+  @Get('analytics/absence-reasons')
+  async analyticsAbsenceReasons(
+    @Req() req: Request,
+    @Query('from') from: string | undefined,
+    @Query('to') to: string | undefined,
+    @Headers('x-forwarded-host') forwardedHost?: string,
+  ) {
+    const { principal, record } = await this.tenantFor(req, forwardedHost);
+    try {
+      const report = await this.connections.withTenantClient(record, (c) =>
+        absenceReasonAnalytics(c, principal.accountId, String(from ?? ''), String(to ?? '')),
+      );
+      return { tenantId: principal.tenantId, report };
+    } catch (err) {
+      this.mapErr(err);
+    }
+  }
+
+  @Get('analytics/school-trends')
+  async analyticsSchoolTrends(
+    @Req() req: Request,
+    @Query('from') from: string | undefined,
+    @Query('to') to: string | undefined,
+    @Query('granularity') granularity: string | undefined,
+    @Headers('x-forwarded-host') forwardedHost?: string,
+  ) {
+    const { principal, record } = await this.tenantFor(req, forwardedHost);
+    const gran: TrendGranularity =
+      granularity === 'week' ? 'week' : granularity === 'month' ? 'month' : 'day';
+    try {
+      const trends = await this.connections.withTenantClient(record, (c) =>
+        attendanceSchoolTrends(c, principal.accountId, String(from ?? ''), String(to ?? ''), gran),
+      );
+      return { tenantId: principal.tenantId, trends };
+    } catch (err) {
+      this.mapErr(err);
+    }
+  }
+
+  @Get('analytics/weekday-profile')
+  async analyticsWeekdayProfile(
+    @Req() req: Request,
+    @Query('from') from: string | undefined,
+    @Query('to') to: string | undefined,
+    @Headers('x-forwarded-host') forwardedHost?: string,
+  ) {
+    const { principal, record } = await this.tenantFor(req, forwardedHost);
+    try {
+      const profile = await this.connections.withTenantClient(record, (c) =>
+        attendanceWeekdayProfile(c, principal.accountId, String(from ?? ''), String(to ?? '')),
+      );
+      return { tenantId: principal.tenantId, profile };
+    } catch (err) {
+      this.mapErr(err);
+    }
+  }
+
+  @Get('analytics/class-comparison')
+  async analyticsClassComparison(
+    @Req() req: Request,
+    @Query('from') from: string | undefined,
+    @Query('to') to: string | undefined,
+    @Headers('x-forwarded-host') forwardedHost?: string,
+  ) {
+    const { principal, record } = await this.tenantFor(req, forwardedHost);
+    try {
+      const comparison = await this.connections.withTenantClient(record, (c) =>
+        attendanceClassComparisons(c, principal.accountId, String(from ?? ''), String(to ?? '')),
+      );
+      return { tenantId: principal.tenantId, comparison };
+    } catch (err) {
+      this.mapErr(err);
+    }
+  }
+
+  @Get('analytics/by-subject')
+  async analyticsBySubject(
+    @Req() req: Request,
+    @Query('from') from: string | undefined,
+    @Query('to') to: string | undefined,
+    @Query('classGroupId') classGroupId: string | undefined,
+    @Headers('x-forwarded-host') forwardedHost?: string,
+  ) {
+    const { principal, record } = await this.tenantFor(req, forwardedHost);
+    try {
+      const report = await this.connections.withTenantClient(record, (c) =>
+        attendanceBySubjectPeriod(
+          c,
+          principal.accountId,
+          String(from ?? ''),
+          String(to ?? ''),
+          classGroupId || undefined,
+        ),
+      );
+      return { tenantId: principal.tenantId, report };
     } catch (err) {
       this.mapErr(err);
     }

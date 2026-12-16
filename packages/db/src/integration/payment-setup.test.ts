@@ -92,7 +92,7 @@ test('owner submits bank + Paystack request to tenant and control plane; teacher
       contactPhone: '08123456789',
     });
     assert.equal(submitted.connected, true);
-    assert.equal(submitted.connectionLabel, 'Successfully connected');
+    assert.equal(submitted.connectionLabel, 'Bank request submitted. Card payments are not live.');
     await assert.rejects(
       () =>
         saveSchoolBankDetails(client, teacher.id, {

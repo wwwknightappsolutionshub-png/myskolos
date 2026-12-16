@@ -1,0 +1,352 @@
+.ms-docs-workspace {
+  display: grid;
+  gap: 1.25rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.ms-docs-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.ms-docs-kpi {
+  padding: 0.6rem 0.75rem;
+  border-radius: 12px;
+  border: 1px solid #e4ecf2;
+  background: #f7fafc;
+  text-align: center;
+}
+
+.ms-docs-kpi strong {
+  display: block;
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.3rem;
+  font-weight: 750;
+  color: #00203f;
+}
+
+.ms-docs-kpi span {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 0.7rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #52697d;
+}
+
+/* Major page zones (vault vs templates) */
+.ms-docs-zone {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.ms-docs-zone-banner {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.85rem 1rem;
+  align-items: start;
+  padding: 0.85rem 1rem;
+  border-radius: 14px;
+  border: 1px solid #d4e2ea;
+  background: linear-gradient(135deg, #f0f6fb 0%, #fff 55%);
+}
+
+.ms-docs-zone--print .ms-docs-zone-banner {
+  background: linear-gradient(135deg, color-mix(in srgb, #007ea7 8%, #fff) 0%, #fff 50%);
+}
+
+.ms-docs-step {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 10px;
+  background: #00203f;
+  color: #fff;
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.1rem;
+  font-weight: 750;
+  line-height: 1;
+}
+
+.ms-docs-zone-banner h2 {
+  margin: 0;
+  color: #00203f;
+  font-size: 1.15rem;
+  font-weight: 750;
+}
+
+.ms-docs-zone-banner p {
+  margin: 0.35rem 0 0;
+  color: #52697d;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  max-width: 44rem;
+}
+
+.ms-docs-split {
+  display: grid;
+  grid-template-columns: minmax(18rem, 22rem) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: stretch;
+}
+
+.ms-docs-subcard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-height: 18rem;
+  padding: 1rem 1.05rem 1.1rem;
+  border-radius: 14px;
+  border: 1px solid #e4ecf2;
+  background: #fff;
+  box-shadow: 0 1px 0 rgb(0 32 63 / 5%);
+  min-width: 0;
+}
+
+.ms-docs-subcard--vault {
+  background: linear-gradient(180deg, #fafcfd 0%, #fff 3rem);
+}
+
+.ms-docs-subcard-head h3 {
+  margin: 0;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid #eaf2f7;
+  color: #00203f;
+  font-size: 0.98rem;
+  font-weight: 750;
+}
+
+.ms-docs-subcard-note {
+  margin: 0;
+  color: #52697d;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.ms-docs-form {
+  display: grid;
+  gap: 0.7rem;
+  flex: 1;
+}
+
+.ms-docs-label {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 600;
+  color: #00203f;
+  font-size: 0.86rem;
+}
+
+.ms-docs-drop {
+  display: grid;
+  gap: 0.3rem;
+  border: 2px dashed #c9d4e0;
+  border-radius: 12px;
+  padding: 1rem;
+  cursor: pointer;
+  background: #f7fafc;
+  text-align: center;
+}
+
+.ms-docs-drop:hover {
+  border-color: color-mix(in srgb, #007ea7 35%, #c9d4e0);
+  background: color-mix(in srgb, #007ea7 4%, #fff);
+}
+
+.ms-docs-drop input {
+  font-size: 0.85rem;
+  margin-inline: auto;
+}
+
+.ms-docs-drop strong {
+  display: block;
+  color: #00203f;
+  font-size: 0.88rem;
+}
+
+.ms-docs-drop span {
+  color: #52697d;
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.ms-docs-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.35rem;
+}
+
+.ms-docs-actions button {
+  width: 100%;
+  max-width: 14rem;
+}
+
+.ms-docs-scroll {
+  flex: 1;
+  min-height: 10rem;
+  max-height: min(22rem, 48vh);
+  overflow: auto;
+  border: 1px solid #e8eef4;
+  border-radius: 12px;
+  background: #fafcfd;
+}
+
+.ms-docs-empty {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  min-height: 10rem;
+  margin: 0;
+  padding: 1.25rem;
+  border: 1px dashed #c9d4e0;
+  border-radius: 12px;
+  color: #52697d;
+  font-size: 0.88rem;
+  text-align: center;
+  background: #f7fafc;
+}
+
+.ms-docs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+
+.ms-docs-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0.55rem 0.65rem;
+  text-align: left;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #52697d;
+  background: #f0f4f8;
+  border-bottom: 1px solid #e4ecf2;
+}
+
+.ms-docs-table td {
+  padding: 0.6rem 0.65rem;
+  vertical-align: top;
+  border-bottom: 1px solid #eef3f7;
+  color: #102a43;
+}
+
+.ms-docs-table td strong {
+  display: block;
+  color: #00203f;
+  font-weight: 700;
+}
+
+.ms-docs-table td em {
+  display: block;
+  margin-top: 0.15rem;
+  font-style: normal;
+  font-size: 0.78rem;
+  color: #52697d;
+  font-weight: 500;
+}
+
+.ms-docs-table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  justify-content: flex-end;
+}
+
+.ms-docs-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ms-docs-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.7rem 0.75rem;
+  border-top: 1px solid #eef3f7;
+}
+
+.ms-docs-item:first-child {
+  border-top: 0;
+}
+
+.ms-docs-item strong {
+  display: block;
+  color: #00203f;
+  font-size: 0.88rem;
+}
+
+.ms-docs-item em:not(.ms-docs-life) {
+  font-style: normal;
+  color: #52697d;
+  font-weight: 500;
+  font-size: 0.8rem;
+}
+
+.ms-docs-item span {
+  display: block;
+  margin-top: 0.15rem;
+  color: #52697d;
+  font-size: 0.78rem;
+}
+
+.ms-docs-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.ms-docs-tmpl-split {
+  display: grid;
+  grid-template-columns: minmax(0, 28rem) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.ms-docs-tmpl-fields {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.ms-docs-tmpl-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+}
+
+.ms-docs-textarea {
+  min-height: 5rem;
+  resize: vertical;
+}
+
+@media (max-width: 960px) {
+  .ms-docs-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ms-docs-split,
+  .ms-docs-tmpl-split,
+  .ms-docs-tmpl-row {
+    grid-template-columns: 1fr;
+  }
+
+  .ms-docs-subcard {
+    min-height: 0;
+  }
+
+  .ms-docs-table-actions {
+    justify-content: flex-start;
+  }
+}

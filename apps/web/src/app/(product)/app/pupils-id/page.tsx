@@ -30,8 +30,8 @@ export default async function PupilsIdPage() {
   const canEdit = me.roles.includes('school_admin');
   if (!canEdit) {
     return (
-      <SchoolModuleShell title="Pupils ID" purpose="Administrator access is required.">
-        <Alert tone="error">School administrator access is required for pupil ID cards.</Alert>
+      <SchoolModuleShell title="Pupils ID" purpose="School lead access is required.">
+        <Alert tone="error">School School lead access is required for pupil ID cards.</Alert>
       </SchoolModuleShell>
     );
   }

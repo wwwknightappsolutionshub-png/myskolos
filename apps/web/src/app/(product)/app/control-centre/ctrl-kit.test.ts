@@ -24,14 +24,16 @@ test('Weekly parent updates page is the factual Monday digest, not the AI lock s
   assert.doesNotMatch(weekly, /AI for this school/);
   const security = readFileSync(join(dir, 'security', 'page.tsx'), 'utf8');
   assert.match(security, /Authenticator is on/);
-  const home = readFileSync(join(dir, 'page.tsx'), 'utf8');
+  const home = readFileSync(join(dir, 'settings-catalogue.ts'), 'utf8');
   assert.match(home, /\/app\/control-centre\/security/);
-  assert.doesNotMatch(home, /href: '\/app\/security\/mfa'/);
+  assert.doesNotMatch(home, /\/app\/security\/mfa/);
+  assert.doesNotMatch(home, /href: '[^']*restore/);
 });
 
 test('Control Centre child pages use the split Users-style header', () => {
   const kit = readFileSync(join(dir, 'ctrl-kit.tsx'), 'utf8');
-  assert.match(kit, /ms-ctrl-head-split/);
+  assert.match(kit, /DashHero/);
+  assert.match(kit, /kicker="Settings"/);
   assert.match(kit, /export function CtrlFlash/);
   const users = readFileSync(join(dir, 'users', 'users-client.tsx'), 'utf8');
   assert.match(users, /\+ Add Staff/);

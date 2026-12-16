@@ -1,0 +1,634 @@
+.ms-cal-workspace {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+.ms-cal-workspace > .ms-alert {
+  margin: 0;
+}
+
+.ms-cal-main-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding: 0.4rem;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, #004e89 14%, #d4e2ea);
+  background: linear-gradient(180deg, #f0f6fb 0%, #e8f0f6 100%);
+}
+
+.ms-cal-main-tab {
+  appearance: none;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 0.55rem 1.05rem;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 650;
+  color: #52697d;
+  background: transparent;
+  cursor: pointer;
+}
+
+.ms-cal-main-tab:hover {
+  color: #004e89;
+  background: rgb(255 255 255 / 55%);
+}
+
+.ms-cal-main-tab[aria-selected='true'] {
+  color: #00203f;
+  background: #fff;
+  border-color: color-mix(in srgb, #004e89 20%, #d4e2ea);
+  box-shadow: 0 1px 3px rgb(0 32 63 / 8%);
+}
+
+.ms-cal-main-panel[hidden] {
+  display: none;
+}
+
+.ms-cal-panel {
+  position: relative;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, #007ea7 5%, #fff) 0%, #fff 4rem),
+    #fff;
+  border: 1px solid #d4e2ea;
+  border-radius: 16px;
+  padding: 1rem 1.1rem 1.15rem;
+  min-width: 0;
+}
+
+.ms-cal-panel::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  border-radius: 16px 0 0 16px;
+  background: linear-gradient(180deg, #00203f 0%, #004e89 50%, #007ea7 100%);
+}
+
+.ms-cal-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+  margin: 0 0 0.85rem;
+  padding: 0 0 0.65rem 0.45rem;
+  border-bottom: 1px solid #eaf2f7;
+}
+
+.ms-cal-kicker {
+  margin: 0 0 0.2rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #007ea7;
+}
+
+.ms-cal-panel-head h2 {
+  margin: 0;
+  color: #00203f;
+  font-size: 1.08rem;
+  font-weight: 750;
+}
+
+.ms-cal-period {
+  margin: 0.35rem 0 0;
+  max-width: 14rem;
+  text-align: right;
+  font-size: 0.82rem;
+  font-weight: 650;
+  color: #52697d;
+  line-height: 1.35;
+}
+
+.ms-cal-lede {
+  margin: -0.5rem 0 0.85rem;
+  padding-left: 0.45rem;
+  max-width: 44rem;
+  color: #52697d;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.ms-cal-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
+  margin: 0 0 0.85rem 0.45rem;
+}
+
+.ms-cal-kpi {
+  padding: 0.6rem 0.75rem;
+  border-radius: 12px;
+  border: 1px solid #e4ecf2;
+  background: #f7fafc;
+  text-align: center;
+}
+
+.ms-cal-kpi strong {
+  display: block;
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.35rem;
+  font-weight: 750;
+  color: #00203f;
+}
+
+.ms-cal-kpi span {
+  display: block;
+  margin-top: 0.12rem;
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #52697d;
+}
+
+.ms-cal-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin: 0 0 0.85rem 0.45rem;
+}
+
+.ms-cal-view-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.25rem;
+  border-radius: 999px;
+  border: 1px solid #e4ecf2;
+  background: #f7fafc;
+}
+
+.ms-cal-view-tabs button {
+  border: 0;
+  border-radius: 999px;
+  padding: 0.4rem 0.9rem;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 650;
+  color: #52697d;
+  background: transparent;
+  cursor: pointer;
+}
+
+.ms-cal-view-tabs button.is-on {
+  background: #00203f;
+  color: #fff;
+}
+
+.ms-cal-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.ms-cal-btn-today {
+  border: 1px solid #d4e2ea;
+  background: #fff;
+  color: #004e89;
+  border-radius: 10px;
+  padding: 0.45rem 0.85rem;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ms-cal-add {
+  border: 0;
+  border-radius: 10px;
+  background: #00203f;
+  color: #fff;
+  padding: 0.5rem 0.95rem;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ms-cal-add:hover:not(:disabled) {
+  background: #004e89;
+}
+
+.ms-cal-month-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(16rem, 22rem);
+  gap: 1rem;
+  align-items: start;
+  padding-left: 0.45rem;
+}
+
+.ms-cal-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.ms-cal-nav h3 {
+  margin: 0;
+  text-align: center;
+  flex: 1;
+  color: #00203f;
+  font-size: 1.05rem;
+  font-weight: 750;
+}
+
+.ms-cal-nav button {
+  width: 2.35rem;
+  height: 2.35rem;
+  flex-shrink: 0;
+  border-radius: 10px;
+  border: 1px solid #d4e2ea;
+  background: #fff;
+  color: #004e89;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ms-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.25rem;
+  padding: 0.65rem;
+  border-radius: 14px;
+  border: 1px solid #e8eef4;
+  background: #fafcfd;
+}
+
+.ms-cal-dow {
+  text-align: center;
+  color: #52697d;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding-bottom: 0.35rem;
+}
+
+.ms-cal-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.15rem 0.5rem;
+  border: 0;
+  background: transparent;
+  color: #00203f;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ms-cal-cell:hover {
+  background: color-mix(in srgb, #007ea7 8%, #fff);
+}
+
+.ms-cal-cell.is-out {
+  color: #9aa8b5;
+}
+
+.ms-cal-cell.is-on {
+  background: #00203f;
+  color: #fff;
+}
+
+.ms-cal-cell.is-today:not(.is-on) {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, #007ea7 55%, #d4e2ea);
+}
+
+.ms-cal-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.15rem;
+  margin-top: 0.2rem;
+  min-height: 0.35rem;
+}
+
+.ms-cal-dots i {
+  display: block;
+  width: 0.32rem;
+  height: 0.32rem;
+  border-radius: 99px;
+  font-style: normal;
+}
+
+.ms-cal-dots .is-school {
+  background: #00203f;
+}
+
+.ms-cal-dots .is-holiday {
+  background: #007ea7;
+}
+
+.ms-cal-dots .is-term {
+  background: #6a4b12;
+}
+
+.ms-cal-cell.is-on .ms-cal-dots .is-school,
+.ms-cal-cell.is-on .ms-cal-dots .is-holiday,
+.ms-cal-cell.is-on .ms-cal-dots .is-term {
+  background: #fff;
+}
+
+.ms-cal-agenda {
+  padding-bottom: 1rem;
+}
+
+.ms-cal-agenda h3 {
+  margin: 0 0 0.65rem;
+  padding-left: 0.45rem;
+  color: #00203f;
+  font-size: 0.95rem;
+  font-weight: 750;
+}
+
+.ms-cal-agenda-date {
+  display: block;
+  margin-bottom: 0.65rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 10px;
+  background: #f7fafc;
+  border: 1px solid #e4ecf2;
+  color: #00203f;
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+.ms-cal-agenda-empty {
+  margin: 0;
+  padding-left: 0.45rem;
+  color: #52697d;
+  font-size: 0.86rem;
+}
+
+.ms-cal-agenda-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 0.45rem;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.ms-cal-agenda-item {
+  padding: 0.55rem 0.65rem;
+  border-radius: 10px;
+  border: 1px solid #e8eef4;
+  background: #fff;
+  font-size: 0.86rem;
+  color: #102a43;
+}
+
+.ms-cal-agenda-item strong {
+  display: block;
+  color: #00203f;
+  font-weight: 700;
+}
+
+.ms-cal-agenda-item p {
+  margin: 0.25rem 0 0;
+  color: #52697d;
+  font-size: 0.82rem;
+}
+
+.ms-cal-list-panel {
+  padding-left: 0.45rem;
+}
+
+.ms-cal-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.ms-cal-list h3 {
+  margin: 0 0 0.45rem;
+  color: #00203f;
+  font-size: 0.95rem;
+}
+
+.ms-cal-listcard {
+  background: #fff;
+  border: 1px solid #e4ecf2;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.ms-cal-listrow {
+  display: grid;
+  grid-template-columns: minmax(9rem, 11rem) minmax(0, 1fr);
+  gap: 0.75rem 1rem;
+  padding: 0.7rem 0.85rem;
+  border-top: 1px solid #eef3f7;
+  color: #102a43;
+  font-size: 0.86rem;
+}
+
+.ms-cal-listrow:first-child {
+  border-top: 0;
+}
+
+.ms-cal-listrow strong {
+  font-weight: 650;
+  color: #00203f;
+}
+
+.ms-cal-events-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 0.45rem;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.ms-cal-event-card {
+  padding: 0.75rem 0.85rem;
+  border-radius: 12px;
+  border: 1px solid #e4ecf2;
+  background: #f7fafc;
+}
+
+.ms-cal-event-card strong {
+  display: block;
+  color: #00203f;
+  font-size: 0.92rem;
+}
+
+.ms-cal-event-card span {
+  display: block;
+  margin-top: 0.2rem;
+  color: #52697d;
+  font-size: 0.82rem;
+}
+
+.ms-cal-event-card p {
+  margin: 0.35rem 0 0;
+  color: #102a43;
+  font-size: 0.84rem;
+}
+
+.ms-cal-hols-wrap {
+  margin-left: 0.45rem;
+  max-height: min(28rem, 55vh);
+  overflow: auto;
+  border: 1px solid #e8eef4;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.ms-cal-hol {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.75rem 0.9rem;
+  border-top: 1px solid #eef3f7;
+}
+
+.ms-cal-hol:first-child {
+  border-top: 0;
+}
+
+.ms-cal-hol strong {
+  display: block;
+  color: #00203f;
+  font-size: 0.9rem;
+}
+
+.ms-cal-hol span {
+  display: block;
+  margin-top: 0.15rem;
+  color: #52697d;
+  font-size: 0.82rem;
+}
+
+.ms-cal-hide {
+  flex-shrink: 0;
+  border: 1px solid #d4e2ea;
+  background: #fff;
+  color: #004e89;
+  border-radius: 8px;
+  padding: 0.35rem 0.75rem;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.ms-cal-show {
+  background: #00203f;
+  color: #fff;
+  border-color: #00203f;
+}
+
+.ms-cal-hol.is-hidden strong {
+  color: #52697d;
+}
+
+.ms-cal-tag {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-style: normal;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+.ms-cal-tag--term {
+  background: #eef2f5;
+  color: #52697d;
+}
+
+.ms-cal-tag--holiday {
+  background: color-mix(in srgb, #007ea7 18%, #fff);
+  color: #004e89;
+}
+
+.ms-cal-tag--expected {
+  background: #fff6e5;
+  color: #6a4b12;
+}
+
+.ms-cal-tag--event {
+  background: color-mix(in srgb, #00203f 8%, #fff);
+  color: #00203f;
+}
+
+.ms-cal-tag--hidden {
+  background: #eaf2f7;
+  color: #52697d;
+}
+
+.ms-cal-empty {
+  margin: 0;
+  padding: 1rem 0.45rem;
+  color: #52697d;
+  font-size: 0.88rem;
+}
+
+.ms-cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+  margin: 0.75rem 0 0 0.45rem;
+  font-size: 0.78rem;
+  color: #52697d;
+}
+
+.ms-cal-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.ms-cal-legend i {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 99px;
+  font-style: normal;
+}
+
+.ms-cal-legend .is-school {
+  background: #00203f;
+}
+
+.ms-cal-legend .is-holiday {
+  background: #007ea7;
+}
+
+.ms-cal-legend .is-term {
+  background: #6a4b12;
+}
+
+@media (max-width: 960px) {
+  .ms-cal-kpis {
+    grid-template-columns: 1fr;
+  }
+
+  .ms-cal-month-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .ms-cal-listrow {
+    grid-template-columns: 1fr;
+  }
+}

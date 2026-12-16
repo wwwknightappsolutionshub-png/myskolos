@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from 'react';
 import { Alert, AppShell, Button, TextField } from '@myskolos/ui';
+import { provisionSchoolAction } from './actions';
 
 type ProvisionResult = {
   tenantId?: string;
@@ -25,22 +26,16 @@ export default function OnboardingPage() {
     setError(null);
     setResult(null);
     try {
-      const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://127.0.0.1:4000';
-      const res = await fetch(`${apiBase}/api/v1/onboarding/schools`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ displayName, slug, primaryHost }),
+      const data = await provisionSchoolAction({ displayName, slug, primaryHost });
+      if (!data.ok) {
+        setError(data.message ?? data.code);
+        return;
+      }
+      setResult({
+        tenantId: data.tenantId,
+        primaryHost: data.primaryHost,
+        lifecycleState: data.lifecycleState,
       });
-      const data = (await res.json().catch(() => ({}))) as ProvisionResult;
-      if (!res.ok) {
-        setError(data.message ?? data.code ?? `Provisioning failed (${res.status})`);
-        return;
-      }
-      if (data.lifecycleState !== 'ACTIVE') {
-        setError(`School not activated (state=${data.lifecycleState ?? 'unknown'})`);
-        return;
-      }
-      setResult(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Network error');
     } finally {

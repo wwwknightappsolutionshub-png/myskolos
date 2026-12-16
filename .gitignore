@@ -23,6 +23,7 @@ credentials.json
 **/credentials/
 .playwright/
 apps/web/.playwright/
+.cache/ms-playwright/
 !docs/evidence/**/
 
 # --- Dependencies and build outputs ---

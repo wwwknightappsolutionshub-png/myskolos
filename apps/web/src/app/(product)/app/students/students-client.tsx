@@ -1,8 +1,9 @@
 'use client';
 
+import Link from 'next/link';
 import { FormEvent, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Alert, Button, TextField } from '@myskolos/ui';
+import { Alert, Button, TextField, SelectMenu } from '@myskolos/ui';
 import { browserApi, browserCsrfToken } from '@/lib/browser-api';
 
 type Student = {
@@ -95,11 +96,17 @@ export function StudentsClient({
   canEdit,
   years,
   classes,
+  campuses = [],
+  grades = [],
+  arms = [],
   initial,
 }: {
   canEdit: boolean;
   years: Year[];
   classes: Klass[];
+  campuses?: Array<{ id: string; name: string }>;
+  grades?: Array<{ id: string; displayName: string }>;
+  arms?: Array<{ id: string; name: string; classGroupId: string }>;
   initial: { students: Student[]; total: number };
 }) {
   const router = useRouter();
@@ -120,6 +127,12 @@ export function StudentsClient({
   const [filterFamily, setFilterFamily] = useState('');
   const [filterAdmission, setFilterAdmission] = useState('');
   const [filterClassId, setFilterClassId] = useState('');
+  const [filterStatus, setFilterStatus] = useState('');
+  const [filterGradeId, setFilterGradeId] = useState('');
+  const [filterArmId, setFilterArmId] = useState('');
+  const [filterCampusId, setFilterCampusId] = useState('');
+  const [page, setPage] = useState(0);
+  const [admissionNumber, setAdmissionNumber] = useState('');
   const [filterEnrolledFrom, setFilterEnrolledFrom] = useState('');
   const [filterEnrolledTo, setFilterEnrolledTo] = useState('');
   const [sort, setSort] = useState<SortMode>('name');
@@ -201,12 +214,22 @@ export function StudentsClient({
     return () => URL.revokeObjectURL(url);
   }, [photoFile]);
 
-  async function loadList(nextSort: SortMode = sort, nextClass = filterClassId, nextQ = q) {
+  async function loadList(
+    nextSort: SortMode = sort,
+    nextClass = filterClassId,
+    nextQ = q,
+    nextPage = page,
+  ) {
     const params = new URLSearchParams();
     if (nextQ.trim()) params.set('q', nextQ.trim());
     if (nextClass) params.set('classGroupId', nextClass);
+    if (filterStatus) params.set('status', filterStatus);
+    if (filterGradeId) params.set('gradeLevelId', filterGradeId);
+    if (filterArmId) params.set('classArmId', filterArmId);
+    if (filterCampusId) params.set('campusId', filterCampusId);
     params.set('sort', nextSort);
-    params.set('limit', '100');
+    params.set('limit', '25');
+    params.set('offset', String(nextPage * 25));
     const res = await browserApi(`/students?${params}`, { method: 'GET', csrf: false });
     if (!res.ok) {
       setError('Unable to load students.');
@@ -220,12 +243,14 @@ export function StudentsClient({
   async function search(e: FormEvent) {
     e.preventDefault();
     setError(null);
-    await loadList(sort, filterClassId, q);
+    setPage(0);
+    await loadList(sort, filterClassId, q, 0);
   }
 
   function resetCreateForm() {
     setGivenName('');
     setFamilyName('');
+    setAdmissionNumber('');
     setDob('');
     setGender('unspecified');
     setEmail('');
@@ -253,6 +278,7 @@ export function StudentsClient({
     const body = new FormData();
     body.append('file', file);
     body.append('title', `Student photo ${studentId.slice(0, 8)}`);
+    body.append('purpose', 'enrolment_photo');
     body.append('category', 'student');
     body.append('ownerType', 'student');
     body.append('ownerId', studentId);
@@ -284,6 +310,7 @@ export function StudentsClient({
           classGroupId: classId,
           givenName,
           familyName,
+          ...(admissionNumber.trim() ? { admissionNumber: admissionNumber.trim() } : {}),
           dateOfBirth: dob,
           gender: gender || 'unspecified',
           ...(email.trim() ? { contactEmail: email.trim() } : {}),
@@ -507,17 +534,22 @@ export function StudentsClient({
             </span>
           </div>
           {canEdit ? (
-            <button
-              type="button"
-              className="ms-stu-btn-primary ms-stu-no-print"
-              disabled={busy || years.length === 0 || classes.length === 0}
-              onClick={() => {
-                resetCreateForm();
-                setCreateOpen(true);
-              }}
-            >
-              + Add new
-            </button>
+            <div className="ms-stu-title-actions ms-stu-no-print">
+              <Link href="/app/students/enrol" className="ms-stu-btn-secondary">
+                Enrolment wizard
+              </Link>
+              <button
+                type="button"
+                className="ms-stu-btn-primary"
+                disabled={busy || years.length === 0 || classes.length === 0}
+                onClick={() => {
+                  resetCreateForm();
+                  setCreateOpen(true);
+                }}
+              >
+                + Add new
+              </button>
+            </div>
           ) : null}
         </div>
 
@@ -540,39 +572,37 @@ export function StudentsClient({
               <label className="ms-stu-sr" htmlFor={`${uid}-sort`}>
                 Sort directory
               </label>
-              <select
-                id={`${uid}-sort`}
-                className="ms-input ms-stu-find-select"
-                value={sort}
-                onChange={(e) => {
-                  const next = e.target.value as SortMode;
+              <SelectMenu id={`${uid}-sort`} className="ms-input ms-stu-find-select" value={sort} onChange={(v) => {
+                  const next = v as SortMode;
                   setSort(next);
                   void loadList(next, filterClassId, q);
-                }}
-              >
-                <option value="name">A–Z name</option>
-                <option value="admission">Admission #</option>
-                <option value="enrolled">Date admitted</option>
-              </select>
+                }} options={[{ value: "name", label: "A–Z name" }, { value: "admission", label: "Admission #" }, { value: "enrolled", label: "Date admitted" }]} />
             </div>
+            <label className="ms-stu-find-field" htmlFor={`${uid}-status`}>
+              Status
+              <SelectMenu id={`${uid}-status`} className="ms-input" value={filterStatus} onChange={setFilterStatus} options={[{ value: "", label: "Any status" }, { value: "active", label: "Active" }, { value: "inactive", label: "Inactive" }, { value: "withdrawn", label: "Withdrawn" }, { value: "graduated", label: "Graduated" }, { value: "transferred", label: "Transferred" }]} />
+            </label>
+            <label className="ms-stu-find-field" htmlFor={`${uid}-grade`}>
+              Level
+              <SelectMenu id={`${uid}-grade`} className="ms-input" value={filterGradeId} onChange={setFilterGradeId} options={[{ value: "", label: "Any level" }, ...grades.map((grade) => ({ value: String(grade.id), label: grade.displayName }))]} />
+            </label>
+            <label className="ms-stu-find-field" htmlFor={`${uid}-arm`}>
+              Form
+              <SelectMenu id={`${uid}-arm`} className="ms-input" value={filterArmId} onChange={setFilterArmId} options={[{ value: "", label: "Any form" }, ...arms.map((arm) => ({ value: String(arm.id), label: arm.name }))]} />
+            </label>
+            <label className="ms-stu-find-field" htmlFor={`${uid}-campus`}>
+              Campus
+              <SelectMenu id={`${uid}-campus`} className="ms-input" value={filterCampusId} onChange={setFilterCampusId} options={[{ value: "", label: "Any campus" }, ...campuses.map((campus) => ({ value: String(campus.id), label: campus.name }))]} />
+            </label>
             <button type="submit" className="ms-stu-btn-apply" disabled={busy}>
               Apply
             </button>
           </form>
           <div className="ms-stu-toolstrip" role="group" aria-label="Directory tools">
             {canEdit ? (
-              <button
-                type="button"
-                className="ms-stu-tool"
-                disabled={busy}
-                onClick={() => {
-                  setImportErrors([]);
-                  setImportPreview([]);
-                  setImportOpen(true);
-                }}
-              >
-                Import
-              </button>
+              <a className="ms-stu-tool" href="/app/imports">
+                Bulk enrolment
+              </a>
             ) : null}
             <button type="button" className="ms-stu-tool" disabled={busy} onClick={exportCsv}>
               Export
@@ -596,6 +626,8 @@ export function StudentsClient({
                 <th scope="col">First name</th>
                 <th scope="col">Last name</th>
                 <th scope="col">Class</th>
+                <th scope="col">Gender</th>
+                <th scope="col">Date of birth</th>
                 <th scope="col">Admitted</th>
                 <th scope="col">Status</th>
               </tr>
@@ -628,24 +660,14 @@ export function StudentsClient({
                   />
                 </th>
                 <th>
-                  <select
-                    className="ms-input ms-stu-col-filter"
-                    value={filterClassId}
-                    aria-label="Filter by class"
-                    onChange={(e) => {
-                      const next = e.target.value;
+                  <SelectMenu className="ms-input ms-stu-col-filter" value={filterClassId} aria-label="Filter by class" onChange={(v) => {
+                      const next = v;
                       setFilterClassId(next);
                       void loadList(sort, next, q);
-                    }}
-                  >
-                    <option value="">Any class</option>
-                    {classes.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
+                    }} options={[{ value: "", label: "Any class" }, ...classes.map((c) => ({ value: String(c.id), label: c.name }))]} />
                 </th>
+                <th />
+                <th />
                 <th>
                   <div className="ms-stu-date-filters">
                     <input
@@ -670,7 +692,7 @@ export function StudentsClient({
             <tbody>
               {filtered.length === 0 ? (
                 <tr className="ms-stu-empty-row">
-                  <td colSpan={6}>
+                  <td colSpan={8}>
                     <div className="ms-stu-empty-board">
                       <p className="ms-stu-empty-title">
                         {items.length === 0 ? 'No students enrolled yet' : 'No matching students'}
@@ -721,6 +743,8 @@ export function StudentsClient({
                     <td>
                       <span className="ms-stu-class">{s.className ?? '—'}</span>
                     </td>
+                    <td>{s.gender ?? '—'}</td>
+                    <td>{s.dateOfBirth}</td>
                     <td className="ms-stu-num">{s.enrolledOn ?? '—'}</td>
                     <td>
                       <span className={`ms-stu-pill ms-stu-pill-${s.status}`}>{s.status}</span>
@@ -730,6 +754,36 @@ export function StudentsClient({
               )}
             </tbody>
           </table>
+        </div>
+        <div className="ms-stu-toolstrip">
+          <button
+            type="button"
+            className="ms-stu-tool"
+            disabled={busy || page === 0}
+            onClick={() => {
+              const next = Math.max(0, page - 1);
+              setPage(next);
+              void loadList(sort, filterClassId, q, next);
+            }}
+          >
+            Previous
+          </button>
+          <span>
+            {listTotal === 0 ? '0' : `${page * 25 + 1}–${Math.min(listTotal, page * 25 + items.length)}`} of{' '}
+            {listTotal}
+          </span>
+          <button
+            type="button"
+            className="ms-stu-tool"
+            disabled={busy || (page + 1) * 25 >= listTotal}
+            onClick={() => {
+              const next = page + 1;
+              setPage(next);
+              void loadList(sort, filterClassId, q, next);
+            }}
+          >
+            Next
+          </button>
         </div>
         <p className="ms-stu-print-only">
           MySkolOS student directory
@@ -762,8 +816,9 @@ export function StudentsClient({
                 <p className="ms-stu-modal-kicker">Direct enrolment</p>
                 <h2 id={`${uid}-create-title`}>Add new student</h2>
                 <p className="ms-stu-modal-sub">
-                  Prefer converting an accepted application when one exists. Direct create still
-                  requires a school-local guardian relationship (not portal access).
+                  Student details, the required guardian, and the class are saved together. The
+                  later steps in the reference were not supplied, so they are not separate screens.
+                  Medical notes stay on the clinic record.
                 </p>
               </div>
               <button
@@ -792,39 +847,22 @@ export function StudentsClient({
                 <label className="ms-label" htmlFor={`${uid}-class`}>
                   Class
                 </label>
-                <select
-                  id={`${uid}-year`}
-                  className="ms-input"
-                  value={yearId}
-                  required
-                  disabled={busy}
-                  onChange={(e) => {
-                    setYearId(e.target.value);
-                    const next = classes.find((c) => c.academicYearId === e.target.value);
+                <SelectMenu id={`${uid}-year`} className="ms-input" value={yearId} required disabled={busy} onChange={(v) => {
+                    setYearId(v);
+                    const next = classes.find((c) => c.academicYearId === v);
                     if (next) setClassId(next.id);
-                  }}
-                >
-                  {years.map((y) => (
-                    <option key={y.id} value={y.id}>
-                      {y.name}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  id={`${uid}-class`}
-                  className="ms-input"
-                  value={classId}
-                  required
-                  disabled={busy}
-                  onChange={(e) => setClassId(e.target.value)}
-                >
-                  {yearClasses.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
+                  }} options={[...years.map((y) => ({ value: String(y.id), label: y.name }))]} />
+                <SelectMenu id={`${uid}-class`} className="ms-input" value={classId} required disabled={busy} onChange={setClassId} options={[...yearClasses.map((c) => ({ value: String(c.id), label: c.name }))]} />
               </div>
+              <TextField
+                id={`${uid}-adm`}
+                label="Admission number"
+                value={admissionNumber}
+                onChange={(e) => setAdmissionNumber(e.target.value)}
+                disabled={busy}
+                hint="Optional. Leave blank and the school allocates the next number. A duplicate number is refused."
+                maxLength={40}
+              />
               <div className="ms-stu-form-grid">
                 <TextField
                   id={`${uid}-gn`}
@@ -864,18 +902,7 @@ export function StudentsClient({
                   <label className="ms-label" htmlFor={`${uid}-gender`}>
                     Gender
                   </label>
-                  <select
-                    id={`${uid}-gender`}
-                    className="ms-input"
-                    value={gender}
-                    disabled={busy}
-                    onChange={(e) => setGender(e.target.value)}
-                  >
-                    <option value="unspecified">Unspecified</option>
-                    <option value="female">Female</option>
-                    <option value="male">Male</option>
-                    <option value="other">Other</option>
-                  </select>
+                  <SelectMenu id={`${uid}-gender`} className="ms-input" value={gender} disabled={busy} onChange={setGender} options={[{ value: "unspecified", label: "Unspecified" }, { value: "female", label: "Female" }, { value: "male", label: "Male" }, { value: "other", label: "Other" }]} />
                 </div>
               </div>
               <TextField
@@ -926,12 +953,27 @@ export function StudentsClient({
                       ref={photoRef}
                       id={`${uid}-photo`}
                       type="file"
-                      accept="image/jpeg,image/png,image/webp"
+                      accept="image/jpeg,image/png"
                       disabled={busy}
-                      onChange={(e) => setPhotoFile(e.target.files?.[0] ?? null)}
+                      onChange={(e) => {
+                        const file = e.target.files?.[0] ?? null;
+                        if (file && file.size > 2 * 1024 * 1024) {
+                          setError('Photo must be 2MB or smaller.');
+                          e.target.value = '';
+                          setPhotoFile(null);
+                          return;
+                        }
+                        if (file && !['image/jpeg', 'image/png'].includes(file.type)) {
+                          setError('Photo must be a JPG or PNG.');
+                          e.target.value = '';
+                          setPhotoFile(null);
+                          return;
+                        }
+                        setPhotoFile(file);
+                      }}
                     />
                     <p className="ms-stu-hint">
-                      Optional. Stored as a private school document after create (AV fail-closed).
+                      Optional JPG or PNG, 2MB maximum. Stored as a private school document after create.
                     </p>
                   </div>
                 </div>

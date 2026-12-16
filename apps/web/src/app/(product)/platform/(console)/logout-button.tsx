@@ -14,7 +14,7 @@ export function PlatformLogoutButton() {
     try {
       await browserApi('/platform/auth/logout', { method: 'POST', csrf: true });
     } finally {
-      router.replace('/platform/login');
+      router.replace('/engine/welcome');
       router.refresh();
       setBusy(false);
     }

@@ -6,51 +6,15 @@ import { NavIcon } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
 import {
   PLATFORM_MENU_GROUPS,
+  PLATFORM_RAIL_SECTIONS,
   getPlatformMenuGroup,
   getPlatformMenuGroupByHref,
+  getPlatformRailSectionForGroup,
   platformNavPathIsActive,
   type PlatformMenuGroup,
   type PlatformNavItem,
+  type PlatformRailSectionId,
 } from '@/lib/platform-control-centre';
-
-type NavSection = {
-  id: string;
-  title: string | null;
-  groupIds: readonly string[];
-};
-
-/**
- * Logical IA for the Control Centre rail.
- * Every catalog group appears in exactly one section.
- */
-const NAV_SECTIONS: readonly NavSection[] = [
-  { id: 'command', title: null, groupIds: ['overview'] },
-  {
-    id: 'network',
-    title: 'School network',
-    groupIds: ['schools', 'analytics', 'reports'],
-  },
-  {
-    id: 'access',
-    title: 'Access & people',
-    groupIds: ['users', 'grants', 'account'],
-  },
-  {
-    id: 'security',
-    title: 'Security & trust',
-    groupIds: ['security-audit', 'privacy', 'data-lifecycle'],
-  },
-  {
-    id: 'platform',
-    title: 'Platform services',
-    groupIds: ['services', 'configuration', 'operations', 'backup', 'billing', 'releases'],
-  },
-  {
-    id: 'governance',
-    title: 'Governance',
-    groupIds: ['readiness', 'docs'],
-  },
-];
 
 /** Nested route belongs under its parent group only (avoid duplicate Email under Configuration). */
 function nestedItemsForGroup(group: PlatformMenuGroup): readonly PlatformNavItem[] {
@@ -61,17 +25,14 @@ function nestedItemsForGroup(group: PlatformMenuGroup): readonly PlatformNavItem
   return items;
 }
 
-function sectionIdForGroup(groupId: string | undefined): string | null {
+function sectionIdForGroup(groupId: string | undefined): PlatformRailSectionId | null {
   if (!groupId) return null;
-  const section = NAV_SECTIONS.find(
-    (s) => s.title !== null && s.groupIds.includes(groupId),
-  );
-  return section?.id ?? null;
+  return getPlatformRailSectionForGroup(groupId);
 }
 
 /**
- * Full Platform Owner Control Centre sidebar — all 18 menu groups in labelled sections.
- * Accordion: only one titled category open at a time.
+ * Platform Owner Control Centre sidebar — owner 2026-12-03 IA:
+ * twelve primary destinations in six rail accordions (`PLATFORM_RAIL_SECTIONS`).
  */
 export function PlatformNav() {
   const pathname = usePathname() ?? '';
@@ -81,7 +42,7 @@ export function PlatformNav() {
     [activeGroup?.id],
   );
 
-  const [openSectionId, setOpenSectionId] = useState<string | null>(
+  const [openSectionId, setOpenSectionId] = useState<PlatformRailSectionId | null>(
     () => routeSectionId,
   );
   const [messagingUnread, setMessagingUnread] = useState(0);
@@ -123,7 +84,7 @@ export function PlatformNav() {
 
   return (
     <div className="ms-plat-nav-groups">
-      {NAV_SECTIONS.map((section) => {
+      {PLATFORM_RAIL_SECTIONS.map((section) => {
         const groups = section.groupIds
           .map((id) => byId.get(id) ?? getPlatformMenuGroup(id))
           .filter((g): g is PlatformMenuGroup => Boolean(g));
@@ -135,7 +96,7 @@ export function PlatformNav() {
         if (!section.title) {
           return (
             <div key={section.id} className="ms-plat-nav-section" data-open="true">
-              <nav className="ms-plat-nav-section-panel" aria-label="Command">
+              <nav className="ms-plat-nav-section-panel" aria-label="Overview">
                 {groups.map((group) => (
                   <NavGroupLinks
                     key={group.id}

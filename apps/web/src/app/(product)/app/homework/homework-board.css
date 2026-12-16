@@ -1,0 +1,71 @@
+.ms-hw-board {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.ms-hw-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 0.65rem;
+}
+
+.ms-hw-kpi {
+  background: #fff;
+  border: 1px solid #d4e2ea;
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+  border-top: 3px solid #007ea7;
+}
+
+.ms-hw-kpi strong {
+  display: block;
+  font-size: 1.4rem;
+  color: #00203f;
+}
+
+.ms-hw-kpi span {
+  font-size: 0.85rem;
+  color: #52697d;
+}
+
+.ms-hw-split {
+  display: grid;
+  grid-template-columns: minmax(16rem, 22rem) 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+
+.ms-hw-card {
+  background: #fff;
+  border: 1px solid #d4e2ea;
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+}
+
+.ms-hw-card h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1.05rem;
+  color: #00203f;
+}
+
+.ms-hw-hint {
+  margin: 0 0 0.75rem;
+  font-size: 0.86rem;
+  color: #52697d;
+}
+
+.ms-hw-status-draft {
+  color: #004e89;
+  font-weight: 600;
+}
+
+.ms-hw-status-pub {
+  color: #007ea7;
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .ms-hw-split {
+    grid-template-columns: 1fr;
+  }
+}

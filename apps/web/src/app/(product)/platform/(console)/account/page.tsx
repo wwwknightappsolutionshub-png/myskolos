@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function PlatformAccountPage() {
   const me = await fetchPlatformMe();
-  if (!me) redirect('/platform/login');
+  if (!me) redirect('/engine/welcome');
   if (platformNeedsMfaEnrollment(me)) redirect('/platform/security/mfa');
 
   const group = getPlatformMenuGroup('account')!;

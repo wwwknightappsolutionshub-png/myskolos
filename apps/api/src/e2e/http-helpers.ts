@@ -5,6 +5,22 @@ import { generateTotpCodeForTests, generatePlatformTotpCodeForTests } from '@mys
 
 export const TEST_ORIGIN = 'http://localhost:3000';
 
+export const PROVISIONING_KEY_HEADER = 'x-myskolos-provisioning-key';
+
+/** E2E provisioning key — must match `TENANT_PROVISIONING_SECRET` set before `createHttpApp()`. */
+export const E2E_TENANT_PROVISIONING_SECRET =
+  'e2e_tenant_provisioning_secret_min_32_chars';
+
+export function provisioningKeyHeaders(): Record<string, string> {
+  const secret =
+    process.env.TENANT_PROVISIONING_SECRET?.trim() || E2E_TENANT_PROVISIONING_SECRET;
+  return { [PROVISIONING_KEY_HEADER]: secret };
+}
+
+/** Mimics a real browser so credential POST guards allow supertest traffic. */
+export const E2E_BROWSER_USER_AGENT =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
+
 /** Host|email → TOTP secret for synthetic HTTP E2E accounts. */
 const totpSecrets = new Map<string, string>();
 
@@ -88,6 +104,7 @@ export async function postUnsafe(
     .post(path)
     .set('Host', host)
     .set('Origin', TEST_ORIGIN)
+    .set('User-Agent', E2E_BROWSER_USER_AGENT)
     .set('Cookie', csrf.cookie)
     .set('x-csrf-token', csrf.token);
   for (const [k, v] of Object.entries(extra)) req.set(k, v);
@@ -238,9 +255,10 @@ export async function loginSession(
 ) {
   const csrf = await issueCsrf(app, host);
   let res = await request(app.getHttpServer())
-    .post('/api/v1/auth/login')
+    .post('/api/v1/auth/session')
     .set('Host', host)
     .set('Origin', TEST_ORIGIN)
+    .set('User-Agent', E2E_BROWSER_USER_AGENT)
     .set('Cookie', csrf.cookie)
     .set('x-csrf-token', csrf.token)
     .send({ email: creds.email, password: creds.password })
@@ -253,9 +271,10 @@ export async function loginSession(
     const secret = await completeEnrollmentIfNeeded(app, host, creds.email, jar);
     const csrf2 = await issueCsrf(app, host);
     res = await request(app.getHttpServer())
-      .post('/api/v1/auth/login')
+      .post('/api/v1/auth/session')
       .set('Host', host)
       .set('Origin', TEST_ORIGIN)
+      .set('User-Agent', E2E_BROWSER_USER_AGENT)
       .set('Cookie', csrf2.cookie)
       .set('x-csrf-token', csrf2.token)
       .send({ email: creds.email, password: creds.password })
@@ -324,9 +343,10 @@ export async function platformLoginSession(
 ): Promise<{ cookies: string; csrfToken: string; accountId: string }> {
   const csrf = await issueCsrf(app, host);
   const login = await request(app.getHttpServer())
-    .post('/api/v1/platform/auth/login')
+    .post('/api/v1/platform/auth/session')
     .set('Host', host)
     .set('Origin', TEST_ORIGIN)
+    .set('User-Agent', E2E_BROWSER_USER_AGENT)
     .set('Cookie', csrf.cookie)
     .set('x-csrf-token', csrf.token)
     .send({ email: creds.email, password: creds.password })

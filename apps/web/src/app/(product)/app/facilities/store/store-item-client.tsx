@@ -2,7 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Alert } from '@myskolos/ui';
+import { Alert, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
 import { StoreModal, formatNaira, nairaToKobo } from './store-ui';
 
@@ -288,13 +288,7 @@ export function StoreItemClient({ itemId }: { itemId: string }) {
   const sizeSelect = (name = 'sizeId') => (
     <label className="ms-field">
       <span className="ms-label">Size</span>
-      <select className="ms-input" name={name} required defaultValue={item?.sizes[0]?.id}>
-        {(item?.sizes ?? []).map((s) => (
-          <option key={s.id} value={s.id}>
-            {s.label} ({s.qty} in stock)
-          </option>
-        ))}
-      </select>
+      <SelectMenu className="ms-input" name={name} required defaultValue={item?.sizes[0]?.id} options={[...(item?.sizes ?? []).map((s) => ({ value: String(s.id), label: `${s.label} (${s.qty} in stock)` }))]} />
     </label>
   );
 
@@ -539,13 +533,7 @@ export function StoreItemClient({ itemId }: { itemId: string }) {
           <form className="ms-hostel-stack" onSubmit={(e) => void restock(e)}>
             <label className="ms-field">
               <span className="ms-label">Size</span>
-              <select className="ms-input" name="sizeId" required value={restockSizeId || item.sizes[0]?.id} onChange={(e) => setRestockSizeId(e.target.value)}>
-                {item.sizes.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.label} ({s.qty} in stock)
-                  </option>
-                ))}
-              </select>
+              <SelectMenu className="ms-input" name="sizeId" required value={restockSizeId || item.sizes[0]?.id} onChange={setRestockSizeId} options={[...item.sizes.map((s) => ({ value: String(s.id), label: `${s.label} (${s.qty} in stock)` }))]} />
             </label>
             <label className="ms-field">
               <span className="ms-label">How many ({item.unit})</span>
@@ -597,25 +585,11 @@ export function StoreItemClient({ itemId }: { itemId: string }) {
               <>
                 <label className="ms-field">
                   <span className="ms-label">Class</span>
-                  <select className="ms-input" name="classGroupId" defaultValue="">
-                    <option value="">Select One</option>
-                    {classes.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
+                  <SelectMenu className="ms-input" name="classGroupId" defaultValue="" options={[{ value: "", label: "Select One" }, ...classes.map((c) => ({ value: String(c.id), label: c.name }))]} />
                 </label>
                 <label className="ms-field">
                   <span className="ms-label">Or department</span>
-                  <select className="ms-input" name="departmentLabel" defaultValue="">
-                    <option value="">Select One</option>
-                    {departments.map((d) => (
-                      <option key={d} value={d}>
-                        {d}
-                      </option>
-                    ))}
-                  </select>
+                  <SelectMenu className="ms-input" name="departmentLabel" defaultValue="" options={[{ value: "", label: "Select One" }, ...departments.map((d) => ({ value: String(d), label: d }))]} />
                 </label>
               </>
             ) : null}
@@ -641,13 +615,7 @@ export function StoreItemClient({ itemId }: { itemId: string }) {
           <form className="ms-hostel-stack" onSubmit={(e) => void sell(e)}>
             <label className="ms-field">
               <span className="ms-label">Size</span>
-              <select className="ms-input" name="sizeId" required value={sellSizeId} onChange={(e) => setSellSizeId(e.target.value)}>
-                {item.sizes.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.label} ({s.qty} in stock)
-                  </option>
-                ))}
-              </select>
+              <SelectMenu className="ms-input" name="sizeId" required value={sellSizeId} onChange={setSellSizeId} options={[...item.sizes.map((s) => ({ value: String(s.id), label: `${s.label} (${s.qty} in stock)` }))]} />
             </label>
             <label className="ms-field">
               <span className="ms-label">How many ({item.unit})</span>
@@ -694,14 +662,7 @@ export function StoreItemClient({ itemId }: { itemId: string }) {
             {issuedTo === 'department' ? (
               <label className="ms-field">
                 <span className="ms-label">Class</span>
-                <select className="ms-input" name="classGroupId" defaultValue="">
-                  <option value="">Select One</option>
-                  {classes.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
+                <SelectMenu className="ms-input" name="classGroupId" defaultValue="" options={[{ value: "", label: "Select One" }, ...classes.map((c) => ({ value: String(c.id), label: c.name }))]} />
               </label>
             ) : null}
             <label className="ms-field">
@@ -775,13 +736,7 @@ export function StoreItemClient({ itemId }: { itemId: string }) {
             {item.sizes.length > 1 ? (
               <label className="ms-field">
                 <span className="ms-label">Add stock to size (optional)</span>
-                <select className="ms-input" name="addSizeId" defaultValue={item.sizes[0]?.id}>
-                  {item.sizes.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.label} ({s.qty} in stock)
-                    </option>
-                  ))}
-                </select>
+                <SelectMenu className="ms-input" name="addSizeId" defaultValue={item.sizes[0]?.id} options={[...item.sizes.map((s) => ({ value: String(s.id), label: `${s.label} (${s.qty} in stock)` }))]} />
               </label>
             ) : (
               <input type="hidden" name="addSizeId" value={item.sizes[0]?.id ?? ''} />

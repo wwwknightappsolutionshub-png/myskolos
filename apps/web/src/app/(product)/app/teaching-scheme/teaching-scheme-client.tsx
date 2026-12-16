@@ -1,7 +1,7 @@
 'use client';
 
 import { FormEvent, useId, useMemo, useState } from 'react';
-import { Alert } from '@myskolos/ui';
+import { Alert, SelectMenu } from '@myskolos/ui';
 import { browserApi, browserCsrfToken } from '@/lib/browser-api';
 import { LearningLibraryShell } from '@/components/dash/LearningLibraryShell';
 
@@ -289,37 +289,11 @@ export function TeachingSchemeClient({
           <div className="ms-tsch-pair">
             <label className="ms-label" htmlFor={`${uid}-class`}>
               Class level
-              <select
-                id={`${uid}-class`}
-                className="ms-input"
-                value={classGroupId}
-                onChange={(e) => setClassGroupId(e.target.value)}
-                required
-              >
-                <option value="">Select a class level</option>
-                {classes.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
+              <SelectMenu id={`${uid}-class`} className="ms-input" value={classGroupId} onChange={setClassGroupId} required options={[{ value: "", label: "Select a class level" }, ...classes.map((c) => ({ value: String(c.id), label: c.name }))]} />
             </label>
             <label className="ms-label" htmlFor={`${uid}-subject`}>
               Subject
-              <select
-                id={`${uid}-subject`}
-                className="ms-input"
-                value={subjectId}
-                onChange={(e) => setSubjectId(e.target.value)}
-                required
-              >
-                <option value="">Select a subject</option>
-                {subjects.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.code} — {s.name}
-                  </option>
-                ))}
-              </select>
+              <SelectMenu id={`${uid}-subject`} className="ms-input" value={subjectId} onChange={setSubjectId} required options={[{ value: "", label: "Select a subject" }, ...subjects.map((s) => ({ value: String(s.id), label: `${s.code} — ${s.name }` }))]} />
             </label>
           </div>
 

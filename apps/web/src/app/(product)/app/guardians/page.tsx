@@ -12,8 +12,8 @@ export default async function GuardiansPage() {
   const canEdit = me.roles.includes('school_admin');
   if (!canEdit) {
     return (
-      <SchoolModuleShell title="Parents & guardians" purpose="Administrator access is required.">
-        <Alert tone="error">School administrator access is required for the guardian directory.</Alert>
+      <SchoolModuleShell title="Parents & guardians" purpose="School lead access is required.">
+        <Alert tone="error">School School lead access is required for the guardian directory.</Alert>
       </SchoolModuleShell>
     );
   }

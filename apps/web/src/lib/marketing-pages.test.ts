@@ -38,7 +38,7 @@ test('sitemap lists every sitemap-marked marketing page and no /app routes', () 
   assert.ok(urls.some((u) => u.includes('/modules')));
   assert.ok(urls.some((u) => u.includes('/privacy')));
   assert.ok(!urls.some((u) => u.includes('/app')));
-  assert.ok(!urls.some((u) => u.includes('/login')));
+  assert.ok(!urls.some((u) => u.includes('/welcome')));
   assert.equal(entries.length, MARKETING_PAGES.filter((p) => p.sitemap).length);
 });
 
@@ -47,7 +47,8 @@ test('robots disallows private and auth surfaces', () => {
   const disallow = Array.isArray(r.rules) ? r.rules[0]?.disallow : r.rules.disallow;
   const list = Array.isArray(disallow) ? disallow : [disallow];
   assert.ok(list.includes('/app/'));
-  assert.ok(list.includes('/login'));
+  assert.ok(list.includes('/welcome'));
+  assert.ok(list.includes('/welcome/'));
   assert.ok(list.includes('/onboarding'));
   assert.ok(list.includes('/platform/'));
   assert.ok(list.includes('/api/'));

@@ -2,7 +2,7 @@
 
 import { FormEvent, Fragment, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Alert, TextField } from '@myskolos/ui';
+import { Alert, TextField, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
 
 type Invoice = {
@@ -359,18 +359,7 @@ export function InvoiceClient({ initial }: { initial: Invoice }) {
             <label className="ms-label" htmlFor="pay-method">
               Method
             </label>
-            <select
-              id="pay-method"
-              className="ms-input"
-              value={method}
-              onChange={(e) => setMethod(e.target.value)}
-            >
-              <option value="">Select One</option>
-              <option value="cash">Cash</option>
-              <option value="bank_transfer">Bank transfer</option>
-              <option value="pos">POS</option>
-              <option value="other">Other</option>
-            </select>
+            <SelectMenu id="pay-method" className="ms-input" value={method} onChange={setMethod} options={[{ value: "", label: "Select One" }, { value: "cash", label: "Cash" }, { value: "bank_transfer", label: "Bank transfer" }, { value: "pos", label: "POS" }, { value: "other", label: "Other" }]} />
             <TextField
               id="pay-date"
               label="Paid on"
@@ -409,26 +398,22 @@ export function InvoiceClient({ initial }: { initial: Invoice }) {
             <label className="ms-label" htmlFor="ref-payment">
               Posted payment
             </label>
-            <select
+            <SelectMenu
               id="ref-payment"
               className="ms-input"
               value={refundPaymentId}
-              onChange={(e) => setRefundPaymentId(e.target.value)}
+              onChange={setRefundPaymentId}
               disabled={busy || refundablePayments.length === 0}
-            >
-              <option value="">Select One</option>
-              {refundablePayments.length === 0 ? (
-                <option value="" disabled>
-                  No refundable payments
-                </option>
-              ) : (
-                refundablePayments.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.paymentNumber} · refundable {nairaLabel(p.refundableKobo)}
-                  </option>
-                ))
-              )}
-            </select>
+              options={[
+                { value: '', label: 'Select One' },
+                ...(refundablePayments.length === 0
+                  ? [{ value: '', label: 'No refundable payments', disabled: true }]
+                  : refundablePayments.map((p) => ({
+                      value: String(p.id),
+                      label: `${p.paymentNumber} · refundable ${nairaLabel(p.refundableKobo)}`,
+                    }))),
+              ]}
+            />
             <TextField
               id="ref-amount"
               label="Refund amount (NGN)"

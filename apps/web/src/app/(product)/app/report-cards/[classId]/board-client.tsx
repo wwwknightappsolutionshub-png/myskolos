@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Alert } from '@myskolos/ui';
+import { Alert, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
 
 type Offering = { offeringId: string; subjectId: string; subjectCode: string; subjectName: string };
@@ -375,14 +375,7 @@ export function ReportCardBoardClient({
               </p>
               <label className="ms-field">
                 <span className="ms-label">Subject</span>
-                <select className="ms-input" value={subjectId} onChange={(e) => setSubjectId(e.target.value)}>
-                  <option value="">Choose a subject</option>
-                  {available.map((o) => (
-                    <option key={o.subjectId} value={o.subjectId}>
-                      {o.subjectName}
-                    </option>
-                  ))}
-                </select>
+                <SelectMenu className="ms-input" value={subjectId} onChange={setSubjectId} options={[{ value: "", label: "Choose a subject" }, ...available.map((o) => ({ value: String(o.subjectId), label: o.subjectName }))]} />
               </label>
               <label className="ms-field">
                 <span className="ms-label">Class arm</span>

@@ -1,9 +1,16 @@
 import { withPayload } from '@payloadcms/next/withPayload';
 import type { NextConfig } from 'next';
+import { PRIVATE_ROBOTS_HEADER } from './src/lib/crawler-policy';
+
+const privateRobotsHeaders = [
+  { key: 'X-Robots-Tag', value: PRIVATE_ROBOTS_HEADER },
+  { key: 'Cache-Control', value: 'private, no-store' },
+];
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   reactStrictMode: true,
-  transpilePackages: ['@myskolos/ui'],
+  transpilePackages: ['@myskolos/ui', '@myskolos/contracts'],
   experimental: {
     // Smaller client bundles for commonly used packages (faster route hydration).
     optimizePackageImports: ['@myskolos/ui'],
@@ -20,6 +27,20 @@ const nextConfig: NextConfig = {
   ],
   images: {
     localPatterns: [{ pathname: '/api/media/file/**' }],
+  },
+  async headers() {
+    return [
+      { source: '/welcome', headers: privateRobotsHeaders },
+      { source: '/welcome/:path*', headers: privateRobotsHeaders },
+      { source: '/engine/:path*', headers: privateRobotsHeaders },
+      { source: '/platform/:path*', headers: privateRobotsHeaders },
+      { source: '/app/:path*', headers: privateRobotsHeaders },
+      { source: '/onboarding/:path*', headers: privateRobotsHeaders },
+      { source: '/staff/invitations/:path*', headers: privateRobotsHeaders },
+      { source: '/admin', headers: privateRobotsHeaders },
+      { source: '/admin/:path*', headers: privateRobotsHeaders },
+      { source: '/api/:path*', headers: [{ key: 'X-Robots-Tag', value: PRIVATE_ROBOTS_HEADER }] },
+    ];
   },
 };
 

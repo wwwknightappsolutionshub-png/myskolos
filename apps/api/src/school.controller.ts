@@ -28,6 +28,8 @@ import {
   listGuardianDirectory,
   getGuardianDirectoryDetail,
   listSchoolAccountsDirectory,
+  getSchoolWorkspace,
+  setSchoolWorkspaceCampus,
 } from '@myskolos/db';
 import { CONTROL_POOL, TENANT_CONNECTIONS, TENANT_REGISTRY } from './tenant.module.js';
 import { SCHOOL_SESSION, SchoolSessionService } from './session.service.js';
@@ -209,6 +211,39 @@ export class SchoolController {
         return getGuardianDirectoryDetail(client, guardianId);
       });
       return { tenantId: principal.tenantId, guardian };
+    } catch (err) {
+      if (err instanceof TenantAccessError) {
+        throw new ForbiddenException({ code: err.code, message: err.message });
+      }
+      throw err;
+    }
+  }
+
+  @Get('workspace')
+  async workspace(@Req() req: Request, @Headers('x-forwarded-host') forwardedHost?: string) {
+    const { principal, record } = await this.resolveTenant(req, forwardedHost);
+    const view = await this.connections.withTenantClient(record, async (client) => {
+      const profile = await getSchoolProfile(client);
+      const schoolName = profile?.displayName?.trim() || record.displayName || 'School';
+      return getSchoolWorkspace(client, principal.accountId, schoolName);
+    });
+    return { tenantId: principal.tenantId, workspace: view };
+  }
+
+  @Patch('workspace/campus')
+  @HttpCode(200)
+  async workspaceCampus(
+    @Req() req: Request,
+    @Body() body: unknown,
+    @Headers('x-forwarded-host') forwardedHost?: string,
+  ) {
+    const { principal, record } = await this.resolveTenant(req, forwardedHost);
+    const campusId = (body as { campusId?: string | null }).campusId ?? null;
+    try {
+      const workspace = await this.connections.withTenantClient(record, (client) =>
+        setSchoolWorkspaceCampus(client, principal.accountId, campusId),
+      );
+      return { tenantId: principal.tenantId, workspace };
     } catch (err) {
       if (err instanceof TenantAccessError) {
         throw new ForbiddenException({ code: err.code, message: err.message });

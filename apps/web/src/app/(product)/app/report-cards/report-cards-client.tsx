@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Alert } from '@myskolos/ui';
+import { Alert, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
 
 type ClassRow = {
@@ -75,25 +75,23 @@ export function ReportCardsClient({
 
       <label className="ms-rc-term" htmlFor="rc-term">
         Term
-        <select
+        <SelectMenu
           id="rc-term"
           className="ms-input"
           value={termId}
-          onChange={(e) => void onTermChange(e.target.value)}
-        >
-          <option value="">Select one</option>
-          {terms.map((t) => {
-            const year = years.find((y) => y.id === t.academicYearId);
-            const current = year?.isCurrent ? ' (current)' : '';
-            return (
-              <option key={t.id} value={t.id}>
-                {t.name}
-                {year ? ` · ${year.name}` : ''}
-                {current}
-              </option>
-            );
-          })}
-        </select>
+          onChange={(v) => void onTermChange(v)}
+          options={[
+            { value: '', label: 'Select one' },
+            ...terms.map((t) => {
+              const year = years.find((y) => y.id === t.academicYearId);
+              const current = year?.isCurrent ? ' (current)' : '';
+              return {
+                value: String(t.id),
+                label: `${t.name}${year ? ` · ${year.name}` : ''}${current}`,
+              };
+            }),
+          ]}
+        />
       </label>
 
       {!termId ? (

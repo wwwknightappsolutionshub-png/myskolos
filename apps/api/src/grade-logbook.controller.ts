@@ -21,6 +21,9 @@ import {
   ReportCardHideSubjectSchema,
   ReportCardUnhideSubjectSchema,
   ResultPinSaleCreateSchema,
+  ResultPinBatchGenerateSchema,
+  ResultPinVoidSchema,
+  ResultCheckerCheckSchema,
 } from '@myskolos/contracts';
 import {
   TenantAccessError,
@@ -849,17 +852,17 @@ export class GradeLogbookController {
   @HttpCode(201)
   async generatePins(
     @Req() req: Request,
-    @Body() body: { academicTermId?: string; quantity?: number; usesPerPin?: number },
+    @Body() body: unknown,
     @Headers('x-forwarded-host') forwardedHost?: string,
   ) {
     const { principal, record } = await this.tenantFor(req, forwardedHost);
+    const parsed = ResultPinBatchGenerateSchema.safeParse(body);
+    if (!parsed.success) {
+      throw new ForbiddenException({ code: 'VALIDATION_ERROR', message: 'Invalid PIN batch' });
+    }
     try {
       const result = await this.connections.withTenantClient(record, (c) =>
-        generateResultPinBatch(c, principal.accountId, {
-          academicTermId: String(body.academicTermId ?? ''),
-          quantity: Number(body.quantity ?? 0),
-          usesPerPin: Number(body.usesPerPin ?? 0),
-        }),
+        generateResultPinBatch(c, principal.accountId, parsed.data),
       );
       return { tenantId: principal.tenantId, ...result };
     } catch (err) {
@@ -924,13 +927,17 @@ export class GradeLogbookController {
   @HttpCode(200)
   async voidPin(
     @Req() req: Request,
-    @Body() body: { serial?: string },
+    @Body() body: unknown,
     @Headers('x-forwarded-host') forwardedHost?: string,
   ) {
     const { principal, record } = await this.tenantFor(req, forwardedHost);
+    const parsed = ResultPinVoidSchema.safeParse(body);
+    if (!parsed.success) {
+      throw new ForbiddenException({ code: 'VALIDATION_ERROR', message: 'Invalid PIN void' });
+    }
     try {
       const result = await this.connections.withTenantClient(record, (c) =>
-        voidResultPin(c, principal.accountId, String(body.serial ?? '')),
+        voidResultPin(c, principal.accountId, parsed.data.serial),
       );
       return { tenantId: principal.tenantId, ...result };
     } catch (err) {
@@ -943,18 +950,19 @@ export class GradeLogbookController {
   @HttpCode(200)
   async checkResult(
     @Req() req: Request,
-    @Body() body: { pinCode?: string; admissionNumber?: string },
+    @Body() body: unknown,
     @Headers('x-forwarded-host') forwardedHost?: string,
   ) {
+    const parsed = ResultCheckerCheckSchema.safeParse(body);
+    if (!parsed.success) {
+      throw new ForbiddenException({ code: 'VALIDATION_ERROR', message: 'Invalid result check' });
+    }
     try {
       const host = resolveRequestHost(req, forwardedHost);
       assertPinCheckRateAllowed(host, this.clientIp(req));
       const record = await this.registry.resolveActiveByHost(host);
       const result = await this.connections.withTenantClient(record, (c) =>
-        redeemResultPinAndLoadCard(c, {
-          pinCode: String(body.pinCode ?? '').slice(0, 32),
-          admissionNumber: String(body.admissionNumber ?? '').slice(0, 64),
-        }),
+        redeemResultPinAndLoadCard(c, parsed.data),
       );
       return {
         tenantId: record.id,

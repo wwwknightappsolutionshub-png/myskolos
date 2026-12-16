@@ -5,6 +5,7 @@ import { newId } from './migrate.js';
 import { hashToken } from './provisioning.js';
 import { hashPassword, verifyPassword } from './password.js';
 import { revokePushDevicesForAccount, revokePushDevicesForSession } from './push.js';
+import { loginLockoutActive, loginLockoutExpired, LOGIN_LOCKOUT_HOURS } from './login-lockout.js';
 
 export interface SchoolAccount {
   id: string;
@@ -29,13 +30,31 @@ export type LoginOutcome =
   | { kind: 'mfa_required'; accountId: string; challengeToken: string; challengeExpiresAt: Date };
 
 /**
- * School login lockout: plain meaning — after 3 wrong tries in 5 minutes the email is blocked
- * until the person resets their password (not just waiting out the window).
+ * School login lockout: after 3 wrong tries in 5 minutes the email is suspended for
+ * {@link LOGIN_LOCKOUT_HOURS} (owner security policy).
  */
 export const SCHOOL_LOGIN_MAX_FAILED_ATTEMPTS = 3;
 export const SCHOOL_LOGIN_RATE_WINDOW_MINUTES = 5;
+export { LOGIN_LOCKOUT_HOURS };
 const MAX_FAILED_ATTEMPTS = SCHOOL_LOGIN_MAX_FAILED_ATTEMPTS;
 const WINDOW_MINUTES = SCHOOL_LOGIN_RATE_WINDOW_MINUTES;
+/** Magic sign-in links expire within 5 minutes (owner security policy). */
+export const MAGIC_LINK_TTL_MINUTES = 5;
+/** Password-reset links stay short-lived (plain text never stored; hash only in DB). */
+export const PASSWORD_RESET_TTL_MINUTES = 15;
+export const SESSION_IDLE_CAP_MINUTES = 60;
+export const SESSION_ABSOLUTE_CAP_HOURS = 8;
+
+export async function revokeAllSchoolSessions(
+  client: PoolClient,
+  accountId: string,
+): Promise<void> {
+  await client.query(
+    `UPDATE school_sessions SET revoked_at = now() WHERE account_id = $1 AND revoked_at IS NULL`,
+    [accountId],
+  );
+  await revokePushDevicesForAccount(client, accountId);
+}
 
 export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
@@ -82,10 +101,12 @@ async function insertSession(
     authLevel: SessionAuthLevel;
   },
 ): Promise<SessionInfo> {
+  const idleMinutes = Math.min(Math.max(1, input.idleMinutes), SESSION_IDLE_CAP_MINUTES);
+  const absoluteHours = Math.min(Math.max(1, input.absoluteHours), SESSION_ABSOLUTE_CAP_HOURS);
   const token = randomBytes(32).toString('base64url');
   const sessionId = newId();
-  const expiresAt = new Date(Date.now() + input.idleMinutes * 60_000);
-  const absoluteExpiresAt = new Date(Date.now() + input.absoluteHours * 3_600_000);
+  const expiresAt = new Date(Date.now() + idleMinutes * 60_000);
+  const absoluteExpiresAt = new Date(Date.now() + absoluteHours * 3_600_000);
   await client.query(
     `INSERT INTO school_sessions (
        id, account_id, token_hash, expires_at, absolute_expires_at, auth_level
@@ -257,8 +278,8 @@ export async function createPasswordResetToken(
   const token = randomBytes(32).toString('base64url');
   await client.query(
     `INSERT INTO password_reset_tokens (id, account_id, token_hash, expires_at)
-     VALUES ($1,$2,$3, now() + interval '30 minutes')`,
-    [newId(), account.rows[0].id, hashToken(token)],
+     VALUES ($1,$2,$3, now() + ($4 || ' minutes')::interval)`,
+    [newId(), account.rows[0].id, hashToken(token), String(PASSWORD_RESET_TTL_MINUTES)],
   );
   return { token };
 }
@@ -286,11 +307,7 @@ export async function consumePasswordResetToken(
       row.account_id,
       passwordHash,
     ]);
-    await client.query(
-      `UPDATE school_sessions SET revoked_at = now() WHERE account_id = $1 AND revoked_at IS NULL`,
-      [row.account_id],
-    );
-    await revokePushDevicesForAccount(client, row.account_id);
+    await revokeAllSchoolSessions(client, row.account_id);
     await client.query(
       `UPDATE school_accounts SET login_locked_at = NULL WHERE id = $1`,
       [row.account_id],
@@ -337,8 +354,8 @@ export async function createMagicLinkToken(
   const token = randomBytes(32).toString('base64url');
   await client.query(
     `INSERT INTO magic_link_tokens (id, account_id, token_hash, expires_at)
-     VALUES ($1,$2,$3, now() + interval '15 minutes')`,
-    [newId(), accountId, hashToken(token)],
+     VALUES ($1,$2,$3, now() + ($4 || ' minutes')::interval)`,
+    [newId(), accountId, hashToken(token), String(MAGIC_LINK_TTL_MINUTES)],
   );
   return { token };
 }
@@ -418,17 +435,68 @@ export async function consumeMagicLinkLogin(
   };
 }
 
+export async function changeSchoolAccountPassword(
+  client: PoolClient,
+  input: { accountId: string; currentPassword: string; newPassword: string },
+): Promise<void> {
+  const row = await client.query<{ password_hash: string; email_normalized: string }>(
+    `SELECT password_hash, email_normalized FROM school_accounts WHERE id = $1 AND status = 'active'`,
+    [input.accountId],
+  );
+  const account = row.rows[0];
+  if (!account) {
+    throw new TenantAccessError('AUTH_FAILED', 'Invalid credentials');
+  }
+  const ok = await verifyPassword(account.password_hash, input.currentPassword);
+  if (!ok) {
+    throw new TenantAccessError('AUTH_FAILED', 'Current password is incorrect');
+  }
+  const passwordHash = await hashPassword(input.newPassword);
+  await client.query('BEGIN');
+  try {
+    await client.query(`UPDATE school_accounts SET password_hash = $2 WHERE id = $1`, [
+      input.accountId,
+      passwordHash,
+    ]);
+    await revokeAllSchoolSessions(client, input.accountId);
+    await client.query(`UPDATE school_accounts SET login_locked_at = NULL WHERE id = $1`, [
+      input.accountId,
+    ]);
+    await client.query(`DELETE FROM login_attempts WHERE email_normalized = $1 AND success = false`, [
+      account.email_normalized,
+    ]);
+    await client.query('COMMIT');
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  }
+}
+
+async function clearExpiredLoginLock(client: PoolClient, emailNormalized: string): Promise<void> {
+  await client.query(
+    `UPDATE school_accounts SET login_locked_at = NULL
+     WHERE email_normalized = $1 AND login_locked_at IS NOT NULL
+       AND login_locked_at <= now() - ($2 || ' hours')::interval`,
+    [emailNormalized, String(LOGIN_LOCKOUT_HOURS)],
+  );
+}
+
 async function assertNotRateLimited(client: PoolClient, emailNormalized: string): Promise<void> {
+  await clearExpiredLoginLock(client, emailNormalized);
   const locked = await client.query<{ login_locked_at: Date | null }>(
     `SELECT login_locked_at FROM school_accounts
      WHERE email_normalized = $1 AND login_locked_at IS NOT NULL`,
     [emailNormalized],
   );
   if (locked.rowCount && locked.rows[0]?.login_locked_at) {
-    throw new TenantAccessError(
-      'AUTH_LOGIN_LOCKED',
-      'Sign-in locked after failed attempts — reset password to regain access',
-    );
+    if (loginLockoutExpired(locked.rows[0].login_locked_at)) {
+      await clearExpiredLoginLock(client, emailNormalized);
+    } else if (loginLockoutActive(locked.rows[0].login_locked_at)) {
+      throw new TenantAccessError(
+        'AUTH_LOGIN_LOCKED',
+        `Sign-in suspended for ${LOGIN_LOCKOUT_HOURS} hours after failed attempts`,
+      );
+    }
   }
 
   const result = await client.query<{ c: string }>(
@@ -446,7 +514,7 @@ async function assertNotRateLimited(client: PoolClient, emailNormalized: string)
     );
     throw new TenantAccessError(
       'AUTH_LOGIN_LOCKED',
-      'Sign-in locked after failed attempts — reset password to regain access',
+      `Sign-in suspended for ${LOGIN_LOCKOUT_HOURS} hours after failed attempts`,
     );
   }
 }
@@ -472,7 +540,7 @@ async function recordFailedLoginAttempt(
     );
     throw new TenantAccessError(
       'AUTH_LOGIN_LOCKED',
-      'Sign-in locked after failed attempts — reset password to regain access',
+      `Sign-in suspended for ${LOGIN_LOCKOUT_HOURS} hours after failed attempts`,
     );
   }
 }

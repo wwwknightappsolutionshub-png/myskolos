@@ -1,5 +1,8 @@
 export { Button } from './Button';
 export { TextField } from './TextField';
+export { PasswordField } from './PasswordField';
+export { SelectField, SelectMenu } from './SelectMenu';
+export type { SelectOption } from './SelectMenu';
 export { Alert } from './Alert';
 export { EmptyState } from './EmptyState';
 export { LoadingBlock } from './LoadingBlock';

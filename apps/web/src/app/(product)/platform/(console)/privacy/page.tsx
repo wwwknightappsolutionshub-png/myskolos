@@ -13,8 +13,8 @@ export default function PlatformPrivacyPage() {
       title="Privacy & compliance"
       purpose="Operational task metadata for privacy work — not legal certifications or DPA completion claims."
       actions={[
+        { href: '/platform/privacy/dpa', label: 'DPA follow-up', primary: true },
         { href: '/platform/data-lifecycle', label: 'Data lifecycle' },
-        { href: '/platform/readiness', label: 'Readiness', primary: true },
       ]}
     >
       <p className="ms-desk-note">

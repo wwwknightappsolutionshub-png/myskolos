@@ -24,11 +24,14 @@ export default function PlatformReportsPage() {
           </p>
         </div>
         <div className="ms-cc-page-actions">
-          <a className="ms-cc-page-btn" href="/platform/analytics">
-            Analytics
+          <a className="ms-cc-page-btn" href="/platform/reports/lifecycle">
+            Lifecycle export
           </a>
-          <a className="ms-cc-page-btn ms-cc-page-btn--primary" href="/platform/operations">
-            Operations
+          <a className="ms-cc-page-btn" href="/platform/reports/security-trends">
+            Security trends
+          </a>
+          <a className="ms-cc-page-btn ms-cc-page-btn--primary" href="/platform/analytics">
+            Analytics
           </a>
         </div>
       </header>

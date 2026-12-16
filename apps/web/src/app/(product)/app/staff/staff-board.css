@@ -1,0 +1,304 @@
+/* Staff module — workspace tabs, section cards, compact directory */
+
+.ms-staff-workspace {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.ms-staff-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding: 0.4rem;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, #004e89 14%, #d4e2ea);
+  background: linear-gradient(180deg, #f0f6fb 0%, #e8f0f6 100%);
+}
+
+.ms-staff-tab {
+  appearance: none;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 0.55rem 1.1rem;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 650;
+  color: #52697d;
+  background: transparent;
+  cursor: pointer;
+}
+
+.ms-staff-tab:hover {
+  color: #004e89;
+  background: rgb(255 255 255 / 55%);
+}
+
+.ms-staff-tab[aria-selected='true'] {
+  color: #00203f;
+  background: #fff;
+  border-color: color-mix(in srgb, #004e89 20%, #d4e2ea);
+  box-shadow: 0 1px 3px rgb(0 32 63 / 8%);
+}
+
+.ms-staff-tabpanel {
+  min-width: 0;
+}
+
+.ms-staff-tabpanel[hidden] {
+  display: none;
+}
+
+.ms-mod.ms-staff {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.ms-staff-card {
+  position: relative;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, #007ea7 5%, #fff) 0%, #fff 4.5rem),
+    #fff;
+  border: 1px solid #d4e2ea;
+  border-radius: 16px;
+  padding: 1rem 1.15rem 1.15rem;
+  min-width: 0;
+  overflow: visible;
+}
+
+.ms-staff-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  border-radius: 16px 0 0 16px;
+  background: linear-gradient(180deg, #00203f 0%, #004e89 50%, #007ea7 100%);
+}
+
+.ms-staff-card__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin: 0 0 0.65rem;
+  padding: 0 0 0.65rem 0.45rem;
+  border-bottom: 1px solid #eaf2f7;
+}
+
+.ms-staff-card__kicker {
+  margin: 0 0 0.2rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #007ea7;
+}
+
+.ms-staff-card__head h2 {
+  margin: 0;
+  color: #00203f;
+  font-size: 1.08rem;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+
+.ms-staff-card__lede {
+  margin: 0 0 0.85rem;
+  padding-left: 0.45rem;
+  color: #52697d;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  max-width: 42rem;
+}
+
+.ms-staff-card--actions .ms-staff-toolbar {
+  margin-bottom: 0;
+  padding-left: 0.45rem;
+}
+
+.ms-staff-card--overview .ms-staff-note {
+  margin: 0.75rem 0 0;
+  padding-left: 0.45rem;
+}
+
+.ms-staff-directory-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(13rem, 16rem);
+  gap: 1rem;
+  align-items: start;
+}
+
+.ms-staff-card--directory {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.ms-staff-card--directory .ms-staff-filters {
+  padding-left: 0.45rem;
+  margin-bottom: 0.75rem;
+}
+
+.ms-staff-card--directory .ms-staff-table-wrap {
+  max-height: min(26rem, 52vh);
+  overflow: auto;
+  border: 1px solid color-mix(in srgb, #004e89 10%, #e8eef4);
+  border-radius: 12px;
+  margin-left: 0.45rem;
+}
+
+.ms-staff-card--directory .ms-staff-count,
+.ms-staff-card--directory .ms-staff-pager {
+  padding-left: 0.45rem;
+}
+
+.ms-staff-card--side p {
+  margin: 0.4rem 0;
+  padding-left: 0.45rem;
+  color: #102a43;
+  font-size: 0.88rem;
+}
+
+.ms-staff-side-muted {
+  color: #52697d !important;
+  font-size: 0.82rem !important;
+  margin-top: 0.65rem !important;
+}
+
+.ms-staff-card--flow {
+  max-width: 40rem;
+}
+
+.ms-staff-kpis {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.65rem;
+  padding-left: 0.45rem;
+}
+
+.ms-staff-kpis article {
+  background: #f7fafc;
+  border: 1px solid #e4ecf2;
+  border-radius: 12px;
+  padding: 0.65rem 0.75rem;
+}
+
+.ms-staff-kpis span,
+.ms-staff-note {
+  color: #52697d;
+  font-size: 0.82rem;
+}
+
+.ms-staff-kpis strong {
+  display: block;
+  margin-top: 0.15rem;
+  color: #00203f;
+  font-size: 1.25rem;
+}
+
+.ms-staff-note {
+  margin: 0 0 1rem;
+}
+
+/* —— Catalogues tab —— */
+
+.ms-staff-catalogues {
+  display: grid;
+  gap: 1rem;
+}
+
+.ms-staff-catalogues-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  padding-left: 0.45rem;
+}
+
+.ms-staff-catalogue-card {
+  border: 1px solid #e4ecf2;
+  border-radius: 12px;
+  background: #f9fbfd;
+  padding: 0.75rem 0.85rem;
+  min-height: 8rem;
+  max-height: 14rem;
+  overflow: auto;
+}
+
+.ms-staff-catalogue-card h3 {
+  margin: 0 0 0.5rem;
+  font-size: 0.92rem;
+  color: #00203f;
+}
+
+.ms-staff-catalogue-empty {
+  margin: 0;
+  color: #52697d;
+  font-size: 0.85rem;
+}
+
+.ms-staff-catalogue-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.ms-staff-catalogue-list li {
+  display: grid;
+  gap: 0.1rem;
+  font-size: 0.82rem;
+  color: #102a43;
+}
+
+.ms-staff-catalogue-list span {
+  color: #52697d;
+  font-size: 0.78rem;
+}
+
+.ms-staff-catalogues-forms {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+  padding-left: 0.45rem;
+}
+
+.ms-staff-catalogue-form {
+  display: grid;
+  gap: 0.65rem;
+  align-content: start;
+  border: 1px dashed #c9d8e4;
+  border-radius: 12px;
+  padding: 0.85rem;
+  background: #fafcfe;
+}
+
+.ms-staff-catalogue-form h3 {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #004e89;
+}
+
+@media (max-width: 1040px) {
+  .ms-staff-kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ms-staff-catalogues-grid,
+  .ms-staff-catalogues-forms {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .ms-staff-directory-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ms-staff-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

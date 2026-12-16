@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { BrandMark } from '@myskolos/ui';
-import '../../../login/auth.css';
+import '../../../auth.css';
 import { StaffInviteAcceptForm } from './accept-form';
 
 export const metadata: Metadata = {
@@ -49,7 +49,7 @@ export default async function StaffInviteAcceptPage({
             <StaffInviteAcceptForm token={token} />
           </Suspense>
           <p className="ms-auth-meta">
-            Already activated? <a href="/login">Sign in</a>
+            Already activated? <a href="/welcome">Sign in</a>
           </p>
         </div>
       </main>

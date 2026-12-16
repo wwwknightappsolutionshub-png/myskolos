@@ -34,7 +34,7 @@ test('assertUploadRateAllowed allows up to limit then fails closed', () => {
 
 test('assertPinCheckRateAllowed rate-limits public result checks', () => {
   resetPinCheckRateLimitForTests();
-  assert.equal(resolvePinCheckRatePerMinute({}), 20);
+  assert.equal(resolvePinCheckRatePerMinute({}), 12);
   const env = { RESULT_PIN_CHECK_RATE_PER_MINUTE: '2' };
   assertPinCheckRateAllowed('school.a.test', '1.2.3.4', env);
   assertPinCheckRateAllowed('school.a.test', '1.2.3.4', env);

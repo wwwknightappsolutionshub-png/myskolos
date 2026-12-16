@@ -373,7 +373,16 @@ export async function listSupportGrants(
     `SELECT * FROM support_grants ${where} ORDER BY created_at DESC LIMIT $${params.length}`,
     params,
   );
-  return result.rows.map((row) => mapGrant(row as Record<string, unknown>));
+  const grants: SupportGrantRecord[] = [];
+  for (const row of result.rows) {
+    try {
+      grants.push(mapGrant(row as Record<string, unknown>));
+    } catch {
+      // Corrupt legacy scope_json must not 500 the platform integrations list.
+      continue;
+    }
+  }
+  return grants;
 }
 
 /**

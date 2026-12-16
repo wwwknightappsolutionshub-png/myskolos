@@ -21,7 +21,7 @@ export type PaymentSetupState = {
   requestStatus: 'not_submitted' | 'submitted';
   submittedAt: string | null;
   connected: boolean;
-  connectionLabel: 'Card payments not set up' | 'Successfully connected';
+  connectionLabel: 'Card payments not set up' | 'Bank request submitted. Card payments are not live.';
   paystackSubaccountCode?: string | null;
   acceptPaystack?: boolean;
 };
@@ -71,6 +71,33 @@ export function PaymentsSetupClient({
     }
     return `${sanitizeText(bankName, 120)} · ${sanitizeText(accountName, 160)} · ${digits10(accountNumber)}`;
   }, [previewReady, bankName, accountName, accountNumber]);
+
+  const parentTransferStat = useMemo(() => {
+    if (!showToParents) return { value: 'Hidden', hint: 'Not shown in parent portal' };
+    if (!previewReady) return { value: 'Incomplete', hint: 'Fill bank, name, and 10-digit number' };
+    return { value: 'Visible', hint: 'Parents see transfer details on invoices' };
+  }, [showToParents, previewReady]);
+
+  const requestStat = useMemo(() => {
+    if (setup.requestStatus === 'submitted') {
+      const when = setup.submittedAt
+        ? new Date(setup.submittedAt).toLocaleString(undefined, {
+            dateStyle: 'medium',
+            timeStyle: 'short',
+          })
+        : null;
+      return { value: 'Submitted', hint: when ? `Sent ${when}` : 'Awaiting platform setup' };
+    }
+    return { value: 'Not sent', hint: 'Send the form when your settlement bank is ready' };
+  }, [setup.requestStatus, setup.submittedAt]);
+
+  const cardStat = useMemo(() => {
+    if (setup.acceptPaystack && code.trim()) {
+      return { value: 'On', hint: 'Recorded — live checkout follows assisted setup' };
+    }
+    if (code.trim()) return { value: 'Off', hint: 'Subaccount saved — turn on acceptance below' };
+    return { value: 'Manual only', hint: 'Paste subaccount code when MySkolOS sends it' };
+  }, [setup.acceptPaystack, code]);
 
   async function saveBank(e: FormEvent) {
     e.preventDefault();
@@ -180,8 +207,11 @@ export function PaymentsSetupClient({
 
   return (
     <div className="ms-mod ms-led ms-inv ms-paysetup">
-      <div className="ms-fin-filters">
-        <p className={`ms-paysetup-status${setup.connected ? ' is-connected' : ''}`}>
+      <div className="ms-fin-filters ms-paysetup-toolbar">
+        <p
+          className={`ms-paysetup-status${setup.acceptPaystack ? ' is-connected' : ''}`}
+          role="status"
+        >
           {setup.connectionLabel}
         </p>
         <div className="ms-fin-filters-end">
@@ -190,6 +220,7 @@ export function PaymentsSetupClient({
           </Link>
         </div>
       </div>
+
       {toast ? (
         <p className="ms-toast ms-toast--ok" role="status">
           {toast}
@@ -200,235 +231,296 @@ export function PaymentsSetupClient({
         <Alert tone="info">Only the school owner can submit or change these details.</Alert>
       ) : null}
 
-      <form className="ms-led-board ms-paysetup-card" onSubmit={saveBank}>
-        <div className="ms-led-board-head">
-          <div>
-            <h2>Bank transfer details</h2>
-            <p className="ms-led-meta">
-              The account parents transfer into when they would rather not pay by card. Shown to
-              parents in the parent portal beside any unpaid invoice, on your finance dashboard, and
-              in fee reminders.{' '}
-              <strong>
-                This is separate from the Paystack details below — those are sent to us once to
-                create your subaccount and are never shown to parents, while these are displayed.
-                They are usually the same account.
-              </strong>
-            </p>
-          </div>
-        </div>
-        <div className="ms-led-dock-form">
-          <TextField
-            id="pay-bank-name"
-            label="Bank name"
-            value={bankName}
-            onChange={(e) => setBankName(e.target.value)}
-            placeholder="e.g. Zenith Bank"
-            maxLength={120}
-            disabled={!canEdit || busy !== null}
-            autoComplete="off"
-          />
-          <TextField
-            id="pay-account-name"
-            label="Account name"
-            value={accountName}
-            onChange={(e) => setAccountName(e.target.value)}
-            placeholder="The name on the account"
-            maxLength={160}
-            disabled={!canEdit || busy !== null}
-            autoComplete="off"
-          />
-          <TextField
-            id="pay-account-number"
-            label="Account number"
-            value={accountNumber}
-            onChange={(e) => setAccountNumber(digits10(e.target.value))}
-            placeholder="10 digits"
-            inputMode="numeric"
-            maxLength={10}
-            disabled={!canEdit || busy !== null}
-            autoComplete="off"
-            hint="Nigerian account numbers are exactly 10 digits. Check it carefully — a wrong number sends a parent's money to a stranger."
-          />
-          <label className="ms-paysetup-check">
-            <input
-              type="checkbox"
-              checked={showToParents}
-              onChange={(e) => setShowToParents(e.target.checked)}
-              disabled={!canEdit || busy !== null}
-            />
-            <span>
-              <strong>Show these details to parents</strong>
-              <small>
-                In the parent portal and in payment reminders. Nothing is shown until you turn this
-                on and all three fields are filled in.
-              </small>
-            </span>
-          </label>
-          <div className="ms-paysetup-preview">
-            <span>What parents see</span>
-            <p>{parentPreview}</p>
-          </div>
-          {canEdit ? (
-            <div className="ms-led-modal-actions">
-              <button className="ms-led-primary" type="submit" disabled={busy !== null}>
-                {busy === 'bank' ? 'Saving…' : 'Save bank details'}
-              </button>
-            </div>
-          ) : null}
-        </div>
-      </form>
+      <section className="ms-coa-summary ms-paysetup-summary" aria-label="Payments overview">
+        <article className="ms-coa-stat">
+          <span className="ms-coa-stat-label">Parent bank transfer</span>
+          <span className="ms-coa-stat-value">{parentTransferStat.value}</span>
+          <span className="ms-coa-stat-hint">{parentTransferStat.hint}</span>
+        </article>
+        <article className="ms-coa-stat">
+          <span className="ms-coa-stat-label">Paystack setup request</span>
+          <span className="ms-coa-stat-value">{requestStat.value}</span>
+          <span className="ms-coa-stat-hint">{requestStat.hint}</span>
+        </article>
+        <article className="ms-coa-stat">
+          <span className="ms-coa-stat-label">Card collection</span>
+          <span className="ms-coa-stat-value">{cardStat.value}</span>
+          <span className="ms-coa-stat-hint">{cardStat.hint}</span>
+        </article>
+      </section>
 
-      <form className="ms-led-board ms-paysetup-card" onSubmit={sendRequest}>
-        <div className="ms-led-board-head">
-          <div>
-            <h2>Request Paystack setup</h2>
-            <p className="ms-led-meta">
-              We create the Paystack subaccount for you and send back a code to paste below. You
-              can&apos;t create one yourself — a subaccount made in your own Paystack dashboard
-              won&apos;t work with MySkolOS. Money settles from Paystack straight to your bank
-              account; it never passes through us, and we take no cut.
-            </p>
-          </div>
+      <section className="ms-paysetup-block" aria-labelledby="pay-manual-heading">
+        <header className="ms-paysetup-block-head">
+          <h2 id="pay-manual-heading" className="ms-paysetup-block-title">
+            Manual bank transfer
+          </h2>
+          <p className="ms-paysetup-block-lead">
+            Account parents pay into when they skip card checkout. Separate from Paystack settlement
+            details — usually the same bank account, but only these fields are shown to parents.
+          </p>
+        </header>
+        <div className="ms-coa-layout ms-paysetup-layout">
+          <form className="ms-led-dock ms-paysetup-dock" onSubmit={saveBank} id="pay-manual-form">
+            <header className="ms-led-dock-head">
+              <div>
+                <h3>Transfer details</h3>
+                <p className="ms-led-meta">Portal, dashboard, and fee reminders.</p>
+              </div>
+            </header>
+            <div className="ms-led-dock-form">
+              <TextField
+                id="pay-bank-name"
+                label="Bank name"
+                value={bankName}
+                onChange={(e) => setBankName(e.target.value)}
+                placeholder="e.g. Zenith Bank"
+                maxLength={120}
+                disabled={!canEdit || busy !== null}
+                autoComplete="off"
+              />
+              <TextField
+                id="pay-account-name"
+                label="Account name"
+                value={accountName}
+                onChange={(e) => setAccountName(e.target.value)}
+                placeholder="The name on the account"
+                maxLength={160}
+                disabled={!canEdit || busy !== null}
+                autoComplete="off"
+              />
+              <TextField
+                id="pay-account-number"
+                label="Account number"
+                value={accountNumber}
+                onChange={(e) => setAccountNumber(digits10(e.target.value))}
+                placeholder="10 digits"
+                inputMode="numeric"
+                maxLength={10}
+                disabled={!canEdit || busy !== null}
+                autoComplete="off"
+                hint="Nigerian account numbers are exactly 10 digits. Check it carefully — a wrong number sends a parent's money to a stranger."
+              />
+              <label className="ms-paysetup-check">
+                <input
+                  type="checkbox"
+                  checked={showToParents}
+                  onChange={(e) => setShowToParents(e.target.checked)}
+                  disabled={!canEdit || busy !== null}
+                />
+                <span>
+                  <strong>Show these details to parents</strong>
+                  <small>
+                    Nothing is shown until this is on and all three fields are complete.
+                  </small>
+                </span>
+              </label>
+              {canEdit ? (
+                <button className="ms-led-primary ms-paysetup-save" type="submit" disabled={busy !== null}>
+                  {busy === 'bank' ? 'Saving…' : 'Save bank details'}
+                </button>
+              ) : null}
+            </div>
+          </form>
+
+          <aside className="ms-led-board ms-paysetup-preview-board" aria-labelledby="pay-preview-heading">
+            <header className="ms-led-board-head">
+              <div>
+                <h3 id="pay-preview-heading">What parents see</h3>
+                <p className="ms-led-meta">Live preview of the transfer line on invoices.</p>
+              </div>
+              <span
+                className={
+                  previewReady
+                    ? 'ms-sg-status ms-sg-status-ok'
+                    : 'ms-sg-status ms-sg-status-pending'
+                }
+              >
+                {previewReady ? 'Ready' : 'Incomplete'}
+              </span>
+            </header>
+            <div className="ms-paysetup-preview ms-paysetup-preview--board">
+              <p>{parentPreview}</p>
+            </div>
+            <ul className="ms-paysetup-notes">
+              <li>Cash and POS recording in Accounts Hub are unaffected.</li>
+              <li>Paystack settlement bank is configured in the request section below.</li>
+            </ul>
+          </aside>
         </div>
-        <div className="ms-led-dock-form">
-          <TextField
-            id="pay-business-name"
-            label="Business name"
-            value={businessName}
-            onChange={(e) => setBusinessName(e.target.value)}
-            placeholder="name"
-            maxLength={160}
-            disabled={!canEdit || busy !== null}
-            autoComplete="organization"
-            hint="What parents see on the Paystack checkout page and on your settlement statements."
-          />
-          <div className="ms-paysetup-grid">
+      </section>
+
+      <section className="ms-paysetup-block" aria-labelledby="pay-request-heading">
+        <header className="ms-paysetup-block-head">
+          <h2 id="pay-request-heading" className="ms-paysetup-block-title">
+            Request Paystack setup
+          </h2>
+          <p className="ms-paysetup-block-lead">
+            We create the subaccount and return a code for the go-live panel. You cannot use a
+            subaccount created in your own Paystack dashboard. Settlements go straight to your bank;
+            MySkolOS does not hold fees.
+          </p>
+        </header>
+        <form className="ms-led-board ms-paysetup-request-board" onSubmit={sendRequest}>
+          <header className="ms-led-board-head">
+            <div>
+              <h3>Settlement &amp; contacts</h3>
+              <p className="ms-led-meta">Sent once to platform operators — never shown to parents.</p>
+            </div>
+            {setup.requestStatus === 'submitted' ? (
+              <span className="ms-coa-register-count">Request on file</span>
+            ) : null}
+          </header>
+          <div className="ms-led-dock-form ms-paysetup-request-form">
             <TextField
-              id="pay-request-bank"
-              label="Bank"
-              value={requestBank}
-              onChange={(e) => setRequestBank(e.target.value)}
-              placeholder="e.g. GTBank"
-              maxLength={120}
-              disabled={!canEdit || busy !== null}
-              autoComplete="off"
-            />
-            <TextField
-              id="pay-request-account-number"
-              label="Account number"
-              value={requestAccountNumber}
-              onChange={(e) => setRequestAccountNumber(digits10(e.target.value))}
-              placeholder="10 digits"
-              inputMode="numeric"
-              maxLength={10}
-              disabled={!canEdit || busy !== null}
-              autoComplete="off"
-            />
-          </div>
-          <TextField
-            id="pay-request-account-name"
-            label="Name on the account"
-            value={requestAccountName}
-            onChange={(e) => setRequestAccountName(e.target.value)}
-            maxLength={160}
-            disabled={!canEdit || busy !== null}
-            autoComplete="off"
-            hint="Paystack checks this against the bank. If it doesn't match exactly, setup fails — copy it from a bank statement rather than from memory."
-          />
-          <div className="ms-paysetup-grid3">
-            <TextField
-              id="pay-finance-contact"
-              label="Finance contact"
-              value={financeContact}
-              onChange={(e) => setFinanceContact(e.target.value)}
+              id="pay-business-name"
+              label="Business name"
+              value={businessName}
+              onChange={(e) => setBusinessName(e.target.value)}
+              placeholder="name"
               maxLength={160}
               disabled={!canEdit || busy !== null}
-              autoComplete="name"
+              autoComplete="organization"
+              hint="What parents see on the Paystack checkout page and on your settlement statements."
             />
+            <div className="ms-paysetup-grid">
+              <TextField
+                id="pay-request-bank"
+                label="Bank"
+                value={requestBank}
+                onChange={(e) => setRequestBank(e.target.value)}
+                placeholder="e.g. GTBank"
+                maxLength={120}
+                disabled={!canEdit || busy !== null}
+                autoComplete="off"
+              />
+              <TextField
+                id="pay-request-account-number"
+                label="Account number"
+                value={requestAccountNumber}
+                onChange={(e) => setRequestAccountNumber(digits10(e.target.value))}
+                placeholder="10 digits"
+                inputMode="numeric"
+                maxLength={10}
+                disabled={!canEdit || busy !== null}
+                autoComplete="off"
+              />
+            </div>
             <TextField
-              id="pay-contact-email"
-              label="Contact email"
-              type="email"
-              value={contactEmail}
-              onChange={(e) => setContactEmail(e.target.value)}
-              maxLength={254}
+              id="pay-request-account-name"
+              label="Name on the account"
+              value={requestAccountName}
+              onChange={(e) => setRequestAccountName(e.target.value)}
+              maxLength={160}
               disabled={!canEdit || busy !== null}
-              autoComplete="email"
+              autoComplete="off"
+              hint="Paystack checks this against the bank. If it doesn't match exactly, setup fails — copy it from a bank statement rather than from memory."
             />
-            <TextField
-              id="pay-contact-phone"
-              label="Contact phone"
-              value={contactPhone}
-              onChange={(e) => setContactPhone(e.target.value)}
-              maxLength={40}
-              disabled={!canEdit || busy !== null}
-              autoComplete="tel"
-            />
-          </div>
-          {canEdit ? (
-            <div className="ms-led-modal-actions">
-              <button className="ms-led-primary" type="submit" disabled={busy !== null}>
+            <div className="ms-paysetup-grid3">
+              <TextField
+                id="pay-finance-contact"
+                label="Finance contact"
+                value={financeContact}
+                onChange={(e) => setFinanceContact(e.target.value)}
+                maxLength={160}
+                disabled={!canEdit || busy !== null}
+                autoComplete="name"
+              />
+              <TextField
+                id="pay-contact-email"
+                label="Contact email"
+                type="email"
+                value={contactEmail}
+                onChange={(e) => setContactEmail(e.target.value)}
+                maxLength={254}
+                disabled={!canEdit || busy !== null}
+                autoComplete="email"
+              />
+              <TextField
+                id="pay-contact-phone"
+                label="Contact phone"
+                value={contactPhone}
+                onChange={(e) => setContactPhone(e.target.value)}
+                maxLength={40}
+                disabled={!canEdit || busy !== null}
+                autoComplete="tel"
+              />
+            </div>
+            {canEdit ? (
+              <button className="ms-led-primary ms-paysetup-save" type="submit" disabled={busy !== null}>
                 {busy === 'request' ? 'Sending…' : 'Send request'}
               </button>
-            </div>
-          ) : null}
-        </div>
-      </form>
+            ) : null}
+          </div>
+        </form>
+      </section>
 
-      <section className="ms-led-board ms-paysetup-card">
-        <div className="ms-led-board-head">
-          <div>
-            <h2>Paystack subaccount code</h2>
-            <p className="ms-led-meta">
-              Managed by assisted setup. Changing or clearing this code turns the accept switch off.
-              Live card collection still waits on MySkolOS completing setup — this records the code
-              they send you.
-            </p>
-          </div>
-        </div>
-        <div className="ms-led-dock-form">
-          <TextField
-            id="pay-subaccount"
-            label="Subaccount code"
-            value={code}
-            onChange={(e) => setCode(e.target.value.trim())}
-            placeholder="ACCT_xxxxxxxxxx"
-            maxLength={40}
-            disabled={!canEdit || busy !== null}
-            autoComplete="off"
-          />
+      <section className="ms-paysetup-block" aria-labelledby="pay-live-heading">
+        <header className="ms-paysetup-block-head">
+          <h2 id="pay-live-heading" className="ms-paysetup-block-title">
+            Go live on cards
+          </h2>
+          <p className="ms-paysetup-block-lead">
+            Paste the subaccount code from assisted setup, then record whether parents may pay by card.
+            Live checkout still depends on platform completion — this stores your school&apos;s intent.
+          </p>
+        </header>
+        <div className="ms-coa-layout ms-paysetup-layout">
+          <section className="ms-led-dock ms-paysetup-dock" aria-labelledby="pay-code-heading">
+            <header className="ms-led-dock-head">
+              <div>
+                <h3 id="pay-code-heading">Subaccount code</h3>
+                <p className="ms-led-meta">Clearing the code turns acceptance off.</p>
+              </div>
+            </header>
+            <div className="ms-led-dock-form">
+              <TextField
+                id="pay-subaccount"
+                label="Subaccount code"
+                value={code}
+                onChange={(e) => setCode(e.target.value.trim())}
+                placeholder="ACCT_xxxxxxxxxx"
+                maxLength={40}
+                disabled={!canEdit || busy !== null}
+                autoComplete="off"
+              />
+            </div>
+          </section>
+
+          <section className="ms-led-board ms-paysetup-live-board" aria-labelledby="pay-accept-heading">
+            <header className="ms-led-board-head">
+              <div>
+                <h3 id="pay-accept-heading">Accept Paystack payments</h3>
+                <p className="ms-led-meta">
+                  {accept && code
+                    ? 'Recorded as on. Card collection still follows MySkolOS assisted setup.'
+                    : 'Disabled — manual-only until a subaccount code is saved and enabled.'}
+                </p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={accept && Boolean(code)}
+                aria-labelledby="pay-accept-heading"
+                className={`ms-ccpg-switch${accept && code ? ' is-on' : ''}`}
+                disabled={!canEdit || busy !== null || !code}
+                onClick={() => setAccept((v) => !v)}
+              />
+            </header>
+            {canEdit ? (
+              <div className="ms-paysetup-live-actions">
+                <button
+                  type="button"
+                  className="ms-led-primary"
+                  disabled={busy !== null}
+                  onClick={() => void savePaystack()}
+                >
+                  {busy === 'paystack' ? 'Saving…' : 'Save Paystack settings'}
+                </button>
+              </div>
+            ) : null}
+          </section>
         </div>
       </section>
-      <section className="ms-led-board ms-paysetup-card">
-        <div className="ms-ccpg-row">
-          <div>
-            <strong>Accept Paystack payments</strong>
-            <p className="ms-led-meta">
-              {accept && code
-                ? 'Recorded as on. Card collection still follows MySkolOS assisted setup.'
-                : 'Disabled — manual-only (requires a subaccount code above)'}
-            </p>
-          </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={accept && Boolean(code)}
-            className={`ms-ccpg-switch${accept && code ? ' is-on' : ''}`}
-            disabled={!canEdit || busy !== null || !code}
-            onClick={() => setAccept((v) => !v)}
-          />
-        </div>
-      </section>
-      {canEdit ? (
-        <button
-          type="button"
-          className="ms-led-primary"
-          disabled={busy !== null}
-          onClick={() => void savePaystack()}
-        >
-          {busy === 'paystack' ? 'Saving…' : 'Save'}
-        </button>
-      ) : null}
     </div>
   );
 }

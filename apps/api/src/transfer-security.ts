@@ -80,9 +80,9 @@ const pinCheckBuckets = new Map<string, { count: number; windowStartMs: number }
 
 export function resolvePinCheckRatePerMinute(env: NodeJS.ProcessEnv = process.env): number {
   const raw = env.RESULT_PIN_CHECK_RATE_PER_MINUTE;
-  if (!raw) return 20;
+  if (!raw) return 12;
   const n = Number(raw);
-  return Number.isFinite(n) && n > 0 ? Math.floor(n) : 20;
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : 12;
 }
 
 export function assertPinCheckRateAllowed(

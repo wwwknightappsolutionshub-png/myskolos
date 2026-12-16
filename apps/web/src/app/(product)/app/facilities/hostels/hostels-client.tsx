@@ -2,7 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
-import { Alert, Button, TextField } from '@myskolos/ui';
+import { Alert, Button, TextField, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
 import { RoleDeskCards } from '@/components/dash/RoleDeskCards';
 import { HOSTEL_DESK_CARDS } from '@/lib/role-desk';
@@ -775,24 +775,11 @@ export function HostelsClient({
           <div className="ms-transport-filters">
             <label className="ms-field">
               <span className="ms-label">Academic year</span>
-              <select className="ms-input" value={yearId} onChange={(e) => setYearId(e.target.value)}>
-                {(ctx?.years ?? []).map((y) => (
-                  <option key={y.id} value={y.id}>
-                    {y.name}
-                  </option>
-                ))}
-              </select>
+              <SelectMenu className="ms-input" value={yearId} onChange={setYearId} options={[...(ctx?.years ?? []).map((y) => ({ value: String(y.id), label: y.name }))]} />
             </label>
             <label className="ms-field">
               <span className="ms-label">Term</span>
-              <select className="ms-input" value={termId} onChange={(e) => setTermId(e.target.value)}>
-                {yearTerms.length === 0 ? <option value="">Select one</option> : null}
-                {yearTerms.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                  </option>
-                ))}
-              </select>
+              <SelectMenu className="ms-input" value={termId} onChange={setTermId} options={[...(yearTerms.length === 0 ? [{ value: "", label: "Select one" }] : []), ...yearTerms.map((t) => ({ value: String(t.id), label: t.name }))]} />
             </label>
           </div>
           <div className="ms-plat-table-wrap">
@@ -841,23 +828,11 @@ export function HostelsClient({
           <div className="ms-transport-filters">
             <label className="ms-field">
               <span className="ms-label">Academic year</span>
-              <select className="ms-input" value={yearId} onChange={(e) => setYearId(e.target.value)}>
-                {(ctx?.years ?? []).map((y) => (
-                  <option key={y.id} value={y.id}>
-                    {y.name}
-                  </option>
-                ))}
-              </select>
+              <SelectMenu className="ms-input" value={yearId} onChange={setYearId} options={[...(ctx?.years ?? []).map((y) => ({ value: String(y.id), label: y.name }))]} />
             </label>
             <label className="ms-field">
               <span className="ms-label">Term</span>
-              <select className="ms-input" value={termId} onChange={(e) => setTermId(e.target.value)}>
-                {yearTerms.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                  </option>
-                ))}
-              </select>
+              <SelectMenu className="ms-input" value={termId} onChange={setTermId} options={[...yearTerms.map((t) => ({ value: String(t.id), label: t.name }))]} />
             </label>
           </div>
           <div className="ms-plat-table-wrap">
@@ -907,14 +882,7 @@ export function HostelsClient({
             <form className="ms-transport-assign" onSubmit={(e) => void addVisitor(e)}>
               <label className="ms-field">
                 <span className="ms-label">Hostel</span>
-                <select className="ms-input" name="hostelId" required defaultValue="">
-                  <option value="">Select One</option>
-                  {hostels.map((h) => (
-                    <option key={h.id} value={h.id}>
-                      {h.name}
-                    </option>
-                  ))}
-                </select>
+                <SelectMenu className="ms-input" name="hostelId" required defaultValue="" options={[{ value: "", label: "Select One" }, ...hostels.map((h) => ({ value: String(h.id), label: h.name }))]} />
               </label>
               <TextField name="visitorName" label="Visitor name" required />
               <TextField name="purpose" label="Purpose" />
@@ -984,32 +952,23 @@ export function HostelsClient({
               <div className="ms-hostel-datetime">
                 <label className="ms-field">
                   <span className="ms-label">Hostel</span>
-                  <select
-                    className="ms-input"
-                    name="hostelId"
-                    required
-                    value={leaveHostelId}
-                    onChange={(e) => setLeaveHostelId(e.target.value)}
-                  >
-                    <option value="">Select One</option>
-                    {hostels.map((h) => (
-                      <option key={h.id} value={h.id}>
-                        {h.name}
-                      </option>
-                    ))}
-                  </select>
+                  <SelectMenu className="ms-input" name="hostelId" required value={leaveHostelId} onChange={setLeaveHostelId} options={[{ value: "", label: "Select One" }, ...hostels.map((h) => ({ value: String(h.id), label: h.name }))]} />
                 </label>
                 <label className="ms-field">
                   <span className="ms-label">Student</span>
-                  <select className="ms-input" name="studentId" required disabled={!leaveHostelId}>
-                    <option value="">Select One</option>
-                    {leaveStudents.map((p) => (
-                      <option key={p.studentId} value={p.studentId}>
-                        {p.name}
-                        {p.studentNumber && p.studentNumber !== '—' ? ` · ${p.studentNumber}` : ''}
-                      </option>
-                    ))}
-                  </select>
+                  <SelectMenu
+                    className="ms-input"
+                    name="studentId"
+                    required
+                    disabled={!leaveHostelId}
+                    options={[
+                      { value: '', label: 'Select One' },
+                      ...leaveStudents.map((p) => ({
+                        value: String(p.studentId),
+                        label: `${p.name}${p.studentNumber && p.studentNumber !== '—' ? ` · ${p.studentNumber}` : ''}`,
+                      })),
+                    ]}
+                  />
                 </label>
               </div>
               <div className="ms-hostel-datetime">
@@ -1084,10 +1043,7 @@ export function HostelsClient({
             <TextField name="name" label="Name" required />
             <label className="ms-field">
               <span className="ms-label">For</span>
-              <select className="ms-input" name="genderFor" required>
-                <option value="boys">Boys</option>
-                <option value="girls">Girls</option>
-              </select>
+              <SelectMenu className="ms-input" name="genderFor" required options={[{ value: "boys", label: "Boys" }, { value: "girls", label: "Girls" }]} />
             </label>
             <div className="ms-led-modal-actions">
               <Button type="submit">Create hostel</Button>
@@ -1115,14 +1071,7 @@ export function HostelsClient({
             </ul>
             <label className="ms-field">
               <span className="ms-label">Hostel</span>
-              <select className="ms-input" name="hostelId" required defaultValue="">
-                <option value="">Select One</option>
-                {hostels.map((h) => (
-                  <option key={h.id} value={h.id}>
-                    {h.name}
-                  </option>
-                ))}
-              </select>
+              <SelectMenu className="ms-input" name="hostelId" required defaultValue="" options={[{ value: "", label: "Select One" }, ...hostels.map((h) => ({ value: String(h.id), label: h.name }))]} />
             </label>
             <div className="ms-led-modal-actions">
               <Button type="submit" disabled={!staffAccountId}>
@@ -1138,47 +1087,29 @@ export function HostelsClient({
           <form className="ms-hostel-stack" onSubmit={(e) => void assignBoarder(e)}>
             <label className="ms-field">
               <span className="ms-label">Hostel</span>
-              <select
-                className="ms-input"
-                name="hostelId"
-                required
-                value={boarderHostelId}
-                onChange={(e) => setBoarderHostelId(e.target.value)}
-              >
-                <option value="">Select One</option>
-                {hostels
-                  .filter((h) => h.genderFor === (tab === 'girls' ? 'girls' : 'boys'))
-                  .map((h) => (
-                    <option key={h.id} value={h.id}>
-                      {h.name}
-                    </option>
-                  ))}
-              </select>
+              <SelectMenu className="ms-input" name="hostelId" required value={boarderHostelId} onChange={setBoarderHostelId} options={[{ value: "", label: "Select One" }, ...hostels
+                  .filter((h) => h.genderFor === (tab === 'girls' ? 'girls' : 'boys')).map((h) => ({ value: String(h.id), label: h.name }))]} />
             </label>
             <label className="ms-field">
               <span className="ms-label">Student</span>
-              <select className="ms-input" name="studentId" required>
-                <option value="">Choose a student</option>
-                {pupils
-                  .filter((p) => (tab === 'girls' ? p.gender === 'female' : p.gender === 'male'))
-                  .map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name}
-                      {p.admissionNumber ? ` · ${p.admissionNumber}` : ''}
-                    </option>
-                  ))}
-              </select>
+              <SelectMenu
+                className="ms-input"
+                name="studentId"
+                required
+                options={[
+                  { value: '', label: 'Choose a student' },
+                  ...pupils
+                    .filter((p) => (tab === 'girls' ? p.gender === 'female' : p.gender === 'male'))
+                    .map((p) => ({
+                      value: String(p.id),
+                      label: `${p.name}${p.admissionNumber ? ` · ${p.admissionNumber}` : ''}`,
+                    })),
+                ]}
+              />
             </label>
             <label className="ms-field">
               <span className="ms-label">Room</span>
-              <select className="ms-input" name="roomId" required disabled={!boarderHostelId}>
-                <option value="">Choose a room</option>
-                {boarderRooms.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.name} · {r.beds} beds
-                  </option>
-                ))}
-              </select>
+              <SelectMenu className="ms-input" name="roomId" required disabled={!boarderHostelId} options={[{ value: "", label: "Choose a room" }, ...boarderRooms.map((r) => ({ value: String(r.id), label: `${r.name} · ${r.beds} beds` }))]} />
             </label>
             <p className="ms-led-meta">
               {termId ? 'The selected year and term on this tab are used for the assignment and the termly charge.' : 'Choose a term on this tab first.'}
@@ -1197,14 +1128,7 @@ export function HostelsClient({
           <form className="ms-hostel-stack" onSubmit={(e) => void fileIncident(e)}>
             <label className="ms-field">
               <span className="ms-label">Hostel</span>
-              <select className="ms-input" name="hostelId">
-                <option value="">Unspecified</option>
-                {hostels.map((h) => (
-                  <option key={h.id} value={h.id}>
-                    {h.name}
-                  </option>
-                ))}
-              </select>
+              <SelectMenu className="ms-input" name="hostelId" options={[{ value: "", label: "Unspecified" }, ...hostels.map((h) => ({ value: String(h.id), label: h.name }))]} />
             </label>
             <TextField id="hs-inc-title" name="title" label="Title of incident" required />
             <TextField id="hs-inc-location" name="location" label="Location of incident" required />
@@ -1263,10 +1187,7 @@ export function HostelsClient({
               <TextField name="name" label="Name" defaultValue={detail.name} required readOnly={readOnly} />
               <label className="ms-field">
                 <span className="ms-label">For</span>
-                <select className="ms-input" name="genderFor" defaultValue={detail.genderFor} disabled={readOnly}>
-                  <option value="boys">Boys</option>
-                  <option value="girls">Girls</option>
-                </select>
+                <SelectMenu className="ms-input" name="genderFor" defaultValue={detail.genderFor} disabled={readOnly} options={[{ value: "boys", label: "Boys" }, { value: "girls", label: "Girls" }]} />
               </label>
             </div>
             {ctx?.caps.canSetup ? (
@@ -1386,51 +1307,37 @@ export function HostelsClient({
             <div className="ms-transport-filters">
               <label className="ms-field">
                 <span className="ms-label">Academic year</span>
-                <select className="ms-input" value={yearId} onChange={(e) => setYearId(e.target.value)}>
-                  {(ctx?.years ?? []).map((y) => (
-                    <option key={y.id} value={y.id}>
-                      {y.name}
-                    </option>
-                  ))}
-                </select>
+                <SelectMenu className="ms-input" value={yearId} onChange={setYearId} options={[...(ctx?.years ?? []).map((y) => ({ value: String(y.id), label: y.name }))]} />
               </label>
               <label className="ms-field">
                 <span className="ms-label">Term</span>
-                <select className="ms-input" value={termId} onChange={(e) => setTermId(e.target.value)}>
-                  <option value="">Choose a term</option>
-                  {yearTerms.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.name}
-                    </option>
-                  ))}
-                </select>
+                <SelectMenu className="ms-input" value={termId} onChange={setTermId} options={[{ value: "", label: "Choose a term" }, ...yearTerms.map((t) => ({ value: String(t.id), label: t.name }))]} />
               </label>
             </div>
             {ctx?.caps.canSetup && termId ? (
               <form className="ms-transport-assign" onSubmit={(e) => void assignBoarder(e)}>
                 <label className="ms-field">
                   <span className="ms-label">Student</span>
-                  <select className="ms-input" name="studentId" required>
-                    <option value="">Choose a student</option>
-                    {pupils
-                      .filter((p) => (detail.genderFor === 'boys' ? p.gender === 'male' : p.gender === 'female'))
-                      .map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.name}
-                          {p.admissionNumber ? ` · ${p.admissionNumber}` : ''}
-                        </option>
-                      ))}
-                  </select>
+                  <SelectMenu
+                    className="ms-input"
+                    name="studentId"
+                    required
+                    options={[
+                      { value: '', label: 'Choose a student' },
+                      ...pupils
+                        .filter((p) =>
+                          detail.genderFor === 'boys' ? p.gender === 'male' : p.gender === 'female',
+                        )
+                        .map((p) => ({
+                          value: String(p.id),
+                          label: `${p.name}${p.admissionNumber ? ` · ${p.admissionNumber}` : ''}`,
+                        })),
+                    ]}
+                  />
                 </label>
                 <label className="ms-field">
                   <span className="ms-label">Room</span>
-                  <select className="ms-input" name="roomId" required>
-                    {(detail.rooms ?? []).map((r) => (
-                      <option key={r.id} value={r.id}>
-                        {r.name} · {r.beds} beds
-                      </option>
-                    ))}
-                  </select>
+                  <SelectMenu className="ms-input" name="roomId" required options={[...(detail.rooms ?? []).map((r) => ({ value: String(r.id), label: `${r.name} · ${r.beds} beds` }))]} />
                 </label>
                 <button type="submit" className="ms-led-primary">
                   Assign + create termly charge

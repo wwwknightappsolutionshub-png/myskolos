@@ -110,6 +110,7 @@ html.js .section-rise:not(.is-risen) {
 }
 
 html.js .section-rise.is-risen {
+  opacity: 1;
   animation: rise 0.85s ease both;
   animation-delay: var(--rise-delay, 0ms);
 }
@@ -734,8 +735,8 @@ input:focus-visible {
 }
 
 @keyframes rise {
-  from { opacity: 0; transform: translateY(18px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { transform: translateY(18px); }
+  to { transform: translateY(0); }
 }
 
 @keyframes rise-shift {
@@ -2030,6 +2031,13 @@ input:focus-visible {
   border-bottom: 1px solid color-mix(in srgb, #fff 12%, transparent);
 }
 
+.footer-top .footer-modules {
+  width: auto;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+}
+
 .footer-bottom {
   display: grid;
   gap: 0.4rem;
@@ -2632,6 +2640,14 @@ input:focus-visible {
   white-space: nowrap;
 }
 
+.features-cta .cta-line--single {
+  font-size: min(2.65rem, 4.4vw);
+}
+
+.features-cta-inner:has(.cta-line--single) {
+  max-width: none;
+}
+
 .features-cta-copy > p {
   margin: 0;
   color: var(--text-muted);
@@ -2655,7 +2671,7 @@ input:focus-visible {
 }
 
 @media (max-width: 520px) {
-  .features-cta .cta-line {
+  .features-cta .cta-line:not(.cta-line--single) {
     white-space: normal;
   }
 }

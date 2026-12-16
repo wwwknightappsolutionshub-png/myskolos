@@ -27,6 +27,12 @@ Local completion includes: real persistence; real internal APIs; real module rel
 8. Preserve completed Waves 1–9 and DONE-VERIFIED work. Do not re-implement them without regression evidence.
 9. Never stub runtime success. Never claim external integration without evidence.
 
+## Platform Control Centre (owner 2026-12-03)
+
+- Implement **comprehensive** platform modules (persistence, API, authz, UI, tests). Do not ship thin `PlatformModuleShell`-only pages marked as connected.
+- **OD-13 B4:** Platform operators may use **aggregate counts and control-plane billing metrics** across tenants (ADR-017, `tenant_usage_rollups`). Row-level pupil/finance/staff data and cross-tenant user directory search remain **grant-gated**.
+- Platform CC work may proceed in parallel with the current master-roadmap §6.2 step per handbook; it does **not** open Steps 16–21 production deploy.
+
 ## Still never
 
 - Live pupil/guardian/staff/finance data until Target B go (OD-12 / OD-43).

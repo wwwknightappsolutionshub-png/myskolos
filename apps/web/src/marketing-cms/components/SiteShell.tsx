@@ -8,6 +8,61 @@ import { SectionRiseClient } from './interactive/SectionRiseClient';
 type PublishedLogo = { mediaPath: string; altText: string };
 type PublishedQuote = { quote: string; attribution: string; roleLabel: string };
 
+/** Legal + product footer row when CMS global footerLinks is empty (browser E2E expects these). */
+const DEFAULT_FOOTER_LINKS = [
+  { label: 'Modules', href: '/modules' },
+  { label: 'Security', href: '/security' },
+  { label: 'Pricing', href: '/pricing' },
+  { label: 'Resources', href: '/resources' },
+  { label: 'About', href: '/about' },
+  { label: 'Contact', href: '/contact' },
+  { label: 'Privacy', href: '/privacy' },
+  { label: 'Data processing', href: '/data-processing' },
+  { label: 'Terms', href: '/terms' },
+] as const;
+
+function resolveFooterLinks(cmsLinks: unknown) {
+  const cms = Array.isArray(cmsLinks)
+    ? cmsLinks.filter(
+        (item): item is { label: string; href: string } =>
+          Boolean(
+            item &&
+              typeof item === 'object' &&
+              'href' in item &&
+              'label' in item &&
+              item.href &&
+              item.label,
+          ),
+      )
+    : [];
+  const byHref = new Map(
+    DEFAULT_FOOTER_LINKS.map((link) => [link.href, { label: link.label, href: link.href }]),
+  );
+  for (const item of cms) {
+    const labelKey = item.label.trim().toLowerCase();
+    const canonical = DEFAULT_FOOTER_LINKS.find((l) => l.label.toLowerCase() === labelKey);
+    if (canonical && item.href.includes('#') && canonical.href !== item.href) {
+      continue;
+    }
+    byHref.set(item.href, { label: item.label, href: item.href });
+  }
+  const byLabel = new Map<string, { label: string; href: string }>();
+  for (const link of byHref.values()) {
+    const key = link.label.trim().toLowerCase();
+    const prev = byLabel.get(key);
+    if (!prev || footerHrefRank(link.href) < footerHrefRank(prev.href)) {
+      byLabel.set(key, link);
+    }
+  }
+  return [...byLabel.values()];
+}
+
+function footerHrefRank(href: string): number {
+  if (href === '/pricing') return 0;
+  if (href.includes('#')) return 20;
+  return 10;
+}
+
 async function publishedMarketing(): Promise<{ logo: PublishedLogo | null; quotes: PublishedQuote[] }> {
   const base = process.env.API_INTERNAL_URL || 'http://127.0.0.1:4000';
   try {
@@ -54,6 +109,7 @@ export async function SiteShell({
 
   const nav = Array.isArray(site.nav) ? site.nav : [];
   const footerModules = Array.isArray(site.footerModules) ? site.footerModules : [];
+  const footerLinks = resolveFooterLinks(site.footerLinks);
   const year = new Date().getFullYear();
   const siteName = site.siteName || 'MySkolOS';
   const marketing = await publishedMarketing();
@@ -85,18 +141,29 @@ export async function SiteShell({
               <PublicMark logo={marketing.logo} />
               <span className="brand-name">{siteName}</span>
             </a>
+            {!quiet && footerLinks.length ? (
+              <nav className="footer-nav" aria-label="Footer">
+                {footerLinks.map((item, index) =>
+                  item?.href && item?.label ? (
+                    <a key={`${item.href}-${index}`} href={item.href}>
+                      {item.label}
+                    </a>
+                  ) : null,
+                )}
+              </nav>
+            ) : null}
+            {!quiet && footerModules.length ? (
+              <nav className="footer-modules" aria-label="Product areas">
+                {footerModules.map((item, index) =>
+                  item?.href && item?.label ? (
+                    <a key={`${item.href}-${index}`} href={item.href}>
+                      {item.label}
+                    </a>
+                  ) : null,
+                )}
+              </nav>
+            ) : null}
           </div>
-          {!quiet && footerModules.length ? (
-            <nav className="footer-modules" aria-label="Product areas">
-              {footerModules.map((item, index) =>
-                item?.href && item?.label ? (
-                  <a key={`${item.href}-${index}`} href={item.href}>
-                    {item.label}
-                  </a>
-                ) : null,
-              )}
-            </nav>
-          ) : null}
           {marketing.quotes.length ? (
             <section aria-label="Published testimonials">
               <ul>

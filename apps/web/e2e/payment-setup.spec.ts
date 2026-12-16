@@ -22,7 +22,7 @@ function harnessPlatformCreds(): LocalAcceptanceCreds {
         email: '',
         password: '',
         totpSecret: '',
-        loginUrl: `http://localhost:${webPort}/platform/login`,
+        loginUrl: `http://localhost:${webPort}/engine/welcome`,
       },
       schoolAAdmin: { tenantId: '', host: '' },
       schoolBAdmin: { tenantId: '', host: '' },
@@ -83,7 +83,7 @@ test('owner submits payment setup; dashboard kicker connects; platform can act',
     notifications: { email: string; whatsapp: string };
   };
   expect(submitted.setup.connected).toBe(true);
-  expect(submitted.setup.connectionLabel).toBe('Successfully connected');
+  expect(submitted.setup.connectionLabel).toBe('Bank request submitted. Card payments are not live.');
   expect(submitted.notifications.email).toMatch(/outbox|smtp_sent|skipped/);
   expect(submitted.notifications.whatsapp).toMatch(/outbox|skipped/);
 
@@ -108,7 +108,9 @@ test('owner submits payment setup; dashboard kicker connects; platform can act',
   );
   const page = await ctx.newPage();
   await page.goto(`${school.origin}/app/fees`, { waitUntil: 'domcontentloaded' });
-  await expect(page.getByText('Successfully connected')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText('Bank request submitted. Card payments are not live.')).toBeVisible({
+    timeout: 20_000,
+  });
   await page.goto(`${school.origin}/app/payments`, { waitUntil: 'domcontentloaded' });
   await expect(page.getByRole('heading', { name: 'Bank transfer details' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Request Paystack setup' })).toBeVisible();

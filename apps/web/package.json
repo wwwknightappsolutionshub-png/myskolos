@@ -16,6 +16,7 @@
     "lint": "eslint src --max-warnings 0"
   },
   "dependencies": {
+    "@myskolos/contracts": "workspace:*",
     "@myskolos/ui": "workspace:*",
     "@next/env": "^16.4.3",
     "@payloadcms/db-postgres": "^3.49.1",

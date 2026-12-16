@@ -101,3 +101,24 @@ export const ResultPinSaleCreateSchema = z
     unitPriceKobo: z.number().int().positive().max(100_000_000_000),
   })
   .strict();
+
+export const ResultPinBatchGenerateSchema = z
+  .object({
+    academicTermId: uuid,
+    quantity: z.number().int().min(1).max(1000),
+    usesPerPin: z.number().int().min(1).max(100),
+  })
+  .strict();
+
+export const ResultPinVoidSchema = z
+  .object({
+    serial: z.string().trim().min(1).max(64),
+  })
+  .strict();
+
+export const ResultCheckerCheckSchema = z
+  .object({
+    pinCode: z.string().trim().min(1).max(32),
+    admissionNumber: z.string().trim().min(1).max(64),
+  })
+  .strict();

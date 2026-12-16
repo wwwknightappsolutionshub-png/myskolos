@@ -60,10 +60,10 @@ export class BehaviourController {
   async list(@Req() req: Request, @Headers('x-forwarded-host') forwardedHost?: string) {
     const { principal, record } = await this.tenantFor(req, forwardedHost);
     try {
-      const incidents = await this.connections.withTenantClient(record, (c) =>
+      const listed = await this.connections.withTenantClient(record, (c) =>
         listBehaviourIncidents(c, principal.accountId),
       );
-      return { tenantId: principal.tenantId, incidents };
+      return { tenantId: principal.tenantId, ...listed };
     } catch (err) {
       this.mapErr(err);
     }
@@ -85,10 +85,10 @@ export class BehaviourController {
       await this.connections.withTenantClient(record, (c) =>
         createBehaviourIncident(c, principal.accountId, parsed.data),
       );
-      const incidents = await this.connections.withTenantClient(record, (c) =>
+      const listed = await this.connections.withTenantClient(record, (c) =>
         listBehaviourIncidents(c, principal.accountId),
       );
-      return { tenantId: principal.tenantId, incidents };
+      return { tenantId: principal.tenantId, ...listed };
     } catch (err) {
       this.mapErr(err);
     }

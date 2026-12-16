@@ -1,5 +1,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import pg, { type Pool, type PoolClient } from 'pg';
+import { currentAuditClientIp } from './audit-ip-context.js';
 import { TenantAccessError } from './errors.js';
 import type { TenantRecord } from './registry.js';
 import { buildTenantDatabaseUrl, resolveSecretRef } from './secrets.js';
@@ -56,8 +57,24 @@ export class TenantConnectionManager {
     const pool = await this.getPool(tenant);
     const client = await pool.connect();
     try {
+      const ip = currentAuditClientIp() ?? '';
+      await client.query(`SELECT set_config('myskolos.client_ip', $1, false)`, [ip]);
       return await fn(client);
     } finally {
+      try {
+        await client.query(`SELECT set_config('myskolos.client_ip', '', false)`);
+      } catch {
+        try {
+          await client.query('ROLLBACK');
+        } catch {
+          /* the connection may already be closed */
+        }
+        try {
+          await client.query(`SELECT set_config('myskolos.client_ip', '', false)`);
+        } catch {
+          /* release anyway so the pool is not stuck */
+        }
+      }
       client.release();
     }
   }

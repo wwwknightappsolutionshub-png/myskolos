@@ -72,7 +72,7 @@ export default async function StaffAboutPage() {
     <SchoolModuleShell
       title="About Me"
       purpose={aboutMePurpose(me.roles)}
-      actions={[{ href: '/app/payroll', label: 'Payslip' }]}
+      actions={[{ href: '/app/payroll', label: 'Payslip', primary: true }]}
     >
       {!staff ? (
         <Alert>

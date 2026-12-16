@@ -72,7 +72,7 @@ test('owner saves, refreshes, rejects, rolls back, and does not see a secret', a
 
   const anon = await browser.newPage();
   await anon.goto(`${origin()}/platform/infrastructure`, { waitUntil: 'domcontentloaded' });
-  await expect(anon).toHaveURL(/\/platform\/login/);
+  await expect(anon).toHaveURL(/\/platform\/welcome/);
   await expect(anon.getByRole('button', { name: 'Save' })).toHaveCount(0);
   await anon.close();
 
@@ -80,7 +80,7 @@ test('owner saves, refreshes, rejects, rolls back, and does not see a secret', a
   const school = await browser.newPage();
   await loginViaUi(school, schools.schools.a, { next: '/app/setup', heading: 'School setup' });
   await school.goto(`${schools.schools.a.origin}/platform/infrastructure`, { waitUntil: 'domcontentloaded' });
-  await expect(school).toHaveURL(/\/platform\/login/);
+  await expect(school).toHaveURL(/\/platform\/welcome/);
   await expect(school.getByRole('heading', { name: 'Infrastructure' })).toHaveCount(0);
   await school.close();
 });

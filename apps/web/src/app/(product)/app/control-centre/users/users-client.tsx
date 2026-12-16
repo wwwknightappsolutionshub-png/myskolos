@@ -1,14 +1,14 @@
 'use client';
 
 import { FormEvent, useCallback, useState } from 'react';
-import { Alert } from '@myskolos/ui';
+import { Alert, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
 import { CtrlCard, CtrlFlash, CtrlPage } from '../ctrl-kit';
 import type { ControlBundle } from '../control-data';
 
 const MEMBERSHIP_ROLES = [
   { id: 'teacher', label: 'Teacher' },
-  { id: 'school_admin', label: 'Admin' },
+  { id: 'school_admin', label: 'School lead' },
   { id: 'bursar', label: 'Bursar' },
   { id: 'health_officer', label: 'Health officer' },
   { id: 'librarian', label: 'Librarian' },
@@ -158,13 +158,7 @@ export function ControlUsersClient({ data }: { data: ControlBundle }) {
   }
 
   const roleSelect = (value: string, onChange: (v: string) => void) => (
-    <select value={value} onChange={(e) => onChange(e.target.value)}>
-      {MEMBERSHIP_ROLES.map((r) => (
-        <option key={r.id} value={r.id}>
-          {r.label}
-        </option>
-      ))}
-    </select>
+    <SelectMenu value={value} onChange={(v) => onChange(v)} options={[...MEMBERSHIP_ROLES.map((r) => ({ value: String(r.id), label: r.label }))]} />
   );
 
   return (

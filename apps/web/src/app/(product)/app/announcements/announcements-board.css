@@ -1,0 +1,312 @@
+.ms-ann-workspace {
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  min-width: 0;
+}
+
+.ms-ann-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.ms-ann-kpi {
+  padding: 0.65rem 0.75rem;
+  border-radius: 12px;
+  border: 1px solid #e4ecf2;
+  background: #f7fafc;
+  text-align: center;
+}
+
+.ms-ann-kpi strong {
+  display: block;
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.35rem;
+  font-weight: 750;
+  color: #00203f;
+}
+
+.ms-ann-kpi span {
+  display: block;
+  margin-top: 0.12rem;
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #52697d;
+}
+
+.ms-ann-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.ms-ann-layout.is-readonly {
+  grid-template-columns: 1fr;
+}
+
+.ms-ann-panel {
+  position: relative;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, #007ea7 5%, #fff) 0%, #fff 4rem),
+    #fff;
+  border: 1px solid #d4e2ea;
+  border-radius: 16px;
+  padding: 1rem 1.1rem 1.15rem;
+  min-width: 0;
+}
+
+.ms-ann-panel::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  border-radius: 16px 0 0 16px;
+  background: linear-gradient(180deg, #00203f 0%, #004e89 50%, #007ea7 100%);
+}
+
+.ms-ann-panel-head {
+  margin: 0 0 0.75rem;
+  padding: 0 0 0.65rem 0.45rem;
+  border-bottom: 1px solid #eaf2f7;
+}
+
+.ms-ann-kicker {
+  margin: 0 0 0.2rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #007ea7;
+}
+
+.ms-ann-panel-head h2 {
+  margin: 0;
+  color: #00203f;
+  font-size: 1.08rem;
+  font-weight: 750;
+}
+
+.ms-ann-lede {
+  margin: -0.35rem 0 0.85rem;
+  padding-left: 0.45rem;
+  color: #52697d;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  max-width: 36rem;
+}
+
+.ms-ann-compose-form {
+  display: grid;
+  gap: 0.85rem;
+  padding-left: 0.45rem;
+}
+
+.ms-ann-compose-grid {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.ms-ann-compose-audience {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.ms-ann-body {
+  min-height: 7.5rem;
+  resize: vertical;
+}
+
+.ms-ann-count {
+  display: block;
+  margin-top: 0.25rem;
+  color: #52697d;
+  font-size: 0.78rem;
+  font-style: normal;
+  text-align: right;
+}
+
+.ms-ann-options {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.15rem 0 0;
+  padding: 0.65rem 0.75rem;
+  border-radius: 12px;
+  border: 1px solid #e8eef4;
+  background: #f7fafc;
+}
+
+.ms-ann-options legend {
+  padding: 0 0.25rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #52697d;
+}
+
+.ms-ann-option {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.55rem 0.65rem;
+  align-items: start;
+  margin: 0;
+  padding: 0.55rem 0.6rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.ms-ann-option:hover {
+  border-color: #e4ecf2;
+  background: #fff;
+}
+
+.ms-ann-option input {
+  margin-top: 0.2rem;
+}
+
+.ms-ann-option strong {
+  display: block;
+  color: #00203f;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.ms-ann-option small {
+  display: block;
+  margin-top: 0.2rem;
+  color: #52697d;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  font-weight: 400;
+}
+
+.ms-ann-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-top: 0.25rem;
+}
+
+.ms-ann-send {
+  border: 0;
+  border-radius: 10px;
+  background: #00203f;
+  color: #fff;
+  padding: 0.55rem 1.05rem;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ms-ann-send:hover:not(:disabled) {
+  background: #004e89;
+}
+
+.ms-ann-send:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.ms-ann-history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 0.45rem;
+  display: grid;
+  gap: 0.5rem;
+  max-height: min(28rem, 62vh);
+  overflow: auto;
+}
+
+.ms-ann-history-list a {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid #e4ecf2;
+  border-radius: 12px;
+  background: #f7fafc;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.ms-ann-history-list a:hover {
+  border-color: color-mix(in srgb, #007ea7 28%, #e4ecf2);
+  background: #fff;
+}
+
+.ms-ann-history-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  color: #00203f;
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.ms-ann-history-meta {
+  color: #52697d;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.ms-ann-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.ms-ann-tag {
+  display: inline-flex;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  font-style: normal;
+  background: #eaf2f7;
+  color: #004e89;
+}
+
+.ms-ann-tag--urgent {
+  background: color-mix(in srgb, #c62828 12%, #fff);
+  color: #8b1e1e;
+}
+
+.ms-ann-tag--email {
+  background: color-mix(in srgb, #007ea7 14%, #eaf2f7);
+}
+
+.ms-ann-tag--web {
+  background: color-mix(in srgb, #00203f 10%, #eaf2f7);
+}
+
+.ms-ann-empty {
+  margin: 0 0 0 0.45rem;
+  padding: 1.1rem 0.95rem;
+  border: 1px dashed #c9d4e0;
+  border-radius: 12px;
+  background: #fafcfd;
+  color: #52697d;
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+@media (max-width: 960px) {
+  .ms-ann-kpis {
+    grid-template-columns: 1fr;
+  }
+
+  .ms-ann-layout {
+    grid-template-columns: 1fr;
+  }
+}

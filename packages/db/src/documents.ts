@@ -162,6 +162,8 @@ export async function uploadSchoolDocument(
     declaredMime: string | undefined;
     bytes: Buffer;
     allowOwnStaffPhoto?: boolean;
+    maxBytes?: number;
+    imageOnly?: boolean;
   },
 ): Promise<SchoolDocument> {
   const linkedStaff = await staffProfileForAccount(client, accountId);
@@ -185,12 +187,18 @@ export async function uploadSchoolDocument(
   const ownerId = input.ownerId ?? null;
   await assertOwnerExists(client, ownerType, ownerId);
 
+  const cap = input.maxBytes
+    ? Math.min(resolveDocMaxBytes(), input.maxBytes)
+    : resolveDocMaxBytes();
   const validated = validateDocumentUpload({
     originalFilename: input.originalFilename,
     declaredMime: input.declaredMime,
     bytes: input.bytes,
-    maxBytes: resolveDocMaxBytes(),
+    maxBytes: cap,
   });
+  if (input.imageOnly && validated.kind !== 'jpeg' && validated.kind !== 'png') {
+    throw new TenantAccessError('DOC_TYPE_INVALID', 'Student photo must be a JPG or PNG');
+  }
 
   const store = getPrivateObjectStore();
   const { storageKey } = await store.putObject({

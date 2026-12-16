@@ -1,7 +1,7 @@
 'use client';
 
 import { FormEvent, useEffect, useState } from 'react';
-import { Alert, Button, TextField } from '@myskolos/ui';
+import { Alert, Button, TextField, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
 
 type Config = {
@@ -292,21 +292,10 @@ export function IntegrationsClient() {
       </div>
       <label className="ms-ccpg-label">
         Configuration
-        <select
-          aria-label="Configuration"
-          value={selected ?? ''}
-          onChange={(e) => {
-            setSelected(e.target.value);
-            void loadOne(e.target.value);
-          }}
-        >
-          {configs.map((row) => (
-            <option key={row.id} value={row.id}>
-              {row.displayName}
-              {row.isSample ? ' (sample)' : ''}
-            </option>
-          ))}
-        </select>
+        <SelectMenu aria-label="Configuration" value={selected ?? ''} onChange={(v) => {
+            setSelected(v);
+            void loadOne(v);
+          }} options={[...configs.map((row) => ({ value: String(row.id), label: `${row.displayName} ${row.isSample ? ' (sample)' : '' }` }))]} />
       </label>
       <Button type="button" onClick={() => void createConfig()}>
         New synthetic configuration

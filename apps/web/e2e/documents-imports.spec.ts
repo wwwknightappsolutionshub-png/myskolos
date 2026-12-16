@@ -36,7 +36,7 @@ test('admin uploads document and commits student CSV; School B denied', async ({
       code: `BG${String(stamp).slice(-4)}`,
       displayName: 'Browser Grade',
       educationStage: 'PRIMARY',
-      sequenceNo: (stamp % 900) + 1,
+      sequenceNo: Number(String(stamp).slice(-5)),
     }),
   });
   expect(grade.status).toBe(201);

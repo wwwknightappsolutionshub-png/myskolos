@@ -35,7 +35,14 @@ async function main() {
   }>(`SELECT id, db_name, db_role, secret_ref FROM tenants WHERE lifecycle_state = 'ACTIVE'`);
   const u = new URL(controlUrl);
   for (const t of rows.rows) {
-    const password = resolveSecretRef(t.secret_ref);
+    let password: string;
+    try {
+      password = resolveSecretRef(t.secret_ref);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn(`${t.db_name}: skipped (secret_ref: ${msg})`);
+      continue;
+    }
     const url = buildTenantDatabaseUrl({
       host: u.hostname,
       port: Number(u.port || 5432),

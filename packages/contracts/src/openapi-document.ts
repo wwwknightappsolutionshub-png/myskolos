@@ -58,13 +58,13 @@ function isPublicAuthSurface(method: string, path: string): boolean {
   return (
     path.startsWith('/api/v1/health/') ||
     key === 'GET /api/v1/auth/csrf' ||
-    key === 'POST /api/v1/auth/login' ||
+    key === 'POST /api/v1/auth/session' ||
     key === 'POST /api/v1/auth/password-reset/request' ||
     key === 'POST /api/v1/auth/password-reset/confirm' ||
     key === 'POST /api/v1/auth/mfa/challenge' ||
     key === 'POST /api/v1/auth/mfa/challenge/recovery' ||
     key === 'POST /api/v1/auth/dev/bootstrap-admin' ||
-    key === 'POST /api/v1/platform/auth/login' ||
+    key === 'POST /api/v1/platform/auth/session' ||
     key === 'POST /api/v1/platform/auth/bootstrap' ||
     key === 'POST /api/v1/platform/auth/mfa/challenge' ||
     key === 'POST /api/v1/platform/auth/mfa/challenge/recovery' ||

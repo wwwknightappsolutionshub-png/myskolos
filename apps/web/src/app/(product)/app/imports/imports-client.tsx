@@ -1,7 +1,7 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
-import { Alert, Button } from '@myskolos/ui';
+import { Alert, Button, SelectMenu } from '@myskolos/ui';
 import { browserApi, browserCsrfToken } from '@/lib/browser-api';
 import { DashBoard } from '@/components/dash/DashLayout';
 
@@ -62,6 +62,10 @@ export function ImportsClient({ initialJobs }: { initialJobs: Job[] }) {
     e.preventDefault();
     if (!file) {
       setError('Choose a CSV or XLSX file.');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setError('Import file must be 5MB or smaller.');
       return;
     }
     setBusy(true);
@@ -174,6 +178,28 @@ export function ImportsClient({ initialJobs }: { initialJobs: Job[] }) {
     }
   }
 
+  async function reverseImport() {
+    if (!active || active.job.entityType !== 'students' || active.job.status !== 'committed') return;
+    setBusy(true);
+    setError(null);
+    setMessage(null);
+    try {
+      const res = await browserApi(`/imports/${active.job.id}/reverse`, { method: 'POST' });
+      const data = (await res.json()) as { job?: Job; code?: string; message?: string };
+      if (!res.ok || !data.job) {
+        setError(data.message ?? data.code ?? 'Reversal failed');
+        return;
+      }
+      setMessage(
+        `${data.job.importNumber} was reversed. The pupils remain on record and are marked withdrawn.`,
+      );
+      setJobs((prev) => prev.map((j) => (j.id === data.job!.id ? data.job! : j)));
+      await openJob(data.job.id);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const templateHref =
     entityType === 'guardians'
       ? '/api/v1/imports/guardians-template.csv'
@@ -194,17 +220,7 @@ export function ImportsClient({ initialJobs }: { initialJobs: Job[] }) {
           <label className="ms-label" htmlFor="import-entity">
             Record type
           </label>
-          <select
-            id="import-entity"
-            className="ms-input"
-            value={entityType}
-            onChange={(e) => setEntityType(e.target.value as Entity)}
-            disabled={busy}
-          >
-            <option value="students">Students</option>
-            <option value="guardians">Guardians</option>
-            <option value="teachers">Teachers (staff directory, no login)</option>
-          </select>
+          <SelectMenu id="import-entity" className="ms-input" value={entityType} onChange={(v) => setEntityType(v as Entity)} disabled={busy} options={[{ value: "students", label: "Students" }, { value: "guardians", label: "Guardians" }, { value: "teachers", label: "Teachers (staff directory, no login)" }]} />
           <label className="ms-mod-file" htmlFor="import-csv">
             Spreadsheet file
             <span className="ms-mod-drop">
@@ -239,7 +255,13 @@ export function ImportsClient({ initialJobs }: { initialJobs: Job[] }) {
         </form>
       </DashBoard>
 
-      <DashBoard title="Recent imports" subtitle="Open a job to map, preview, then commit">
+      <DashBoard title="Recent imports" subtitle="Upload, preview, map fields, then confirm. One import pipeline.">
+        <p>
+          Welcome SMS and parent notification stay <strong>Not configured</strong>. This import does
+          not send them. A committed student import can still be reversed by a school administrator
+          when none of the pupils have attendance, an invoice, a payment, a mark, or a behaviour
+          record.
+        </p>
         <div className="ms-plat-table-wrap">
           <table className="ms-plat-table">
             <thead>
@@ -306,22 +328,7 @@ export function ImportsClient({ initialJobs }: { initialJobs: Job[] }) {
                 <label key={field.key} className="ms-label" htmlFor={`map-${field.key}`}>
                   {field.key}
                   {field.required ? ' *' : ''}
-                  <select
-                    id={`map-${field.key}`}
-                    className="ms-input"
-                    value={mapping[field.key] ?? ''}
-                    onChange={(e) =>
-                      setMapping((prev) => ({ ...prev, [field.key]: e.target.value }))
-                    }
-                    disabled={busy}
-                  >
-                    <option value="">{field.required ? 'Select column' : '— skip —'}</option>
-                    {(active.job.detectedHeaders ?? []).map((h) => (
-                      <option key={h} value={h}>
-                        {h}
-                      </option>
-                    ))}
-                  </select>
+                  <SelectMenu id={`map-${field.key}`} className="ms-input" value={mapping[field.key] ?? ''} onChange={(v) => setMapping((prev) => ({ ...prev, [field.key]: v }))} disabled={busy} options={[{ value: "", label: field.required ? 'Select column' : '— skip —' }, ...(active.job.detectedHeaders ?? []).map((h) => ({ value: String(h), label: h }))]} />
                 </label>
               ))}
               <Button type="button" disabled={busy} onClick={() => void saveMapping()}>
@@ -333,6 +340,11 @@ export function ImportsClient({ initialJobs }: { initialJobs: Job[] }) {
             {active.job.canCommit ? (
               <Button type="button" disabled={busy} onClick={commit}>
                 {busy ? 'Committing…' : 'Commit valid rows'}
+              </Button>
+            ) : null}
+            {active.job.entityType === 'students' && active.job.status === 'committed' ? (
+              <Button type="button" disabled={busy} onClick={() => void reverseImport()}>
+                {busy ? 'Reversing…' : 'Reverse this import'}
               </Button>
             ) : null}
             <a className="ms-cc-page-btn" href={`/api/v1/imports/${active.job.id}/errors.csv`}>

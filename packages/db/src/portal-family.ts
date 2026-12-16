@@ -184,6 +184,10 @@ async function homeworkBoard(client: PoolClient, studentId: string, classGroupId
      LEFT JOIN homework_submissions s
        ON s.task_id = t.id AND s.student_id = $2
      WHERE t.class_group_id = $1 AND t.published_at IS NOT NULL
+       AND (
+         NOT EXISTS (SELECT 1 FROM homework_task_students ts WHERE ts.task_id = t.id)
+         OR EXISTS (SELECT 1 FROM homework_task_students ts WHERE ts.task_id = t.id AND ts.student_id = $2)
+       )
      ORDER BY t.due_on DESC
      LIMIT 40`,
     [classGroupId, studentId],
@@ -934,6 +938,14 @@ export async function markPortalHomework(
   const enrolment = await currentEnrolment(client, studentId);
   if (!enrolment || enrolment.classGroupId !== String(task.rows[0].class_group_id)) {
     throw new TenantAccessError('PORTAL_STUDENT_DENIED', 'Homework is not for this class');
+  }
+  const targeted = await client.query(
+    `SELECT 1 FROM homework_task_students WHERE task_id = $1 AND student_id = $2`,
+    [taskId, studentId],
+  );
+  const anyTarget = await client.query(`SELECT 1 FROM homework_task_students WHERE task_id = $1 LIMIT 1`, [taskId]);
+  if (anyTarget.rows[0] && !targeted.rows[0]) {
+    throw new TenantAccessError('PORTAL_STUDENT_DENIED', 'Homework is not assigned to this pupil');
   }
   await client.query(
     `INSERT INTO homework_submissions (id, task_id, student_id, status, submitted_at)

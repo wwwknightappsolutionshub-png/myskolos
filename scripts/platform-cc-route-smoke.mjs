@@ -65,7 +65,7 @@ async function main() {
     await page.getByLabel('Email').pressSequentially(p.email, { delay: 4 });
     await page.getByLabel('Password').pressSequentially(p.password, { delay: 4 });
     const loginWait = page.waitForResponse(
-      (r) => r.url().includes('/platform/auth/login') && r.request().method() === 'POST',
+      (r) => r.url().includes('/platform/auth/session') && r.request().method() === 'POST',
       { timeout: 45_000 },
     );
     await page.getByRole('button', { name: 'Sign in' }).click();
@@ -74,7 +74,7 @@ async function main() {
     await waitTotpBoundary();
     await page.getByLabel('Authenticator code').pressSequentially(totp(p.totpSecret), { delay: 4 });
     await page.getByRole('button', { name: 'Verify' }).click();
-    await page.waitForURL((url) => url.pathname.startsWith('/platform') && !url.pathname.includes('/login'), {
+    await page.waitForURL((url) => url.pathname.startsWith('/platform') && !url.pathname.includes('/welcome'), {
       timeout: 45_000,
     });
     checks.push({ check: 'platform_login', result: 'PASS' });
@@ -95,7 +95,7 @@ async function main() {
         waitUntil: 'domcontentloaded',
         timeout: 60_000,
       });
-      await page.waitForURL((url) => !url.pathname.includes('/login'), { timeout: 20_000 });
+      await page.waitForURL((url) => !url.pathname.includes('/engine/welcome'), { timeout: 20_000 });
       await page.getByRole('heading', { name: heading }).first().waitFor({ timeout: 30_000 });
       const navCount = await page.locator('.ms-plat-nav-group').count();
       if (navCount < 18) throw new Error(`expected 18 nav groups, got ${navCount}`);

@@ -13,6 +13,7 @@ export default function PlatformUsersPage() {
       title="Platform users"
       purpose="Control-plane administrators only. School pupil and finance records stay behind OD-13 support grants."
       actions={[
+        { href: '/platform/users/privileged-review', label: 'Privileged review' },
         { href: '/platform/support-grants', label: 'Support grants' },
         { href: '/platform/security-audit', label: 'Security audit', primary: true },
       ]}

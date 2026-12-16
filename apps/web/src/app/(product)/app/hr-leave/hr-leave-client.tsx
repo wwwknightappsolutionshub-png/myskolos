@@ -1,7 +1,7 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
-import { Alert } from '@myskolos/ui';
+import { Alert, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
 import { DashBoard } from '@/components/dash/DashLayout';
 
@@ -231,19 +231,7 @@ export function HrLeaveClient({
           <h3 className="ms-led-h">Apply for leave</h3>
           <label className="ms-label" htmlFor="lv-type">
             Type
-            <select
-              id="lv-type"
-              className="ms-input"
-              value={leaveTypeId}
-              disabled={busy}
-              onChange={(e) => setLeaveTypeId(e.target.value)}
-            >
-              {activeTypes.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name} ({t.entitlementDaysPerYear} days/year)
-                </option>
-              ))}
-            </select>
+            <SelectMenu id="lv-type" className="ms-input" value={leaveTypeId} disabled={busy} onChange={setLeaveTypeId} options={[...activeTypes.map((t) => ({ value: String(t.id), label: `${t.name} (${t.entitlementDaysPerYear} days/year)` }))]} />
           </label>
           <label className="ms-label" htmlFor="lv-start">
             From

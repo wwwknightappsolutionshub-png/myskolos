@@ -14,8 +14,8 @@ export default function PlatformBackupPage() {
       title="Backup & recovery"
       purpose="Lab backup metadata only. Contabo destination SKU/region/keys remain deferred — not production DR evidence."
       actions={[
+        { href: '/platform/backup/drills', label: 'Restore drills', primary: true },
         { href: '/platform/data-lifecycle', label: 'Data lifecycle' },
-        { href: '/platform/operations', label: 'Operations', primary: true },
       ]}
     >
       <p className="ms-desk-note">

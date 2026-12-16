@@ -3,7 +3,8 @@ import { BrandMark } from '@myskolos/ui';
 import { RichText as LexicalRichText } from '@payloadcms/richtext-lexical/react';
 import { AtlasCarouselClient } from './interactive/AtlasCarouselClient';
 import { FeatureBoardClient } from './interactive/FeatureBoardClient';
-import { PublishedPlanList, PublishedPriceSection } from './PublishedPlanPrices';
+import { PublishedPriceSection } from './PublishedPlanPrices';
+import { PublishedPricing } from '../../components/marketing/PublishedPricing';
 import { JoinFormClient } from './interactive/JoinFormClient';
 import { FaqAccordionClient } from './interactive/FaqAccordionClient';
 import { PainCarouselClient } from './interactive/PainCarouselClient';
@@ -376,12 +377,7 @@ function CtaHeading({ heading }: { heading: string }) {
     );
   }
   if (heading === 'Want the whole school day automated?') {
-    return (
-      <>
-        <span className="cta-line">Want the whole school day</span>
-        <span className="cta-line">automated?</span>
-      </>
-    );
+    return <span className="cta-line cta-line--single">Want the whole school day automated?</span>;
   }
   return heading;
 }
@@ -587,7 +583,7 @@ function TextSectionView({ block }: { block: Block }) {
         {block.embed === 'contactForm' ? <ContactForm /> : null}
         {block.embed === 'privacyNotice' ? <PublishedNotice kind="privacy" /> : null}
         {block.embed === 'dataProcessingNotice' ? <PublishedNotice kind="data_processing" /> : null}
-        {block.embed === 'publishedPlans' ? <PublishedPlanList /> : null}
+        {block.embed === 'publishedPlans' ? <PublishedPricing /> : null}
       </div>
     </section>
   );

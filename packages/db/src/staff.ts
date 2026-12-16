@@ -46,6 +46,10 @@ export interface StaffMember {
   roleId: string;
   roleLabel: string;
   status: StaffMemberStatus;
+  jobTitle: string | null;
+  department: string | null;
+  phone: string | null;
+  employmentStatus: StaffEmploymentStatus | null;
 }
 
 export interface StaffProfile {
@@ -269,7 +273,10 @@ export async function listStaffMembers(
             s.staff_number,
             s.given_name,
             s.family_name,
-            s.employment_status
+            s.employment_status,
+            s.job_title,
+            s.department,
+            s.phone_whatsapp
      FROM school_accounts a
      LEFT JOIN staff_profiles s ON s.account_id = a.id
      WHERE EXISTS (
@@ -300,11 +307,18 @@ export async function listStaffMembers(
       roleId,
       roleLabel: STAFF_ROLE_LABELS[roleId] ?? roleId,
       status,
+      jobTitle: r.job_title ? String(r.job_title) : null,
+      department: r.department ? String(r.department) : null,
+      phone: r.phone_whatsapp ? String(r.phone_whatsapp) : null,
+      employmentStatus: r.employment_status
+        ? (String(r.employment_status) as StaffEmploymentStatus)
+        : null,
     };
   });
 
   const orphans = await client.query(
-    `SELECT s.id, s.staff_number, s.given_name, s.family_name, s.employment_status, s.job_title
+    `SELECT s.id, s.staff_number, s.given_name, s.family_name, s.employment_status, s.job_title,
+            s.department, s.phone_whatsapp
      FROM staff_profiles s
      WHERE s.account_id IS NULL
      ORDER BY s.family_name ASC, s.given_name ASC`,
@@ -321,6 +335,10 @@ export async function listStaffMembers(
       roleId: 'teacher',
       roleLabel: title,
       status: String(r.employment_status) === 'active' ? 'hr_only' : 'inactive',
+      jobTitle: r.job_title ? String(r.job_title) : null,
+      department: r.department ? String(r.department) : null,
+      phone: r.phone_whatsapp ? String(r.phone_whatsapp) : null,
+      employmentStatus: String(r.employment_status) as StaffEmploymentStatus,
     });
   }
 
@@ -328,7 +346,7 @@ export async function listStaffMembers(
     if (roleFilter && m.roleId !== roleFilter) return false;
     if (statusFilter && statusFilter !== 'all' && m.status !== statusFilter) return false;
     if (q) {
-      const hay = `${m.name} ${m.email ?? ''} ${m.staffNumber ?? ''}`.toLowerCase();
+      const hay = `${m.name} ${m.email ?? ''} ${m.staffNumber ?? ''} ${m.department ?? ''} ${m.jobTitle ?? ''}`.toLowerCase();
       const needle = q.replace(/%/g, '').toLowerCase();
       if (!hay.includes(needle)) return false;
     }

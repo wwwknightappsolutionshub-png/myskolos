@@ -1,7 +1,7 @@
 'use client';
 
 import { FormEvent, useId, useState } from 'react';
-import { Alert } from '@myskolos/ui';
+import { Alert, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
 import { LearningLibraryShell } from '@/components/dash/LearningLibraryShell';
 
@@ -214,37 +214,11 @@ export function ExamPageClient({
           <div className="ms-tsch-pair">
             <label className="ms-label" htmlFor={`${uid}-class`}>
               Class
-              <select
-                id={`${uid}-class`}
-                className="ms-input"
-                value={classGroupId}
-                onChange={(e) => setClassGroupId(e.target.value)}
-                required
-              >
-                <option value="">Choose a class...</option>
-                {classes.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
+              <SelectMenu id={`${uid}-class`} className="ms-input" value={classGroupId} onChange={setClassGroupId} required options={[{ value: "", label: "Choose a class..." }, ...classes.map((c) => ({ value: String(c.id), label: c.name }))]} />
             </label>
             <label className="ms-label" htmlFor={`${uid}-subject`}>
               Subject
-              <select
-                id={`${uid}-subject`}
-                className="ms-input"
-                value={subjectId}
-                onChange={(e) => setSubjectId(e.target.value)}
-                required
-              >
-                <option value="">Choose a subject...</option>
-                {subjects.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.code} — {s.name}
-                  </option>
-                ))}
-              </select>
+              <SelectMenu id={`${uid}-subject`} className="ms-input" value={subjectId} onChange={setSubjectId} required options={[{ value: "", label: "Choose a subject..." }, ...subjects.map((s) => ({ value: String(s.id), label: `${s.code} — ${s.name }` }))]} />
             </label>
           </div>
           <label className="ms-label" htmlFor={`${uid}-title`}>
@@ -273,32 +247,11 @@ export function ExamPageClient({
             </label>
             <label className="ms-label" htmlFor={`${uid}-ver`}>
               Versions
-              <select
-                id={`${uid}-ver`}
-                className="ms-input"
-                value={versionCount}
-                onChange={(e) => setVersionCount(Number(e.target.value))}
-              >
-                <option value={1}>One (A)</option>
-                <option value={2}>Two (A–B)</option>
-                <option value={3}>Three (A–C)</option>
-                <option value={4}>Four (A–D)</option>
-              </select>
+              <SelectMenu id={`${uid}-ver`} className="ms-input" value={String(versionCount)} onChange={(v) => setVersionCount(Number(v))} options={[{ value: String(1), label: "One (A)" }, { value: String(2), label: "Two (A–B)" }, { value: String(3), label: "Three (A–C)" }, { value: String(4), label: "Four (A–D)" }]} />
             </label>
             <label className="ms-label" htmlFor={`${uid}-gb`}>
               Gradebook column
-              <select
-                id={`${uid}-gb`}
-                className="ms-input"
-                value={gradebookKey}
-                onChange={(e) => setGradebookKey(e.target.value)}
-              >
-                {gradebookColumns.map((c) => (
-                  <option key={c.key || 'none'} value={c.key}>
-                    {c.label}
-                  </option>
-                ))}
-              </select>
+              <SelectMenu id={`${uid}-gb`} className="ms-input" value={gradebookKey} onChange={setGradebookKey} options={[...gradebookColumns.map((c) => ({ value: String(c.key), label: c.label }))]} />
             </label>
           </div>
           <p className="ms-tsch-hint">
@@ -356,21 +309,7 @@ export function ExamPageClient({
             <div className="ms-tsch-form">
               <label className="ms-label" htmlFor={`${uid}-pick`}>
                 Add approved question from Questions Archive
-                <select
-                  id={`${uid}-pick`}
-                  className="ms-input"
-                  value={pickQuestionId}
-                  onChange={(e) => setPickQuestionId(e.target.value)}
-                >
-                  <option value="">
-                    {approved.length ? 'Choose a question...' : 'No approved questions available'}
-                  </option>
-                  {approved.map((q) => (
-                    <option key={q.id} value={q.id}>
-                      {q.topic} — {q.stem.slice(0, 60)}
-                    </option>
-                  ))}
-                </select>
+                <SelectMenu id={`${uid}-pick`} className="ms-input" value={pickQuestionId} onChange={setPickQuestionId} options={[{ value: "", label: approved.length ? 'Choose a question...' : 'No approved questions available' }, ...approved.map((q) => ({ value: String(q.id), label: `${q.topic} — ${q.stem.slice(0, 60) }` }))]} />
               </label>
               <div className="ms-tsch-actions">
                 <button

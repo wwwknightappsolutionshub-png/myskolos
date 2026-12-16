@@ -4,14 +4,23 @@
 import cookieParser from 'cookie-parser';
 import express from 'express';
 import type { INestApplication } from '@nestjs/common';
+import type { Pool } from 'pg';
 import type { NextFunction, Request, Response } from 'express';
 import { Test } from '@nestjs/testing';
 import { loadEnv } from '@myskolos/contracts';
-import { resetFileScannerForTests, resetPrivateObjectStoreForTests } from '@myskolos/db';
+import {
+  resetFileScannerForTests,
+  resetPrivateObjectStoreForTests,
+  resolveAuditClientIp,
+  runWithAuditClientIp,
+} from '@myskolos/db';
 import { AppModule } from './app.module.js';
-import { createCsrfHelpers, csrfExemptPath } from './csrf.js';
+import { createCsrfHelpers, csrfExemptRequest } from './csrf.js';
 import { assertTrustedOrigin, isUnsafeMethod, parseOriginAllowlist } from './origin.js';
 import { applySecurityHeaders, corsExposedHeaders } from './security-headers.js';
+import { blockAutomatedAuthClients } from './automated-client.js';
+import { registerIpSecurityMiddleware } from './ip-security-middleware.js';
+import { CONTROL_POOL } from './tenant.module.js';
 import {
   resetPinCheckRateLimitForTests,
   resetUploadRateLimitForTests,
@@ -32,6 +41,10 @@ export async function createHttpApp(): Promise<INestApplication> {
   resetPinCheckRateLimitForTests();
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
   const app = moduleRef.createNestApplication({ bodyParser: false });
+  const http = app.getHttpAdapter().getInstance();
+  http.disable('x-powered-by');
+  let controlPool: Pool | undefined;
+  registerIpSecurityMiddleware(http, () => controlPool, env);
   // Engineering body ceiling — not a substitute for multipart fileSize limits.
   app.use(
     express.json({
@@ -47,6 +60,16 @@ export async function createHttpApp(): Promise<INestApplication> {
   app.use(express.urlencoded({ limit: '1mb', extended: true }));
   app.use(cookieParser());
   app.use(applySecurityHeaders(env));
+  app.use(blockAutomatedAuthClients);
+  app.use((req: Request, _res: Response, next: NextFunction) => {
+    const forwarded = req.headers['x-forwarded-for'];
+    const ip = resolveAuditClientIp({
+      remoteAddress: req.socket?.remoteAddress,
+      forwardedFor: typeof forwarded === 'string' ? forwarded : null,
+      trustLoopbackProxy: env.HTTPS_TRUSTED_PROXY === '1',
+    });
+    runWithAuditClientIp(ip, () => next());
+  });
 
   const allowlist = parseOriginAllowlist(env);
   const exposed = corsExposedHeaders(env, process.env);
@@ -59,7 +82,13 @@ export async function createHttpApp(): Promise<INestApplication> {
       cb(null, allowlist.includes(origin));
     },
     credentials: true,
-    allowedHeaders: ['Content-Type', 'X-CSRF-Token', 'X-Forwarded-Host', 'X-MySkolOS-Internal'],
+    allowedHeaders: [
+      'Content-Type',
+      'X-CSRF-Token',
+      'X-Forwarded-Host',
+      'X-MySkolOS-Internal',
+      'X-MySkolOS-Provisioning-Key',
+    ],
     ...(exposed.length > 0 ? { exposedHeaders: exposed } : {}),
   });
 
@@ -70,7 +99,7 @@ export async function createHttpApp(): Promise<INestApplication> {
     next();
   });
   app.use((req: Request, res: Response, next: NextFunction) => {
-    if (!isUnsafeMethod(req.method) || csrfExemptPath(req.path)) {
+    if (!isUnsafeMethod(req.method) || csrfExemptRequest(req)) {
       next();
       return;
     }
@@ -85,5 +114,6 @@ export async function createHttpApp(): Promise<INestApplication> {
 
   app.setGlobalPrefix('api/v1');
   await app.init();
+  controlPool = app.get(CONTROL_POOL);
   return app;
 }

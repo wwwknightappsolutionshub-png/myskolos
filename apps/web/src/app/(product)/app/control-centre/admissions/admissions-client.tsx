@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Alert } from '@myskolos/ui';
+import { Alert, SelectMenu } from '@myskolos/ui';
 import { CtrlCard, CtrlPage, patchControl } from '../ctrl-kit';
 import type { ControlBundle, FieldAsk } from '../control-data';
 
@@ -130,16 +130,7 @@ export function AdmissionsSettingsClient({ data }: { data: ControlBundle }) {
           {FIELD_ROWS.map((row) => (
             <li key={row.key}>
               <span>{row.label}</span>
-              <select
-                value={fields[row.key] ?? 'optional'}
-                onChange={(e) =>
-                  setFields((prev) => ({ ...prev, [row.key]: e.target.value as FieldAsk }))
-                }
-              >
-                <option value="optional">Optional</option>
-                <option value="required">Required</option>
-                <option value="off">Not asked</option>
-              </select>
+              <SelectMenu value={fields[row.key] ?? 'optional'} onChange={(v) => setFields((prev) => ({ ...prev, [row.key]: v as FieldAsk }))} options={[{ value: "optional", label: "Optional" }, { value: "required", label: "Required" }, { value: "off", label: "Not asked" }]} />
             </li>
           ))}
         </ul>
@@ -148,16 +139,7 @@ export function AdmissionsSettingsClient({ data }: { data: ControlBundle }) {
           {DOC_ROWS.map((row) => (
             <li key={row.key}>
               <span>{row.label}</span>
-              <select
-                value={fields[row.key] ?? 'optional'}
-                onChange={(e) =>
-                  setFields((prev) => ({ ...prev, [row.key]: e.target.value as FieldAsk }))
-                }
-              >
-                <option value="optional">Optional</option>
-                <option value="required">Required</option>
-                <option value="off">Not asked</option>
-              </select>
+              <SelectMenu value={fields[row.key] ?? 'optional'} onChange={(v) => setFields((prev) => ({ ...prev, [row.key]: v as FieldAsk }))} options={[{ value: "optional", label: "Optional" }, { value: "required", label: "Required" }, { value: "off", label: "Not asked" }]} />
             </li>
           ))}
           {docs.map((label, i) => (

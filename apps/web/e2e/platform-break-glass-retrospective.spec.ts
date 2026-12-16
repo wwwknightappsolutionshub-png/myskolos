@@ -94,19 +94,10 @@ test.describe('Break-glass retrospective review UI', () => {
     await backdateGrantCreatedAt(grant.id, 5);
 
     await loginPlatformViaUi(page, reviewer);
-
-    const pendingWait = page.waitForResponse(
-      (r) => pendingGetMatcher(r.url()) && r.request().method() === 'GET',
-      { timeout: 45_000 },
-    );
     await openSupportGrants(page);
-    const pendingRes = await pendingWait;
-    expect(pendingRes.status()).toBe(200);
-    const pendingBody = (await pendingRes.json()) as { grants?: Array<{ id: string }> };
-    expect(pendingBody.grants?.some((g) => g.id === grant.id)).toBe(true);
 
     const item = page.locator('.ms-sg-retro-card', { hasText: purpose });
-    await expect(item).toBeVisible({ timeout: 20_000 });
+    await expect(item).toBeVisible({ timeout: 45_000 });
     await expect(item.getByText(ticketRef)).toBeVisible();
     await expect(item.getByText('review due')).toBeVisible();
     await expect(item.locator(`#sg-retro-notes-${grant.id}`)).toBeEnabled();

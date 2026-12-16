@@ -8,11 +8,15 @@ import {
   Get,
   Param,
   BadRequestException,
+  Req,
 } from '@nestjs/common';
 import type { AppEnv } from '@myskolos/contracts';
+import { ProvisionSchoolRequestSchema } from '@myskolos/contracts';
 import type { Pool } from 'pg';
+import type { Request } from 'express';
 import { TenantProvisioner, TenantRegistry, ProvisioningError } from '@myskolos/db';
 import { CONTROL_POOL, ENV, TENANT_PROVISIONER, TENANT_REGISTRY } from './tenant.module.js';
+import { assertProvisioningAuthorized } from './provisioning-auth.js';
 
 /**
  * School onboarding / provisioning API.
@@ -29,32 +33,18 @@ export class OnboardingController {
 
   @Post('schools')
   @HttpCode(201)
-  async createSchool(
-    @Body()
-    body: {
-      displayName?: string;
-      slug?: string;
-      primaryHost?: string;
-    },
-  ) {
-    if (this.env.NODE_ENV === 'production' && process.env.ALLOW_PROD_PROVISIONING !== '1') {
-      throw new ForbiddenException({
-        code: 'PROVISIONING_DISABLED',
-        message: 'Production provisioning requires explicit operational enablement',
-      });
-    }
-    const displayName = String(body.displayName ?? '').trim();
-    const primaryHost = String(body.primaryHost ?? '')
-      .trim()
-      .toLowerCase();
-    if (!displayName || !primaryHost) {
+  async createSchool(@Req() req: Request, @Body() body: unknown) {
+    await assertProvisioningAuthorized(req, this.env, this.controlPool);
+    const parsed = ProvisionSchoolRequestSchema.safeParse(body);
+    if (!parsed.success) {
       throw new BadRequestException({ code: 'INVALID_INPUT' });
     }
+    const { displayName, slug, primaryHost } = parsed.data;
     try {
       const tenant = await this.provisioner.provision({
         displayName,
-        ...(body.slug ? { slug: String(body.slug) } : {}),
-        primaryHost,
+        ...(slug ? { slug } : {}),
+        primaryHost: primaryHost.trim().toLowerCase(),
       });
       if (tenant.lifecycleState !== 'ACTIVE') {
         throw new ForbiddenException({ code: 'NOT_ACTIVE', state: tenant.lifecycleState });
@@ -75,7 +65,8 @@ export class OnboardingController {
   }
 
   @Get('schools/:tenantId')
-  async getSchool(@Param('tenantId') tenantId: string) {
+  async getSchool(@Req() req: Request, @Param('tenantId') tenantId: string) {
+    await assertProvisioningAuthorized(req, this.env, this.controlPool);
     const tenant = await this.registry.getById(tenantId);
     if (!tenant) throw new ForbiddenException({ code: 'TENANT_UNKNOWN' });
     return {
@@ -90,10 +81,8 @@ export class OnboardingController {
 
   @Post('schools/:tenantId/suspend')
   @HttpCode(200)
-  async suspend(@Param('tenantId') tenantId: string) {
-    if (this.env.NODE_ENV === 'production' && process.env.ALLOW_PROD_PROVISIONING !== '1') {
-      throw new ForbiddenException({ code: 'PROVISIONING_DISABLED' });
-    }
+  async suspend(@Req() req: Request, @Param('tenantId') tenantId: string) {
+    await assertProvisioningAuthorized(req, this.env, this.controlPool);
     await this.provisioner.suspend(tenantId);
     const tenant = await this.registry.getById(tenantId);
     return { tenantId, lifecycleState: tenant?.lifecycleState ?? 'UNKNOWN' };

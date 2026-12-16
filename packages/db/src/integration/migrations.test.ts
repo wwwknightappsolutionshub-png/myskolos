@@ -74,9 +74,11 @@ test('school migrations include profile/setup and are idempotent', async () => {
           'behaviour_decisions','behaviour_followups',
           'school_website_pages','website_assets','website_publish_events','school_seo_settings',
           'notification_quiet_hours','notification_channel_outbox',
-          'accounting_periods','cashbook_reconciliations','account_deletion_requests')`,
+          'accounting_periods','cashbook_reconciliations','account_deletion_requests',
+          'staff_departments','employment_types','staff_groups','staff_group_members',
+          'staff_satisfaction_surveys','staff_satisfaction_responses')`,
     );
-    assert.equal(tables.rows[0]?.c, 166);
+    assert.equal(tables.rows[0]?.c, 172);
   } finally {
     await pool.end();
     const drop = new pg.Client({ connectionString: adminUrl });

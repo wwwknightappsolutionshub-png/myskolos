@@ -261,7 +261,7 @@ export function buildPasswordResetEmail(input: {
   schoolHost: string;
   token: string;
 }): { subject: string; text: string } {
-  const url = `${schoolAppBase(input.schoolHost)}/login/reset?token=${encodeURIComponent(input.token)}`;
+  const url = `${schoolAppBase(input.schoolHost)}/welcome/reset?token=${encodeURIComponent(input.token)}`;
   return {
     subject: 'MySkolOS password reset',
     text: [
@@ -280,13 +280,13 @@ export function buildMagicLinkEmail(input: {
   schoolHost: string;
   token: string;
 }): { subject: string; text: string } {
-  const url = `${schoolAppBase(input.schoolHost)}/login/magic?token=${encodeURIComponent(input.token)}`;
+  const url = `${schoolAppBase(input.schoolHost)}/welcome/magic?token=${encodeURIComponent(input.token)}`;
   return {
     subject: 'MySkolOS sign-in link',
     text: [
       'Use this link to continue signing in to your school account.',
       '',
-      `Open within 15 minutes: ${url}`,
+      `Open within 5 minutes: ${url}`,
       '',
       'You may still need your authenticator code after opening the link.',
       'If you did not request this, you can ignore this message.',
@@ -302,7 +302,7 @@ export function buildOwnerWelcomeEmail(input: {
   ownerName: string;
   token: string;
 }): { subject: string; text: string; html?: string; activateUrl: string } {
-  const url = `${schoolAppBase(input.schoolHost)}/login/activate?token=${encodeURIComponent(input.token)}`;
+  const url = `${schoolAppBase(input.schoolHost)}/welcome/activate?token=${encodeURIComponent(input.token)}`;
   return {
     activateUrl: url,
     subject: `Welcome to MySkolOS — activate ${input.schoolName}`,

@@ -2,7 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Alert, TextField } from '@myskolos/ui';
+import { Alert, TextField, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
 
 type Caps = {
@@ -215,14 +215,7 @@ export function BoardersClient() {
       <div className="ms-boarders-toolbar">
         <label className="ms-field">
           <span className="ms-label">Hostel</span>
-          <select className="ms-input" value={hostelId} onChange={(e) => setHostelId(e.target.value)}>
-            <option value="">Select One</option>
-            {hostels.map((h) => (
-              <option key={h.id} value={h.id}>
-                {h.name} ({h.genderFor === 'boys' ? 'Boys' : 'Girls'})
-              </option>
-            ))}
-          </select>
+          <SelectMenu className="ms-input" value={hostelId} onChange={setHostelId} options={[{ value: "", label: "Select One" }, ...hostels.map((h) => ({ value: String(h.id), label: `${h.name} (${h.genderFor === 'boys' ? 'Boys' : 'Girls'})` }))]} />
         </label>
         <Link href="/app/facilities/hostels" className="ms-led-primary">
           Create New
@@ -300,31 +293,11 @@ export function BoardersClient() {
             <div className="ms-hostel-datetime">
               <label className="ms-field">
                 <span className="ms-label">Hostel</span>
-                <select
-                  className="ms-input"
-                  name="hostelId"
-                  required
-                  value={reqHostelId}
-                  onChange={(e) => setReqHostelId(e.target.value)}
-                >
-                  <option value="">Select One</option>
-                  {hostels.map((h) => (
-                    <option key={h.id} value={h.id}>
-                      {h.name}
-                    </option>
-                  ))}
-                </select>
+                <SelectMenu className="ms-input" name="hostelId" required value={reqHostelId} onChange={setReqHostelId} options={[{ value: "", label: "Select One" }, ...hostels.map((h) => ({ value: String(h.id), label: h.name }))]} />
               </label>
               <label className="ms-field">
                 <span className="ms-label">Student</span>
-                <select className="ms-input" name="studentId" required disabled={!reqHostelId} defaultValue="">
-                  <option value="">Select One</option>
-                  {reqBoarders.map((b) => (
-                    <option key={b.studentId} value={b.studentId}>
-                      {b.name}
-                    </option>
-                  ))}
-                </select>
+                <SelectMenu className="ms-input" name="studentId" required disabled={!reqHostelId} defaultValue="" options={[{ value: "", label: "Select One" }, ...reqBoarders.map((b) => ({ value: String(b.studentId), label: b.name }))]} />
               </label>
             </div>
             <div className="ms-hostel-datetime">

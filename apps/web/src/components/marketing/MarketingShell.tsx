@@ -38,7 +38,7 @@ export function MarketingShell({
               {item.label}
             </Link>
           ))}
-          <Link href="/login" className="mkt-nav-quiet">
+          <Link href="/welcome" className="mkt-nav-quiet">
             Sign in
           </Link>
           <Link href="/contact" className="mkt-nav-cta">

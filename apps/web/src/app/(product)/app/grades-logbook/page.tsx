@@ -13,7 +13,7 @@ export default async function GradesLogbookPage() {
     me.roles.includes('school_admin') || me.roles.includes('teacher');
   if (!allowed) {
     return (
-      <SchoolModuleShell title="Grades Logbook" purpose="Teacher or administrator access is required.">
+      <SchoolModuleShell title="Grades Logbook" purpose="Teacher or School lead access is required.">
         <Alert tone="error">Only school administrators and teachers can open the grades logbook.</Alert>
       </SchoolModuleShell>
     );

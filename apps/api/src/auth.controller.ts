@@ -11,6 +11,7 @@ import {
   UnauthorizedException,
   ForbiddenException,
   BadRequestException,
+  NotFoundException,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import type { AppEnv } from '@myskolos/contracts';
@@ -20,6 +21,7 @@ import {
   mfaChallengeTotpSchema,
   mfaEnrollConfirmSchema,
   StaffInviteConsumeSchema,
+  schoolPasswordChangeSchema,
 } from '@myskolos/contracts';
 import {
   TenantConnectionManager,
@@ -44,6 +46,7 @@ import {
   consumeOwnerInviteAndLogin,
   consumeStaffInviteAndLogin,
   getSchoolProfile,
+  changeSchoolAccountPassword,
 } from '@myskolos/db';
 import type { Pool } from 'pg';
 import { ENV, CONTROL_POOL, TENANT_CONNECTIONS, TENANT_REGISTRY } from './tenant.module.js';
@@ -56,6 +59,11 @@ import {
   buildPasswordResetEmail,
   dispatchTransactionalEmail,
 } from './email-dispatch.js';
+import {
+  auditAndAlertSchoolSecurity,
+  requestClientIp,
+  runSchoolAuthEndpoint,
+} from './auth-security-helpers.js';
 
 @Controller('auth')
 export class AuthController {
@@ -114,6 +122,10 @@ export class AuthController {
     return typeof v === 'string' && v.length > 0 ? v : undefined;
   }
 
+  private clientIp(req: Request): string {
+    return requestClientIp(req, this.env);
+  }
+
   @Get('csrf')
   @HttpCode(200)
   csrf(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
@@ -127,8 +139,14 @@ export class AuthController {
   }
 
   @Post('login')
+  @HttpCode(404)
+  loginRetired(): never {
+    throw new NotFoundException({ code: 'AUTH_LOGIN_RETIRED' });
+  }
+
+  @Post('session')
   @HttpCode(200)
-  async login(
+  async establishSession(
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
     @Body() body: Record<string, unknown>,
@@ -138,15 +156,20 @@ export class AuthController {
     try {
       const tenant = await this.tenantFromReq(req, forwardedHost);
       this.clearChallengeCookie(res);
-      const outcome = await this.connections.withTenantClient(tenant, (client) =>
-        loginSchoolAccount(client, {
-          email: String(body.email ?? ''),
-          password: String(body.password ?? ''),
-          idleMinutes: this.env.SESSION_IDLE_TIMEOUT_MINUTES,
-          absoluteHours: this.env.SESSION_ABSOLUTE_TIMEOUT_HOURS,
-          createMfaChallenge: (accountId) => createMfaChallenge(client, accountId),
-        }),
-      );
+      const outcome = await runSchoolAuthEndpoint(this.connections, this.controlPool, tenant, {
+        clientIp: this.clientIp(req),
+        endpoint: 'session',
+        run: () =>
+          this.connections.withTenantClient(tenant, (client) =>
+            loginSchoolAccount(client, {
+              email: String(body.email ?? ''),
+              password: String(body.password ?? ''),
+              idleMinutes: this.env.SESSION_IDLE_TIMEOUT_MINUTES,
+              absoluteHours: this.env.SESSION_ABSOLUTE_TIMEOUT_HOURS,
+              createMfaChallenge: (accountId) => createMfaChallenge(client, accountId),
+            }),
+          ),
+      });
 
       if (outcome.kind === 'enrollment_required') {
         this.setSessionCookie(res, outcome.session.token, outcome.session.expiresAt);
@@ -215,6 +238,15 @@ export class AuthController {
       const account = await this.connections.withTenantClient(tenant, (client) =>
         getAccountSummary(client, session.accountId),
       );
+      await auditAndAlertSchoolSecurity({
+        controlPool: this.controlPool,
+        connections: this.connections,
+        tenant,
+        action: 'security.login',
+        summary: 'Successful school sign-in (MFA verified)',
+        actorAccountId: session.accountId,
+        actorEmail: account?.email ?? null,
+      });
       return {
         status: 'authenticated',
         tenantId: tenant.id,
@@ -262,6 +294,15 @@ export class AuthController {
       const account = await this.connections.withTenantClient(tenant, (client) =>
         getAccountSummary(client, session.accountId),
       );
+      await auditAndAlertSchoolSecurity({
+        controlPool: this.controlPool,
+        connections: this.connections,
+        tenant,
+        action: 'security.login',
+        summary: 'Successful school sign-in (recovery code)',
+        actorAccountId: session.accountId,
+        actorEmail: account?.email ?? null,
+      });
       return {
         status: 'authenticated',
         tenantId: tenant.id,
@@ -372,10 +413,30 @@ export class AuthController {
     @Headers('x-forwarded-host') forwardedHost?: string,
   ) {
     const token = req.cookies?.[this.env.SESSION_COOKIE_NAME] as string | undefined;
+    let actorAccountId: string | null = null;
+    let actorEmail: string | null = null;
     if (token) {
       try {
         const tenant = await this.tenantFromReq(req, forwardedHost);
+        try {
+          const principal = await this.sessions.optionalPrincipal(req, forwardedHost);
+          if (principal) {
+            actorAccountId = principal.accountId;
+            actorEmail = principal.email;
+          }
+        } catch {
+          /* optional */
+        }
         await this.connections.withTenantClient(tenant, (client) => logoutSession(client, token));
+        await auditAndAlertSchoolSecurity({
+          controlPool: this.controlPool,
+          connections: this.connections,
+          tenant,
+          action: 'security.logout',
+          summary: 'School session ended (server-side revoke)',
+          actorAccountId,
+          actorEmail,
+        });
       } catch {
         /* fail closed — still clear cookie */
       }
@@ -442,9 +503,12 @@ export class AuthController {
     try {
       const tenant = await this.tenantFromReq(req, forwardedHost);
       const email = String(body.email ?? '');
-      const created = await this.connections.withTenantClient(tenant, (client) =>
-        createPasswordResetToken(client, email),
-      );
+      const created = await runSchoolAuthEndpoint(this.connections, this.controlPool, tenant, {
+        clientIp: this.clientIp(req),
+        endpoint: 'password_reset_request',
+        run: () =>
+          this.connections.withTenantClient(tenant, (client) => createPasswordResetToken(client, email)),
+      });
       if (
         process.env.TEST_EXPOSE_RESET_TOKENS === '1' &&
         this.env.NODE_ENV !== 'production' &&
@@ -467,8 +531,18 @@ export class AuthController {
           purpose: 'password_reset',
         });
       }
+      await auditAndAlertSchoolSecurity({
+        controlPool: this.controlPool,
+        connections: this.connections,
+        tenant,
+        action: 'security.password_reset_requested',
+        summary: 'Password reset requested',
+        actorAccountId: null,
+        actorEmail: email.trim().toLowerCase() || null,
+      });
     } catch (err) {
       if (err instanceof TenantResolutionError) throw new ForbiddenException({ code: err.code });
+      this.mapAuthError(err);
     }
   }
 
@@ -482,9 +556,60 @@ export class AuthController {
     rejectClientDbSelectors(body);
     try {
       const tenant = await this.tenantFromReq(req, forwardedHost);
+      await runSchoolAuthEndpoint(this.connections, this.controlPool, tenant, {
+        clientIp: this.clientIp(req),
+        endpoint: 'password_reset_confirm',
+        run: () =>
+          this.connections.withTenantClient(tenant, (client) =>
+            consumePasswordResetToken(client, String(body.token ?? ''), String(body.newPassword ?? '')),
+          ),
+      });
+      await auditAndAlertSchoolSecurity({
+        controlPool: this.controlPool,
+        connections: this.connections,
+        tenant,
+        action: 'security.password_reset_completed',
+        summary: 'Password reset completed — all sessions revoked',
+        actorAccountId: null,
+      });
+    } catch (err) {
+      this.mapAuthError(err);
+    }
+  }
+
+  @Post('password')
+  @HttpCode(204)
+  async changePassword(
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+    @Body() body: Record<string, unknown>,
+    @Headers('x-forwarded-host') forwardedHost?: string,
+  ) {
+    rejectClientDbSelectors(body);
+    const parsed = schoolPasswordChangeSchema.safeParse(body);
+    if (!parsed.success) throw new BadRequestException({ code: 'VALIDATION_FAILED' });
+    try {
+      const principal = await this.sessions.requirePrincipal(req, forwardedHost);
+      const tenant = await this.tenantFromReq(req, forwardedHost);
       await this.connections.withTenantClient(tenant, (client) =>
-        consumePasswordResetToken(client, String(body.token ?? ''), String(body.newPassword ?? '')),
+        changeSchoolAccountPassword(client, {
+          accountId: principal.accountId,
+          currentPassword: parsed.data.currentPassword,
+          newPassword: parsed.data.newPassword,
+        }),
       );
+      this.clearSessionCookie(res);
+      this.clearChallengeCookie(res);
+      res.clearCookie(this.env.CSRF_COOKIE_NAME, { path: '/' });
+      await auditAndAlertSchoolSecurity({
+        controlPool: this.controlPool,
+        connections: this.connections,
+        tenant,
+        action: 'security.password_changed',
+        summary: 'Password changed — all devices signed out',
+        actorAccountId: principal.accountId,
+        actorEmail: principal.email,
+      });
     } catch (err) {
       this.mapAuthError(err);
     }
@@ -502,9 +627,12 @@ export class AuthController {
     try {
       const tenant = await this.tenantFromReq(req, forwardedHost);
       const email = String(body.email ?? '');
-      const created = await this.connections.withTenantClient(tenant, (client) =>
-        createMagicLinkToken(client, email),
-      );
+      const created = await runSchoolAuthEndpoint(this.connections, this.controlPool, tenant, {
+        clientIp: this.clientIp(req),
+        endpoint: 'magic_link_request',
+        run: () =>
+          this.connections.withTenantClient(tenant, (client) => createMagicLinkToken(client, email)),
+      });
       if (
         process.env.TEST_EXPOSE_RESET_TOKENS === '1' &&
         this.env.NODE_ENV !== 'production' &&
@@ -526,8 +654,18 @@ export class AuthController {
           purpose: 'magic_link',
         });
       }
+      await auditAndAlertSchoolSecurity({
+        controlPool: this.controlPool,
+        connections: this.connections,
+        tenant,
+        action: 'security.magic_link_requested',
+        summary: 'Magic sign-in link requested',
+        actorAccountId: null,
+        actorEmail: email.trim().toLowerCase() || null,
+      });
     } catch (err) {
       if (err instanceof TenantResolutionError) throw new ForbiddenException({ code: err.code });
+      this.mapAuthError(err);
     }
   }
 
@@ -543,14 +681,19 @@ export class AuthController {
     try {
       const tenant = await this.tenantFromReq(req, forwardedHost);
       this.clearChallengeCookie(res);
-      const outcome = await this.connections.withTenantClient(tenant, (client) =>
-        consumeMagicLinkLogin(client, {
-          token: String(body.token ?? ''),
-          idleMinutes: this.env.SESSION_IDLE_TIMEOUT_MINUTES,
-          absoluteHours: this.env.SESSION_ABSOLUTE_TIMEOUT_HOURS,
-          createMfaChallenge: (accountId) => createMfaChallenge(client, accountId),
-        }),
-      );
+      const outcome = await runSchoolAuthEndpoint(this.connections, this.controlPool, tenant, {
+        clientIp: this.clientIp(req),
+        endpoint: 'magic_link_consume',
+        run: () =>
+          this.connections.withTenantClient(tenant, (client) =>
+            consumeMagicLinkLogin(client, {
+              token: String(body.token ?? ''),
+              idleMinutes: this.env.SESSION_IDLE_TIMEOUT_MINUTES,
+              absoluteHours: this.env.SESSION_ABSOLUTE_TIMEOUT_HOURS,
+              createMfaChallenge: (accountId) => createMfaChallenge(client, accountId),
+            }),
+          ),
+      });
 
       if (outcome.kind === 'enrollment_required') {
         this.setSessionCookie(res, outcome.session.token, outcome.session.expiresAt);
@@ -571,6 +714,14 @@ export class AuthController {
       if (outcome.kind === 'mfa_required') {
         this.clearSessionCookie(res);
         this.setChallengeCookie(res, outcome.challengeToken, outcome.challengeExpiresAt);
+        await auditAndAlertSchoolSecurity({
+          controlPool: this.controlPool,
+          connections: this.connections,
+          tenant,
+          action: 'security.magic_link_consumed',
+          summary: 'Magic sign-in link consumed — MFA step required',
+          actorAccountId: outcome.accountId,
+        });
         return {
           status: 'mfa_required',
           tenantId: tenant.id,

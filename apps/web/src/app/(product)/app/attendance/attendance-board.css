@@ -1,0 +1,146 @@
+.ms-att-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0 0 1rem;
+  padding: 0.25rem;
+  background: var(--ms-surface-subtle, #eaf2f7);
+  border-radius: 10px;
+  border: 1px solid var(--ms-line, #d4e2ea);
+}
+
+.ms-att-tabs button {
+  font: inherit;
+  border: none;
+  background: transparent;
+  color: var(--ms-ink-muted, #52697d);
+  padding: 0.45rem 0.85rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.ms-att-tabs button[aria-selected='true'] {
+  background: #fff;
+  color: #00203f;
+  box-shadow: 0 1px 3px rgba(0, 32, 63, 0.08);
+  font-weight: 600;
+}
+
+.ms-att-board {
+  display: grid;
+  gap: 1rem;
+}
+
+.ms-att-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.75rem;
+}
+
+.ms-att-kpi {
+  background: #fff;
+  border: 1px solid var(--ms-line, #d4e2ea);
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+}
+
+.ms-att-kpi strong {
+  display: block;
+  font-size: 1.35rem;
+  color: #00203f;
+}
+
+.ms-att-kpi span {
+  font-size: 0.85rem;
+  color: #52697d;
+}
+
+.ms-att-trend-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.ms-att-trend-table th,
+.ms-att-trend-table td {
+  border-bottom: 1px solid #d4e2ea;
+  padding: 0.4rem 0.5rem;
+  text-align: left;
+}
+
+.ms-att-trend-bar {
+  height: 6px;
+  border-radius: 4px;
+  background: #eaf2f7;
+  margin-top: 0.25rem;
+  overflow: hidden;
+}
+
+.ms-att-granularity {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.ms-att-granularity button {
+  font: inherit;
+  border: 1px solid #d4e2ea;
+  background: #fff;
+  color: #52697d;
+  padding: 0.35rem 0.65rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.ms-att-granularity button.is-active {
+  border-color: #007ea7;
+  color: #00203f;
+  font-weight: 600;
+}
+
+.ms-att-trend-bar i {
+  display: block;
+  height: 100%;
+  background: #007ea7;
+}
+
+.ms-att-note-box {
+  background: #fff;
+  border: 1px solid #d4e2ea;
+  border-radius: 10px;
+  padding: 1rem;
+}
+
+.ms-att-reason-bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.ms-att-reason-bars li {
+  display: grid;
+  grid-template-columns: 9rem 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ms-att-reason-bars .ms-att-track {
+  height: 8px;
+  border-radius: 4px;
+  background: #eaf2f7;
+  overflow: hidden;
+}
+
+.ms-att-reason-bars .ms-att-track span {
+  display: block;
+  height: 100%;
+  background: #004e89;
+}
+
+@media (max-width: 480px) {
+  .ms-att-tabs button {
+    flex: 1 1 45%;
+    text-align: center;
+  }
+}

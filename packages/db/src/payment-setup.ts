@@ -59,7 +59,7 @@ export type SchoolPaymentSetup = {
   submittedBy: string | null;
   updatedAt: string | null;
   connected: boolean;
-  connectionLabel: 'Card payments not set up' | 'Successfully connected';
+  connectionLabel: 'Card payments not set up' | 'Bank request submitted. Card payments are not live.';
   paystackSubaccountCode: string | null;
   acceptPaystack: boolean;
 };
@@ -110,7 +110,9 @@ function mapSchool(row: Record<string, unknown> | undefined): SchoolPaymentSetup
     submittedBy: row?.submitted_by == null ? null : String(row.submitted_by),
     updatedAt: row?.updated_at ? new Date(String(row.updated_at)).toISOString() : null,
     connected,
-    connectionLabel: connected ? 'Successfully connected' : 'Card payments not set up',
+    connectionLabel: connected
+      ? 'Bank request submitted. Card payments are not live.'
+      : 'Card payments not set up',
     paystackSubaccountCode:
       row?.paystack_subaccount_code == null ? null : String(row.paystack_subaccount_code),
     acceptPaystack: Boolean(row?.accept_paystack),

@@ -1,8 +1,9 @@
 'use client';
 
-import { FormEvent, useId, useMemo, useState } from 'react';
-import { Alert } from '@myskolos/ui';
+import { FormEvent, useEffect, useId, useMemo, useState } from 'react';
+import { Alert, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
+import { ReleasedPerformance, type ReleasedClass, type ReleasedSubject } from './released-performance';
 
 type Offering = {
   id: string;
@@ -51,6 +52,8 @@ export function ResultsClient({ offerings, terms }: { offerings: Offering[]; ter
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [releasedClasses, setReleasedClasses] = useState<ReleasedClass[]>([]);
+  const [releasedSubjects, setReleasedSubjects] = useState<ReleasedSubject[]>([]);
 
   const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase();
@@ -71,6 +74,26 @@ export function ResultsClient({ offerings, terms }: { offerings: Offering[]; ter
   }, [pupils]);
 
   const step = reviewed ? 2 : 1;
+
+  useEffect(() => {
+    if (!termId) return;
+    let cancelled = false;
+    void browserApi(`/performance/academic?academicTermId=${encodeURIComponent(termId)}`, {
+      method: 'GET',
+      csrf: false,
+    }).then(async (res) => {
+      if (!res.ok || cancelled) return;
+      const data = (await res.json()) as {
+        snapshot?: { classes?: ReleasedClass[]; subjects?: ReleasedSubject[] };
+      };
+      if (cancelled) return;
+      setReleasedClasses(data.snapshot?.classes ?? []);
+      setReleasedSubjects(data.snapshot?.subjects ?? []);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [termId]);
 
   async function loadPreview() {
     if (!offeringId || !termId) return;
@@ -138,6 +161,7 @@ export function ResultsClient({ offerings, terms }: { offerings: Offering[]; ter
         </Alert>
       ) : null}
       {message ? <Alert role="status">{message}</Alert> : null}
+      <ReleasedPerformance classes={releasedClasses} subjects={releasedSubjects} />
 
       <ol className="ms-led-steps" aria-label="Results workflow">
         <li className={`ms-led-step${step >= 1 ? ' ms-led-step-on' : ''}`}>
@@ -166,50 +190,24 @@ export function ResultsClient({ offerings, terms }: { offerings: Offering[]; ter
         <form className="ms-led-scope" onSubmit={review}>
           <label className="ms-label" htmlFor={`${uid}-offering`}>
             Offering
-            <select
-              id={`${uid}-offering`}
-              className="ms-input ms-led-input"
-              value={offeringId}
-              onChange={(e) => {
-                const next = e.target.value;
+            <SelectMenu id={`${uid}-offering`} className="ms-input ms-led-input" value={offeringId} onChange={(v) => {
+                const next = v;
                 setOfferingId(next);
                 const yearId = offerings.find((o) => o.id === next)?.academicYearId;
                 setTermId(terms.find((t) => t.academicYearId === yearId)?.id ?? '');
                 setPupils([]);
                 setReviewed(false);
                 setPolicy(null);
-              }}
-              required
-              disabled={busy || offerings.length === 0}
-            >
-              {offerings.map((o) => (
-                <option key={o.id} value={o.id}>
-                  {offeringLabel(o)} ({o.academicYearName})
-                </option>
-              ))}
-            </select>
+              }} required disabled={busy || offerings.length === 0} options={[...offerings.map((o) => ({ value: String(o.id), label: `${offeringLabel(o)} (${o.academicYearName})` }))]} />
           </label>
           <label className="ms-label" htmlFor={`${uid}-term`}>
             Term
-            <select
-              id={`${uid}-term`}
-              className="ms-input ms-led-input"
-              value={termId}
-              onChange={(e) => {
-                setTermId(e.target.value);
+            <SelectMenu id={`${uid}-term`} className="ms-input ms-led-input" value={termId} onChange={(v) => {
+                setTermId(v);
                 setPupils([]);
                 setReviewed(false);
                 setPolicy(null);
-              }}
-              required
-              disabled={busy || matchingTerms.length === 0}
-            >
-              {matchingTerms.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name} ({t.startsOn}–{t.endsOn})
-                </option>
-              ))}
-            </select>
+              }} required disabled={busy || matchingTerms.length === 0} options={[...matchingTerms.map((t) => ({ value: String(t.id), label: `${t.name} (${t.startsOn}–${t.endsOn})` }))]} />
           </label>
           <button
             type="submit"

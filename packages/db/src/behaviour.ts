@@ -110,7 +110,7 @@ export async function listBehaviourIncidents(client: PoolClient, accountId: stri
     list.push({ studentId: String(p.student_id), name: `${p.given_name} ${p.family_name}`.trim() });
     byIncident.set(id, list);
   }
-  return rows.rows.map((r) => ({
+  const incidents = rows.rows.map((r) => ({
     id: String(r.id),
     happenedOn: isoDate(r.happened_on),
     title: String(r.title),
@@ -123,6 +123,33 @@ export async function listBehaviourIncidents(client: PoolClient, accountId: stri
     students: byIncident.get(String(r.id)) ?? [],
     canDecide: caps.canDecide && String(r.status) === 'open',
   }));
+  const scope = `($1::boolean = TRUE OR created_by = $2 OR assigned_to = $2)`;
+  const counts = await client.query(
+    `SELECT count(*)::int AS total,
+            count(*) FILTER (WHERE status = 'open')::int AS open,
+            count(*) FILTER (WHERE status = 'decided')::int AS decided
+     FROM behaviour_incidents
+     WHERE ${scope}`,
+    [caps.admin, accountId],
+  );
+  const months = await client.query(
+    `SELECT to_char(happened_on, 'YYYY-MM') AS month, count(*)::int AS count
+     FROM behaviour_incidents
+     WHERE ${scope}
+     GROUP BY 1
+     ORDER BY 1`,
+    [caps.admin, accountId],
+  );
+  const row = counts.rows[0];
+  return {
+    incidents,
+    summary: {
+      total: Number(row?.total ?? 0),
+      open: Number(row?.open ?? 0),
+      decided: Number(row?.decided ?? 0),
+      byMonth: months.rows.map((m) => ({ month: String(m.month), count: Number(m.count) })),
+    },
+  };
 }
 
 export async function getBehaviourIncident(client: PoolClient, accountId: string, incidentId: string) {

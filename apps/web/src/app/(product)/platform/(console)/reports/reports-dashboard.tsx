@@ -42,6 +42,27 @@ type ReportBundle = {
 
 type LifecycleRow = { lifecycle_state: string; count: number };
 
+type UsageReport = {
+  generatedAt: string;
+  fleet: {
+    studentsCount: number;
+    schoolAccountsActive: number;
+    teachersCount: number;
+    guardiansCount: number;
+    staffCount: number;
+    activeTenants: number;
+    tenantsWithRollups: number;
+  };
+  schools: Array<{
+    slug: string;
+    displayName: string;
+    lifecycleState: string;
+    schoolAccountsActive: number;
+    studentsCount: number;
+    lastJobStatus: string;
+  }>;
+};
+
 function asNumber(v: unknown, fallback = 0): number {
   const n = Number(v);
   return Number.isFinite(n) ? n : fallback;
@@ -205,18 +226,27 @@ function MfaRing({ enabled, total }: { enabled: number; total: number }) {
  */
 export function ReportsDashboard() {
   const [bundle, setBundle] = useState<ReportBundle | null>(null);
+  const [usageReport, setUsageReport] = useState<UsageReport | null>(null);
   const [lifecycleRows, setLifecycleRows] = useState<LifecycleRow[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [csvBusy, setCsvBusy] = useState(false);
+  const [lifeCsvBusy, setLifeCsvBusy] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const [reportRes, tenantsRes] = await Promise.all([
+      const [reportRes, usageRes, tenantsRes] = await Promise.all([
         ccGet<{ report: ReportBundle }>('/reports/bundle'),
+        ccGet<{ report: UsageReport }>('/reports/usage').catch(() => null),
         browserApi('/platform/tenants', { method: 'GET', csrf: false }),
       ]);
+      if (usageRes?.report) {
+        setUsageReport(usageRes.report);
+      } else {
+        setUsageReport(null);
+      }
       const raw = reportRes.report;
       setBundle({
         generatedAt: String(raw.generatedAt ?? new Date().toISOString()),
@@ -255,6 +285,41 @@ export function ReportsDashboard() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  async function downloadCsv(path: string, filename: string) {
+    const res = await browserApi(path, { method: 'GET', csrf: false });
+    if (!res.ok) throw new Error(`CSV export failed (${res.status})`);
+    const text = await res.text();
+    const blob = new Blob([text], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = filename;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function downloadUsageCsv() {
+    setCsvBusy(true);
+    try {
+      await downloadCsv('/platform/cc/reports/usage.csv', 'platform-usage-aggregates.csv');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'CSV export failed');
+    } finally {
+      setCsvBusy(false);
+    }
+  }
+
+  async function downloadLifecycleCsv() {
+    setLifeCsvBusy(true);
+    try {
+      await downloadCsv('/platform/cc/reports/lifecycle.csv', 'platform-lifecycle-registry.csv');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'CSV export failed');
+    } finally {
+      setLifeCsvBusy(false);
+    }
+  }
 
   const analytics = bundle?.analytics;
   const schoolSegments = useMemo(() => {
@@ -360,19 +425,32 @@ export function ReportsDashboard() {
             <section className="ms-an-card" aria-labelledby="rpt-life-heading">
               <header className="ms-an-card-head">
                 <h2 id="rpt-life-heading">School lifecycle report</h2>
-                <p>On-screen registry summary — file export not connected</p>
+                <p>Registry mix plus CSV of slug, host, and lifecycle — no credentials</p>
               </header>
               <DonutChart segments={schoolSegments} label="School lifecycle mix" />
               <p className="ms-rpt-meta">
                 Registered <strong>{analytics.tenants.registered}</strong> · Workers{' '}
                 <strong>{analytics.workerReceipts}</strong>
               </p>
+              <p className="ms-cc-page-actions" style={{ marginTop: '0.75rem' }}>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={lifeCsvBusy}
+                  onClick={() => void downloadLifecycleCsv()}
+                >
+                  {lifeCsvBusy ? 'Preparing CSV…' : 'Download lifecycle CSV'}
+                </Button>
+                <a className="ms-cc-page-btn" href="/platform/reports/lifecycle">
+                  Full export
+                </a>
+              </p>
             </section>
 
             <section className="ms-an-card" aria-labelledby="rpt-mfa-heading">
               <header className="ms-an-card-head">
                 <h2 id="rpt-mfa-heading">Platform access posture</h2>
-                <p>Administrator MFA only — school accounts stay in tenant DBs</p>
+                <p>Platform operator MFA only — school accounts stay in tenant DBs</p>
               </header>
               <MfaRing
                 enabled={analytics.platformAccounts.mfaEnabled}
@@ -428,6 +506,66 @@ export function ReportsDashboard() {
         <p className="ms-an-empty">No report bundle returned.</p>
       ) : null}
 
+      {usageReport ? (
+        <section className="ms-an-card" aria-labelledby="rpt-usage-heading">
+          <header className="ms-an-card-head">
+            <h2 id="rpt-usage-heading">Account &amp; usage aggregates (B4)</h2>
+            <p>
+              Counts from <code>tenant_usage_rollups</code> — no pupil names or finance rows (ADR-017).
+            </p>
+          </header>
+          <div className="ms-an-kpis" aria-label="Fleet usage totals">
+            <article className="ms-an-kpi">
+              <span className="ms-an-kpi-label">Student profiles</span>
+              <strong className="ms-an-kpi-value">{usageReport.fleet.studentsCount}</strong>
+            </article>
+            <article className="ms-an-kpi">
+              <span className="ms-an-kpi-label">School accounts</span>
+              <strong className="ms-an-kpi-value">{usageReport.fleet.schoolAccountsActive}</strong>
+            </article>
+            <article className="ms-an-kpi">
+              <span className="ms-an-kpi-label">Schools with rollups</span>
+              <strong className="ms-an-kpi-value">{usageReport.fleet.tenantsWithRollups}</strong>
+            </article>
+          </div>
+          <div className="ms-cc-page-actions" style={{ marginTop: '0.75rem' }}>
+            <Button type="button" disabled={csvBusy} onClick={() => void downloadUsageCsv()}>
+              {csvBusy ? 'Preparing CSV…' : 'Download usage CSV'}
+            </Button>
+            <a className="ms-cc-page-btn" href="/platform/users/fleet">
+              Fleet table
+            </a>
+          </div>
+          <div className="ms-cc-table-wrap" style={{ marginTop: '1rem' }}>
+            <table className="ms-cc-table">
+              <thead>
+                <tr>
+                  <th scope="col">School</th>
+                  <th scope="col">Lifecycle</th>
+                  <th scope="col">Accounts</th>
+                  <th scope="col">Students</th>
+                  <th scope="col">Rollup</th>
+                </tr>
+              </thead>
+              <tbody>
+                {usageReport.schools.slice(0, 25).map((s) => (
+                  <tr key={s.slug}>
+                    <td>{s.displayName || s.slug}</td>
+                    <td>{s.lifecycleState}</td>
+                    <td>{s.schoolAccountsActive}</td>
+                    <td>{s.studentsCount}</td>
+                    <td>{s.lastJobStatus}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="ms-cc-freshness">
+            Generated <time dateTime={usageReport.generatedAt}>{usageReport.generatedAt}</time>
+          </p>
+        </section>
+      ) : null}
+
       <section className="ms-an-gaps" aria-labelledby="rpt-gaps-heading">
         <header className="ms-an-card-head">
           <h2 id="rpt-gaps-heading">Exports &amp; deferred reports</h2>
@@ -435,16 +573,22 @@ export function ReportsDashboard() {
         </header>
         <ul>
           <li>
-            <strong>File export API</strong>
-            <span>On-screen lifecycle metrics only; download endpoint pending</span>
+            <strong>Lifecycle file export</strong>
+            <span>
+              Connected — hosts and states only (
+              <a href="/platform/reports/lifecycle">open export</a>)
+            </span>
           </li>
           <li>
-            <strong>Cross-tenant usage warehouse</strong>
-            <span>Blocked by school-local identity (OD-02)</span>
+            <strong>Cross-tenant user directory</strong>
+            <span>Still blocked (OD-02) — B4 aggregate CSV is available above</span>
           </li>
           <li>
             <strong>Security trend pack</strong>
-            <span>Needs queryable security store / SIEM</span>
+            <span>
+              Control-plane day series connected — not SIEM (
+              <a href="/platform/reports/security-trends">open trends</a>)
+            </span>
           </li>
           <li>
             <strong>Export history</strong>

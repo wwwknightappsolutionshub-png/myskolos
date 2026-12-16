@@ -50,13 +50,13 @@ for (const [path, item] of Object.entries(doc.paths ?? {})) {
     const isPublicish =
       isHealth ||
       (path === '/api/v1/auth/csrf' && m === 'GET') ||
-      (path === '/api/v1/auth/login' && m === 'POST') ||
+      (path === '/api/v1/auth/session' && m === 'POST') ||
       path.includes('/password-reset/') ||
       path.endsWith('/mfa/challenge') ||
       path.endsWith('/mfa/challenge/recovery') ||
       path.includes('/dev/') ||
       (path === '/api/v1/onboarding/schools' && m === 'POST') ||
-      (path === '/api/v1/platform/auth/login' && m === 'POST') ||
+      (path === '/api/v1/platform/auth/session' && m === 'POST') ||
       (path === '/api/v1/platform/auth/bootstrap' && m === 'POST') ||
       (path === '/api/v1/public/marketing' && m === 'GET');
 
@@ -92,7 +92,7 @@ const dupes = [...new Set(opIds.filter((id, i) => opIds.indexOf(id) !== i))];
 const staleSkeletonPaths = [
   '/health/live',
   '/health/ready',
-  '/auth/login',
+  '/auth/session',
   '/me/tenants',
   '/students',
 ];

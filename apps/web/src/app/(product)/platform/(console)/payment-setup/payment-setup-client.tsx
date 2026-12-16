@@ -1,7 +1,7 @@
 'use client';
 
 import { FormEvent, useEffect, useState } from 'react';
-import { Alert, Button } from '@myskolos/ui';
+import { Alert, Button, SelectMenu } from '@myskolos/ui';
 import { ccGet, ccPost } from '@/lib/platform-cc-api';
 
 type RequestRow = {
@@ -131,22 +131,10 @@ export function PlatformPaymentSetupClient() {
                   </td>
                   <td>
                     <form className="ms-paysetup-act" onSubmit={(e) => void act(e, row)}>
-                      <select
-                        value={statusPick[row.id] ?? row.status}
-                        onChange={(e) =>
-                          setStatusPick((prev) => ({
+                      <SelectMenu value={statusPick[row.id] ?? row.status} onChange={(v) => setStatusPick((prev) => ({
                             ...prev,
-                            [row.id]: e.target.value as RequestRow['status'],
-                          }))
-                        }
-                        disabled={busyId === row.id}
-                      >
-                        {STATUSES.map((s) => (
-                          <option key={s} value={s}>
-                            {s}
-                          </option>
-                        ))}
-                      </select>
+                            [row.id]: v as RequestRow['status'],
+                          }))} disabled={busyId === row.id} options={[...STATUSES.map((s) => ({ value: String(s), label: s }))]} />
                       <input
                         value={notes[row.id] ?? row.operatorNotes ?? ''}
                         onChange={(e) =>

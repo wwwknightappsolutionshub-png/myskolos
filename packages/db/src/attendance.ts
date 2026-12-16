@@ -12,6 +12,44 @@ import {
 export const ATTENDANCE_STATUSES = ['present', 'absent', 'late', 'excused'] as const;
 export type AttendanceStatus = (typeof ATTENDANCE_STATUSES)[number];
 
+export const ABSENCE_REASONS = [
+  'illness',
+  'medical_appointment',
+  'family_matter',
+  'transport',
+  'other',
+] as const;
+export type AbsenceReason = (typeof ABSENCE_REASONS)[number];
+
+/** Reason is stored only for absent or excused. Excused is always authorised. Absent defaults to unauthorised. */
+export function normalizeAbsenceMark(input: {
+  status: AttendanceStatus;
+  absenceReason?: string | null;
+  absenceAuthorised?: boolean | null;
+}): { absenceReason: AbsenceReason | null; absenceAuthorised: boolean | null } {
+  const raw = input.absenceReason == null ? '' : String(input.absenceReason).trim();
+  const reason = raw ? raw : null;
+  if (input.status === 'present' || input.status === 'late') {
+    if (reason || input.absenceAuthorised != null) {
+      throw new TenantAccessError(
+        'ATTENDANCE_REASON_INVALID',
+        'A reason applies only to an absence',
+      );
+    }
+    return { absenceReason: null, absenceAuthorised: null };
+  }
+  if (reason && !ABSENCE_REASONS.includes(reason as AbsenceReason)) {
+    throw new TenantAccessError('ATTENDANCE_REASON_INVALID', 'invalid absence reason');
+  }
+  if (input.status === 'excused') {
+    return { absenceReason: reason as AbsenceReason | null, absenceAuthorised: true };
+  }
+  return {
+    absenceReason: reason as AbsenceReason | null,
+    absenceAuthorised: input.absenceAuthorised === true,
+  };
+}
+
 function isoDate(d: Date | string): string {
   if (typeof d === 'string') return d.slice(0, 10);
   const y = d.getFullYear();
@@ -75,6 +113,8 @@ export interface EligiblePupil {
   givenName: string;
   familyName: string;
   status: AttendanceStatus | null;
+  absenceReason: AbsenceReason | null;
+  absenceAuthorised: boolean | null;
   recordedAt: string | null;
   clockedInAt: string | null;
   clockedOutAt: string | null;
@@ -222,19 +262,23 @@ export async function getAttendanceRegister(
     {
       status: AttendanceStatus;
       updatedAt: string;
+      absenceReason: AbsenceReason | null;
+      absenceAuthorised: boolean | null;
       clockedInAt: string | null;
       clockedOutAt: string | null;
     }
   >();
   if (sessionId) {
     const recs = await client.query(
-      `SELECT student_id, status, updated_at, clocked_in_at, clocked_out_at
+      `SELECT student_id, status, absence_reason, absence_authorised, updated_at, clocked_in_at, clocked_out_at
        FROM attendance_records WHERE session_id = $1`,
       [sessionId],
     );
     for (const r of recs.rows) {
       marks.set(String(r.student_id), {
         status: r.status as AttendanceStatus,
+        absenceReason: r.absence_reason ? (String(r.absence_reason) as AbsenceReason) : null,
+        absenceAuthorised: r.absence_authorised == null ? null : Boolean(r.absence_authorised),
         updatedAt: new Date(r.updated_at).toISOString(),
         clockedInAt: r.clocked_in_at ? new Date(r.clocked_in_at as string).toISOString() : null,
         clockedOutAt: r.clocked_out_at ? new Date(r.clocked_out_at as string).toISOString() : null,
@@ -250,6 +294,8 @@ export async function getAttendanceRegister(
       givenName: e.givenName,
       familyName: e.familyName,
       status: mark?.status ?? null,
+      absenceReason: mark?.absenceReason ?? null,
+      absenceAuthorised: mark?.absenceAuthorised ?? null,
       recordedAt: mark?.updatedAt ?? null,
       clockedInAt: mark?.clockedInAt ?? null,
       clockedOutAt: mark?.clockedOutAt ?? null,
@@ -274,7 +320,12 @@ export async function saveAttendanceRegister(
   input: {
     classGroupId: string;
     date: string;
-    records: Array<{ studentId: string; status: string }>;
+    records: Array<{
+      studentId: string;
+      status: string;
+      absenceReason?: string | null;
+      absenceAuthorised?: boolean | null;
+    }>;
     teacherComment?: string | null;
   },
 ): Promise<AttendanceRegister> {
@@ -305,7 +356,13 @@ export async function saveAttendanceRegister(
       throw new TenantAccessError('ATTENDANCE_DUPLICATE', 'duplicate student in payload');
     }
     seen.add(studentId);
-    return { studentId, status: requireStatus(String(r.status ?? '')) };
+    const status = requireStatus(String(r.status ?? ''));
+    const absence = normalizeAbsenceMark({
+      status,
+      absenceReason: r.absenceReason,
+      absenceAuthorised: r.absenceAuthorised,
+    });
+    return { studentId, status, ...absence };
   });
 
   await client.query('BEGIN');
@@ -346,8 +403,9 @@ export async function saveAttendanceRegister(
       const enrolment = byStudent.get(rec.studentId)!;
       await client.query(
         `INSERT INTO attendance_records (
-           id, session_id, student_id, enrolment_id, status, recorded_by
-         ) VALUES ($1,$2,$3,$4,$5,$6)
+           id, session_id, student_id, enrolment_id, status, recorded_by,
+           absence_reason, absence_authorised
+         ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
          ON CONFLICT (session_id, student_id) DO UPDATE
          SET previous_status = CASE
                WHEN attendance_records.status IS DISTINCT FROM EXCLUDED.status
@@ -359,8 +417,19 @@ export async function saveAttendanceRegister(
                WHEN attendance_records.status IS DISTINCT FROM EXCLUDED.status
                THEN now() ELSE attendance_records.corrected_at END,
              status = EXCLUDED.status,
+             absence_reason = EXCLUDED.absence_reason,
+             absence_authorised = EXCLUDED.absence_authorised,
              updated_at = now()`,
-        [newId(), sessionId, rec.studentId, enrolment.enrolmentId, rec.status, accountId],
+        [
+          newId(),
+          sessionId,
+          rec.studentId,
+          enrolment.enrolmentId,
+          rec.status,
+          accountId,
+          rec.absenceReason,
+          rec.absenceAuthorised,
+        ],
       );
     }
     await client.query('COMMIT');
@@ -566,6 +635,8 @@ export async function getSubjectAttendanceRegister(
       givenName: e.givenName,
       familyName: e.familyName,
       status: mark?.status ?? null,
+      absenceReason: null,
+      absenceAuthorised: null,
       recordedAt: mark?.updatedAt ?? null,
       clockedInAt: null,
       clockedOutAt: null,

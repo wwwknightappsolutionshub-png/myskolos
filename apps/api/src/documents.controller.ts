@@ -136,6 +136,9 @@ export class DocumentsController {
           originalFilename: file.originalname || 'upload.bin',
           declaredMime: file.mimetype,
           bytes: file.buffer,
+          ...(String(req.body?.purpose ?? '') === 'enrolment_photo'
+            ? { maxBytes: 2 * 1024 * 1024, imageOnly: true }
+            : {}),
         }),
       );
       return { tenantId: fresh.principal.tenantId, document };

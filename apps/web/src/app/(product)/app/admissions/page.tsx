@@ -2,6 +2,8 @@ import { Alert } from '@myskolos/ui';
 import { fetchMeServer, serverApiFetch } from '@/lib/server-api';
 import { SchoolModuleShell } from '@/components/dash/SchoolDash';
 import { AdmissionsClient, type PipelineSummary } from './admissions-client';
+import { EnrolmentBoardView, type EnrolmentBoard } from '../students/enrolment-board';
+import '../students/enrol.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,10 +28,11 @@ export default async function AdmissionsPage() {
   const me = await fetchMeServer();
   if (!me) return <Alert tone="error">Session required.</Alert>;
 
-  const [appsRes, yearsRes, pipelineRes] = await Promise.all([
+  const [appsRes, yearsRes, pipelineRes, boardRes] = await Promise.all([
     serverApiFetch('/api/v1/admissions/applications?limit=100'),
     serverApiFetch('/api/v1/school/academic-years'),
     serverApiFetch('/api/v1/admissions/pipeline'),
+    serverApiFetch('/api/v1/students/board'),
   ]);
   if (!appsRes.ok || !yearsRes.ok) {
     return (
@@ -83,6 +86,11 @@ export default async function AdmissionsPage() {
         { href: '/app/fees', label: 'Accounts & Ledger', detail: 'After enrolment' },
       ]}
     >
+      {boardRes.ok ? (
+        <EnrolmentBoardView board={((await boardRes.json()) as { board: EnrolmentBoard }).board} />
+      ) : (
+        <Alert>Enrolment figures are unavailable ({boardRes.status}).</Alert>
+      )}
       {!pipelineRes.ok ? (
         <Alert>
           Pipeline summary unavailable ({pipelineRes.status}). List still loaded from live data.

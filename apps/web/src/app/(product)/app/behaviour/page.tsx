@@ -2,6 +2,7 @@ import { Alert } from '@myskolos/ui';
 import { fetchMeServer, serverApiFetch } from '@/lib/server-api';
 import { SchoolModuleShell } from '@/components/dash/SchoolDash';
 import { BehaviourClient } from './behaviour-client';
+import './behaviour-board.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,13 +34,23 @@ export default async function BehaviourPage() {
       students: Array<{ studentId: string; name: string }>;
       canDecide: boolean;
     }>;
+    summary?: {
+      total: number;
+      open: number;
+      decided: number;
+      byMonth: Array<{ month: string; count: number }>;
+    };
   };
   return (
     <SchoolModuleShell
       title="Behaviour"
       purpose="Record incidents, staff decisions and follow-up work. Incident detail is not shown to parents or students."
     >
-      <BehaviourClient admin={admin} incidents={data.incidents} />
+      <BehaviourClient
+        admin={admin}
+        incidents={data.incidents}
+        summary={data.summary ?? { total: data.incidents.length, open: 0, decided: 0, byMonth: [] }}
+      />
     </SchoolModuleShell>
   );
 }

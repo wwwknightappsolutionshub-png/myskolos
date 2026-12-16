@@ -1,7 +1,7 @@
 'use client';
 
 import { FormEvent, useId, useMemo, useState } from 'react';
-import { Alert } from '@myskolos/ui';
+import { Alert, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
 
 type Guardian = {
@@ -266,16 +266,7 @@ export function GuardiansClient({
               <label className="ms-gdn-sr" htmlFor={`${uid}-sort`}>
                 Sort directory
               </label>
-              <select
-                id={`${uid}-sort`}
-                className="ms-input ms-gdn-find-select"
-                value={sort}
-                onChange={(e) => setSort(e.target.value as SortMode)}
-              >
-                <option value="name">A–Z name</option>
-                <option value="email">Email</option>
-                <option value="linked">Linked students</option>
-              </select>
+              <SelectMenu id={`${uid}-sort`} className="ms-input ms-gdn-find-select" value={sort} onChange={(v) => setSort(v as SortMode)} options={[{ value: "name", label: "A–Z name" }, { value: "email", label: "Email" }, { value: "linked", label: "Linked students" }]} />
             </div>
             <button type="submit" className="ms-gdn-btn-apply" disabled={busy}>
               Apply
@@ -340,16 +331,7 @@ export function GuardiansClient({
                   />
                 </th>
                 <th>
-                  <select
-                    className="ms-input ms-gdn-col-filter"
-                    value={filterVerification}
-                    aria-label="Filter by verification"
-                    onChange={(e) => setFilterVerification(e.target.value)}
-                  >
-                    <option value="">Any</option>
-                    <option value="unverified">Unverified</option>
-                    <option value="verified">Verified</option>
-                  </select>
+                  <SelectMenu className="ms-input ms-gdn-col-filter" value={filterVerification} aria-label="Filter by verification" onChange={setFilterVerification} options={[{ value: "", label: "Any" }, { value: "unverified", label: "Unverified" }, { value: "verified", label: "Verified" }]} />
                 </th>
                 <th />
               </tr>

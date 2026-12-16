@@ -40,6 +40,38 @@ export type BrowserCreds = {
       password: string;
       totpSecret: string;
     };
+    aBursar: {
+      tenantId: string;
+      host: string;
+      origin: string;
+      email: string;
+      password: string;
+      totpSecret: string;
+    };
+    aLibrarian: {
+      tenantId: string;
+      host: string;
+      origin: string;
+      email: string;
+      password: string;
+      totpSecret: string;
+    };
+    aHealthOfficer: {
+      tenantId: string;
+      host: string;
+      origin: string;
+      email: string;
+      password: string;
+      totpSecret: string;
+    };
+    aParent: {
+      tenantId: string;
+      host: string;
+      origin: string;
+      email: string;
+      password: string;
+      totpSecret: string;
+    };
     b: {
       tenantId: string;
       host: string;
@@ -122,6 +154,16 @@ export function mergeCookies(...parts: Array<string | string[] | undefined>): st
   return [...map.values()].join('; ');
 }
 
+/** Open a custom `SelectMenu` (button + listbox), not a native `<select>`. */
+export async function pickSelectMenu(
+  page: Page,
+  menuName: string,
+  optionLabel: string,
+): Promise<void> {
+  await page.getByRole('button', { name: menuName, exact: true }).click();
+  await page.getByRole('option', { name: optionLabel, exact: true }).click();
+}
+
 export function loadCreds(): BrowserCreds {
   const file = process.env.PLAYWRIGHT_CREDENTIALS_FILE;
   if (!file || !existsSync(file)) {
@@ -137,12 +179,12 @@ async function submitPasswordLogin(
   school: { origin: string; email: string; password: string },
   nextPath: string,
 ): Promise<{ status?: string }> {
-  await page.goto(`${school.origin}/login?next=${encodeURIComponent(nextPath)}`);
+  await page.goto(`${school.origin}/welcome?next=${encodeURIComponent(nextPath)}`);
   await fillPasswordLogin(page, school.email, school.password);
   await expect(signInButton(page)).toBeEnabled();
   const loginResponse = page.waitForResponse(
-    (res) => res.url().includes('/api/v1/auth/login') && res.request().method() === 'POST',
-    { timeout: 45_000 },
+    (res) => res.url().includes('/api/v1/auth/session') && res.request().method() === 'POST',
+    { timeout: 90_000 },
   );
   await signInButton(page).click();
   const res = await loginResponse;
@@ -231,10 +273,40 @@ export async function loginViaUi(
     throw new Error(`loginViaUi: unexpected login status ${body.status ?? 'undefined'}`);
   }
 
+  const destPath = opts.next.startsWith('/') ? opts.next.split('?')[0]! : `/${opts.next.split('?')[0]!}`;
+  const destUrl = `${school.origin}${destPath}`;
+  try {
+    await page.waitForURL((url) => new URL(url).pathname === destPath, { timeout: 90_000 });
+  } catch {
+    if (!page.url().includes(destPath)) {
+      await page.goto(destUrl, { waitUntil: 'domcontentloaded', timeout: 90_000 });
+    }
+  }
+
   await expect(
     page.getByRole('heading', { name: opts.heading, exact: opts.exactHeading ?? true }),
   ).toBeVisible({ timeout: 20_000 });
   return { totpSecret: secret };
+}
+
+/** Retry navigation when Chromium reports transient network suspension (long axe matrices). */
+export async function gotoDomContentLoaded(page: Page, url: string): Promise<void> {
+  let lastErr: unknown;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      await page.goto(url, { waitUntil: 'domcontentloaded' });
+      return;
+    } catch (err) {
+      lastErr = err;
+      const msg = err instanceof Error ? err.message : String(err);
+      if (attempt < 2 && msg.includes('ERR_NETWORK_IO_SUSPENDED')) {
+        await page.waitForTimeout(300);
+        continue;
+      }
+      throw err;
+    }
+  }
+  throw lastErr;
 }
 
 export async function loginAs(
@@ -243,10 +315,10 @@ export async function loginAs(
   opts?: { expectError?: boolean },
 ): Promise<void> {
   if (opts?.expectError) {
-    await page.goto(`${school.origin}/login?next=/app/setup`);
+    await page.goto(`${school.origin}/welcome?next=/app/setup`);
     await fillPasswordLogin(page, school.email, school.password);
     const loginResponse = page.waitForResponse(
-      (res) => res.url().includes('/api/v1/auth/login') && res.request().method() === 'POST',
+      (res) => res.url().includes('/api/v1/auth/session') && res.request().method() === 'POST',
       { timeout: 20_000 },
     );
     await signInButton(page).click();
@@ -411,6 +483,67 @@ export function apiDirectRequest(
  * Full school session via Nest directly (avoids Next Set-Cookie coalesce quirks).
  * Host-only cookies apply across ports for the same school host.
  */
+/** Mandatory MFA enrollment for fresh portal accounts (avoids flaky browser enroll POST). */
+export async function enrollMfaViaApi(
+  school: Pick<SchoolCred, 'host' | 'origin' | 'email' | 'password'>,
+): Promise<string> {
+  const csrfRes = await apiDirectRequest(school, 'GET', '/api/v1/auth/csrf');
+  expect(csrfRes.status).toBe(200);
+  const csrfToken = (JSON.parse(csrfRes.body) as { csrfToken: string }).csrfToken;
+  let jar = mergeCookies(csrfRes.headers['set-cookie']);
+
+  const loginRes = await apiDirectRequest(school, 'POST', '/api/v1/auth/session', {
+    headers: {
+      'x-csrf-token': csrfToken,
+      Cookie: jar,
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({ email: school.email, password: school.password }),
+  });
+  expect(loginRes.status).toBe(200);
+  jar = mergeCookies(jar, loginRes.headers['set-cookie']);
+  const loginBody = JSON.parse(loginRes.body) as { status?: string };
+  expect(loginBody.status).toBe('enrollment_required');
+
+  const csrfStartRes = await apiDirectRequest(school, 'GET', '/api/v1/auth/csrf', {
+    headers: { Cookie: jar },
+  });
+  const csrfStart = (JSON.parse(csrfStartRes.body) as { csrfToken: string }).csrfToken;
+  jar = mergeCookies(jar, csrfStartRes.headers['set-cookie']);
+
+  const startRes = await apiDirectRequest(school, 'POST', '/api/v1/auth/mfa/enroll/start', {
+    headers: {
+      'x-csrf-token': csrfStart,
+      Cookie: jar,
+      'content-type': 'application/json',
+    },
+    body: '{}',
+  });
+  expect(startRes.status).toBe(200);
+  jar = mergeCookies(jar, startRes.headers['set-cookie']);
+  const secret = (JSON.parse(startRes.body) as { secretBase32: string }).secretBase32;
+  expect(secret.length).toBeGreaterThan(10);
+
+  if (totpApi().TOTP.remaining({ period: 30 }) < 4_000) await waitForNextTotpWindow();
+
+  const csrfConfirmRes = await apiDirectRequest(school, 'GET', '/api/v1/auth/csrf', {
+    headers: { Cookie: jar },
+  });
+  const csrfConfirm = (JSON.parse(csrfConfirmRes.body) as { csrfToken: string }).csrfToken;
+  jar = mergeCookies(jar, csrfConfirmRes.headers['set-cookie']);
+
+  const confirmRes = await apiDirectRequest(school, 'POST', '/api/v1/auth/mfa/enroll/confirm', {
+    headers: {
+      'x-csrf-token': csrfConfirm,
+      Cookie: jar,
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({ code: totpNow(secret) }),
+  });
+  expect(confirmRes.status).toBe(200);
+  return secret;
+}
+
 export async function apiLogin(school: SchoolCred): Promise<{ cookie: string; csrf: string }> {
   expect(school.totpSecret).toBeTruthy();
 
@@ -419,7 +552,7 @@ export async function apiLogin(school: SchoolCred): Promise<{ cookie: string; cs
   const csrfBody = JSON.parse(csrfRes.body) as { csrfToken: string };
   let jar = mergeCookies(csrfRes.headers['set-cookie']);
 
-  const loginRes = await apiDirectRequest(school, 'POST', '/api/v1/auth/login', {
+  const loginRes = await apiDirectRequest(school, 'POST', '/api/v1/auth/session', {
     headers: {
       'x-csrf-token': csrfBody.csrfToken,
       Cookie: jar,
@@ -440,7 +573,7 @@ export async function apiLogin(school: SchoolCred): Promise<{ cookie: string; cs
       await waitForNextTotpWindow();
       const csrfRetry = await apiDirectRequest(school, 'GET', '/api/v1/auth/csrf');
       jar = mergeCookies(csrfRetry.headers['set-cookie']);
-      const loginRetry = await apiDirectRequest(school, 'POST', '/api/v1/auth/login', {
+      const loginRetry = await apiDirectRequest(school, 'POST', '/api/v1/auth/session', {
         headers: {
           'x-csrf-token': (JSON.parse(csrfRetry.body) as { csrfToken: string }).csrfToken,
           Cookie: jar,

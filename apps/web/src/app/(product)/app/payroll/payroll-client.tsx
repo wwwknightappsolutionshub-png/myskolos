@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Alert, TextField } from '@myskolos/ui';
+import { Alert, TextField, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
 
 type Period = { id: string; name: string; startsOn: string; endsOn: string };
@@ -618,17 +618,25 @@ export function PayrollClient({
       <div className="ms-mod ms-led ms-pay" data-hydrated="true">
         {error ? <Alert tone="error">{error}</Alert> : null}
         {message ? <Alert tone="info">{message}</Alert> : null}
-        <p className="ms-led-meta">
-          Payslips posted for you by bursar or school owner. Drafts waiting approval are listed but
-          cannot be downloaded yet.
-        </p>
-        <section className="ms-led-board">
-          <div className="ms-led-board-head">
-            <div>
-              <h2>My payslips</h2>
-              <p className="ms-led-meta">One row per posted payroll. You only see your own record.</p>
-            </div>
-          </div>
+
+        <section className="ms-paysetup-block" aria-labelledby="pay-slip-heading">
+          <header className="ms-paysetup-block-head">
+            <h2 id="pay-slip-heading" className="ms-paysetup-block-title">
+              My payslips
+            </h2>
+            <p className="ms-paysetup-block-lead">
+              Posted by bursar or school owner. Drafts waiting approval appear here but cannot be
+              downloaded yet.
+            </p>
+          </header>
+          <section className="ms-led-board ms-pay-panel">
+            <header className="ms-led-board-head">
+              <div>
+                <h3>Payslip register</h3>
+                <p className="ms-led-meta">One row per payroll. You only see your own record.</p>
+              </div>
+              <span className="ms-coa-register-count">{entries.length} row(s)</span>
+            </header>
           <div className="ms-plat-table-wrap ms-pay-table">
             <table className="ms-plat-table">
               <thead>
@@ -718,101 +726,128 @@ export function PayrollClient({
               </tbody>
             </table>
           </div>
+          </section>
         </section>
-        <section className="ms-led-board">
-          <div className="ms-led-board-head">
-            <div>
-              <h2>My dispute tickets</h2>
-            </div>
-          </div>
-          {disputes.length === 0 ? (
-            <p className="ms-led-meta">No deduction disputes yet.</p>
-          ) : (
-            <ul className="ms-pay-ticket-list">
-              {disputes.map((ticket) => (
-                <li key={ticket.id}>
-                  <strong>{ticket.ticketNumber}</strong> · {ticket.runNumber} · {ticket.status}
-                  <DisputeThread
-                    ticket={ticket}
-                    accountId={accountId}
-                    draft={replyDraft[ticket.id] ?? ''}
-                    busy={busy}
-                    onDraft={(value) => setReplyDraft((cur) => ({ ...cur, [ticket.id]: value }))}
-                    onSend={() => void sendDisputeReply(ticket.id)}
+
+        <section className="ms-paysetup-block" aria-labelledby="pay-staff-disputes-heading">
+          <header className="ms-paysetup-block-head">
+            <h2 id="pay-staff-disputes-heading" className="ms-paysetup-block-title">
+              Deduction disputes
+            </h2>
+            <p className="ms-paysetup-block-lead">
+              Challenge a posted deduction from your payslip detail view or reply on open tickets.
+            </p>
+          </header>
+          <section className="ms-led-board ms-pay-panel">
+            {disputes.length === 0 ? (
+              <p className="ms-led-meta">No deduction disputes yet.</p>
+            ) : (
+              <ul className="ms-pay-ticket-list">
+                {disputes.map((ticket) => (
+                  <li key={ticket.id}>
+                    <strong>{ticket.ticketNumber}</strong> · {ticket.runNumber} · {ticket.status}
+                    <DisputeThread
+                      ticket={ticket}
+                      accountId={accountId}
+                      draft={replyDraft[ticket.id] ?? ''}
+                      busy={busy}
+                      onDraft={(value) => setReplyDraft((cur) => ({ ...cur, [ticket.id]: value }))}
+                      onSend={() => void sendDisputeReply(ticket.id)}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </section>
+
+        <section className="ms-paysetup-block" aria-labelledby="pay-staff-advance-heading">
+          <header className="ms-paysetup-block-head">
+            <h2 id="pay-staff-advance-heading" className="ms-paysetup-block-title">
+              Salary advance
+            </h2>
+            <p className="ms-paysetup-block-lead">
+              Request an advance for review. Acceptance is not a bank transfer from this screen.
+            </p>
+          </header>
+          <div className="ms-coa-layout ms-pay-layout">
+            <form
+              className="ms-led-dock ms-pay-panel ms-pay-advance-form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void submitAdvance();
+              }}
+            >
+              <header className="ms-led-dock-head">
+                <div>
+                  <h3>Request advance</h3>
+                  <p className="ms-led-meta">Bursar or school admin decides accept / decline.</p>
+                </div>
+              </header>
+              <div className="ms-led-dock-form ms-pay-form">
+                <TextField
+                  id="pay-adv-amt"
+                  label="Amount (naira)"
+                  inputMode="decimal"
+                  value={advanceAmount}
+                  onChange={(e) => setAdvanceAmount(e.target.value)}
+                  disabled={busy}
+                  required
+                />
+                <label className="ms-label" htmlFor="pay-adv-reason">
+                  Reason
+                  <textarea
+                    id="pay-adv-reason"
+                    className="ms-input"
+                    rows={3}
+                    minLength={10}
+                    maxLength={800}
+                    required
+                    value={advanceReason}
+                    onChange={(e) => setAdvanceReason(e.target.value)}
+                    disabled={busy}
                   />
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-        <section className="ms-led-board">
-          <div className="ms-led-board-head">
-            <div>
-              <h2>Salary advance</h2>
-              <p className="ms-led-meta">
-                Request an advance. Bursar or school admin can accept, decline or close it. This is
-                not a bank transfer.
-              </p>
-            </div>
+                </label>
+                <button type="submit" className="ms-led-primary ms-pay-submit" disabled={busy}>
+                  {busy ? 'Sending…' : 'Request advance'}
+                </button>
+              </div>
+            </form>
+            <section className="ms-led-board ms-pay-panel" aria-labelledby="pay-adv-history-title">
+              <header className="ms-led-board-head">
+                <div>
+                  <h3 id="pay-adv-history-title">Your requests</h3>
+                  <p className="ms-led-meta">Status updates stay on this list.</p>
+                </div>
+              </header>
+              {advances.length === 0 ? (
+                <p className="ms-led-meta">No advance requests yet.</p>
+              ) : (
+                <div className="ms-plat-table-wrap ms-pay-adv-table">
+                  <table className="ms-plat-table">
+                    <thead>
+                      <tr>
+                        <th>Ticket</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Reason</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {advances.map((row) => (
+                        <tr key={row.id}>
+                          <td>{row.ticketNumber}</td>
+                          <td>{nairaLabel(row.amountKobo)}</td>
+                          <td>{row.status}</td>
+                          <td>{row.reason}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
           </div>
-          <form
-            className="ms-pay-dispute"
-            onSubmit={(e) => {
-              e.preventDefault();
-              void submitAdvance();
-            }}
-          >
-            <TextField
-              id="pay-adv-amt"
-              label="Amount (naira)"
-              inputMode="decimal"
-              value={advanceAmount}
-              onChange={(e) => setAdvanceAmount(e.target.value)}
-              disabled={busy}
-              required
-            />
-            <label htmlFor="pay-adv-reason">Reason</label>
-            <textarea
-              id="pay-adv-reason"
-              className="ms-input"
-              rows={3}
-              minLength={10}
-              maxLength={800}
-              required
-              value={advanceReason}
-              onChange={(e) => setAdvanceReason(e.target.value)}
-              disabled={busy}
-            />
-            <button type="submit" className="ms-led-primary ms-pay-adv-submit" disabled={busy}>
-              Request advance
-            </button>
-          </form>
-          {advances.length === 0 ? (
-            <p className="ms-led-meta">No advance requests yet.</p>
-          ) : (
-            <div className="ms-plat-table-wrap ms-pay-adv-table">
-              <table className="ms-plat-table">
-                <thead>
-                  <tr>
-                    <th>Ticket</th>
-                    <th>Amount</th>
-                    <th>Status</th>
-                    <th>Reason</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {advances.map((row) => (
-                    <tr key={row.id}>
-                      <td>{row.ticketNumber}</td>
-                      <td>{nairaLabel(row.amountKobo)}</td>
-                      <td>{row.status}</td>
-                      <td>{row.reason}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
         </section>
         {preview ? (
           <div className="ms-led-modal-root" role="presentation">
@@ -887,22 +922,8 @@ export function PayrollClient({
                   >
                     <h3>Dispute a deduction</h3>
                     <label htmlFor="pay-dispute-line">Deduction code (optional)</label>
-                    <select
-                      id="pay-dispute-line"
-                      className="ms-input"
-                      value={disputeLine}
-                      onChange={(e) => setDisputeLine(e.target.value)}
-                      disabled={busy}
-                    >
-                      <option value="">All deductions on this slip</option>
-                      {preview.lines
-                        .filter((line) => line.kind === 'deduction')
-                        .map((line) => (
-                          <option key={line.code} value={line.code}>
-                            {line.code} · {line.description}
-                          </option>
-                        ))}
-                    </select>
+                    <SelectMenu id="pay-dispute-line" className="ms-input" value={disputeLine} onChange={setDisputeLine} disabled={busy} options={[{ value: "", label: "All deductions on this slip" }, ...preview.lines
+                        .filter((line) => line.kind === 'deduction').map((line) => ({ value: String(line.code), label: `${line.code} · ${line.description }` }))]} />
                     <label htmlFor="pay-dispute-reason">Why this deduction is wrong</label>
                     <textarea
                       id="pay-dispute-reason"
@@ -933,94 +954,17 @@ export function PayrollClient({
       {error ? <Alert tone="error">{error}</Alert> : null}
       {message ? <Alert tone="info">{message}</Alert> : null}
 
-      <div className="ms-fin-filters">
+      <nav className="ms-pay-toolbar ms-fin-filters" aria-label="Payroll actions">
         <p className="ms-led-meta">
-          {canOperate
-            ? 'Start a payroll for one staff member. Statutory PAYE is added on top of the deductions you enter. Transfer to Accounts Hub still needs a bank reference after approval.'
-            : 'You can view your own payroll only.'}
+          Start a payroll for one staff member. Statutory PAYE is added on top of the deductions you
+          enter. Transfer to Accounts Hub still needs a bank reference after approval.
         </p>
         <div className="ms-fin-filters-end">
-          {canOperate ? (
-            <button type="button" className="ms-led-primary" onClick={() => setModalOpen(true)}>
-              Start new
-            </button>
-          ) : null}
+          <button type="button" className="ms-led-primary" onClick={() => setModalOpen(true)}>
+            Start new
+          </button>
         </div>
-      </div>
-
-      <section className="ms-led-board">
-        <div className="ms-led-board-head">
-          <div>
-            <h2>Salary advance requests</h2>
-            <p className="ms-led-meta">
-              Staff can request an advance from their payslip page. Accepting does not pay money from
-              this screen (payroll pay stays denied).
-            </p>
-          </div>
-        </div>
-        {advances.length === 0 ? (
-          <p className="ms-led-meta">No advance requests yet.</p>
-        ) : (
-          <div className="ms-plat-table-wrap ms-pay-adv-table">
-            <table className="ms-plat-table">
-              <thead>
-                <tr>
-                  <th>Ticket</th>
-                  <th>Staff</th>
-                  <th>Amount</th>
-                  <th>Status</th>
-                  <th>Reason</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {advances.map((row) => (
-                  <tr key={row.id}>
-                    <td>{row.ticketNumber}</td>
-                    <td>{row.staffName}</td>
-                    <td>{nairaLabel(row.amountKobo)}</td>
-                    <td>{row.status}</td>
-                    <td>{row.reason}</td>
-                    <td>
-                      {row.status === 'open' ? (
-                        <>
-                          <button
-                            type="button"
-                            className="ms-led-primary"
-                            disabled={busy}
-                            onClick={() => void decideAdvance(row.id, 'accepted')}
-                          >
-                            Accept
-                          </button>{' '}
-                          <button
-                            type="button"
-                            className="ms-led-ghost"
-                            disabled={busy}
-                            onClick={() => void decideAdvance(row.id, 'declined')}
-                          >
-                            Decline
-                          </button>
-                        </>
-                      ) : row.status !== 'closed' ? (
-                        <button
-                          type="button"
-                          className="ms-led-ghost"
-                          disabled={busy}
-                          onClick={() => void decideAdvance(row.id, 'closed')}
-                        >
-                          Close
-                        </button>
-                      ) : (
-                        '—'
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
+      </nav>
 
       <div className="ms-pay-kpis" role="tablist" aria-label="Payroll status">
         {kpis.map((item) => (
@@ -1040,124 +984,210 @@ export function PayrollClient({
         ))}
       </div>
 
-      <section className="ms-led-board">
-        <div className="ms-led-board-head">
-          <div>
-            <h2>Open deduction disputes</h2>
-          </div>
-        </div>
-        {disputes.length === 0 ? (
-          <p className="ms-led-meta">No open deduction disputes.</p>
-        ) : (
-          <ul className="ms-pay-ticket-list">
-            {disputes.map((ticket) => (
-              <li key={ticket.id}>
-                <strong>
-                  {ticket.ticketNumber} · {ticket.staffName} · {ticket.runNumber}
-                </strong>
-                <p className="ms-led-meta">
-                  {ticket.staffNumber} · {ticket.periodName} · {ticket.status}
-                </p>
-                <DisputeThread
-                  ticket={ticket}
-                  accountId={accountId}
-                  draft={replyDraft[ticket.id] ?? ''}
-                  busy={busy}
-                  onDraft={(value) => setReplyDraft((cur) => ({ ...cur, [ticket.id]: value }))}
-                  onSend={() => void sendDisputeReply(ticket.id)}
-                />
-              </li>
-            ))}
-          </ul>
-        )}
+      <section className="ms-paysetup-block" aria-labelledby="pay-register-heading">
+        <header className="ms-paysetup-block-head">
+          <h2 id="pay-register-heading" className="ms-paysetup-block-title">
+            Payroll register
+          </h2>
+          <p className="ms-paysetup-block-lead">
+            Filter with the status cards above. Staff always see only their own row on their payslip
+            page.
+          </p>
+        </header>
+        <section className="ms-led-board ms-pay-panel">
+          <header className="ms-led-board-head">
+            <div>
+              <h3>Entries</h3>
+              <p className="ms-led-meta">Created from Start new.</p>
+            </div>
+            <span className="ms-coa-register-count">{visible.length} shown</span>
+          </header>
+          {visible.length === 0 ? (
+            <div className="ms-pay-empty">
+              <strong>No payroll entries in this view</strong>
+              <p>Use Start new to create a payroll for a staff member, or pick another status card.</p>
+            </div>
+          ) : (
+            <div className="ms-plat-table-wrap ms-pay-table">
+              <table className="ms-plat-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Period</th>
+                    <th scope="col">Staff</th>
+                    <th scope="col">Gross</th>
+                    <th scope="col">Deductions</th>
+                    <th scope="col">Net</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Comments</th>
+                    {canOperate ? <th scope="col">Run</th> : null}
+                    {isAdmin ? <th scope="col">Action</th> : null}
+                  </tr>
+                </thead>
+                <tbody>
+                  {visible.map((entry) => (
+                    <tr key={entry.id}>
+                      <td>{entry.periodName}</td>
+                      <td>
+                        {entry.staffName}
+                        <div className="ms-led-meta">{entry.staffNumber}</div>
+                      </td>
+                      <td className="ms-pay-money">{nairaLabel(entry.grossKobo)}</td>
+                      <td className="ms-pay-money">{nairaLabel(entry.deductionKobo)}</td>
+                      <td className="ms-pay-money">{nairaLabel(entry.netKobo)}</td>
+                      <td>
+                        <span className={statusClass(entry.status)}>{statusLabel(entry.status)}</span>
+                      </td>
+                      <td>{entry.comments ?? '—'}</td>
+                      {canOperate ? (
+                        <td>
+                          <Link className="ms-pay-run-link" href={`/app/payroll/${entry.payrollRunId}`}>
+                            {entry.runNumber}
+                          </Link>
+                        </td>
+                      ) : null}
+                      {isAdmin ? (
+                        <td>
+                          {entry.status === 'pending_approval' && entry.submittedBy !== accountId ? (
+                            <div className="ms-pay-row-actions">
+                              <button
+                                type="button"
+                                className="ms-led-primary"
+                                disabled={busy}
+                                onClick={() => void act(entry.id, 'approve')}
+                              >
+                                Approve
+                              </button>
+                              <button
+                                type="button"
+                                className="ms-led-secondary"
+                                disabled={busy}
+                                onClick={() => void act(entry.id, 'decline')}
+                              >
+                                Decline
+                              </button>
+                            </div>
+                          ) : (
+                            '—'
+                          )}
+                        </td>
+                      ) : null}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
       </section>
 
-      <section className="ms-led-board">
-        <div className="ms-led-board-head">
-          <div>
-            <h2>Payroll register</h2>
-            <p className="ms-led-meta">Entries created from Start new. Staff see only their own row.</p>
-          </div>
-        </div>
-        {visible.length === 0 ? (
-          <div className="ms-pay-empty">
-            <strong>No payroll entries yet</strong>
-            <p>
-              {canOperate
-                ? 'Use Start new to create a payroll for a staff member.'
-                : 'Nothing has been posted for you yet.'}
-            </p>
-          </div>
-        ) : (
-          <div className="ms-plat-table-wrap ms-pay-table">
-            <table className="ms-plat-table">
-              <thead>
-                <tr>
-                  <th scope="col">Period</th>
-                  <th scope="col">Staff</th>
-                  <th scope="col">Gross</th>
-                  <th scope="col">Deductions</th>
-                  <th scope="col">Net</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Comments</th>
-                  {canOperate ? <th scope="col">Run</th> : null}
-                  {isAdmin ? <th scope="col">Action</th> : null}
-                </tr>
-              </thead>
-              <tbody>
-                {visible.map((entry) => (
-                  <tr key={entry.id}>
-                    <td>{entry.periodName}</td>
-                    <td>
-                      {entry.staffName}
-                      <div className="ms-led-meta">{entry.staffNumber}</div>
-                    </td>
-                    <td className="ms-pay-money">{nairaLabel(entry.grossKobo)}</td>
-                    <td className="ms-pay-money">{nairaLabel(entry.deductionKobo)}</td>
-                    <td className="ms-pay-money">{nairaLabel(entry.netKobo)}</td>
-                    <td>
-                      <span className={statusClass(entry.status)}>{statusLabel(entry.status)}</span>
-                    </td>
-                    <td>{entry.comments ?? '—'}</td>
-                    {canOperate ? (
+      <section className="ms-paysetup-block" aria-labelledby="pay-advances-heading">
+        <header className="ms-paysetup-block-head">
+          <h2 id="pay-advances-heading" className="ms-paysetup-block-title">
+            Salary advance requests
+          </h2>
+          <p className="ms-paysetup-block-lead">
+            Staff request from their payslip page. Accepting does not pay money from this screen.
+          </p>
+        </header>
+        <section className="ms-led-board ms-pay-panel">
+          {advances.length === 0 ? (
+            <p className="ms-led-meta">No advance requests yet.</p>
+          ) : (
+            <div className="ms-plat-table-wrap ms-pay-adv-table">
+              <table className="ms-plat-table">
+                <thead>
+                  <tr>
+                    <th>Ticket</th>
+                    <th>Staff</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Reason</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {advances.map((row) => (
+                    <tr key={row.id}>
+                      <td>{row.ticketNumber}</td>
+                      <td>{row.staffName}</td>
+                      <td>{nairaLabel(row.amountKobo)}</td>
+                      <td>{row.status}</td>
+                      <td>{row.reason}</td>
                       <td>
-                        <Link className="ms-pay-run-link" href={`/app/payroll/${entry.payrollRunId}`}>
-                          {entry.runNumber}
-                        </Link>
-                      </td>
-                    ) : null}
-                    {isAdmin ? (
-                      <td>
-                        {entry.status === 'pending_approval' && entry.submittedBy !== accountId ? (
+                        {row.status === 'open' ? (
                           <div className="ms-pay-row-actions">
                             <button
                               type="button"
                               className="ms-led-primary"
                               disabled={busy}
-                              onClick={() => void act(entry.id, 'approve')}
+                              onClick={() => void decideAdvance(row.id, 'accepted')}
                             >
-                              Approve
+                              Accept
                             </button>
                             <button
                               type="button"
-                              className="ms-led-secondary"
+                              className="ms-led-ghost"
                               disabled={busy}
-                              onClick={() => void act(entry.id, 'decline')}
+                              onClick={() => void decideAdvance(row.id, 'declined')}
                             >
                               Decline
                             </button>
                           </div>
+                        ) : row.status !== 'closed' ? (
+                          <button
+                            type="button"
+                            className="ms-led-ghost"
+                            disabled={busy}
+                            onClick={() => void decideAdvance(row.id, 'closed')}
+                          >
+                            Close
+                          </button>
                         ) : (
                           '—'
                         )}
                       </td>
-                    ) : null}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      </section>
+
+      <section className="ms-paysetup-block" aria-labelledby="pay-disputes-heading">
+        <header className="ms-paysetup-block-head">
+          <h2 id="pay-disputes-heading" className="ms-paysetup-block-title">
+            Deduction disputes
+          </h2>
+          <p className="ms-paysetup-block-lead">Reply on open tickets; staff see updates on their payslip.</p>
+        </header>
+        <section className="ms-led-board ms-pay-panel">
+          {disputes.length === 0 ? (
+            <p className="ms-led-meta">No open deduction disputes.</p>
+          ) : (
+            <ul className="ms-pay-ticket-list">
+              {disputes.map((ticket) => (
+                <li key={ticket.id}>
+                  <strong>
+                    {ticket.ticketNumber} · {ticket.staffName} · {ticket.runNumber}
+                  </strong>
+                  <p className="ms-led-meta">
+                    {ticket.staffNumber} · {ticket.periodName} · {ticket.status}
+                  </p>
+                  <DisputeThread
+                    ticket={ticket}
+                    accountId={accountId}
+                    draft={replyDraft[ticket.id] ?? ''}
+                    busy={busy}
+                    onDraft={(value) => setReplyDraft((cur) => ({ ...cur, [ticket.id]: value }))}
+                    onSend={() => void sendDisputeReply(ticket.id)}
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       </section>
 
       {modalOpen && canOperate ? (

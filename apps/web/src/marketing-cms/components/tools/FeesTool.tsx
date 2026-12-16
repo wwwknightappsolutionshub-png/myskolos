@@ -1,5 +1,6 @@
 'use client';
 
+import { SelectMenu } from '@myskolos/ui';
 import React, { useMemo, useState } from 'react';
 
 type FeeItem = { id: number; name: string; amount: string; kind: 'termly' | 'one-off' };
@@ -63,13 +64,7 @@ export function FeesTool() {
           </label>
           <label>
             Instalments
-            <select value={instalments} onChange={(e) => setInstalments(e.target.value)}>
-              {[1, 2, 3, 4, 5, 6].map((n) => (
-                <option key={n} value={n}>
-                  {n}
-                </option>
-              ))}
-            </select>
+            <SelectMenu value={instalments} onChange={setInstalments} options={[1, 2, 3, 4, 5, 6].map((n) => ({ value: String(n), label: String(n) }))} />
           </label>
         </div>
         <div className="tool-table-wrap">
@@ -102,17 +97,9 @@ export function FeesTool() {
                     />
                   </td>
                   <td>
-                    <select
-                      value={item.kind}
-                      onChange={(e) =>
-                        setItems((prev) =>
-                          prev.map((r) => (r.id === item.id ? { ...r, kind: e.target.value as 'termly' | 'one-off' } : r)),
-                        )
-                      }
-                    >
-                      <option value="termly">Every term</option>
-                      <option value="one-off">Once a session</option>
-                    </select>
+                    <SelectMenu value={item.kind} onChange={(v) => setItems((prev) =>
+                          prev.map((r) => (r.id === item.id ? { ...r, kind: v as 'termly' | 'one-off' } : r)),
+                        )} options={[{ value: "termly", label: "Every term" }, { value: "one-off", label: "Once a session" }]} />
                   </td>
                   <td>
                     <button

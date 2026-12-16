@@ -5,6 +5,7 @@
 import type { Pool } from 'pg';
 import { TenantAccessError } from './errors.js';
 import { newId } from './migrate.js';
+import { looksLikeCredential } from './sensitive-text.js';
 
 async function writeAudit(
   pool: Pool,
@@ -48,6 +49,8 @@ export type PlatformAccountDirectoryRow = {
   mfaEnabled: boolean;
   createdAt: string;
   activeSessionCount: number;
+  /** All control-plane administrators are platform owners in Target A. */
+  roleLabel: 'Platform owner (Super admin)';
 };
 
 export async function listPlatformAccountsDirectory(
@@ -71,6 +74,7 @@ export async function listPlatformAccountsDirectory(
     mfaEnabled: Boolean(row.mfa_enabled),
     createdAt: new Date(row.created_at as string | Date).toISOString(),
     activeSessionCount: Number(row.active_sessions ?? 0),
+    roleLabel: 'Platform owner (Super admin)' as const,
   }));
 }
 
@@ -108,6 +112,7 @@ export async function setPlatformAccountStatus(
     mfaEnabled: Boolean(row.mfa_enabled),
     createdAt: new Date(row.created_at as string | Date).toISOString(),
     activeSessionCount: 0,
+    roleLabel: 'Platform owner (Super admin)' as const,
   };
 }
 
@@ -747,6 +752,19 @@ export async function listBackupSets(pool: Pool) {
   }));
 }
 
+export const RESTORE_DRILL_RESULTS = ['pass', 'partial', 'fail', 'not_run'] as const;
+
+export const RESTORE_DRILL_SCOPE_NOTE =
+  'These rows are lab notes an operator recorded. RPO is how many minutes of recent data the drill treated as acceptable to lose. RTO is how many minutes the drill took before the copy was usable. A number here is not a production recovery promise and is not Contabo off-site backup proof. Restore execution stays blocked.';
+
+function drillMetric(value: number | null | undefined, code: string): number | null {
+  if (value == null || value === ('' as unknown)) return null;
+  if (!Number.isFinite(value) || value < 0 || value > 100_000) {
+    throw new TenantAccessError(code, 'Minutes must be a number from 0 to 100000');
+  }
+  return Math.trunc(value);
+}
+
 export async function recordRestoreDrill(
   pool: Pool,
   input: {
@@ -758,6 +776,24 @@ export async function recordRestoreDrill(
     notes?: string;
   },
 ) {
+  const result = String(input.result ?? '').trim();
+  if (!(RESTORE_DRILL_RESULTS as readonly string[]).includes(result)) {
+    throw new TenantAccessError(
+      'DRILL_RESULT_INVALID',
+      'Result must be pass, partial, fail, or not_run',
+    );
+  }
+  const notes = String(input.notes ?? '').trim();
+  if (notes.length > 500) {
+    throw new TenantAccessError('DRILL_NOTE_INVALID', 'Notes must be 500 characters or fewer');
+  }
+  const rpoMinutes = drillMetric(input.rpoMinutes, 'DRILL_METRIC_INVALID');
+  const rtoMinutes = drillMetric(input.rtoMinutes, 'DRILL_METRIC_INVALID');
+  const backupSetId = input.backupSetId ? String(input.backupSetId) : null;
+  if (backupSetId) {
+    const set = await pool.query(`SELECT id FROM platform_backup_sets WHERE id = $1`, [backupSetId]);
+    if (!set.rowCount) throw new TenantAccessError('BACKUP_NOT_FOUND', 'Unknown backup set');
+  }
   const id = newId();
   await pool.query(
     `INSERT INTO platform_restore_drills
@@ -765,11 +801,11 @@ export async function recordRestoreDrill(
      VALUES ($1,$2,$3,$4,$5,$6,$7)`,
     [
       id,
-      input.backupSetId ?? null,
-      input.result,
-      input.rpoMinutes ?? null,
-      input.rtoMinutes ?? null,
-      String(input.notes ?? ''),
+      backupSetId,
+      result,
+      rpoMinutes,
+      rtoMinutes,
+      notes,
       input.actorId,
     ],
   );
@@ -777,14 +813,18 @@ export async function recordRestoreDrill(
     actorId: input.actorId,
     action: 'platform.restore_drill.record',
     outcome: 'ok',
-    meta: { id, result: input.result },
+    meta: { id, result, scope: 'lab_note' },
   });
   return { id };
 }
 
 export async function listRestoreDrills(pool: Pool) {
   const result = await pool.query(
-    `SELECT * FROM platform_restore_drills ORDER BY drilled_at DESC LIMIT 100`,
+    `SELECT d.*, a.email_normalized AS actor_email
+     FROM platform_restore_drills d
+     LEFT JOIN platform_accounts a ON a.id = d.recorded_by_platform_account_id
+     ORDER BY d.drilled_at DESC
+     LIMIT 100`,
   );
   return result.rows.map((r) => ({
     id: String(r.id),
@@ -794,6 +834,7 @@ export async function listRestoreDrills(pool: Pool) {
     rpoMinutes: r.rpo_minutes == null ? null : Number(r.rpo_minutes),
     rtoMinutes: r.rto_minutes == null ? null : Number(r.rto_minutes),
     notes: String(r.notes),
+    actorEmail: r.actor_email ? String(r.actor_email) : null,
   }));
 }
 
@@ -982,9 +1023,20 @@ export async function upsertConfigEntry(
     throw new TenantAccessError('CONFIG_INVALID', 'Invalid config key');
   }
   // Reject secret-like keys — never store credentials here.
-  if (/(secret|password|token|api[_-]?key|private)/i.test(key) || /(secret|password|token)/i.test(input.valuePublic)) {
+  if (
+    /(secret|password|token|api[_-]?key|private)/i.test(key) ||
+    /(secret|password|token)/i.test(input.valuePublic) ||
+    looksLikeCredential(input.valuePublic) ||
+    looksLikeCredential(String(input.description ?? ''))
+  ) {
     throw new TenantAccessError('CONFIG_SECRET_FORBIDDEN', 'Secrets must not be stored in this registry');
   }
+  const prior = await pool.query(
+    `SELECT value_public, description FROM platform_config_entries WHERE key = $1`,
+    [key],
+  );
+  const previousValuePublic = prior.rowCount ? String(prior.rows[0]!.value_public) : null;
+  const valuePublic = String(input.valuePublic);
   await pool.query(
     `INSERT INTO platform_config_entries (key, value_public, description, updated_by_platform_account_id, updated_at)
      VALUES ($1,$2,$3,$4,now())
@@ -993,13 +1045,18 @@ export async function upsertConfigEntry(
        description = EXCLUDED.description,
        updated_by_platform_account_id = EXCLUDED.updated_by_platform_account_id,
        updated_at = now()`,
-    [key, String(input.valuePublic), String(input.description ?? ''), input.actorId],
+    [key, valuePublic, String(input.description ?? ''), input.actorId],
   );
   await writeAudit(pool, {
     actorId: input.actorId,
     action: 'platform.config.upsert',
     outcome: 'ok',
-    meta: { key },
+    meta: {
+      key,
+      previousValuePublic,
+      valuePublic,
+      created: !prior.rowCount,
+    },
   });
   return { key };
 }

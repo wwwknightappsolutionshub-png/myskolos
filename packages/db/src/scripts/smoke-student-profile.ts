@@ -102,7 +102,7 @@ async function main() {
   if (csrfBoot.status !== 200) throw new Error(`csrf ${csrfBoot.status} ${csrfBoot.body}`);
   jar = mergeCookies(jar, csrfBoot.headers['set-cookie']);
   let csrf = (JSON.parse(csrfBoot.body) as { csrfToken: string }).csrfToken;
-  const login = await req('POST', '/api/v1/auth/login', {
+  const login = await req('POST', '/api/v1/auth/session', {
     headers: {
       'content-type': 'application/json',
       Cookie: jar,

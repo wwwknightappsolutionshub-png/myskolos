@@ -1,7 +1,7 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
-import { Alert, Button, TextField } from '@myskolos/ui';
+import { Alert, Button, TextField, SelectMenu } from '@myskolos/ui';
 import { browserApi, browserCsrfToken } from '@/lib/browser-api';
 
 type Application = {
@@ -300,21 +300,17 @@ export function ApplicationDetailClient({
             <label className="ms-label" htmlFor="adm-class">
               Class
             </label>
-            <select
-              id="adm-class"
-              className="ms-input"
-              value={classGroupId}
-              onChange={(e) => setClassGroupId(e.target.value)}
-              required
-              disabled={busy || classes.length === 0}
-              style={{ marginBottom: '1rem' }}
-            >
-              {classes.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
+            <div style={{ marginBottom: '1rem' }}>
+              <SelectMenu
+                id="adm-class"
+                className="ms-input"
+                value={classGroupId}
+                onChange={setClassGroupId}
+                required
+                disabled={busy || classes.length === 0}
+                options={[...classes.map((c) => ({ value: String(c.id), label: c.name }))]}
+              />
+            </div>
             <Button type="submit" disabled={busy || !classGroupId}>
               Enrol student
             </Button>

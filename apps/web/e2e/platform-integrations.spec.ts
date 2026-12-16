@@ -3,7 +3,7 @@
  * Synthetic samples only. A local test must not be reported as a live provider.
  */
 import { test, expect, type Page } from '@playwright/test';
-import { loginViaUi, loadCreds } from './helpers';
+import { loginAs, loginViaUi, loadCreds } from './helpers';
 import {
   loginPlatformViaUi,
   playwrightHarnessPlatformCreds,
@@ -23,7 +23,7 @@ function origin(): string {
 async function openSample(page: Page, tab: string, sampleName: string): Promise<void> {
   const kind = { Email: 'email', SMS: 'sms', WhatsApp: 'whatsapp', 'Web Push': 'web_push' }[tab];
   if (!kind) throw new Error(`Unknown integrations tab: ${tab}`);
-  const configuration = page.getByLabel('Configuration', { exact: true });
+  const configuration = page.locator('.ms-desk-panel').getByRole('combobox');
   const option = configuration.locator('option', { hasText: sampleName });
   const tabButton = page.getByRole('button', { name: tab, exact: true });
   await expect(tabButton).toBeVisible();
@@ -67,7 +67,7 @@ async function saveSample(page: Page, tab: string, sampleName: string): Promise<
   await expect(page.getByText(/Secret values are not shown again/)).toBeVisible();
   await page.reload({ waitUntil: 'domcontentloaded' });
   await expect(page.getByRole('heading', { name: 'Integrations & Providers' })).toBeVisible();
-  await expect(page.getByLabel('Configuration', { exact: true }).locator('option').first()).toBeAttached({
+  await expect(page.locator('.ms-desk-panel').getByRole('combobox').locator('option').first()).toBeAttached({
     timeout: 30_000,
   });
   await openSample(page, tab, sampleName);
@@ -119,7 +119,7 @@ test.describe('Integrations & Providers', () => {
     await expect(page.getByText(/Secret values are not shown again/)).toBeVisible();
     await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(page.getByRole('heading', { name: 'Integrations & Providers' })).toBeVisible();
-    await expect(page.getByLabel('Configuration', { exact: true }).locator('option').first()).toBeAttached({
+    await expect(page.locator('.ms-desk-panel').getByRole('combobox').locator('option').first()).toBeAttached({
       timeout: 30_000,
     });
     await openSample(page, 'SMS', 'SAMPLE — SMS Provider Configuration');
@@ -200,10 +200,7 @@ test.describe('Integrations & Providers', () => {
 
     const teacher = await browser.newContext();
     const teacherPage = await teacher.newPage();
-    await loginViaUi(teacherPage, schools.schools.aTeacher, {
-      next: '/app/account',
-      heading: 'My account & security',
-    });
+    await loginAs(teacherPage, schools.schools.aTeacher);
     await teacherPage.goto(`${schools.schools.a.origin}/app/control-centre/notifications`, {
       waitUntil: 'domcontentloaded',
     });

@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Alert, Button, TextField } from '@myskolos/ui';
+import { Alert, Button, TextField, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
 
 type Item = {
@@ -218,51 +218,15 @@ export function FeesClient({
         <label className="ms-label" htmlFor="fee-year">
           Academic year
         </label>
-        <select
-          id="fee-year"
-          className="ms-input"
-          value={yearId}
-          onChange={(e) => setYearId(e.target.value)}
-        >
-          <option value="">Select One</option>
-          {years.map((y) => (
-            <option key={y.id} value={y.id}>
-              {y.name}
-            </option>
-          ))}
-        </select>
+        <SelectMenu id="fee-year" className="ms-input" value={yearId} onChange={setYearId} options={[{ value: "", label: "Select One" }, ...years.map((y) => ({ value: String(y.id), label: y.name }))]} />
         <label className="ms-label" htmlFor="fee-term">
           Term
         </label>
-        <select
-          id="fee-term"
-          className="ms-input"
-          value={termId}
-          onChange={(e) => setTermId(e.target.value)}
-        >
-          <option value="">Select One</option>
-          {matchingTerms.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.name}
-            </option>
-          ))}
-        </select>
+        <SelectMenu id="fee-term" className="ms-input" value={termId} onChange={setTermId} options={[{ value: "", label: "Select One" }, ...matchingTerms.map((t) => ({ value: String(t.id), label: t.name }))]} />
         <label className="ms-label" htmlFor="fee-class">
           Class
         </label>
-        <select
-          id="fee-class"
-          className="ms-input"
-          value={classId}
-          onChange={(e) => setClassId(e.target.value)}
-        >
-          <option value="">Select One</option>
-          {matchingClasses.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
+        <SelectMenu id="fee-class" className="ms-input" value={classId} onChange={setClassId} options={[{ value: "", label: "Select One" }, ...matchingClasses.map((c) => ({ value: String(c.id), label: c.name }))]} />
         <TextField
           id="fee-name"
           label="Schedule name"
@@ -333,17 +297,19 @@ export function FeesClient({
         <label className="ms-label" htmlFor="fee-discount-kind">
           Discount kind
         </label>
-        <select
-          id="fee-discount-kind"
-          className="ms-input"
-          value={discountKind}
-          onChange={(e) => setDiscountKind(e.target.value as 'fixed' | 'percent')}
-          style={{ marginBottom: '1rem' }}
-        >
-          <option value="">Select One</option>
-          <option value="percent">Percent (1–100)</option>
-          <option value="fixed">Fixed NGN amount</option>
-        </select>
+        <div style={{ marginBottom: '1rem' }}>
+          <SelectMenu
+            id="fee-discount-kind"
+            className="ms-input"
+            value={discountKind}
+            onChange={(v) => setDiscountKind(v as 'fixed' | 'percent')}
+            options={[
+              { value: '', label: 'Select One' },
+              { value: 'percent', label: 'Percent (1–100)' },
+              { value: 'fixed', label: 'Fixed NGN amount' },
+            ]}
+          />
+        </div>
         <TextField
           id="fee-discount-value"
           label={discountKind === 'percent' ? 'Percent' : 'Fixed amount (NGN)'}

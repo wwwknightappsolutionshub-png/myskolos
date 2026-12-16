@@ -2,7 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
-import { Alert } from '@myskolos/ui';
+import { Alert, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
 import { SickbayVisitForm } from '../../sickbay-visit-form';
 
@@ -382,14 +382,7 @@ export function HealthDetailClient({ studentId }: { studentId: string }) {
           <form className="ms-hostel-stack" onSubmit={(e) => void saveRecord(e)}>
             <label className="ms-field">
               <span className="ms-label">Blood group</span>
-              <select className="ms-input" value={draft.bloodGroup} onChange={(e) => setDraft({ ...draft, bloodGroup: e.target.value })}>
-                <option value="">Not recorded</option>
-                {['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map((g) => (
-                  <option key={g} value={g}>
-                    {g}
-                  </option>
-                ))}
-              </select>
+              <SelectMenu className="ms-input" value={draft.bloodGroup} onChange={(v) => setDraft({ ...draft, bloodGroup: v })} options={[{ value: "", label: "Not recorded" }, ...['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map((g) => ({ value: String(g), label: g }))]} />
             </label>
             <label className="ms-field">
               <span className="ms-label">Genotype</span>

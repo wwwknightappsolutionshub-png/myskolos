@@ -32,7 +32,7 @@ export default function OfflinePage() {
             open this workspace.
           </p>
           <div className="offline-actions">
-            <a className="btn btn-action" href="/login">
+            <a className="btn btn-action" href="/welcome">
               Try sign-in
             </a>
             <a className="btn btn-ghost-ink" href="/">

@@ -185,14 +185,17 @@ test('admin assigns form teacher; teacher marks assigned class only; ending revo
   await loginAs(adminPage2, creds.schools.a);
   await adminPage2.goto('/app/assignments');
   await adminPage2.getByRole('tab', { name: 'Form teachers' }).click();
-  await adminPage2
-    .getByRole('row')
-    .filter({ hasText: classAName })
-    .getByRole('button', { name: /^End$/ })
-    .click();
-  await expect(adminPage2.getByText(/Form-teacher assignment ended/i)).toBeVisible({
-    timeout: 15_000,
-  });
+  const endRow = adminPage2.getByRole('row').filter({ hasText: classAName });
+  const patchDone = adminPage2.waitForResponse(
+    (r) =>
+      r.url().includes('/form-teacher-assignments/') && r.request().method() === 'PATCH',
+  );
+  await endRow.getByRole('button', { name: /^End$/ }).click();
+  await patchDone;
+  await expect(adminPage2.getByRole('status')).toContainText(
+    /Form-teacher assignment ended/i,
+    { timeout: 15_000 },
+  );
   await adminCtx2.close();
 
   const afterEnd = await loopbackRequest(

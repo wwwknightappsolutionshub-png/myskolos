@@ -1,9 +1,8 @@
 'use client';
 
 import { FormEvent, useEffect, useState } from 'react';
-import { Alert } from '@myskolos/ui';
+import { Alert, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
-import { DashBoard } from '@/components/dash/DashLayout';
 
 type Kind = 'own_login' | 'linked_child' | 'staff_record';
 type Row = { id: string; requestKind: Kind; subjectNote: string; status: string; createdAt: string };
@@ -49,56 +48,69 @@ export function DeletionRequestForm({ canRequestChild }: { canRequestChild: bool
   }
 
   return (
-    <DashBoard
-      title="Ask for a deletion review"
-      subtitle="This sends a request to the school administrator. Records are not erased from this screen (OD-33)."
-    >
-      {error ? <Alert tone="error">{error}</Alert> : null}
-      {ok ? <Alert tone="info">{ok}</Alert> : null}
-      <form className="ms-staff-form" onSubmit={(e) => void submit(e)}>
-        <label className="ms-label" htmlFor="del-kind">
-          What this covers
-          <select
-            id="del-kind"
-            className="ms-input"
-            value={kind}
-            disabled={busy}
-            onChange={(e) => setKind(e.target.value as Kind)}
-          >
-            <option value="own_login">My login at this school</option>
-            {canRequestChild ? <option value="linked_child">A linked child record (review only)</option> : null}
-            <option value="staff_record">My staff directory row</option>
-          </select>
-        </label>
-        <label className="ms-label" htmlFor="del-note">
-          Why you are asking
-          <textarea
-            id="del-note"
-            className="ms-input"
-            required
-            minLength={8}
-            maxLength={400}
-            value={note}
-            disabled={busy}
-            onChange={(e) => setNote(e.target.value)}
-          />
-        </label>
-        <button type="submit" className="ms-cc-page-btn ms-cc-page-btn--primary" disabled={busy}>
-          {busy ? 'Sending…' : 'Send for review'}
-        </button>
-      </form>
-      {rows.length === 0 ? (
-        <p className="ms-ccpg-muted">You have not sent a request at this school yet.</p>
-      ) : (
-        <ul className="ms-ov-grant-feed">
-          {rows.map((r) => (
-            <li key={r.id}>
-              <strong>{r.requestKind}</strong> — {r.status}
-              <span> {r.subjectNote}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </DashBoard>
+    <section className="ms-led-board ms-account-panel" aria-labelledby="acct-deletion-title">
+      <header className="ms-led-board-head">
+        <div>
+          <h3 id="acct-deletion-title">Ask for a deletion review</h3>
+          <p className="ms-led-meta">
+            Sends a request to the school administrator. Nothing is erased from this screen.
+          </p>
+        </div>
+        {rows.length > 0 ? (
+          <span className="ms-coa-register-count">{rows.length} on file</span>
+        ) : null}
+      </header>
+      <div className="ms-led-dock-form ms-account-form">
+        {error ? <Alert tone="error">{error}</Alert> : null}
+        {ok ? <Alert tone="info">{ok}</Alert> : null}
+        <form className="ms-account-deletion-form" onSubmit={(e) => void submit(e)}>
+          <label className="ms-label" htmlFor="del-kind">
+            What this covers
+            <SelectMenu
+              id="del-kind"
+              className="ms-input"
+              value={kind}
+              disabled={busy}
+              onChange={(v) => setKind(v as Kind)}
+              options={[
+                { value: 'own_login', label: 'My login at this school' },
+                ...(canRequestChild
+                  ? [{ value: 'linked_child', label: 'A linked child record (review only)' }]
+                  : []),
+                { value: 'staff_record', label: 'My staff directory row' },
+              ]}
+            />
+          </label>
+          <label className="ms-label" htmlFor="del-note">
+            Why you are asking
+            <textarea
+              id="del-note"
+              className="ms-input"
+              required
+              minLength={8}
+              maxLength={400}
+              value={note}
+              disabled={busy}
+              onChange={(e) => setNote(e.target.value)}
+            />
+          </label>
+          <button type="submit" className="ms-led-primary ms-account-submit" disabled={busy}>
+            {busy ? 'Sending…' : 'Send for review'}
+          </button>
+        </form>
+        {rows.length === 0 ? (
+          <p className="ms-led-meta">You have not sent a request at this school yet.</p>
+        ) : (
+          <ul className="ms-ov-grant-feed ms-account-deletion-feed">
+            {rows.map((r) => (
+              <li key={r.id}>
+                <strong>{r.requestKind}</strong> — {r.status}
+                <span> {r.subjectNote}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </section>
   );
 }

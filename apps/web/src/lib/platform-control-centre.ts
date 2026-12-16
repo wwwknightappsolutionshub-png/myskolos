@@ -1,7 +1,7 @@
 /**
  * Canonical Platform Owner Control Centre menu catalog.
  * Connection statuses are honest — NOT CONNECTED ≠ empty success.
- * Keep in sync with docs/47 §8 when statuses change.
+ * Sidebar IA: owner 2026-12-03 — twelve primary destinations, six rail accordions (`PLATFORM_*` below).
  */
 import type { NavIconName } from '@myskolos/ui';
 
@@ -65,6 +65,9 @@ export const PLATFORM_MENU_GROUPS: readonly PlatformMenuGroup[] = [
     match: 'exact',
     purpose:
       'School lifecycle summary, support-access signals, service health and links into outstanding work.',
+    navItems: [
+      { href: '/platform/action-queue', label: 'Action queue', match: 'prefix', icon: 'assessments' },
+    ],
     tools: [
       {
         id: 'school-lifecycle',
@@ -88,8 +91,9 @@ export const PLATFORM_MENU_GROUPS: readonly PlatformMenuGroup[] = [
         id: 'action-queue',
         title: 'Unified action queue (TODOs / incidents / gates)',
         purpose: 'Cross-cut operational queue with severity and owners.',
-        status: 'PARTIALLY_CONNECTED',
-        dependency: 'Uses readiness links + docs/47 classes; no separate incident product yet.',
+        status: 'CONNECTED',
+        dependency:
+          '/platform/action-queue · GET /platform/cc/overview/action-queue from open incidents, tickets, pending grants, break-glass reviews, and stuck school states.',
       },
       {
         id: 'platform-activity',
@@ -110,7 +114,9 @@ export const PLATFORM_MENU_GROUPS: readonly PlatformMenuGroup[] = [
     match: 'prefix',
     purpose: 'Control-plane school directory and lifecycle — not pupil records.',
     navItems: [
+      { href: '/platform/users/fleet', label: 'Fleet counts', match: 'prefix', icon: 'staff' },
       { href: '/platform/messaging', label: 'Messaging', match: 'prefix', icon: 'chat' },
+      { href: '/platform/data-lifecycle', label: 'Data lifecycle', match: 'prefix', icon: 'lifecycle' },
     ],
     tools: [
       {
@@ -118,7 +124,16 @@ export const PLATFORM_MENU_GROUPS: readonly PlatformMenuGroup[] = [
         title: 'School directory',
         purpose: 'Slug, primary host, lifecycle state and join date from the school registry.',
         status: 'CONNECTED',
-        columns: ['School', 'Host', 'Lifecycle', 'Joined'],
+        dependency:
+          'GET /platform/cc/schools/registry merges registry + B4 rollups on /platform/schools.',
+        columns: ['School', 'Host', 'Lifecycle', 'Joined', 'Accounts', 'Students', 'Rollup'],
+      },
+      {
+        id: 'b4-population',
+        title: 'Per-school population rollups (B4)',
+        purpose: 'Aggregate student, staff, guardian and account counts in directory and detail modal.',
+        status: 'CONNECTED',
+        dependency: 'tenant_usage_rollups · refresh from school detail modal.',
       },
       {
         id: 'search-filter',
@@ -169,9 +184,9 @@ export const PLATFORM_MENU_GROUPS: readonly PlatformMenuGroup[] = [
         id: 'select-details',
         title: 'School details, admin profile & plan',
         purpose: 'Directory ⋯ menu + rail registry; admin profile and package via gated paths.',
-        status: 'PARTIALLY_CONNECTED',
+        status: 'CONNECTED',
         dependency:
-          'Registry CONNECTED; school-admin profile needs OD-13 grant; subscription package OD-37.',
+          'Registry + B4 rollups in school modal; row-level admin profile still needs OD-13 grant; plan OD-37.',
       },
       {
         id: 'select-message-admin',
@@ -208,6 +223,15 @@ export const PLATFORM_MENU_GROUPS: readonly PlatformMenuGroup[] = [
     match: 'prefix',
     purpose:
       'Platform administrator directory and MFA coverage. No Platform Provider role is invented.',
+    navItems: [
+      { href: '/platform/users/fleet', label: 'School fleet counts', match: 'prefix', icon: 'staff' },
+      {
+        href: '/platform/users/privileged-review',
+        label: 'Privileged review',
+        match: 'prefix',
+        icon: 'shield',
+      },
+    ],
     tools: [
       {
         id: 'directory',
@@ -242,8 +266,26 @@ export const PLATFORM_MENU_GROUPS: readonly PlatformMenuGroup[] = [
         id: 'priv-review',
         title: 'Privileged-access review history',
         purpose: 'Permission-change and privileged session review.',
-        status: 'NOT_CONNECTED',
-        dependency: 'Queryable privileged-change audit for operators.',
+        status: 'CONNECTED',
+        dependency:
+          '/platform/users/privileged-review · GET /platform/cc/users/privileged-review (operator emails + session rows, no tokens).',
+      },
+      {
+        id: 'school-fleet',
+        title: 'School user fleet (B4 aggregates)',
+        purpose: 'Per-school student, staff, guardian and active account counts.',
+        status: 'CONNECTED',
+        dependency:
+          '/platform/users/fleet · GET /platform/cc/users/fleet; refresh via POST …/tenants/usage/refresh.',
+        columns: [
+          'School',
+          'Accounts',
+          'Students',
+          'Teachers',
+          'Guardians',
+          'Staff',
+          'Rollup status',
+        ],
       },
     ],
   },
@@ -251,11 +293,14 @@ export const PLATFORM_MENU_GROUPS: readonly PlatformMenuGroup[] = [
     id: 'grants',
     number: 4,
     label: 'Support Access & Break-Glass',
-    navLabel: 'Support grants',
+    navLabel: 'Support',
     href: '/platform/support-grants',
     icon: 'grants',
     match: 'prefix',
     purpose: 'OD-13 support grants, dual-control, break-glass and retrospective review.',
+    navItems: [
+      { href: '/platform/support', label: 'Help desk', match: 'prefix', icon: 'grants' },
+    ],
     tools: [
       {
         id: 'request-history',
@@ -288,6 +333,28 @@ export const PLATFORM_MENU_GROUPS: readonly PlatformMenuGroup[] = [
         status: 'PARTIALLY_CONNECTED',
         dependency: 'Break-glass events are audited; a dedicated history browser is not ready yet.',
       },
+      {
+        id: 'support-tickets',
+        title: 'Support tickets',
+        purpose: 'Control-plane help desk threads with school and operator messages.',
+        status: 'CONNECTED',
+        dependency:
+          '/platform/support · GET/POST /platform/cc/support/tickets; school_admin via /api/v1/support/tickets.',
+      },
+      {
+        id: 'support-kb',
+        title: 'Knowledge base',
+        purpose: 'Published articles for school admins.',
+        status: 'CONNECTED',
+        dependency: 'GET/POST /platform/cc/support/kb',
+      },
+      {
+        id: 'support-faqs',
+        title: 'FAQs',
+        purpose: 'Frequently asked questions for schools.',
+        status: 'CONNECTED',
+        dependency: 'GET/POST /platform/cc/support/faqs',
+      },
     ],
   },
   {
@@ -299,6 +366,9 @@ export const PLATFORM_MENU_GROUPS: readonly PlatformMenuGroup[] = [
     icon: 'reports',
     match: 'prefix',
     purpose: 'Authorised aggregates only — no fabricated usage and no password exposure.',
+    navItems: [
+      { href: '/platform/analytics/api-usage', label: 'API activity', match: 'prefix', icon: 'reports' },
+    ],
     tools: [
       {
         id: 'school-counts',
@@ -311,7 +381,8 @@ export const PLATFORM_MENU_GROUPS: readonly PlatformMenuGroup[] = [
         title: 'Platform / school account counts',
         purpose: 'Active, disabled and newly provisioned accounts.',
         status: 'CONNECTED',
-        dependency: 'Platform account totals + MFA coverage from control-plane analytics summary.',
+        dependency:
+          'Platform MFA via analytics summary; per-school B4 counts on /platform/users/fleet (GET /platform/cc/users/fleet).',
       },
       {
         id: 'login-trends',
@@ -331,15 +402,17 @@ export const PLATFORM_MENU_GROUPS: readonly PlatformMenuGroup[] = [
         id: 'session-anomalies',
         title: 'Authentication & session anomalies',
         purpose: 'Unusual auth patterns.',
-        status: 'NOT_CONNECTED',
-        dependency: 'Anomaly detection service.',
+        status: 'CONNECTED',
+        dependency:
+          '/platform/security-audit/denials · ≥5 failed platform auth attempts / IP / 15 min. Not ML/SIEM.',
       },
       {
         id: 'api-usage',
         title: 'API activity & resource trends',
         purpose: 'Service usage and capacity.',
-        status: 'NOT_CONNECTED',
-        dependency: 'Observability backend not productised for this console.',
+        status: 'CONNECTED',
+        dependency:
+          '/platform/analytics/api-usage · GET /platform/cc/analytics/api-activity — control-plane tables, not APM.',
       },
     ],
   },
@@ -352,6 +425,11 @@ export const PLATFORM_MENU_GROUPS: readonly PlatformMenuGroup[] = [
     icon: 'shield',
     match: 'prefix',
     purpose: 'Security-event and administrative audit surfaces for operators.',
+    navItems: [
+      { href: '/platform/security-audit/history', label: 'Operator audit', match: 'prefix', icon: 'shield' },
+      { href: '/platform/security-audit/denials', label: 'Denials', match: 'prefix', icon: 'shield' },
+      { href: '/platform/privacy', label: 'Privacy', match: 'prefix', icon: 'privacy' },
+    ],
     tools: [
       {
         id: 'event-viewer',
@@ -365,22 +443,25 @@ export const PLATFORM_MENU_GROUPS: readonly PlatformMenuGroup[] = [
         id: 'admin-audit',
         title: 'Administrative audit history',
         purpose: 'Control-plane configuration and grant audits.',
-        status: 'PARTIALLY_CONNECTED',
-        dependency: 'audit_events written for grants; list API for operators not exposed.',
+        status: 'CONNECTED',
+        dependency:
+          '/platform/security-audit/history · GET /platform/cc/audit/history (+ CSV); secret meta redacted.',
       },
       {
         id: 'auth-denials',
         title: 'Access-denial & authentication events',
         purpose: 'Failed auth and authz denials.',
-        status: 'NOT_CONNECTED',
-        dependency: 'Queryable denial store / SIEM ship (class A/D ops).',
+        status: 'CONNECTED',
+        dependency:
+          '/platform/security-audit/denials · GET /platform/cc/security/denials (platform IP attempts + failed audit outcomes).',
       },
       {
         id: 'grant-audit',
         title: 'Support-grant & break-glass audit',
         purpose: 'Navigate to grants UI for live grant state; historical browser pending.',
-        status: 'PARTIALLY_CONNECTED',
-        dependency: 'Live grants CONNECTED on /platform/support-grants; history API pending.',
+        status: 'CONNECTED',
+        dependency:
+          'Live grants on /platform/support-grants; history of support_grant* audit rows on /platform/security-audit/denials.',
       },
       {
         id: 'investigation',
@@ -401,8 +482,14 @@ export const PLATFORM_MENU_GROUPS: readonly PlatformMenuGroup[] = [
     match: 'prefix',
     purpose: 'Module catalogue and platform service status.',
     navItems: [
+      { href: '/platform/services/flags', label: 'Feature flags', match: 'prefix', icon: 'layers' },
+      { href: '/platform/services/webhooks', label: 'Webhooks', match: 'prefix', icon: 'ops' },
+      { href: '/platform/services/imports', label: 'Import jobs', match: 'prefix', icon: 'imports' },
       { href: '/platform/integrations', label: 'Integrations & Providers', match: 'prefix', icon: 'layers' },
       { href: '/platform/email', label: 'Email', match: 'prefix', icon: 'email' },
+      { href: '/platform/configuration', label: 'Configuration', match: 'prefix', icon: 'settings' },
+      { href: '/platform/releases', label: 'Releases', match: 'prefix', icon: 'releases' },
+      { href: '/platform/infrastructure', label: 'Infrastructure', match: 'prefix', icon: 'settings' },
     ],
     tools: [
       {
@@ -422,8 +509,9 @@ export const PLATFORM_MENU_GROUPS: readonly PlatformMenuGroup[] = [
         id: 'feature-flags',
         title: 'Feature-flag overview',
         purpose: 'Tenant and platform flags.',
-        status: 'NOT_CONNECTED',
-        dependency: 'Feature-flag service not implemented.',
+        status: 'CONNECTED',
+        dependency:
+          '/platform/services/flags · GET/POST /platform/cc/feature-flags; enforced on broadcasts, rollups, MRR.',
       },
       {
         id: 'sms-push',
@@ -436,8 +524,9 @@ export const PLATFORM_MENU_GROUPS: readonly PlatformMenuGroup[] = [
         id: 'webhooks',
         title: 'Integrations & webhooks',
         purpose: 'Outbound webhook status.',
-        status: 'NOT_CONNECTED',
-        dependency: 'Webhook registry API.',
+        status: 'CONNECTED',
+        dependency:
+          '/platform/services/webhooks · GET/POST /platform/cc/webhooks/endpoints; lab test delivery; delivery log.',
       },
       {
         id: 'workers',
@@ -450,8 +539,9 @@ export const PLATFORM_MENU_GROUPS: readonly PlatformMenuGroup[] = [
         id: 'imports',
         title: 'Import / export job status',
         purpose: 'Platform-level job monitor.',
-        status: 'NOT_CONNECTED',
-        dependency: 'Jobs remain school-scoped today.',
+        status: 'CONNECTED',
+        dependency:
+          '/platform/services/imports · GET /platform/cc/jobs/import-export; export jobs deferred (CR-12).',
       },
       {
         id: 'storage-av',
@@ -513,6 +603,9 @@ export const PLATFORM_MENU_GROUPS: readonly PlatformMenuGroup[] = [
     icon: 'backup',
     match: 'prefix',
     purpose: 'Backup freshness and recovery readiness — Contabo SKU/region remain deferred.',
+    navItems: [
+      { href: '/platform/backup/drills', label: 'Restore drills', match: 'prefix', icon: 'backup' },
+    ],
     tools: [
       {
         id: 'inventory',
@@ -547,8 +640,9 @@ export const PLATFORM_MENU_GROUPS: readonly PlatformMenuGroup[] = [
         id: 'drills',
         title: 'Restore-drill history',
         purpose: 'RPO/RTO drill results.',
-        status: 'NOT_CONNECTED',
-        dependency: 'Drill metrics not recorded in product UI (docs/33 Phase 3).',
+        status: 'CONNECTED',
+        dependency:
+          '/platform/backup/drills · GET/POST /platform/cc/restore-drills. Lab notes only. Not Contabo recovery and not a met RPO/RTO claim. Restore execute stays forbidden.',
       },
     ],
   },
@@ -602,6 +696,9 @@ export const PLATFORM_MENU_GROUPS: readonly PlatformMenuGroup[] = [
     icon: 'privacy',
     match: 'prefix',
     purpose: 'Track privacy decisions and evidence — never invent certifications.',
+    navItems: [
+      { href: '/platform/privacy/dpa', label: 'DPA follow-up', match: 'prefix', icon: 'privacy' },
+    ],
     tools: [
       {
         id: 'residency',
@@ -621,8 +718,9 @@ export const PLATFORM_MENU_GROUPS: readonly PlatformMenuGroup[] = [
         id: 'dpa',
         title: 'Data-processing agreement status',
         purpose: 'DPA tracking per school.',
-        status: 'NOT_CONNECTED',
-        dependency: 'Commercial/legal artefact store.',
+        status: 'CONNECTED',
+        dependency:
+          '/platform/privacy/dpa · owner draft on file (docs/44). Follow-up is not_started, copy_requested, copy_sent, or blocked. Not legal acceptance and not an NDPA claim.',
       },
       {
         id: 'retention-policy',
@@ -651,6 +749,7 @@ export const PLATFORM_MENU_GROUPS: readonly PlatformMenuGroup[] = [
     purpose:
       'MySkolOS subscription administration — distinct from school fee collection from parents.',
     navItems: [
+      { href: '/platform/billing/mrr', label: 'Revenue & MRR', match: 'prefix', icon: 'reports' },
       {
         href: '/platform/payment-setup',
         label: 'School payment setup',
@@ -672,6 +771,13 @@ export const PLATFORM_MENU_GROUPS: readonly PlatformMenuGroup[] = [
         purpose: 'Which plan each school is on.',
         status: 'CONNECTED',
         dependency: 'Control-plane subscription records + Wave 9 Paystack SaaS checkout (lab).',
+      },
+      {
+        id: 'mrr-dashboard',
+        title: 'MRR & revenue dashboard',
+        purpose: 'Fleet MRR, ARR indicator, cash trend from SaaS ledger (ADR-017 B4).',
+        status: 'CONNECTED',
+        dependency: 'GET /platform/cc/billing/mrr — active entitlements + paid subscription records.',
       },
       {
         id: 'quotas',
@@ -711,7 +817,15 @@ export const PLATFORM_MENU_GROUPS: readonly PlatformMenuGroup[] = [
     icon: 'settings',
     match: 'prefix',
     purpose: 'Approved platform-wide settings. Secrets never displayed.',
-    navItems: [{ href: '/platform/email', label: 'Email settings', match: 'prefix', icon: 'email' }],
+    navItems: [
+      { href: '/platform/email', label: 'Email settings', match: 'prefix', icon: 'email' },
+      {
+        href: '/platform/configuration/history',
+        label: 'Config history',
+        match: 'prefix',
+        icon: 'settings',
+      },
+    ],
     tools: [
       {
         id: 'email-config',
@@ -744,8 +858,9 @@ export const PLATFORM_MENU_GROUPS: readonly PlatformMenuGroup[] = [
         id: 'config-history',
         title: 'Configuration-change history',
         purpose: 'Who changed what.',
-        status: 'NOT_CONNECTED',
-        dependency: 'Config audit query API.',
+        status: 'CONNECTED',
+        dependency:
+          '/platform/configuration/history · GET /platform/cc/config/history (+ CSV); previous/new public values; secrets forbidden.',
       },
     ],
   },
@@ -760,6 +875,8 @@ export const PLATFORM_MENU_GROUPS: readonly PlatformMenuGroup[] = [
     purpose: 'Service health and incident register — distinguish real probes from missing monitors.',
     navItems: [
       { href: '/platform/health', label: 'Control-plane health', match: 'prefix', icon: 'health' },
+      { href: '/platform/operations/health', label: 'Ops health', match: 'prefix', icon: 'ops' },
+      { href: '/platform/backup', label: 'Backup', match: 'prefix', icon: 'backup' },
     ],
     tools: [
       {
@@ -772,37 +889,39 @@ export const PLATFORM_MENU_GROUPS: readonly PlatformMenuGroup[] = [
         id: 'db-storage',
         title: 'Database & storage health',
         purpose: 'Tenant DB and object storage.',
-        status: 'NOT_CONNECTED',
-        dependency: 'Beyond control_plane_only residual risk.',
+        status: 'CONNECTED',
+        dependency:
+          '/platform/operations/health · sampled ACTIVE tenant SELECT 1 + local private-file root. Not Contabo.',
       },
       {
         id: 'workers',
         title: 'Worker & queue status',
         purpose: 'Background processing.',
-        status: 'NOT_CONNECTED',
-        dependency: 'Worker status API for operators.',
+        status: 'CONNECTED',
+        dependency: 'Worker heartbeat + worker_job_receipts 24h counts on /platform/operations/health.',
       },
       {
         id: 'incidents',
         title: 'Incident register',
         purpose: 'Open incidents and ownership.',
-        status: 'NOT_CONNECTED',
-        dependency: 'Incident management product (class D).',
+        status: 'CONNECTED',
+        dependency: 'GET/POST /platform/cc/incidents on /platform/operations.',
         columns: ['ID', 'Severity', 'Status', 'Owner', 'Updated'],
       },
       {
         id: 'error-trends',
         title: 'Error & failure trends',
         purpose: 'Aggregated failure rates.',
-        status: 'NOT_CONNECTED',
-        dependency: 'Observability backend.',
+        status: 'CONNECTED',
+        dependency:
+          '7-day counts from worker_job_receipts and failed/denied audit_events — not an APM product.',
       },
       {
         id: 'maintenance',
         title: 'Maintenance & degradation records',
         purpose: 'Planned maintenance windows.',
-        status: 'NOT_CONNECTED',
-        dependency: 'Maintenance calendar service.',
+        status: 'CONNECTED',
+        dependency: 'GET/POST /platform/cc/operations/maintenance.',
       },
     ],
   },
@@ -862,27 +981,39 @@ export const PLATFORM_MENU_GROUPS: readonly PlatformMenuGroup[] = [
     icon: 'reports',
     match: 'prefix',
     purpose: 'Platform-level aggregates only — no tenant data leak via convenience exports.',
+    navItems: [
+      { href: '/platform/reports/lifecycle', label: 'Lifecycle export', match: 'prefix', icon: 'lifecycle' },
+      {
+        href: '/platform/reports/security-trends',
+        label: 'Security trends',
+        match: 'prefix',
+        icon: 'shield',
+      },
+    ],
     tools: [
       {
         id: 'lifecycle-report',
         title: 'School lifecycle report',
         purpose: 'Export registry lifecycle summary.',
-        status: 'PARTIALLY_CONNECTED',
-        dependency: 'On-screen registry metrics CONNECTED; file export API pending.',
+        status: 'CONNECTED',
+        dependency:
+          '/platform/reports/lifecycle · GET /platform/cc/reports/lifecycle + lifecycle.csv (hosts/states only).',
       },
       {
         id: 'usage-report',
         title: 'Account & usage aggregates',
         purpose: 'Authorised usage summaries.',
-        status: 'NOT_CONNECTED',
-        dependency: 'Analytics pipeline + privacy design.',
+        status: 'CONNECTED',
+        dependency:
+          '/platform/reports · GET /platform/cc/reports/usage + usage.csv (B4 rollups only).',
       },
       {
         id: 'security-trends',
         title: 'Security & incident trends',
         purpose: 'Trend reports for operators.',
-        status: 'NOT_CONNECTED',
-        dependency: 'Queryable security store.',
+        status: 'CONNECTED',
+        dependency:
+          '/platform/reports/security-trends · GET /platform/cc/reports/security-trends — control-plane tables, not SIEM.',
       },
       {
         id: 'export-history',
@@ -902,6 +1033,7 @@ export const PLATFORM_MENU_GROUPS: readonly PlatformMenuGroup[] = [
     icon: 'assessments',
     match: 'prefix',
     purpose: 'Operational view of docs/47 classes A–F — not a competing tracker.',
+    navItems: [{ href: '/platform/docs', label: 'Documentation', match: 'prefix', icon: 'documents' }],
     tools: [
       {
         id: 'class-a',
@@ -994,19 +1126,110 @@ export const PLATFORM_MENU_GROUPS: readonly PlatformMenuGroup[] = [
         id: 'notifications',
         title: 'Notification preferences',
         purpose: 'Operator notification channels.',
-        status: 'NOT_CONNECTED',
-        dependency: 'No preference store for platform operators yet.',
+        status: 'CONNECTED',
+        dependency: '/platform/account · GET/POST /platform/cc/me/preferences.',
       },
       {
         id: 'security-history',
         title: 'Account-security history',
         purpose: 'Own login/MFA change history.',
-        status: 'NOT_CONNECTED',
-        dependency: 'Per-account security event query.',
+        status: 'CONNECTED',
+        dependency: '/platform/account · GET /platform/cc/me/security-history and filtered audit panel.',
       },
     ],
   },
 ] as const;
+
+export type PlatformRailSectionId =
+  | 'overview'
+  | 'school-operations'
+  | 'product-management'
+  | 'finance'
+  | 'intelligence'
+  | 'platform-administration';
+
+export type PlatformPrimarySectionId =
+  | 'overview'
+  | 'schools'
+  | 'users'
+  | 'support'
+  | 'analytics'
+  | 'security'
+  | 'services'
+  | 'billing'
+  | 'operations'
+  | 'reports'
+  | 'readiness'
+  | 'account';
+
+/** Twelve primary operator destinations (owner 2026-12-03). */
+export const PLATFORM_PRIMARY_TWELVE: readonly {
+  section: PlatformPrimarySectionId;
+  groupId: (typeof PLATFORM_MENU_GROUPS)[number]['id'];
+  title: string;
+}[] = [
+  { section: 'overview', groupId: 'overview', title: 'Overview' },
+  { section: 'schools', groupId: 'schools', title: 'Schools' },
+  { section: 'users', groupId: 'users', title: 'Users' },
+  { section: 'support', groupId: 'grants', title: 'Support' },
+  { section: 'analytics', groupId: 'analytics', title: 'Analytics' },
+  { section: 'security', groupId: 'security-audit', title: 'Security' },
+  { section: 'services', groupId: 'services', title: 'Services' },
+  { section: 'billing', groupId: 'billing', title: 'Billing' },
+  { section: 'operations', groupId: 'operations', title: 'Operations' },
+  { section: 'reports', groupId: 'reports', title: 'Reports' },
+  { section: 'readiness', groupId: 'readiness', title: 'Readiness' },
+  { section: 'account', groupId: 'account', title: 'My account' },
+] as const;
+
+/** Six labelled rail accordions; primary links only (secondary routes use parent `navItems`). */
+export const PLATFORM_RAIL_SECTIONS: readonly {
+  id: PlatformRailSectionId;
+  title: string | null;
+  groupIds: readonly (typeof PLATFORM_MENU_GROUPS)[number]['id'][];
+}[] = [
+  { id: 'overview', title: null, groupIds: ['overview'] },
+  { id: 'school-operations', title: 'School operations', groupIds: ['schools'] },
+  {
+    id: 'product-management',
+    title: 'Product management',
+    groupIds: ['services'],
+  },
+  { id: 'finance', title: 'Finance', groupIds: ['billing'] },
+  {
+    id: 'intelligence',
+    title: 'Intelligence',
+    groupIds: ['analytics', 'reports', 'security-audit'],
+  },
+  {
+    id: 'platform-administration',
+    title: 'Platform administration',
+    groupIds: ['users', 'grants', 'operations', 'readiness', 'account'],
+  },
+] as const;
+
+const SECONDARY_GROUP_IDS = new Set(
+  PLATFORM_MENU_GROUPS.map((g) => g.id).filter(
+    (id) => !PLATFORM_RAIL_SECTIONS.some((s) => s.groupIds.includes(id)),
+  ),
+);
+
+/** Secondary catalog groups reached only via a primary parent `navItems` link. */
+const NESTED_PLATFORM_GROUP_PARENT: Partial<
+  Record<(typeof PLATFORM_MENU_GROUPS)[number]['id'], (typeof PLATFORM_MENU_GROUPS)[number]['id']>
+> = {
+  'data-lifecycle': 'schools',
+  privacy: 'security-audit',
+  configuration: 'services',
+  releases: 'services',
+  infrastructure: 'services',
+  backup: 'operations',
+  docs: 'readiness',
+};
+
+export function isSecondaryPlatformNavGroup(groupId: string): boolean {
+  return SECONDARY_GROUP_IDS.has(groupId as (typeof PLATFORM_MENU_GROUPS)[number]['id']);
+}
 
 export function getPlatformMenuGroup(id: string): PlatformMenuGroup | undefined {
   return PLATFORM_MENU_GROUPS.find((g) => g.id === id);
@@ -1051,4 +1274,29 @@ export function platformNavPathIsActive(
     return pathname === '/platform' || pathname === '/platform/';
   }
   return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+/** Resolve rail accordion for a catalog group (primary or nested secondary). */
+export function getPlatformRailSectionForGroup(
+  groupId: string,
+): PlatformRailSectionId | null {
+  const direct = PLATFORM_RAIL_SECTIONS.find((s) =>
+    s.groupIds.includes(groupId as (typeof PLATFORM_MENU_GROUPS)[number]['id']),
+  );
+  if (direct) return direct.id;
+  const mapped = NESTED_PLATFORM_GROUP_PARENT[groupId as (typeof PLATFORM_MENU_GROUPS)[number]['id']];
+  if (mapped) return getPlatformRailSectionForGroup(mapped);
+  const parent = PLATFORM_MENU_GROUPS.find((g) =>
+    (g.navItems ?? []).some((item) => {
+      const child = PLATFORM_MENU_GROUPS.find(
+        (c) =>
+          item.href === c.href ||
+          item.href.startsWith(`${c.href}/`) ||
+          item.href === `/platform/${c.id}`,
+      );
+      return child?.id === groupId;
+    }),
+  );
+  if (parent) return getPlatformRailSectionForGroup(parent.id);
+  return null;
 }

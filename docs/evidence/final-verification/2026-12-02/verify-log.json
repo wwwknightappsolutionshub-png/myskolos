@@ -1,0 +1,166 @@
+[
+  {
+    "id": "api_home_kpis",
+    "result": "FAIL",
+    "detail": {
+      "status": 404
+    },
+    "at": "2026-12-02T11:13:00.231Z"
+  },
+  {
+    "id": "readonly_admin_app",
+    "result": "PASS",
+    "detail": {
+      "status": 200
+    },
+    "at": "2026-12-02T11:13:05.715Z"
+  },
+  {
+    "id": "readonly_admin_app_students",
+    "result": "PASS",
+    "detail": {
+      "status": 200
+    },
+    "at": "2026-12-02T11:13:09.730Z"
+  },
+  {
+    "id": "readonly_admin_app_admissions",
+    "result": "PASS",
+    "detail": {
+      "status": 200
+    },
+    "at": "2026-12-02T11:13:17.928Z"
+  },
+  {
+    "id": "readonly_admin_app_imports",
+    "result": "PASS",
+    "detail": {
+      "status": 200
+    },
+    "at": "2026-12-02T11:13:20.583Z"
+  },
+  {
+    "id": "readonly_admin_app_academics",
+    "result": "PASS",
+    "detail": {
+      "status": 200
+    },
+    "at": "2026-12-02T11:13:23.375Z"
+  },
+  {
+    "id": "readonly_admin_app_assessments",
+    "result": "PASS",
+    "detail": {
+      "status": 200
+    },
+    "at": "2026-12-02T11:13:25.471Z"
+  },
+  {
+    "id": "readonly_admin_app_results",
+    "result": "PASS",
+    "detail": {
+      "status": 200
+    },
+    "at": "2026-12-02T11:13:27.495Z"
+  },
+  {
+    "id": "readonly_admin_app_behaviour",
+    "result": "PASS",
+    "detail": {
+      "status": 200
+    },
+    "at": "2026-12-02T11:13:30.072Z"
+  },
+  {
+    "id": "readonly_admin_app_reports",
+    "result": "PASS",
+    "detail": {
+      "status": 200
+    },
+    "at": "2026-12-02T11:13:31.644Z"
+  },
+  {
+    "id": "readonly_admin_app_staff",
+    "result": "PASS",
+    "detail": {
+      "status": 200
+    },
+    "at": "2026-12-02T11:13:33.220Z"
+  },
+  {
+    "id": "readonly_admin_app_homework",
+    "result": "PASS",
+    "detail": {
+      "status": 200
+    },
+    "at": "2026-12-02T11:13:34.772Z"
+  },
+  {
+    "id": "readonly_admin_app_users",
+    "result": "PASS",
+    "detail": {
+      "status": 200
+    },
+    "at": "2026-12-02T11:13:36.280Z"
+  },
+  {
+    "id": "readonly_admin_app_control-centre",
+    "result": "PASS",
+    "detail": {
+      "status": 200
+    },
+    "at": "2026-12-02T11:13:37.311Z"
+  },
+  {
+    "id": "readonly_admin_app_payments",
+    "result": "PASS",
+    "detail": {
+      "status": 200
+    },
+    "at": "2026-12-02T11:13:39.242Z"
+  },
+  {
+    "id": "readonly_students_filter",
+    "result": "PASS",
+    "detail": {
+      "detail": "client-side search only"
+    },
+    "at": "2026-12-02T11:13:41.518Z"
+  },
+  {
+    "id": "readonly_reports_card_nav",
+    "result": "PASS",
+    "detail": {
+      "href": "/app/reports?section=recording"
+    },
+    "at": "2026-12-02T11:13:44.922Z"
+  },
+  {
+    "id": "readonly_teacher_home",
+    "result": "PASS",
+    "detail": {},
+    "at": "2026-12-02T11:13:47.636Z"
+  },
+  {
+    "id": "readonly_teacher_no_reason_tab",
+    "result": "PASS",
+    "detail": {},
+    "at": "2026-12-02T11:13:47.651Z"
+  },
+  {
+    "id": "readonly_bursar_overview_denied",
+    "result": "PASS",
+    "detail": {
+      "status": 403
+    },
+    "at": "2026-12-02T11:13:47.770Z"
+  },
+  {
+    "id": "readonly_parent_app_route",
+    "result": "PASS",
+    "detail": {
+      "url": "http://accept-a.lab.localhost:3000/app/portal"
+    },
+    "at": "2026-12-02T11:13:50.835Z"
+  }
+]

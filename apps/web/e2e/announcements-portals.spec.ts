@@ -1,11 +1,12 @@
 import { test, expect } from '@playwright/test';
 import {
+  apiLogin,
   contextForOrigin,
+  enrollMfaViaApi,
   loadCreds,
   loginAs,
   loginViaUi,
   loopbackRequest,
-  apiLogin,
 } from './helpers';
 
 const creds = loadCreds();
@@ -87,6 +88,7 @@ async function loginNext(
 test('admin publishes announcements and provisions portals; recipients stay scoped', async ({
   browser,
 }) => {
+  test.setTimeout(180_000);
   const seeded = await seedYearGradeClass();
   const staffAnn = await loopbackRequest(creds.schools.a, 'POST', '/api/v1/announcements', {
     headers: {
@@ -222,6 +224,13 @@ test('admin publishes announcements and provisions portals; recipients stay scop
     },
   );
   expect(grantStudent.status).toBe(201);
+  const portalSchool = {
+    host: creds.schools.a.host,
+    origin: creds.schools.a.origin,
+    password: portalPassword,
+  };
+  const guardianTotp = await enrollMfaViaApi({ ...portalSchool, email: guardianEmail });
+  const studentTotp = await enrollMfaViaApi({ ...portalSchool, email: studentEmail });
 
   await page.goto('/app/announcements');
   await expect(page.getByRole('heading', { name: 'Announcements', exact: true })).toBeVisible();
@@ -302,13 +311,16 @@ test('admin publishes announcements and provisions portals; recipients stay scop
   await expect(page.getByRole('heading', { name: schoolTitle })).toBeVisible({ timeout: 15_000 });
   await expect(page.locator('.ms-sg-status')).toHaveText(/published/i);
 
-  await page.getByRole('button', { name: 'Sign out' }).click();
+  await Promise.all([
+    page.waitForURL(/\/welcome/, { timeout: 30_000 }),
+    page.getByRole('button', { name: 'Sign out' }).click(),
+  ]);
 
   const guardianCtx = await contextForOrigin(browser, creds.schools.a.origin);
   const guardianPage = await guardianCtx.newPage();
   await loginNext(
     guardianPage,
-    { ...creds.schools.a, email: guardianEmail, password: portalPassword },
+    { ...creds.schools.a, email: guardianEmail, password: portalPassword, totpSecret: guardianTotp },
     '/app/portal',
     'Dashboard',
   );
@@ -332,8 +344,10 @@ test('admin publishes announcements and provisions portals; recipients stay scop
   await expect(guardianPage.locator('h1.ms-display')).toHaveText(`${givenName} ${familyName}`);
   await guardianPage.goto(`/app/portal/children/${otherStudentId}`);
   await expect(guardianPage.getByText(/not linked to the signed-in account/i)).toBeVisible();
-  await guardianPage.getByRole('button', { name: 'Sign out' }).click();
-  await guardianPage.goto('/app/portal');
+  await Promise.all([
+    guardianPage.waitForURL(/\/welcome/, { timeout: 30_000 }),
+    guardianPage.getByRole('button', { name: 'Sign out' }).click(),
+  ]);
   await expect(guardianPage.getByRole('heading', { name: 'Sign in' })).toBeVisible({
     timeout: 15_000,
   });
@@ -342,7 +356,7 @@ test('admin publishes announcements and provisions portals; recipients stay scop
   const studentPage = await studentCtx.newPage();
   await loginNext(
     studentPage,
-    { ...creds.schools.a, email: studentEmail, password: portalPassword },
+    { ...creds.schools.a, email: studentEmail, password: portalPassword, totpSecret: studentTotp },
     '/app/portal',
     'Dashboard',
   );

@@ -6,8 +6,8 @@ describe('pwa cache policy', () => {
   it('never caches school app, APIs, login, or platform', () => {
     assert.equal(pwaNeverCachePath('/app'), true);
     assert.equal(pwaNeverCachePath('/app/fees'), true);
-    assert.equal(pwaNeverCachePath('/api/v1/auth/login'), true);
-    assert.equal(pwaNeverCachePath('/login'), true);
+    assert.equal(pwaNeverCachePath('/api/v1/auth/session'), true);
+    assert.equal(pwaNeverCachePath('/welcome'), true);
     assert.equal(pwaNeverCachePath('/platform/tenants'), true);
     assert.equal(pwaNeverCachePath('/offline'), false);
     assert.equal(pwaNeverCachePath('/pwa/icon-192.png'), false);

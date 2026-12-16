@@ -2,7 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Alert, TextField } from '@myskolos/ui';
+import { Alert, TextField, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
 import { StoreModal, formatNaira, nairaToKobo } from './store-ui';
 
@@ -786,14 +786,7 @@ export function StoreClient({ initialTab }: { initialTab?: string } = {}) {
               </button>
               <label className="ms-field">
                 <span className="ms-label">Category</span>
-                <select className="ms-input" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
-                  <option value="">All categories</option>
-                  {itemCats.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
+                <SelectMenu className="ms-input" value={categoryId} onChange={setCategoryId} options={[{ value: "", label: "All categories" }, ...itemCats.map((c) => ({ value: String(c.id), label: c.name }))]} />
               </label>
               <button type="button" className={lowOnly ? 'ms-led-primary' : 'ms-led-secondary'} onClick={() => setLowOnly((v) => !v)}>
                 Running low only
@@ -1106,24 +1099,11 @@ export function StoreClient({ initialTab }: { initialTab?: string } = {}) {
                 <div className="ms-store-itempick">
                   <label className="ms-field">
                     <span className="ms-label">Item</span>
-                    <select
-                      className="ms-input"
-                      name="itemId"
-                      required
-                      value={goodsItemId}
-                      onChange={(e) => {
-                        const id = e.target.value;
+                    <SelectMenu className="ms-input" name="itemId" required value={goodsItemId} onChange={(v) => {
+                        const id = v;
                         setGoodsItemId(id);
                         void loadSizes(id, 'goods');
-                      }}
-                    >
-                      <option value="">Choose an item</option>
-                      {items.map((row) => (
-                        <option key={row.id} value={row.id}>
-                          {row.name}
-                        </option>
-                      ))}
-                    </select>
+                      }} options={[{ value: "", label: "Choose an item" }, ...items.map((row) => ({ value: String(row.id), label: row.name }))]} />
                   </label>
                   <button
                     type="button"
@@ -1135,13 +1115,7 @@ export function StoreClient({ initialTab }: { initialTab?: string } = {}) {
                 </div>
                 <label className="ms-field">
                   <span className="ms-label">Size</span>
-                  <select className="ms-input" name="sizeId" required key={goodsItemId}>
-                    {goodsSizes.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.label} ({s.qty} in stock)
-                      </option>
-                    ))}
-                  </select>
+                  <SelectMenu key={goodsItemId} className="ms-input" name="sizeId" required options={[...goodsSizes.map((s) => ({ value: String(s.id), label: `${s.label} (${s.qty} in stock)` }))]} />
                 </label>
                 <div className="ms-hostel-datetime">
                   <TextField id="goods-qty" name="qty" label="Quantity" type="number" min={1} required />
@@ -1210,34 +1184,15 @@ export function StoreClient({ initialTab }: { initialTab?: string } = {}) {
               <form className="ms-hostel-stack" onSubmit={(e) => void issueStock(e)}>
                 <label className="ms-field">
                   <span className="ms-label">Item</span>
-                  <select
-                    className="ms-input"
-                    name="itemId"
-                    required
-                    value={issueItemId}
-                    onChange={(e) => {
-                      const id = e.target.value;
+                  <SelectMenu className="ms-input" name="itemId" required value={issueItemId} onChange={(v) => {
+                      const id = v;
                       setIssueItemId(id);
                       void loadSizes(id, 'issues');
-                    }}
-                  >
-                    <option value="">Choose an item</option>
-                    {items.map((row) => (
-                      <option key={row.id} value={row.id}>
-                        {row.name}
-                      </option>
-                    ))}
-                  </select>
+                    }} options={[{ value: "", label: "Choose an item" }, ...items.map((row) => ({ value: String(row.id), label: row.name }))]} />
                 </label>
                 <label className="ms-field">
                   <span className="ms-label">Size</span>
-                  <select className="ms-input" name="sizeId" required key={issueItemId}>
-                    {issueSizes.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.label} ({s.qty} in stock)
-                      </option>
-                    ))}
-                  </select>
+                  <SelectMenu key={issueItemId} className="ms-input" name="sizeId" required options={[...issueSizes.map((s) => ({ value: String(s.id), label: `${s.label} (${s.qty} in stock)` }))]} />
                 </label>
                 <TextField id="issue-qty" name="qty" label="Quantity" type="number" required />
                 <div className="ms-perf-pills">
@@ -1291,14 +1246,7 @@ export function StoreClient({ initialTab }: { initialTab?: string } = {}) {
                   <>
                     <label className="ms-field">
                       <span className="ms-label">Class (optional)</span>
-                      <select className="ms-input" name="classGroupId" defaultValue="">
-                        <option value="">None</option>
-                        {classes.map((c) => (
-                          <option key={c.id} value={c.id}>
-                            {c.name}
-                          </option>
-                        ))}
-                      </select>
+                      <SelectMenu className="ms-input" name="classGroupId" defaultValue="" options={[{ value: "", label: "None" }, ...classes.map((c) => ({ value: String(c.id), label: c.name }))]} />
                     </label>
                     <TextField id="issue-dept" name="departmentLabel" label="Or department name" />
                   </>
@@ -1392,40 +1340,19 @@ export function StoreClient({ initialTab }: { initialTab?: string } = {}) {
               </button>
               <label className="ms-field">
                 <span className="ms-label">Category</span>
-                <select
-                  className="ms-input"
-                  value={assetCategoryId}
-                  onChange={(e) => {
-                    const value = e.target.value;
+                <SelectMenu className="ms-input" value={assetCategoryId} onChange={(v) => {
+                    const value = v;
                     setAssetCategoryId(value);
                     void openAssets({ categoryId: value });
-                  }}
-                >
-                  <option value="">All categories</option>
-                  {assetCats.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
+                  }} options={[{ value: "", label: "All categories" }, ...assetCats.map((c) => ({ value: String(c.id), label: c.name }))]} />
               </label>
               <label className="ms-field">
                 <span className="ms-label">Status</span>
-                <select
-                  className="ms-input"
-                  value={assetStatus}
-                  onChange={(e) => {
-                    const value = e.target.value;
+                <SelectMenu className="ms-input" value={assetStatus} onChange={(v) => {
+                    const value = v;
                     setAssetStatus(value);
                     void openAssets({ status: value });
-                  }}
-                >
-                  <option value="">Everything not disposed</option>
-                  <option value="in_use">In use</option>
-                  <option value="in_store">In store</option>
-                  <option value="under_repair">Under repair</option>
-                  <option value="disposed">Disposed (history kept)</option>
-                </select>
+                  }} options={[{ value: "", label: "Everything not disposed" }, { value: "in_use", label: "In use" }, { value: "in_store", label: "In store" }, { value: "under_repair", label: "Under repair" }, { value: "disposed", label: "Disposed (history kept)" }]} />
               </label>
             </form>
           </section>
@@ -1481,19 +1408,17 @@ export function StoreClient({ initialTab }: { initialTab?: string } = {}) {
             <div className="ms-hostel-datetime">
               <label className="ms-field">
                 <span className="ms-label">Category</span>
-                <select className="ms-input" name="categoryId" required defaultValue={itemCats[0]?.id ?? ''}>
-                  {itemCats.length === 0 ? (
-                    <option value="" disabled>
-                      Add a category on Items first
-                    </option>
-                  ) : (
-                    itemCats.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
-                    ))
-                  )}
-                </select>
+                <SelectMenu
+                  className="ms-input"
+                  name="categoryId"
+                  required
+                  defaultValue={itemCats[0]?.id ?? ''}
+                  options={[
+                    ...(itemCats.length === 0
+                      ? [{ value: '', label: 'Add a category on Items first', disabled: true }]
+                      : itemCats.map((c) => ({ value: String(c.id), label: c.name }))),
+                  ]}
+                />
               </label>
               <TextField id="goods-new-code" name="code" label="Code (optional)" placeholder="e.g. BLZ" />
             </div>
@@ -1540,16 +1465,7 @@ export function StoreClient({ initialTab }: { initialTab?: string } = {}) {
             <div className="ms-hostel-datetime">
               <label className="ms-field">
                 <span className="ms-label">Category</span>
-                <select className="ms-input" name="categoryId" required defaultValue="">
-                  <option value="" disabled>
-                    Select One
-                  </option>
-                  {itemCats.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
+                <SelectMenu className="ms-input" name="categoryId" required defaultValue="" options={[{ value: "", label: "Select One", disabled: true }, ...itemCats.map((c) => ({ value: String(c.id), label: c.name }))]} />
               </label>
               <TextField id="store-code" name="code" label="Code (optional)" placeholder="e.g. BLZ" />
             </div>
@@ -1764,13 +1680,7 @@ export function StoreClient({ initialTab }: { initialTab?: string } = {}) {
               <TextField id="asset-tag" name="tag" label="Tag number" placeholder="e.g. SKA/ICT/001" required />
               <label className="ms-field">
                 <span className="ms-label">Category</span>
-                <select className="ms-input" name="categoryId" required defaultValue={assetCats[0]?.id ?? ''}>
-                  {assetCats.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
+                <SelectMenu className="ms-input" name="categoryId" required defaultValue={assetCats[0]?.id ?? ''} options={[...assetCats.map((c) => ({ value: String(c.id), label: c.name }))]} />
               </label>
             </div>
             <TextField id="asset-desc" name="description" label="What it is" placeholder="e.g. Epson projector EB-X06" required />
@@ -1826,21 +1736,11 @@ export function StoreClient({ initialTab }: { initialTab?: string } = {}) {
             <div className="ms-hostel-datetime">
               <label className="ms-field">
                 <span className="ms-label">Condition</span>
-                <select className="ms-input" name="condition" defaultValue="good">
-                  <option value="new">New</option>
-                  <option value="good">Good</option>
-                  <option value="fair">Fair</option>
-                  <option value="poor">Poor</option>
-                  <option value="broken">Broken</option>
-                </select>
+                <SelectMenu className="ms-input" name="condition" defaultValue="good" options={[{ value: "new", label: "New" }, { value: "good", label: "Good" }, { value: "fair", label: "Fair" }, { value: "poor", label: "Poor" }, { value: "broken", label: "Broken" }]} />
               </label>
               <label className="ms-field">
                 <span className="ms-label">Status</span>
-                <select className="ms-input" name="status" defaultValue="in_use">
-                  <option value="in_use">In use</option>
-                  <option value="in_store">In store</option>
-                  <option value="under_repair">Under repair</option>
-                </select>
+                <SelectMenu className="ms-input" name="status" defaultValue="in_use" options={[{ value: "in_use", label: "In use" }, { value: "in_store", label: "In store" }, { value: "under_repair", label: "Under repair" }]} />
               </label>
             </div>
             <div className="ms-hostel-datetime">

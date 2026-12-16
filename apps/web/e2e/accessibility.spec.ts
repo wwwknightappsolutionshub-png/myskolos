@@ -12,6 +12,7 @@ import {
   contextForOrigin,
   loadCreds,
   fillPasswordLogin,
+  gotoDomContentLoaded,
   loginAs,
   loopbackRequest,
   playwrightLoopbackOrigin,
@@ -72,7 +73,7 @@ test.describe('A11Y-01 marketing WCAG 2.2 AA automated checks', () => {
 
 test.describe('A11Y-01 unauthenticated auth surfaces', () => {
   test('login page axe + skip link', async ({ page }) => {
-    await page.goto(`${BASE}/login`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${BASE}/welcome`, { waitUntil: 'domcontentloaded' });
     await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
     await expectNoSeriousAxeViolations(page, 'login');
     await page.keyboard.press('Tab');
@@ -80,7 +81,7 @@ test.describe('A11Y-01 unauthenticated auth surfaces', () => {
   });
 
   test('platform login axe clean', async ({ page }) => {
-    await page.goto(`${BASE}/platform/login`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${BASE}/engine/welcome`, { waitUntil: 'domcontentloaded' });
     await expect(page.getByRole('heading', { name: /platform/i })).toBeVisible();
     await expectNoSeriousAxeViolations(page, 'platform login');
   });
@@ -244,7 +245,7 @@ test.describe('A11Y-01 authenticated school P0 journeys', () => {
     ]);
 
     for (const path of AUTHENTICATED_SCHOOL_A11Y_PATHS) {
-      await page.goto(`${school.origin}${path}`, { waitUntil: 'domcontentloaded' });
+      await gotoDomContentLoaded(page, `${school.origin}${path}`);
       await expect(page.locator('main#main'), path).toBeVisible({ timeout: 20_000 });
       await expectNoSeriousAxeViolations(page, `school ${path}`);
       if (keyboardRequired.has(path)) {
@@ -255,17 +256,13 @@ test.describe('A11Y-01 authenticated school P0 journeys', () => {
     }
 
     expect(studentId, 'seeded student id').toBeTruthy();
-    await page.goto(`${school.origin}/app/students/${studentId}`, {
-      waitUntil: 'domcontentloaded',
-    });
+    await gotoDomContentLoaded(page, `${school.origin}/app/students/${studentId}`);
     await expect(page.locator('main#main')).toBeVisible({ timeout: 20_000 });
     await expectNoSeriousAxeViolations(page, 'student record');
     await expectAppShellKeyboardBasics(page, 'student record');
 
     expect(invoiceId, 'seeded invoice id').toBeTruthy();
-    await page.goto(`${school.origin}/app/fees/invoices/${invoiceId}`, {
-      waitUntil: 'domcontentloaded',
-    });
+    await gotoDomContentLoaded(page, `${school.origin}/app/fees/invoices/${invoiceId}`);
     await expect(page.locator('main#main')).toBeVisible({ timeout: 20_000 });
     await expectNoSeriousAxeViolations(page, 'invoice detail');
     await expectAppShellKeyboardBasics(page, 'invoice detail');
@@ -276,10 +273,10 @@ test.describe('A11Y-01 authenticated school P0 journeys', () => {
   test('MFA challenge form axe after password (before TOTP)', async ({ browser }) => {
     const ctx = await contextForOrigin(browser, school.origin);
     const page = await ctx.newPage();
-    await page.goto(`${school.origin}/login?next=${encodeURIComponent('/app')}`);
+    await page.goto(`${school.origin}/welcome?next=${encodeURIComponent('/app')}`);
     await fillPasswordLogin(page, school.email, school.password);
     const loginResponse = page.waitForResponse(
-      (res) => res.url().includes('/api/v1/auth/login') && res.request().method() === 'POST',
+      (res) => res.url().includes('/api/v1/auth/session') && res.request().method() === 'POST',
       { timeout: 20_000 },
     );
     await signInButton(page).click();

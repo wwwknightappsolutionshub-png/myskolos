@@ -11,6 +11,6 @@ export function safeInternalRedirect(
   if (value.startsWith('//')) return fallback;
   if (value.includes('://')) return fallback;
   if (value.includes('\\')) return fallback;
-  if (!value.startsWith('/app') && value !== '/login') return fallback;
+  if (!value.startsWith('/app') && value !== '/welcome') return fallback;
   return value;
 }

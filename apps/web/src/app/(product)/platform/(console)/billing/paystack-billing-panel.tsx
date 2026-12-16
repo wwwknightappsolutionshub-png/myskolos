@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Alert, Button, TextField } from '@myskolos/ui';
+import { Alert, Button, TextField, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
 
 type Settings = {
@@ -46,11 +46,7 @@ export function PaystackBillingPanel() {
       <div className="ms-desk-form">
         <label>
           Adapter
-          <select value={adapter} onChange={(e) => setAdapter(e.target.value)}>
-            <option value="none">none</option>
-            <option value="outbox">outbox (lab)</option>
-            <option value="live">live (secret_ref required)</option>
-          </select>
+          <SelectMenu value={adapter} onChange={setAdapter} options={[{ value: "none", label: "none" }, { value: "outbox", label: "outbox (lab)" }, { value: "live", label: "live (secret_ref required)" }]} />
         </label>
         <TextField
           id="psk-secret-ref"

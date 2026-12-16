@@ -1,7 +1,7 @@
 'use client';
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
-import { Alert } from '@myskolos/ui';
+import { Alert, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
 
 type ClassRow = {
@@ -896,65 +896,21 @@ export function GradesLogbookClient({
       <div className="ms-card ms-glb-toolbar">
         <div className="ms-glb-field" style={{ minWidth: '14rem' }}>
           <label htmlFor="glb-year">Academic year</label>
-          <select
-            id="glb-year"
-            className="ms-input"
-            value={academicYearId}
-            onChange={(e) => setAcademicYearId(e.target.value)}
-          >
-            <option value="">Select one</option>
-            {years.map((y) => (
-              <option key={y.id} value={y.id}>
-                {y.name}
-                {y.isCurrent ? ' (current)' : ''}
-              </option>
-            ))}
-          </select>
+          <SelectMenu id="glb-year" className="ms-input" value={academicYearId} onChange={setAcademicYearId} options={[{ value: "", label: "Select one" }, ...years.map((y) => ({ value: String(y.id), label: `${y.name} ${y.isCurrent ? ' (current)' : '' }` }))]} />
         </div>
         <div className="ms-glb-field">
           <label htmlFor="glb-class">Class</label>
-          <select
-            id="glb-class"
-            className="ms-input"
-            value={classId}
-            onChange={(e) => setClassId(e.target.value)}
-            disabled={!academicYearId || loadingClasses}
-          >
-            <option value="">Select one</option>
-            {classes.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
+          <SelectMenu id="glb-class" className="ms-input" value={classId} onChange={setClassId} disabled={!academicYearId || loadingClasses} options={[{ value: "", label: "Select one" }, ...classes.map((c) => ({ value: String(c.id), label: c.name }))]} />
         </div>
         <div className="ms-glb-field">
           <label htmlFor="glb-term">Term</label>
-          <select
-            id="glb-term"
-            className="ms-input"
-            value={termId}
-            onChange={(e) => setTermId(e.target.value)}
-            disabled={!classId}
-          >
-            <option value="">Select one</option>
-            {matchingTerms.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
-          </select>
+          <SelectMenu id="glb-term" className="ms-input" value={termId} onChange={setTermId} disabled={!classId} options={[{ value: "", label: "Select one" }, ...matchingTerms.map((t) => ({ value: String(t.id), label: t.name }))]} />
         </div>
         {isAdmin && classId ? (
           <div className="ms-glb-field" style={{ minWidth: '16rem' }}>
             <label htmlFor="glb-layout">Sheet layout</label>
-            <select
-              id="glb-layout"
-              className="ms-input"
-              value={sheetModePref}
-              disabled={busy || !classId}
-              onChange={(e) => {
-                const next = e.target.value as 'auto' | 'subject' | 'combined';
+            <SelectMenu id="glb-layout" className="ms-input" value={sheetModePref} disabled={busy || !classId} onChange={(v) => {
+                const next = v as 'auto' | 'subject' | 'combined';
                 void (async () => {
                   setBusy(true);
                   setError(null);
@@ -995,32 +951,26 @@ export function GradesLogbookClient({
                     setBusy(false);
                   }
                 })();
-              }}
-            >
-              <option value="auto">Auto (by stage)</option>
-              <option value="combined">Combined multi-subject</option>
-              <option value="subject">One sheet per subject</option>
-            </select>
+              }} options={[{ value: "auto", label: "Auto (by stage)" }, { value: "combined", label: "Combined multi-subject" }, { value: "subject", label: "One sheet per subject" }]} />
           </div>
         ) : null}
         {!isAdmin && classId && termId && needsOffering ? (
           <div className="ms-glb-field">
             <label htmlFor="glb-subject">Subject</label>
-            <select
+            <SelectMenu
               id="glb-subject"
               className="ms-input"
               value={offeringId}
-              onChange={(e) => setOfferingId(e.target.value)}
+              onChange={setOfferingId}
               disabled={loadingSubjects || subjects.length === 0}
-            >
-              <option value="">Select one</option>
-              {subjects.map((s) => (
-                <option key={s.offeringId} value={s.offeringId}>
-                  {s.subjectCode} — {s.subjectName}
-                  {s.teacherName ? ` · ${s.teacherName}` : ' · unassigned'}
-                </option>
-              ))}
-            </select>
+              options={[
+                { value: '', label: 'Select one' },
+                ...subjects.map((s) => ({
+                  value: String(s.offeringId),
+                  label: `${s.subjectCode} — ${s.subjectName}${s.teacherName ? ` · ${s.teacherName}` : ' · unassigned'}`,
+                })),
+              ]}
+            />
           </div>
         ) : null}
         {!isAdmin && classId && termId && sheetMode === 'combined' ? (
@@ -1110,23 +1060,7 @@ export function GradesLogbookClient({
               <div className="ms-glb-assign-row">
                 <div className="ms-glb-field" style={{ minWidth: '16rem', flex: '1 1 14rem' }}>
                   <label htmlFor="glb-assign-staff">Teacher</label>
-                  <select
-                    id="glb-assign-staff"
-                    className="ms-input"
-                    value={assignStaffId}
-                    disabled={loadingStaff || busy}
-                    onChange={(e) => setAssignStaffId(e.target.value)}
-                    required
-                  >
-                    <option value="">
-                      {loadingStaff ? 'Loading staff…' : 'Select teacher'}
-                    </option>
-                    {staffOptions.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.familyName}, {s.givenName} ({s.staffNumber})
-                      </option>
-                    ))}
-                  </select>
+                  <SelectMenu id="glb-assign-staff" className="ms-input" value={assignStaffId} disabled={loadingStaff || busy} onChange={setAssignStaffId} required options={[{ value: "", label: loadingStaff ? 'Loading staff…' : 'Select teacher' }, ...staffOptions.map((s) => ({ value: String(s.id), label: `${s.familyName}, ${s.givenName} (${s.staffNumber})` }))]} />
                 </div>
                 <button
                   type="submit"

@@ -6,6 +6,7 @@ import {
   rejectJobDbOverrides,
   findWorkerJobReceipt,
   insertWorkerJobReceipt,
+  runTenantUsageRollupForTenant,
   type TenantRecord,
 } from '@myskolos/db';
 
@@ -91,18 +92,38 @@ export async function processTrustedTenantJob(
     throw err;
   }
 
-  const handler = deps.handler ?? pingTenantHandler;
-  try {
-    await deps.connections.withTenantClient(tenant, async (client) => {
-      await handler({ tenant, job: { jobId, tenantId, type, payload }, client });
+  if (type === 'tenant_usage_rollup') {
+    const rollup = await runTenantUsageRollupForTenant(deps.controlPool, deps.connections, tenant, {
+      triggeredBy: String(payload.triggeredBy ?? 'worker'),
     });
-  } catch (err) {
-    // Do not write an idempotency receipt on failure — allow reviewed retry/replay.
-    return {
-      status: 'failed',
-      code: 'JOB_HANDLER_FAILED',
-      message: err instanceof Error ? err.message : String(err),
-    };
+    if (rollup.status === 'failed') {
+      return {
+        status: 'failed',
+        code: rollup.errorCode ?? 'ROLLUP_FAILED',
+        message: 'tenant usage rollup failed',
+      };
+    }
+    if (rollup.status === 'skipped') {
+      return {
+        status: 'failed',
+        code: rollup.errorCode ?? 'TENANT_NOT_ACTIVE',
+        message: 'tenant not eligible for rollup',
+      };
+    }
+  } else {
+    const handler = deps.handler ?? pingTenantHandler;
+    try {
+      await deps.connections.withTenantClient(tenant, async (client) => {
+        await handler({ tenant, job: { jobId, tenantId, type, payload }, client });
+      });
+    } catch (err) {
+      // Do not write an idempotency receipt on failure — allow reviewed retry/replay.
+      return {
+        status: 'failed',
+        code: 'JOB_HANDLER_FAILED',
+        message: err instanceof Error ? err.message : String(err),
+      };
+    }
   }
 
   const inserted = await insertWorkerJobReceipt(deps.controlPool, {

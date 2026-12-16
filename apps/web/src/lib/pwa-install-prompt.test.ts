@@ -12,12 +12,12 @@ import {
 describe('pwa install prompt gates', () => {
   it('only auto-opens on the public home, school login, and post-login /app', () => {
     assert.equal(pwaInstallPromptSurface('/'), true);
-    assert.equal(pwaInstallPromptSurface('/login'), true);
-    assert.equal(pwaInstallPromptSurface('/login/'), true);
+    assert.equal(pwaInstallPromptSurface('/welcome'), true);
+    assert.equal(pwaInstallPromptSurface('/welcome/'), true);
     assert.equal(pwaInstallPromptSurface('/app'), true);
     assert.equal(pwaInstallPromptSurface('/app/'), true);
     assert.equal(pwaInstallPromptSurface('/app/fees'), false);
-    assert.equal(pwaInstallPromptSurface('/platform/login'), false);
+    assert.equal(pwaInstallPromptSurface('/engine/welcome'), false);
     assert.equal(pwaInstallPromptSurface('/admin'), false);
   });
 

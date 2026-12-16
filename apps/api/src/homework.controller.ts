@@ -11,18 +11,26 @@ import {
   Post,
   Query,
   Req,
+  Res,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
-import type { Request } from 'express';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { memoryStorage } from 'multer';
+import type { Request, Response } from 'express';
 import {
   TenantAccessError,
   TenantConnectionManager,
   TenantRegistry,
+  attachHomeworkFile,
   createHomeworkTask,
+  downloadHomeworkFile,
   getHomeworkTask,
   listHomeworkClassOptions,
   listHomeworkTasks,
   patchHomeworkTask,
   publishHomeworkTask,
+  resolveDocMaxBytes,
   unpublishHomeworkTask,
 } from '@myskolos/db';
 import { TENANT_CONNECTIONS, TENANT_REGISTRY } from './tenant.module.js';
@@ -112,6 +120,8 @@ export class HomeworkController {
       body?: string;
       dueOn?: string;
       publish?: boolean;
+      priority?: string;
+      studentIds?: string[];
     },
     @Headers('x-forwarded-host') forwardedHost?: string,
   ) {
@@ -124,6 +134,8 @@ export class HomeworkController {
           body: body.body,
           dueOn: String(body.dueOn ?? ''),
           publish: body.publish === true,
+          ...(body.priority ? { priority: body.priority } : {}),
+          ...(body.studentIds ? { studentIds: body.studentIds } : {}),
         }),
       );
       return { tenantId: principal.tenantId, task };
@@ -136,15 +148,79 @@ export class HomeworkController {
   async patch(
     @Req() req: Request,
     @Param('taskId') taskId: string,
-    @Body() body: { title?: string; body?: string; dueOn?: string },
+    @Body() body: { title?: string; body?: string; dueOn?: string; priority?: string; studentIds?: string[] },
     @Headers('x-forwarded-host') forwardedHost?: string,
   ) {
     const { principal, record } = await this.tenantFor(req, forwardedHost);
     try {
       const task = await this.connections.withTenantClient(record, (c) =>
-        patchHomeworkTask(c, principal.accountId, taskId, body),
+        patchHomeworkTask(c, principal.accountId, taskId, {
+          ...(body.title !== undefined ? { title: body.title } : {}),
+          ...(body.body !== undefined ? { body: body.body } : {}),
+          ...(body.dueOn !== undefined ? { dueOn: body.dueOn } : {}),
+          ...(body.priority !== undefined ? { priority: body.priority } : {}),
+          ...(body.studentIds !== undefined ? { studentIds: body.studentIds } : {}),
+        }),
       );
       return { tenantId: principal.tenantId, task };
+    } catch (err) {
+      this.mapErr(err);
+    }
+  }
+
+  @Post(':taskId/attachment')
+  @HttpCode(201)
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage: memoryStorage(),
+      limits: { fileSize: resolveDocMaxBytes(), files: 1 },
+    }),
+  )
+  async attach(
+    @Req() req: Request,
+    @Param('taskId') taskId: string,
+    @UploadedFile() file: { originalname?: string; mimetype?: string; buffer?: Buffer } | undefined,
+    @Headers('x-forwarded-host') forwardedHost?: string,
+  ) {
+    const { principal, record } = await this.tenantFor(req, forwardedHost);
+    if (!file?.buffer?.length) {
+      throw new ForbiddenException({ code: 'VALIDATION_ERROR', message: 'File is required' });
+    }
+    try {
+      const declaredMime = file.mimetype;
+      const bytes = file.buffer as Buffer;
+      const task = await this.connections.withTenantClient(record, (c) =>
+        attachHomeworkFile(c, principal.accountId, principal.tenantId, taskId, {
+          originalFilename: String(file.originalname ?? 'upload.pdf'),
+          ...(declaredMime ? { declaredMime } : {}),
+          bytes,
+        }),
+      );
+      return { tenantId: principal.tenantId, task };
+    } catch (err) {
+      this.mapErr(err);
+    }
+  }
+
+  @Get(':taskId/files/:documentId')
+  async download(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Param('taskId') taskId: string,
+    @Param('documentId') documentId: string,
+    @Headers('x-forwarded-host') forwardedHost?: string,
+  ) {
+    const { principal, record } = await this.tenantFor(req, forwardedHost);
+    try {
+      const file = await this.connections.withTenantClient(record, (c) =>
+        downloadHomeworkFile(c, principal.accountId, taskId, documentId),
+      );
+      const filename = file.filename.replace(/[^A-Za-z0-9._-]/g, '_').slice(0, 180) || 'homework';
+      res.setHeader('Content-Type', file.contentType);
+      res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('Cache-Control', 'private, no-store');
+      res.send(file.bytes);
     } catch (err) {
       this.mapErr(err);
     }

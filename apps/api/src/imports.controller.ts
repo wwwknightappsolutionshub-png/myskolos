@@ -24,6 +24,7 @@ import {
   TenantRegistry,
   buildImportErrorCsv,
   commitStudentImportAtomic,
+  reverseStudentImportAtomic,
   getImportJob,
   listImportJobs,
   listImportRows,
@@ -289,6 +290,28 @@ export class ImportsController {
       }
       const job = await this.connections.withTenantClient(fresh.record, (c) =>
         commitStudentImportAtomic(c, fresh.principal.accountId, jobId, parsed.data.idempotencyKey),
+      );
+      return { tenantId: fresh.principal.tenantId, job };
+    } catch (err) {
+      this.mapErr(err);
+    }
+  }
+
+  @Post(':jobId/reverse')
+  @HttpCode(200)
+  async reverse(
+    @Req() req: Request,
+    @Param('jobId') jobId: string,
+    @Headers('x-forwarded-host') forwardedHost?: string,
+  ) {
+    const initial = await this.tenantFor(req, forwardedHost);
+    try {
+      const fresh = await this.tenantFor(req, forwardedHost);
+      if (fresh.principal.sessionId !== initial.principal.sessionId) {
+        throw new ForbiddenException({ code: 'SESSION_CHANGED' });
+      }
+      const job = await this.connections.withTenantClient(fresh.record, (c) =>
+        reverseStudentImportAtomic(c, fresh.principal.accountId, jobId),
       );
       return { tenantId: fresh.principal.tenantId, job };
     } catch (err) {

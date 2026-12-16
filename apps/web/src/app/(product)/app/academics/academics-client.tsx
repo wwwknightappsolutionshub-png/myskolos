@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Alert, Button, TextField } from '@myskolos/ui';
+import { Alert, Button, TextField, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
 
 type Year = {
@@ -1618,19 +1618,7 @@ export function AcademicsClient({
                         <label className="ms-label" htmlFor={`${id}-ystatus`}>
                           Status
                         </label>
-                        <select
-                          id={`${id}-ystatus`}
-                          className="ms-input"
-                          value={yearStatus}
-                          disabled={busy}
-                          onChange={(e) => setYearStatus(e.target.value)}
-                        >
-                          {['draft', 'active', 'closed'].map((s) => (
-                            <option key={s} value={s}>
-                              {s}
-                            </option>
-                          ))}
-                        </select>
+                        <SelectMenu id={`${id}-ystatus`} className="ms-input" value={yearStatus} disabled={busy} onChange={setYearStatus} options={[...['draft', 'active', 'closed'].map((s) => ({ value: String(s), label: s }))]} />
                         <p className="ms-acad-hint">
                           Setting a year to active demotes any other active year to draft.
                         </p>
@@ -1872,20 +1860,7 @@ export function AcademicsClient({
                     <label className="ms-label" htmlFor={`${id}-tyear`}>
                       Academic year
                     </label>
-                    <select
-                      id={`${id}-tyear`}
-                      className="ms-input"
-                      value={termYearId}
-                      disabled={busy || years.length === 0 || Boolean(editingTermId)}
-                      onChange={(e) => applyTermYear(e.target.value)}
-                      required
-                    >
-                      {years.map((y) => (
-                        <option key={y.id} value={y.id}>
-                          {y.name} ({y.startsOn} → {y.endsOn})
-                        </option>
-                      ))}
-                    </select>
+                    <SelectMenu id={`${id}-tyear`} className="ms-input" value={termYearId} disabled={busy || years.length === 0 || Boolean(editingTermId)} onChange={(v) => applyTermYear(v)} required options={[...years.map((y) => ({ value: String(y.id), label: `${y.name} (${y.startsOn} → ${y.endsOn})` }))]} />
                     {(() => {
                       const y = years.find((x) => x.id === termYearId);
                       return y ? (
@@ -1944,19 +1919,7 @@ export function AcademicsClient({
                         <label className="ms-label" htmlFor={`${id}-tstatus`}>
                           Status
                         </label>
-                        <select
-                          id={`${id}-tstatus`}
-                          className="ms-input"
-                          value={termStatus}
-                          disabled={busy}
-                          onChange={(e) => setTermStatus(e.target.value)}
-                        >
-                          {['draft', 'active', 'closed'].map((s) => (
-                            <option key={s} value={s}>
-                              {s}
-                            </option>
-                          ))}
-                        </select>
+                        <SelectMenu id={`${id}-tstatus`} className="ms-input" value={termStatus} disabled={busy} onChange={setTermStatus} options={[...['draft', 'active', 'closed'].map((s) => ({ value: String(s), label: s }))]} />
                       </>
                     ) : null}
                     <div className="ms-acad-modal-actions">
@@ -2146,19 +2109,7 @@ export function AcademicsClient({
                     <label className="ms-label" htmlFor={`${id}-gstage`}>
                       Education stage
                     </label>
-                    <select
-                      id={`${id}-gstage`}
-                      className="ms-input"
-                      value={gradeStage}
-                      disabled={busy}
-                      onChange={(e) => setGradeStage(e.target.value)}
-                    >
-                      {['KG', 'PRIMARY', 'JSS', 'SSS', 'OTHER'].map((s) => (
-                        <option key={s} value={s}>
-                          {stageLabel(s)} ({s})
-                        </option>
-                      ))}
-                    </select>
+                    <SelectMenu id={`${id}-gstage`} className="ms-input" value={gradeStage} disabled={busy} onChange={setGradeStage} options={[...['KG', 'PRIMARY', 'JSS', 'SSS', 'OTHER'].map((s) => ({ value: String(s), label: `${stageLabel(s)} (${s})` }))]} />
                     <div className="ms-acad-modal-actions">
                       <Button type="submit" disabled={busy}>
                         {editingGradeId ? 'Save designation' : 'Create designation'}
@@ -2405,58 +2356,16 @@ export function AcademicsClient({
                     <label className="ms-label" htmlFor={`${id}-cyear`}>
                       Academic year
                     </label>
-                    <select
-                      id={`${id}-cyear`}
-                      className="ms-input"
-                      value={classYearId}
-                      disabled={busy || years.length === 0}
-                      onChange={(e) => setClassYearId(e.target.value)}
-                      required
-                    >
-                      {years.map((y) => (
-                        <option key={y.id} value={y.id}>
-                          {y.name}
-                        </option>
-                      ))}
-                    </select>
+                    <SelectMenu id={`${id}-cyear`} className="ms-input" value={classYearId} disabled={busy || years.length === 0} onChange={setClassYearId} required options={[...years.map((y) => ({ value: String(y.id), label: y.name }))]} />
                     <label className="ms-label" htmlFor={`${id}-cgrade`}>
                       Class designation
                     </label>
-                    <select
-                      id={`${id}-cgrade`}
-                      className="ms-input"
-                      value={classGradeId}
-                      disabled={busy || grades.length === 0}
-                      onChange={(e) => setClassGradeId(e.target.value)}
-                      required
-                    >
-                      {grades.map((g) => (
-                        <option key={g.id} value={g.id}>
-                          {g.code} — {g.displayName}
-                          {g.active ? '' : ' (inactive)'}
-                        </option>
-                      ))}
-                    </select>
+                    <SelectMenu id={`${id}-cgrade`} className="ms-input" value={classGradeId} disabled={busy || grades.length === 0} onChange={setClassGradeId} required options={[...grades.map((g) => ({ value: String(g.id), label: `${g.code} — ${g.displayName}${g.active ? '' : ' (inactive)' }` }))]} />
                     <label className="ms-label" htmlFor={`${id}-ccampus`}>
                       Campus
                     </label>
-                    <select
-                      id={`${id}-ccampus`}
-                      className="ms-input"
-                      value={classCampusId}
-                      disabled={busy || campuses.length === 0}
-                      onChange={(e) => setClassCampusId(e.target.value)}
-                      required
-                    >
-                      {campuses
-                        .filter((c) => c.status === 'active')
-                        .map((c) => (
-                          <option key={c.id} value={c.id}>
-                            {c.code} — {c.name}
-                            {c.isDefault ? ' (default)' : ''}
-                          </option>
-                        ))}
-                    </select>
+                    <SelectMenu id={`${id}-ccampus`} className="ms-input" value={classCampusId} disabled={busy || campuses.length === 0} onChange={setClassCampusId} required options={[...campuses
+                        .filter((c) => c.status === 'active').map((c) => ({ value: String(c.id), label: `${c.code} — ${c.name}${c.isDefault ? ' (default)' : '' }` }))]} />
                     <div className="ms-acad-modal-actions">
                       <Button
                         type="submit"
@@ -2518,23 +2427,13 @@ export function AcademicsClient({
                           <label className="ms-label" htmlFor={`${id}-arm-class`}>
                             Year class
                           </label>
-                          <select
-                            id={`${id}-arm-class`}
-                            className="ms-input"
-                            value={armClassId}
-                            disabled={busy || classes.length === 0}
-                            onChange={(e) => setArmClassId(e.target.value)}
-                            required
-                          >
-                            {classes.map((c) => {
-                              const g = grades.find((x) => x.id === c.gradeLevelId);
-                              return (
-                                <option key={c.id} value={c.id}>
-                                  {g?.displayName ?? c.name}
-                                </option>
-                              );
-                            })}
-                          </select>
+                          <SelectMenu id={`${id}-arm-class`} className="ms-input" value={armClassId} disabled={busy || classes.length === 0} onChange={setArmClassId} required options={[
+                            ...classes.map((c) => ({
+                              value: String(c.id),
+                              label:
+                                grades.find((g) => g.id === c.gradeLevelId)?.displayName ?? c.name,
+                            })),
+                          ]} />
                           <div className="ms-acad-form-row">
                             <TextField
                               id={`${id}-arm-code`}
@@ -2701,24 +2600,21 @@ export function AcademicsClient({
               <label className="ms-label" htmlFor={`${id}-board-year`}>
                 Academic year
               </label>
-              <select
+              <SelectMenu
                 id={`${id}-board-year`}
                 className="ms-input ms-acad-board-year"
                 value={effectiveBoardYearId}
                 disabled={busy || years.length === 0}
-                onChange={(e) => setBoardYearId(e.target.value)}
-              >
-                {years.length === 0 ? (
-                  <option value="">No years yet</option>
-                ) : (
-                  years.map((y) => (
-                    <option key={y.id} value={y.id}>
-                      {y.name}
-                      {y.isCurrent ? ' (current)' : ''}
-                    </option>
-                  ))
-                )}
-              </select>
+                onChange={setBoardYearId}
+                options={[
+                  ...(years.length === 0
+                    ? [{ value: '', label: 'No years yet' }]
+                    : years.map((y) => ({
+                        value: String(y.id),
+                        label: `${y.name}${y.isCurrent ? ' (current)' : ''}`,
+                      }))),
+                ]}
+              />
             </div>
             {years.length === 0 ? (
               <p className="ms-acad-empty">Create an academic year first.</p>
@@ -2782,27 +2678,11 @@ export function AcademicsClient({
                       </ul>
                       {canEdit ? (
                         <div className="ms-acad-kanban-add">
-                          <select
-                            id={`${id}-add-${klass.id}`}
-                            className="ms-input"
-                            aria-label={`Add subject to ${title}`}
-                            value=""
-                            disabled={busy || available.length === 0}
-                            onChange={(e) => {
-                              const subjectId = e.target.value;
-                              e.target.value = '';
+                          <SelectMenu id={`${id}-add-${klass.id}`} className="ms-input" aria-label={`Add subject to ${title}`} value="" disabled={busy || available.length === 0} onChange={(v) => {
+                              const subjectId = v;
+                              v = '';
                               if (subjectId) void assignSubjectToClass(klass.id, subjectId);
-                            }}
-                          >
-                            <option value="">
-                              {available.length === 0 ? 'All subjects linked' : 'Add subject…'}
-                            </option>
-                            {available.map((s) => (
-                              <option key={s.id} value={s.id}>
-                                {s.code} — {s.name}
-                              </option>
-                            ))}
-                          </select>
+                            }} options={[{ value: "", label: available.length === 0 ? 'All subjects linked' : 'Add subject…' }, ...available.map((s) => ({ value: String(s.id), label: `${s.code} — ${s.name }` }))]} />
                         </div>
                       ) : null}
                     </article>

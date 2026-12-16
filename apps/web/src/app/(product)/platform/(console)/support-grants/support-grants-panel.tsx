@@ -2,7 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Alert, Button, TextField } from '@myskolos/ui';
+import { Alert, Button, TextField, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
 import {
   isSelfRetrospectiveReview,
@@ -363,20 +363,7 @@ export function SupportGrantsPanel({ currentAccountId }: { currentAccountId: str
                   <label className="ms-label" htmlFor="sg-tenant">
                     School
                   </label>
-                  <select
-                    id="sg-tenant"
-                    className="ms-input"
-                    value={tenantId}
-                    onChange={(e) => setTenantId(e.target.value)}
-                    required
-                  >
-                    {tenants.length === 0 ? <option value="">No schools loaded</option> : null}
-                    {tenants.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.slug} · {t.lifecycle_state}
-                      </option>
-                    ))}
-                  </select>
+                  <SelectMenu id="sg-tenant" className="ms-input" value={tenantId} onChange={setTenantId} required options={[...(tenants.length === 0 ? [{ value: "", label: "No schools loaded" }] : []), ...tenants.map((t) => ({ value: String(t.id), label: `${t.slug} · ${t.lifecycle_state }` }))]} />
                 </div>
                 <TextField
                   id="sg-purpose"

@@ -16,12 +16,14 @@ import {
 import { createHttpApp } from '../create-app.js';
 import {
   TEST_ORIGIN,
+  E2E_BROWSER_USER_AGENT,
   issueCsrf,
   loginSession,
   mergeCookies,
   cookieHeader,
   patchWithSession,
   postUnsafe,
+  provisioningKeyHeaders,
   postWithSession,
   putWithSession,
   seedPlatformAdminWithMfa,
@@ -65,6 +67,9 @@ before(async () => {
   process.env.TRUSTED_HOST_SUFFIX = '.localhost';
   process.env.APP_PUBLIC_URL = TEST_ORIGIN;
   process.env.WEB_ORIGIN_ALLOWLIST = TEST_ORIGIN;
+  process.env.TENANT_PROVISIONING_SECRET =
+    process.env.TENANT_PROVISIONING_SECRET?.trim() ||
+    'e2e_tenant_provisioning_secret_min_32_chars';
   process.env.FILE_SCANNER = 'test_fixture';
   process.env.PRIVATE_FILE_ROOT =
     process.env.PRIVATE_FILE_ROOT ?? `${process.cwd()}/.data/private-files-http-e2e`;
@@ -193,7 +198,7 @@ test('HTTP login school-specific credentials and cookie flags', async () => {
   const res = await postUnsafe(
     app,
     schoolA.host,
-    '/api/v1/auth/login',
+    '/api/v1/auth/session',
     {
       email,
       password: passwordA,
@@ -227,7 +232,7 @@ test('same email independent; School A session rejected by School B', async () =
   await postUnsafe(
     app,
     schoolA.host,
-    '/api/v1/auth/login',
+    '/api/v1/auth/session',
     {
       email,
       password: passwordB,
@@ -246,7 +251,7 @@ test('unknown host and forged DB selectors fail closed', async () => {
   await postUnsafe(
     app,
     'unknown.test.localhost',
-    '/api/v1/auth/login',
+    '/api/v1/auth/session',
     {
       email,
       password: passwordA,
@@ -257,7 +262,7 @@ test('unknown host and forged DB selectors fail closed', async () => {
   const forgedHeaderLogin = await postUnsafe(
     app,
     schoolA.host,
-    '/api/v1/auth/login',
+    '/api/v1/auth/session',
     { email, password: passwordA },
     200,
     { 'X-Tenant-Id': schoolB.id },
@@ -267,7 +272,7 @@ test('unknown host and forged DB selectors fail closed', async () => {
   await postUnsafe(
     app,
     schoolA.host,
-    '/api/v1/auth/login',
+    '/api/v1/auth/session',
     { email, password: passwordA, databaseUrl: 'postgres://evil/evil' },
     403,
     { 'X-Tenant-Id': schoolB.id },
@@ -418,7 +423,7 @@ test('magic link single-use; unknown email non-enumerating; still MFA-gated', as
 
 test('suspended school denied; suspended account denied', async () => {
   await env.provisioner.suspend(schoolA.id);
-  await postUnsafe(app, schoolA.host, '/api/v1/auth/login', { email, password: passwordA }, 403);
+  await postUnsafe(app, schoolA.host, '/api/v1/auth/session', { email, password: passwordA }, 403);
   await env.provisioner.reactivate(schoolA.id);
 
   const loginRes = await loginSession(app, schoolA.host, { email, password: passwordA });
@@ -428,7 +433,7 @@ test('suspended school denied; suspended account denied', async () => {
   await env.connections.withTenantClient(tenantA, (client) =>
     suspendSchoolAccount(client, accountId),
   );
-  await postUnsafe(app, schoolA.host, '/api/v1/auth/login', { email, password: passwordA }, 401);
+  await postUnsafe(app, schoolA.host, '/api/v1/auth/session', { email, password: passwordA }, 401);
   // Restore shared suite account — leaving it suspended/locked contaminates later loginSession calls.
   await env.connections.withTenantClient(tenantA, (client) =>
     client.query(
@@ -711,7 +716,7 @@ test('IAM-01 platform MFA: password alone denied; header-auth disabled; TOTP gra
   // Password-only cannot list tenants.
   const csrfLogin = await issueCsrf(app, schoolA.host);
   const loginEnroll = await request(app.getHttpServer())
-    .post('/api/v1/platform/auth/login')
+    .post('/api/v1/platform/auth/session')
     .set('Host', schoolA.host)
     .set('Origin', TEST_ORIGIN)
     .set('Cookie', csrfLogin.cookie)
@@ -773,17 +778,37 @@ test('IAM-01 platform MFA: password alone denied; header-auth disabled; TOTP gra
   assert.match(full.cookies, /platform_session=/);
 });
 
+test('onboarding rejects unauthenticated provisioner', async () => {
+  const csrf = await issueCsrf(app, schoolA.host);
+  const denied = await request(app.getHttpServer())
+    .post('/api/v1/onboarding/schools')
+    .set('Host', schoolA.host)
+    .set('Origin', TEST_ORIGIN)
+    .set('User-Agent', E2E_BROWSER_USER_AGENT)
+    .set('Cookie', csrf.cookie)
+    .set('x-csrf-token', csrf.token)
+    .send({
+      displayName: 'E2E Denied School',
+      slug: 'e2e-denied',
+      primaryHost: 'e2e-denied.test.localhost',
+    })
+    .expect(403);
+  assert.equal(denied.body.code, 'PROVISIONING_AUTH_REQUIRED');
+});
+
 test('onboarding provisions ACTIVE school and fails closed on bad host', async () => {
+  const prov = provisioningKeyHeaders();
   const created = await postUnsafe(
     app,
     schoolA.host,
     '/api/v1/onboarding/schools',
     {
       displayName: 'E2E Onboard School',
-      slug: 'e2e-onboard',
-      primaryHost: 'e2e-onboard.test.localhost',
+      slug: `e2e-onboard-${suiteStamp}`,
+      primaryHost: `e2e-onboard-${suiteStamp}.test.localhost`,
     },
     201,
+    prov,
   );
   assert.equal(created.body.lifecycleState, 'ACTIVE');
   assert.ok(created.body.tenantId);
@@ -794,36 +819,54 @@ test('onboarding provisions ACTIVE school and fails closed on bad host', async (
     '/api/v1/onboarding/schools',
     {
       displayName: 'Bad',
-      slug: 'e2e-bad',
+      slug: `e2e-bad-${suiteStamp}`,
       primaryHost: 'evil.example.com',
     },
     400,
+    prov,
   );
+});
+
+test('credential POST rejects scripted user agents', async () => {
+  const csrf = await issueCsrf(app, schoolA.host);
+  const res = await agent()
+    .post('/api/v1/auth/session')
+    .set('Host', schoolA.host)
+    .set('Origin', TEST_ORIGIN)
+    .set('User-Agent', 'curl/8.4.0')
+    .set('Cookie', csrf.cookie)
+    .set('x-csrf-token', csrf.token)
+    .send({ email, password: passwordA })
+    .expect(403);
+  assert.equal(res.body.code, 'AUTOMATED_CLIENT_DENIED');
 });
 
 test('CSRF rejects missing token and invalid Origin', async () => {
   const csrf = await issueCsrf(app, schoolA.host);
   await agent()
-    .post('/api/v1/auth/login')
+    .post('/api/v1/auth/session')
     .set('Host', schoolA.host)
     .set('Origin', TEST_ORIGIN)
+    .set('User-Agent', E2E_BROWSER_USER_AGENT)
     .set('Cookie', csrf.cookie)
     .send({ email, password: passwordA })
     .expect(403);
 
   await agent()
-    .post('/api/v1/auth/login')
+    .post('/api/v1/auth/session')
     .set('Host', schoolA.host)
     .set('Origin', 'https://evil.example')
+    .set('User-Agent', E2E_BROWSER_USER_AGENT)
     .set('Cookie', csrf.cookie)
     .set('x-csrf-token', csrf.token)
     .send({ email, password: passwordA })
     .expect(403);
 
   await agent()
-    .post('/api/v1/auth/login')
+    .post('/api/v1/auth/session')
     .set('Host', schoolA.host)
     .set('Origin', TEST_ORIGIN)
+    .set('User-Agent', E2E_BROWSER_USER_AGENT)
     .set('Cookie', csrf.cookie)
     .set('x-csrf-token', 'definitely-not-valid-token')
     .send({ email, password: passwordA })
@@ -906,7 +949,7 @@ test('forwarded host mismatch with school Host fails closed', async () => {
     .expect(403);
 });
 
-test('school login locks after 3 failed attempts in window; reset required', async () => {
+test('school login suspends email 12h after 3 failed attempts in window', async () => {
   const { SCHOOL_LOGIN_MAX_FAILED_ATTEMPTS } = await import('@myskolos/db');
   const targetEmail = `ratelimit.${Date.now()}@example.test`;
   await postUnsafe(
@@ -924,7 +967,7 @@ test('school login locks after 3 failed attempts in window; reset required', asy
     await postUnsafe(
       app,
       schoolA.host,
-      '/api/v1/auth/login',
+      '/api/v1/auth/session',
       { email: targetEmail, password: 'Wrong-Password-Never-99!' },
       401,
     );
@@ -932,7 +975,7 @@ test('school login locks after 3 failed attempts in window; reset required', asy
   const locked = await postUnsafe(
     app,
     schoolA.host,
-    '/api/v1/auth/login',
+    '/api/v1/auth/session',
     { email: targetEmail, password: 'Wrong-Password-Never-99!' },
     403,
   );
@@ -941,7 +984,7 @@ test('school login locks after 3 failed attempts in window; reset required', asy
   const stillLocked = await postUnsafe(
     app,
     schoolA.host,
-    '/api/v1/auth/login',
+    '/api/v1/auth/session',
     { email: targetEmail, password: passwordA },
     403,
   );
@@ -1604,13 +1647,14 @@ test('attendance registers are enrolment-scoped, CSRF-protected and admin-only',
     sessionA,
     403,
   );
+  // Invalid enum is rejected at contract layer (fail-closed) before register authz.
   await putWithSession(
     app,
     schoolA.host,
     '/api/v1/attendance/sessions',
     { classGroupId: classAId, date, records: [{ studentId: id1, status: 'half-day' }] },
     sessionA,
-    403,
+    400,
   );
 
   const saved = await putWithSession(
@@ -3745,7 +3789,7 @@ test('IAM-01 MFA: password alone is not a full session; TOTP and replay rules', 
   const login = await postUnsafe(
     app,
     schoolA.host,
-    '/api/v1/auth/login',
+    '/api/v1/auth/session',
     { email: mfaEmail, password: mfaPassword },
     200,
   );
@@ -3803,7 +3847,7 @@ test('IAM-01 MFA: password alone is not a full session; TOTP and replay rules', 
   const loginB = await postUnsafe(
     app,
     schoolB.host,
-    '/api/v1/auth/login',
+    '/api/v1/auth/session',
     { email: `mfa.cross.${stamp}@example.test`, password: mfaPassword },
     200,
   );

@@ -9,7 +9,7 @@ export default async function ExamPage() {
   if (!me) return <Alert tone="error">Session required.</Alert>;
   const canWrite = me.roles.includes('school_admin') || me.roles.includes('teacher');
   if (!canWrite) {
-    return <Alert tone="error">Teacher or school administrator access is required.</Alert>;
+    return <Alert tone="error">Teacher or school School lead access is required.</Alert>;
   }
 
   const [optsRes, listRes] = await Promise.all([

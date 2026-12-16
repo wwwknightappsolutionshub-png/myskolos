@@ -2,10 +2,11 @@
 
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Alert, TextField } from '@myskolos/ui';
+import { Alert, TextField, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
 import { DashBoard } from '@/components/dash/DashLayout';
 import { FinanceDashboard, type HubSnapshot } from './finance-dashboard';
+import { ChartAccountsPanel } from './chart-accounts-panel';
 
 type Tab =
   | 'hub'
@@ -69,19 +70,17 @@ function SelectOne({
   return (
     <label>
       {label}
-      <select
+      <SelectMenu
         id={id}
         className="ms-input"
         value={value}
-        onChange={(e) => onChange(e.target.value)}
-      >
-        <option value="">Select One</option>
-        {options.map((opt) => (
-          <option key={opt.id} value={opt.id}>
-            {opt.label}
-          </option>
-        ))}
-      </select>
+        onChange={onChange}
+        placeholder="Select One"
+        options={[
+          { value: '', label: 'Select One' },
+          ...options.map((opt) => ({ value: String(opt.id), label: opt.label })),
+        ]}
+      />
     </label>
   );
 }
@@ -295,6 +294,12 @@ export function LedgerClient({
   const [termId, setTermId] = useState('');
   const [classId, setClassId] = useState('');
   useEffect(() => {
+    if (years.length === 0 || yearId) return;
+    const y = years.find((y) => y.isCurrent) ?? years[0];
+    if (y) setYearId(y.id);
+  }, [years, yearId]);
+
+  useEffect(() => {
     if (!yearId) {
       setTermId('');
       setClassId('');
@@ -303,6 +308,12 @@ export function LedgerClient({
     if (termId && !matchingTerms.some((t) => t.id === termId)) setTermId('');
     if (classId && !matchingClasses.some((c) => c.id === classId)) setClassId('');
   }, [yearId, matchingTerms, matchingClasses, termId, classId]);
+
+  useEffect(() => {
+    if (!yearId || termId || matchingTerms.length === 0) return;
+    const t = matchingTerms.find((t) => t.isCurrent) ?? matchingTerms[0];
+    setTermId(t.id);
+  }, [yearId, termId, matchingTerms]);
 
   const [hub, setHub] = useState<Hub | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -764,16 +775,21 @@ export function LedgerClient({
   }, [categoryId]);
 
   async function remind() {
-    setBusy(true);
     setError(null);
+    setMessage(null);
+    if (!yearId || !termId) {
+      setError('Choose an academic year and term before sending batch reminders.');
+      return;
+    }
+    setBusy(true);
     const res = await browserApi('/ledger/reminders/batch', {
       method: 'POST',
       body: JSON.stringify({ academicYearId: yearId, academicTermId: termId }),
     });
-    const data = (await res.json()) as { sent?: number; code?: string };
+    const data = (await res.json()) as { sent?: number; code?: string; message?: string };
     setBusy(false);
     if (!res.ok) {
-      setError(data.code ?? 'Reminders failed');
+      setError(data.message ?? data.code ?? 'Reminders failed');
       return;
     }
     setMessage(`Sent ${data.sent ?? 0} in-app fee reminder(s).`);
@@ -869,28 +885,32 @@ export function LedgerClient({
   );
 
   const tabBar = (
-    <div className="ms-hub-tabs">
+    <div className="ms-hub-tabs ms-hub-tabs--segmented" role="tablist" aria-label="Accounts hub sections">
       {tabs.map((t) => (
         <button
           key={t.id}
           type="button"
-          className="ms-btn"
+          role="tab"
+          aria-selected={tab === t.id}
+          className={`ms-hub-tab${tab === t.id ? ' is-active' : ''}`}
           onClick={() => setTab(t.id)}
-          style={{
-            background: tab === t.id ? 'var(--ms-navy)' : 'transparent',
-            color: tab === t.id ? '#fff' : 'inherit',
-          }}
         >
           {t.label}
         </button>
       ))}
-      <button
-        type="button"
-        className="ms-led-primary ms-hub-tabs-add"
-        onClick={() => setPaymentAddOpen(true)}
-      >
-        Add New
-      </button>
+      {tab === 'chart' ? (
+        <button
+          type="button"
+          className="ms-led-primary ms-hub-tabs-add"
+          onClick={() => document.getElementById('coa-compose')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+        >
+          New account
+        </button>
+      ) : (
+        <button type="button" className="ms-led-primary ms-hub-tabs-add" onClick={() => setPaymentAddOpen(true)}>
+          Add New
+        </button>
+      )}
     </div>
   );
 
@@ -910,12 +930,13 @@ export function LedgerClient({
         <FinanceDashboard
           hub={hub ?? EMPTY_HUB}
           busy={busy}
+          canRemind={Boolean(yearId && termId)}
           onRemind={() => void remind()}
           onOpenLedger={() => setTab('invoices')}
           filters={termFilters}
         />
-      ) : (
-        <div style={{ marginBottom: 16 }}>{termFilters}</div>
+      ) : tab === 'chart' ? null : (
+        <div className="ms-hub-filters">{termFilters}</div>
       )}
 
       {tab === 'invoices' ? (
@@ -1040,123 +1061,20 @@ export function LedgerClient({
       ) : null}
 
       {tab === 'chart' ? (
-        <DashBoard
-          title="Chart of accounts"
-          subtitle="School-local codes for memo journals. Posted history keeps the code it used. Not IFRS."
-        >
-          {error ? <Alert tone="error">{error}</Alert> : null}
-          {message ? <Alert tone="info">{message}</Alert> : null}
-          <form className="ms-led-form" onSubmit={(e) => void createChartAccount(e)}>
-            <h3 className="ms-led-h">Add account</h3>
-            <label className="ms-label" htmlFor="chart-code">
-              Code
-              <input
-                id="chart-code"
-                className="ms-input"
-                value={chartCode}
-                maxLength={16}
-                required
-                disabled={busy}
-                onChange={(e) => setChartCode(e.target.value)}
-              />
-            </label>
-            <label className="ms-label" htmlFor="chart-name">
-              Name
-              <input
-                id="chart-name"
-                className="ms-input"
-                value={chartName}
-                maxLength={80}
-                required
-                disabled={busy}
-                onChange={(e) => setChartName(e.target.value)}
-              />
-            </label>
-            <label className="ms-label" htmlFor="chart-type">
-              Type
-              <select
-                id="chart-type"
-                className="ms-input"
-                value={chartType}
-                disabled={busy}
-                onChange={(e) => {
-                  setChartType(e.target.value);
-                  setChartParentId('');
-                }}
-              >
-                <option value="asset">Asset</option>
-                <option value="liability">Liability</option>
-                <option value="equity">Equity</option>
-                <option value="income">Income</option>
-                <option value="expense">Expense</option>
-              </select>
-            </label>
-            <label className="ms-label" htmlFor="chart-parent">
-              Parent (optional)
-              <select
-                id="chart-parent"
-                className="ms-input"
-                value={chartParentId}
-                disabled={busy}
-                onChange={(e) => setChartParentId(e.target.value)}
-              >
-                <option value="">None — top level</option>
-                {chartAccounts
-                  .filter((a) => a.type === chartType && a.active)
-                  .map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {`${'— '.repeat(a.depth)}${a.code} ${a.name}`}
-                    </option>
-                  ))}
-              </select>
-            </label>
-            <button type="submit" className="ms-led-primary" disabled={busy}>
-              Save account
-            </button>
-          </form>
-          {chartAccounts.length === 0 ? (
-            <p>No accounts on this school chart yet.</p>
-          ) : (
-            <div className="ms-plat-table-wrap">
-              <table className="ms-plat-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Code</th>
-                    <th scope="col">Name</th>
-                    <th scope="col">Type</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Posted lines</th>
-                    <th scope="col">Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {chartAccounts.map((a) => (
-                    <tr key={a.id}>
-                      <td>{`${'— '.repeat(a.depth)}${a.code}`}</td>
-                      <td>
-                        {a.name}
-                        {a.system ? ' (seeded)' : ''}
-                      </td>
-                      <td>{a.type}</td>
-                      <td>{a.active ? 'Active' : 'Inactive'}</td>
-                      <td>{a.postedLineCount}</td>
-                      <td>
-                        <button
-                          type="button"
-                          className="ms-led-secondary"
-                          disabled={busy}
-                          onClick={() => void toggleChartActive(a.id, !a.active)}
-                        >
-                          {a.active ? 'Deactivate' : 'Activate'}
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </DashBoard>
+        <ChartAccountsPanel
+          accounts={chartAccounts}
+          chartCode={chartCode}
+          chartName={chartName}
+          chartType={chartType}
+          chartParentId={chartParentId}
+          busy={busy}
+          onChartCode={setChartCode}
+          onChartName={setChartName}
+          onChartType={setChartType}
+          onChartParentId={setChartParentId}
+          onSubmit={(e) => void createChartAccount(e)}
+          onToggleActive={(id, active) => void toggleChartActive(id, active)}
+        />
       ) : null}
 
       {tab === 'periods' ? (
@@ -3194,11 +3112,8 @@ function ExpensePanel({
               >
                 <label>
                   Category
-                  <select
-                    className="ms-input"
-                    value={addingCategory ? '__new__' : categoryId}
-                    onChange={(e) => {
-                      const next = e.target.value;
+                  <SelectMenu className="ms-input" value={addingCategory ? '__new__' : categoryId} onChange={(v) => {
+                      const next = v;
                       if (next === '__new__') {
                         setAddingCategory(true);
                         setCategoryId('');
@@ -3207,16 +3122,7 @@ function ExpensePanel({
                       setAddingCategory(false);
                       setCatName('');
                       setCategoryId(next);
-                    }}
-                  >
-                    <option value="">Select One</option>
-                    {categories.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
-                    ))}
-                    <option value="__new__">Add new category</option>
-                  </select>
+                    }} options={[{ value: "", label: "Select One" }, ...categories.map((c) => ({ value: String(c.id), label: c.name })), { value: "__new__", label: "Add new category" }]} />
                 </label>
                 {addingCategory ? (
                   <div className="ms-led-cat-new">
@@ -3412,22 +3318,11 @@ function RecordPaymentPage({
           <p className="ms-fin-caption">Staff-recorded cash, transfer, POS, or other. Not card collection.</p>
           <label>
             Outstanding invoice
-            <select
-              className="ms-input"
-              value={invoiceId}
-              onChange={(e) => {
-                setInvoiceId(e.target.value);
-                const next = invoices.find((i) => i.id === e.target.value);
+            <SelectMenu className="ms-input" value={invoiceId} onChange={(v) => {
+                setInvoiceId(v);
+                const next = invoices.find((i) => i.id === v);
                 if (next) setAmount((next.outstandingKobo / 100).toFixed(2));
-              }}
-            >
-              <option value="">Select One</option>
-              {invoices.map((inv) => (
-                <option key={inv.id} value={inv.id}>
-                  {inv.invoiceNumber} · {nairaLabel(inv.outstandingKobo)} due
-                </option>
-              ))}
-            </select>
+              }} options={[{ value: "", label: "Select One" }, ...invoices.map((inv) => ({ value: String(inv.id), label: `${inv.invoiceNumber} · ${nairaLabel(inv.outstandingKobo)} due` }))]} />
           </label>
           {invoices.length === 0 ? (
             <p>No outstanding invoices for this student in the selected term.</p>
@@ -3440,13 +3335,7 @@ function RecordPaymentPage({
           />
           <label>
             Method
-            <select className="ms-input" value={method} onChange={(e) => setMethod(e.target.value)}>
-              <option value="">Select One</option>
-              <option value="cash">Cash</option>
-              <option value="bank_transfer">Bank transfer</option>
-              <option value="pos">POS</option>
-              <option value="other">Other</option>
-            </select>
+            <SelectMenu className="ms-input" value={method} onChange={setMethod} options={[{ value: "", label: "Select One" }, { value: "cash", label: "Cash" }, { value: "bank_transfer", label: "Bank transfer" }, { value: "pos", label: "POS" }, { value: "other", label: "Other" }]} />
           </label>
           <TextField
             id="hub-pay-on"

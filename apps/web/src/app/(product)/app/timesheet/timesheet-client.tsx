@@ -1,7 +1,7 @@
 'use client';
 
 import { FormEvent, useId, useMemo, useState } from 'react';
-import { Alert } from '@myskolos/ui';
+import { Alert, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
 
 type PeriodKind = 'lesson' | 'break' | 'assembly' | 'other';
@@ -169,6 +169,11 @@ export function TimesheetClient({
   const selectedClass = yearClasses.find((c) => c.id === classId) ?? null;
   const selectedTerm = yearTerms.find((t) => t.id === termId) ?? null;
   const selectedYear = years.find((y) => y.id === yearId) ?? null;
+
+  const activeCovers = useMemo(
+    () => substitutions.filter((row) => row.status === 'active').length,
+    [substitutions],
+  );
 
   function toggleDay(day: number) {
     setWeekDays((prev) =>
@@ -625,19 +630,7 @@ export function TimesheetClient({
                     aria-label={`Period ${index + 1} name`}
                     onChange={(e) => updatePeriod(p.id, { name: e.target.value })}
                   />
-                  <select
-                    className="ms-input"
-                    value={p.kind}
-                    disabled={busy}
-                    aria-label={`Period ${index + 1} kind`}
-                    onChange={(e) => updatePeriod(p.id, { kind: e.target.value })}
-                  >
-                    {KINDS.map((k) => (
-                      <option key={k} value={k}>
-                        {k[0]!.toUpperCase() + k.slice(1)}
-                      </option>
-                    ))}
-                  </select>
+                  <SelectMenu className="ms-input" value={p.kind} disabled={busy} aria-label={`Period ${index + 1} kind`} onChange={(v) => updatePeriod(p.id, { kind: v })} options={[...KINDS.map((k) => ({ value: String(k), label: k[0]!.toUpperCase() + k.slice(1) }))]} />
                   <input
                     className="ms-input"
                     type="time"
@@ -723,56 +716,16 @@ export function TimesheetClient({
             <label className="ms-label" htmlFor={`${uid}-class`}>
               Class
             </label>
-            <select
-              id={`${uid}-year`}
-              className="ms-input"
-              value={yearId}
-              disabled={busy}
-              onChange={(e) => {
-                const next = e.target.value;
+            <SelectMenu id={`${uid}-year`} className="ms-input" value={yearId} disabled={busy} onChange={(v) => {
+                const next = v;
                 setYearId(next);
                 const nextTerms = terms.filter((t) => t.academicYearId === next);
                 setTermId(nextTerms.find((t) => t.isCurrent)?.id ?? nextTerms[0]?.id ?? '');
                 const nextClasses = classes.filter((c) => c.academicYearId === next);
                 setClassId(nextClasses[0]?.id ?? '');
-              }}
-            >
-              {years.map((y) => (
-                <option key={y.id} value={y.id}>
-                  {y.name}
-                  {y.isCurrent ? ' (current)' : ''}
-                </option>
-              ))}
-            </select>
-            <select
-              id={`${uid}-term`}
-              className="ms-input"
-              value={termId}
-              disabled={busy || yearTerms.length === 0}
-              onChange={(e) => setTermId(e.target.value)}
-            >
-              {yearTerms.length === 0 ? <option value="">No terms</option> : null}
-              {yearTerms.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
-                  {t.isCurrent ? ' (current)' : ''}
-                </option>
-              ))}
-            </select>
-            <select
-              id={`${uid}-class`}
-              className="ms-input"
-              value={classId}
-              disabled={busy || yearClasses.length === 0}
-              onChange={(e) => setClassId(e.target.value)}
-            >
-              {yearClasses.length === 0 ? <option value="">No classes</option> : null}
-              {yearClasses.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
+              }} options={[...years.map((y) => ({ value: String(y.id), label: `${y.name} ${y.isCurrent ? ' (current)' : '' }` }))]} />
+            <SelectMenu id={`${uid}-term`} className="ms-input" value={termId} disabled={busy || yearTerms.length === 0} onChange={setTermId} options={[...(yearTerms.length === 0 ? [{ value: "", label: "No terms" }] : []), ...yearTerms.map((t) => ({ value: String(t.id), label: `${t.name} ${t.isCurrent ? ' (current)' : '' }` }))]} />
+            <SelectMenu id={`${uid}-class`} className="ms-input" value={classId} disabled={busy || yearClasses.length === 0} onChange={setClassId} options={[...(yearClasses.length === 0 ? [{ value: "", label: "No classes" }] : []), ...yearClasses.map((c) => ({ value: String(c.id), label: c.name }))]} />
             <button
               type="button"
               className="ms-tt-btn-apply"
@@ -1049,162 +1002,225 @@ export function TimesheetClient({
           )}
         </section>
       ) : (
-        <section className="ms-tt-panel" aria-labelledby={`${uid}-sub`}>
-          <h2 id={`${uid}-sub`}>Cover teachers</h2>
-          <p className="ms-tt-sub">
-            Date a covering teacher onto an existing lesson. This does not rewrite the weekly
-            timesheet. Families see the cover on the published class week for that date only.
+        <section className="ms-tt-panel ms-tt-sub-panel" aria-labelledby={`${uid}-sub`}>
+          <header className="ms-tt-sub-head">
+            <div>
+              <p className="ms-tt-sub-kicker">Day cover</p>
+              <h2 id={`${uid}-sub`}>Cover teachers</h2>
+            </div>
+            <button
+              type="button"
+              className="ms-tt-inline-link"
+              onClick={() => setTab('timetable')}
+            >
+              Open class timesheet
+            </button>
+          </header>
+
+          <p className="ms-tt-sub ms-tt-sub-lede">
+            Assign a covering teacher to one lesson on a specific date. The weekly plan stays unchanged;
+            families see the cover on the published class week for that date only.
           </p>
-          <form onSubmit={(e) => void createSubstitution(e)} className="ms-tt-stack">
-            <fieldset className="ms-tt-card">
-              <legend>New substitution</legend>
-              <label className="ms-label" htmlFor={`${uid}-sub-date`}>
-                Lesson date
-                <input
-                  id={`${uid}-sub-date`}
-                  className="ms-input"
-                  type="date"
-                  required
-                  value={subDate}
-                  disabled={busy}
-                  onChange={(e) => {
-                    setSubDate(e.target.value);
-                    setSubSlotId('');
-                  }}
-                />
-              </label>
-              <label className="ms-label" htmlFor={`${uid}-sub-slot`}>
-                Lesson
-                <select
-                  id={`${uid}-sub-slot`}
-                  className="ms-input"
-                  required
-                  value={subSlotId}
-                  disabled={busy || !displayedTt || !subDate}
-                  onChange={(e) => setSubSlotId(e.target.value)}
-                >
-                  <option value="">
-                    {!subDate
-                      ? 'Choose a date first'
-                      : !displayedTt
-                        ? 'Load a class timesheet first'
-                        : 'Select one'}
-                  </option>
-                  {displayedTt && subDate
-                    ? displayedTt.slots
-                        .filter((s) => {
-                          const [y, m, d] = subDate.split('-').map(Number);
-                          const sun0 = new Date(Date.UTC(y, m - 1, d, 12, 0, 0)).getUTCDay();
-                          const weekday = sun0 === 0 ? 7 : sun0;
-                          return s.weekday === weekday;
-                        })
-                        .map((s) => (
-                          <option key={s.id} value={s.id}>
-                            {(gridPeriods.find((p) => p.id === s.bellPeriodId)?.name ?? 'Period') +
-                              ' · ' +
-                              (s.subjectName || s.activityLabel || 'Lesson') +
-                              (s.teacherName ? ` · ${s.teacherName}` : '')}
-                          </option>
-                        ))
-                    : null}
-                </select>
-              </label>
-              <label className="ms-label" htmlFor={`${uid}-sub-cover`}>
-                Covering teacher
-                <select
-                  id={`${uid}-sub-cover`}
-                  className="ms-input"
-                  required
-                  value={subCoverId}
-                  disabled={busy}
-                  onChange={(e) => setSubCoverId(e.target.value)}
-                >
-                  <option value="">Select one</option>
-                  {staff.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.familyName} {s.givenName}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="ms-label" htmlFor={`${uid}-sub-room`}>
-                Cover room (optional)
-                <select
-                  id={`${uid}-sub-room`}
-                  className="ms-input"
-                  value={subRoomId}
-                  disabled={busy}
-                  onChange={(e) => setSubRoomId(e.target.value)}
-                >
-                  <option value="">Keep planned room</option>
-                  {rooms
-                    .filter((r) => r.active)
-                    .map((r) => (
-                      <option key={r.id} value={r.id}>
-                        {r.name} ({r.code})
-                      </option>
-                    ))}
-                </select>
-              </label>
-              <label className="ms-label" htmlFor={`${uid}-sub-reason`}>
-                Reason (optional)
-                <input
-                  id={`${uid}-sub-reason`}
-                  className="ms-input"
-                  value={subReason}
-                  maxLength={500}
-                  disabled={busy}
-                  onChange={(e) => setSubReason(e.target.value)}
-                />
-              </label>
-              <button type="submit" className="ms-tt-btn-primary" disabled={busy}>
-                Save cover
-              </button>
-            </fieldset>
-          </form>
-          {substitutions.length === 0 ? (
-            <p className="ms-tt-empty">No substitutions recorded yet.</p>
-          ) : (
-            <table className="ms-tt-grid">
-              <thead>
-                <tr>
-                  <th scope="col">Date</th>
-                  <th scope="col">Class</th>
-                  <th scope="col">Period</th>
-                  <th scope="col">Planned</th>
-                  <th scope="col">Cover</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {substitutions.map((row) => (
-                  <tr key={row.id}>
-                    <td>{row.onDate}</td>
-                    <td>{row.className}</td>
-                    <td>{row.bellPeriodName}</td>
-                    <td>{row.plannedTeacherName ?? '—'}</td>
-                    <td>{row.coverTeacherName}</td>
-                    <td>{row.status === 'active' ? 'Active' : 'Cancelled'}</td>
-                    <td>
-                      {row.status === 'active' ? (
-                        <button
-                          type="button"
-                          className="ms-tt-btn-ghost"
-                          disabled={busy}
-                          onClick={() => void cancelSubstitution(row.id)}
-                        >
-                          Cancel cover
-                        </button>
-                      ) : (
-                        '—'
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
+
+          <div className="ms-tt-sub-summary" aria-label="Cover summary">
+            <article>
+              <span>Active covers</span>
+              <strong>{activeCovers}</strong>
+            </article>
+            <article>
+              <span>Recorded</span>
+              <strong>{substitutions.length}</strong>
+            </article>
+            <article>
+              <span>Context</span>
+              <strong className="ms-tt-sub-context">
+                {selectedClass?.name ?? 'No class'}
+                {selectedYear ? ` · ${selectedYear.name}` : ''}
+              </strong>
+            </article>
+          </div>
+
+          {!displayedTt ? (
+            <p className="ms-tt-sub-prereq" role="status">
+              Open the <strong>Class timesheet</strong> tab, choose year, term and class, then{' '}
+              <strong>Load</strong> so lesson slots appear here.
+            </p>
+          ) : null}
+
+          <div className="ms-tt-sub-layout">
+            <form onSubmit={(e) => void createSubstitution(e)} className="ms-tt-sub-form-card">
+              <h3>Plan cover</h3>
+              <p className="ms-tt-sub-form-hint">
+                Pick the calendar day, then the lesson period. Optional room and reason are visible to
+                staff only.
+              </p>
+              <div className="ms-tt-sub-form-grid">
+                <label className="ms-field" htmlFor={`${uid}-sub-date`}>
+                  <span className="ms-label">Lesson date</span>
+                  <input
+                    id={`${uid}-sub-date`}
+                    className="ms-input"
+                    type="date"
+                    required
+                    value={subDate}
+                    disabled={busy}
+                    onChange={(e) => {
+                      setSubDate(e.target.value);
+                      setSubSlotId('');
+                    }}
+                  />
+                </label>
+                <label className="ms-field" htmlFor={`${uid}-sub-slot`}>
+                  <span className="ms-label">Lesson</span>
+                  <SelectMenu
+                    id={`${uid}-sub-slot`}
+                    className="ms-input"
+                    required
+                    value={subSlotId}
+                    disabled={busy || !displayedTt || !subDate}
+                    onChange={setSubSlotId}
+                    options={[
+                      {
+                        value: '',
+                        label: !subDate
+                          ? 'Choose a date first'
+                          : !displayedTt
+                            ? 'Load a class timesheet first'
+                            : 'Select lesson',
+                      },
+                      ...(displayedTt && subDate
+                        ? displayedTt.slots
+                            .filter((s) => {
+                              const [y, m, d] = subDate.split('-').map(Number);
+                              const sun0 = new Date(Date.UTC(y, m - 1, d, 12, 0, 0)).getUTCDay();
+                              const weekday = sun0 === 0 ? 7 : sun0;
+                              return s.weekday === weekday;
+                            })
+                            .map((s) => ({
+                              value: String(s.id),
+                              label:
+                                (gridPeriods.find((p) => p.id === s.bellPeriodId)?.name ?? 'Period') +
+                                ' · ' +
+                                (s.subjectName || s.activityLabel || 'Lesson') +
+                                (s.teacherName ? ` · ${s.teacherName}` : ''),
+                            }))
+                        : []),
+                    ]}
+                  />
+                </label>
+                <label className="ms-field" htmlFor={`${uid}-sub-cover`}>
+                  <span className="ms-label">Covering teacher</span>
+                  <SelectMenu
+                    id={`${uid}-sub-cover`}
+                    className="ms-input"
+                    required
+                    value={subCoverId}
+                    disabled={busy}
+                    onChange={setSubCoverId}
+                    options={[
+                      { value: '', label: 'Select teacher' },
+                      ...staff.map((s) => ({
+                        value: String(s.id),
+                        label: `${s.familyName} ${s.givenName}`,
+                      })),
+                    ]}
+                  />
+                </label>
+                <label className="ms-field" htmlFor={`${uid}-sub-room`}>
+                  <span className="ms-label">Cover room (optional)</span>
+                  <SelectMenu
+                    id={`${uid}-sub-room`}
+                    className="ms-input"
+                    value={subRoomId}
+                    disabled={busy}
+                    onChange={setSubRoomId}
+                    options={[
+                      { value: '', label: 'Keep planned room' },
+                      ...rooms
+                        .filter((r) => r.active)
+                        .map((r) => ({ value: String(r.id), label: `${r.name} (${r.code})` })),
+                    ]}
+                  />
+                </label>
+                <label className="ms-field ms-tt-sub-reason" htmlFor={`${uid}-sub-reason`}>
+                  <span className="ms-label">Reason (optional)</span>
+                  <input
+                    id={`${uid}-sub-reason`}
+                    className="ms-input"
+                    value={subReason}
+                    maxLength={500}
+                    disabled={busy}
+                    placeholder="e.g. planned leave, training"
+                    onChange={(e) => setSubReason(e.target.value)}
+                  />
+                </label>
+              </div>
+              <div className="ms-tt-sub-actions">
+                <button type="submit" className="ms-tt-btn-primary" disabled={busy || !displayedTt}>
+                  {busy ? 'Saving…' : 'Save cover'}
+                </button>
+              </div>
+            </form>
+
+            <section className="ms-tt-sub-history" aria-labelledby={`${uid}-sub-history`}>
+              <h3 id={`${uid}-sub-history`}>Recorded covers</h3>
+              {substitutions.length === 0 ? (
+                <div className="ms-tt-sub-empty">
+                  <p>No substitutions recorded yet.</p>
+                  <p className="ms-tt-sub-empty-hint">Saved covers for this school appear here.</p>
+                </div>
+              ) : (
+                <div className="ms-tt-sub-table-wrap">
+                  <table className="ms-tt-grid ms-tt-sub-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Date</th>
+                        <th scope="col">Class</th>
+                        <th scope="col">Period</th>
+                        <th scope="col">Planned</th>
+                        <th scope="col">Cover</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {substitutions.map((row) => (
+                        <tr key={row.id}>
+                          <td>{row.onDate}</td>
+                          <td>{row.className}</td>
+                          <td>{row.bellPeriodName}</td>
+                          <td>{row.plannedTeacherName ?? '—'}</td>
+                          <td>{row.coverTeacherName}</td>
+                          <td>
+                            <span
+                              className="ms-tt-sub-pill"
+                              data-status={row.status === 'active' ? 'active' : 'cancelled'}
+                            >
+                              {row.status === 'active' ? 'Active' : 'Cancelled'}
+                            </span>
+                          </td>
+                          <td>
+                            {row.status === 'active' ? (
+                              <button
+                                type="button"
+                                className="ms-tt-btn-ghost"
+                                disabled={busy}
+                                onClick={() => void cancelSubstitution(row.id)}
+                              >
+                                Cancel
+                              </button>
+                            ) : (
+                              '—'
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+          </div>
         </section>
       )}
 
@@ -1228,52 +1244,17 @@ export function TimesheetClient({
             </p>
             <label className="ms-label">
               Subject
-              <select
-                className="ms-input"
-                value={slotEdit.subjectId}
-                onChange={(e) => setSlotEdit({ ...slotEdit, subjectId: e.target.value })}
-              >
-                <option value="">None</option>
-                {subjects
-                  .filter((s) => s.active)
-                  .map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.code} {s.name}
-                    </option>
-                  ))}
-              </select>
+              <SelectMenu className="ms-input" value={slotEdit.subjectId} onChange={(v) => setSlotEdit({ ...slotEdit, subjectId: v })} options={[{ value: "", label: "None" }, ...subjects
+                  .filter((s) => s.active).map((s) => ({ value: String(s.id), label: `${s.code} ${s.name }` }))]} />
             </label>
             <label className="ms-label">
               Teacher
-              <select
-                className="ms-input"
-                value={slotEdit.staffProfileId}
-                onChange={(e) => setSlotEdit({ ...slotEdit, staffProfileId: e.target.value })}
-              >
-                <option value="">None</option>
-                {staff.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.familyName} {s.givenName}
-                  </option>
-                ))}
-              </select>
+              <SelectMenu className="ms-input" value={slotEdit.staffProfileId} onChange={(v) => setSlotEdit({ ...slotEdit, staffProfileId: v })} options={[{ value: "", label: "None" }, ...staff.map((s) => ({ value: String(s.id), label: `${s.familyName} ${s.givenName }` }))]} />
             </label>
             <label className="ms-label">
               Room
-              <select
-                className="ms-input"
-                value={slotEdit.roomId}
-                onChange={(e) => setSlotEdit({ ...slotEdit, roomId: e.target.value })}
-              >
-                <option value="">None</option>
-                {rooms
-                  .filter((r) => r.active)
-                  .map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {r.name} ({r.code})
-                    </option>
-                  ))}
-              </select>
+              <SelectMenu className="ms-input" value={slotEdit.roomId} onChange={(v) => setSlotEdit({ ...slotEdit, roomId: v })} options={[{ value: "", label: "None" }, ...rooms
+                  .filter((r) => r.active).map((r) => ({ value: String(r.id), label: `${r.name} (${r.code})` }))]} />
             </label>
             <input
               className="ms-input"

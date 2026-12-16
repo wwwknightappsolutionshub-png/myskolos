@@ -22,13 +22,13 @@ export function CtrlPage({
   return (
     <DashShell>
       <DashHero
-        kicker="Control centre"
+        kicker="Settings"
         title={title}
         purpose={detail}
         aside={
           home ? null : (
             <p className="ms-ccpg-back">
-              <Link href="/app/control-centre">Control Centre</Link>
+              <Link href="/app/control-centre">Settings</Link>
             </p>
           )
         }

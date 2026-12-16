@@ -485,3 +485,22 @@ export async function provisionStudentPortalAccess(
   );
   return { accountId: account.id, studentId: input.studentId, email: account.emailNormalized };
 }
+
+/** Login state for each pupil. Creating a login stays on provisionStudentPortalAccess. */
+export async function listStudentPortalAccounts(client: PoolClient, actorId: string) {
+  await requireAdmin(client, actorId);
+  const rows = await client.query(
+    `SELECT s.id, s.admission_number, s.given_name, s.family_name, a.status AS account_status
+     FROM student_profiles s
+     LEFT JOIN school_accounts a ON a.id = s.account_id
+     ORDER BY s.family_name, s.given_name
+     LIMIT 500`,
+  );
+  return rows.rows.map((r) => ({
+    studentId: String(r.id),
+    admissionNumber: String(r.admission_number),
+    givenName: String(r.given_name),
+    familyName: String(r.family_name),
+    loginState: r.account_status ? String(r.account_status) : 'none',
+  }));
+}

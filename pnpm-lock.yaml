@@ -127,6 +127,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@myskolos/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
       '@myskolos/ui':
         specifier: workspace:*
         version: link:../../packages/ui

@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Alert, Button, TextField } from '@myskolos/ui';
+import { Alert, Button, TextField, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
 import { PupilsIdQr } from '@/app/(product)/app/pupils-id/pupils-id-qr';
 import { TimePickerField } from '../time-picker-field';
@@ -1080,24 +1080,11 @@ export function TransportClient({ roles }: { roles: string[] }) {
           <div className="ms-transport-filters">
             <label className="ms-field">
               <span className="ms-label">Academic year</span>
-              <select className="ms-input" value={yearId} onChange={(e) => setYearId(e.target.value)}>
-                {ctx.years.map((y) => (
-                  <option key={y.id} value={y.id}>
-                    {y.name}
-                  </option>
-                ))}
-              </select>
+              <SelectMenu className="ms-input" value={yearId} onChange={setYearId} options={[...ctx.years.map((y) => ({ value: String(y.id), label: y.name }))]} />
             </label>
             <label className="ms-field">
               <span className="ms-label">Term</span>
-              <select className="ms-input" value={termId} onChange={(e) => setTermId(e.target.value)}>
-                <option value="">Choose a term</option>
-                {yearTerms.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                  </option>
-                ))}
-              </select>
+              <SelectMenu className="ms-input" value={termId} onChange={setTermId} options={[{ value: "", label: "Choose a term" }, ...yearTerms.map((t) => ({ value: String(t.id), label: t.name }))]} />
             </label>
           </div>
           <p className="ms-led-meta">Choose a term to see how full each route is.</p>
@@ -1392,29 +1379,13 @@ export function TransportClient({ roles }: { roles: string[] }) {
                 <Field name="name" label="Name" defaultValue={routeDetail.name} required />
                 <label className="ms-field">
                   <span className="ms-label">Vehicle</span>
-                  <select className="ms-input" name="vehicleId" defaultValue={routeDetail.vehicleId ?? ''}>
-                    <option value="">No vehicle</option>
-                    {vehicles
-                      .filter((v) => !v.routeId || v.id === routeDetail.vehicleId)
-                      .map((v) => (
-                        <option key={v.id} value={v.id}>
-                          {v.plateNumber}
-                        </option>
-                      ))}
-                  </select>
+                  <SelectMenu className="ms-input" name="vehicleId" defaultValue={routeDetail.vehicleId ?? ''} options={[{ value: "", label: "No vehicle" }, ...vehicles
+                      .filter((v) => !v.routeId || v.id === routeDetail.vehicleId).map((v) => ({ value: String(v.id), label: v.plateNumber }))]} />
                 </label>
                 <label className="ms-field">
                   <span className="ms-label">Driver</span>
-                  <select className="ms-input" name="driverId" defaultValue={routeDetail.driverId ?? ''}>
-                    <option value="">No driver</option>
-                    {drivers
-                      .filter((d) => !d.routeId || d.id === routeDetail.driverId)
-                      .map((d) => (
-                        <option key={d.id} value={d.id}>
-                          {d.fullName}
-                        </option>
-                      ))}
-                  </select>
+                  <SelectMenu className="ms-input" name="driverId" defaultValue={routeDetail.driverId ?? ''} options={[{ value: "", label: "No driver" }, ...drivers
+                      .filter((d) => !d.routeId || d.id === routeDetail.driverId).map((d) => ({ value: String(d.id), label: d.fullName }))]} />
                 </label>
                 <Field name="pickupTime" label="Pickup time" defaultValue={routeDetail.pickupTime} />
                 <Field name="dropoffTime" label="Drop-off time" defaultValue={routeDetail.dropoffTime} />
@@ -1531,44 +1502,30 @@ export function TransportClient({ roles }: { roles: string[] }) {
             <div className="ms-transport-filters">
               <label className="ms-field">
                 <span className="ms-label">Academic year</span>
-                <select className="ms-input" value={yearId} onChange={(e) => setYearId(e.target.value)}>
-                  {ctx.years.map((y) => (
-                    <option key={y.id} value={y.id}>
-                      {y.name}
-                    </option>
-                  ))}
-                </select>
+                <SelectMenu className="ms-input" value={yearId} onChange={setYearId} options={[...ctx.years.map((y) => ({ value: String(y.id), label: y.name }))]} />
               </label>
               <label className="ms-field">
                 <span className="ms-label">Term</span>
-                <select className="ms-input" value={termId} onChange={(e) => setTermId(e.target.value)}>
-                  <option value="">Choose a term</option>
-                  {yearTerms.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.name}
-                    </option>
-                  ))}
-                </select>
+                <SelectMenu className="ms-input" value={termId} onChange={setTermId} options={[{ value: "", label: "Choose a term" }, ...yearTerms.map((t) => ({ value: String(t.id), label: t.name }))]} />
               </label>
             </div>
             {ctx.caps.canSetup && termId ? (
               <form className="ms-transport-assign" onSubmit={(e) => void onAssign(e)}>
                 <label className="ms-field">
                   <span className="ms-label">Student</span>
-                  <select
+                  <SelectMenu
                     className="ms-input"
                     value={assignStudentId}
-                    onChange={(e) => setAssignStudentId(e.target.value)}
+                    onChange={setAssignStudentId}
                     required
-                  >
-                    <option value="">Choose a student</option>
-                    {pupils.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name}
-                        {p.admissionNumber ? ` · ${p.admissionNumber}` : ''}
-                      </option>
-                    ))}
-                  </select>
+                    options={[
+                      { value: '', label: 'Choose a student' },
+                      ...pupils.map((p) => ({
+                        value: String(p.id),
+                        label: `${p.name}${p.admissionNumber ? ` · ${p.admissionNumber}` : ''}`,
+                      })),
+                    ]}
+                  />
                 </label>
                 <button type="submit" className="ms-led-primary">
                   Assign + create termly charge
@@ -1653,20 +1610,8 @@ export function TransportClient({ roles }: { roles: string[] }) {
                 <>
                   <label className="ms-field">
                     <span className="ms-label">Assign route</span>
-                    <select
-                      className="ms-input"
-                      value={assignRouteId}
-                      onChange={(e) => setAssignRouteId(e.target.value)}
-                    >
-                      <option value="">Unassigned routes</option>
-                      {routes
-                        .filter((r) => !r.driverId)
-                        .map((r) => (
-                          <option key={r.id} value={r.id}>
-                            {r.name}
-                          </option>
-                        ))}
-                    </select>
+                    <SelectMenu className="ms-input" value={assignRouteId} onChange={setAssignRouteId} options={[{ value: "", label: "Unassigned routes" }, ...routes
+                        .filter((r) => !r.driverId).map((r) => ({ value: String(r.id), label: r.name }))]} />
                   </label>
                   <button
                     type="button"
@@ -1682,20 +1627,8 @@ export function TransportClient({ roles }: { roles: string[] }) {
                 <>
                   <label className="ms-field">
                     <span className="ms-label">{bio.plateNumber ? 'Change vehicle' : 'Add vehicle'}</span>
-                    <select
-                      className="ms-input"
-                      value={assignVehicleId}
-                      onChange={(e) => setAssignVehicleId(e.target.value)}
-                    >
-                      <option value="">Unassigned vehicles</option>
-                      {vehicles
-                        .filter((v) => !v.routeId || v.routeId === bio.routeId)
-                        .map((v) => (
-                          <option key={v.id} value={v.id}>
-                            {v.plateNumber}
-                          </option>
-                        ))}
-                    </select>
+                    <SelectMenu className="ms-input" value={assignVehicleId} onChange={setAssignVehicleId} options={[{ value: "", label: "Unassigned vehicles" }, ...vehicles
+                        .filter((v) => !v.routeId || v.routeId === bio.routeId).map((v) => ({ value: String(v.id), label: v.plateNumber }))]} />
                   </label>
                   <div className="ms-transport-exports">
                     <button

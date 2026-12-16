@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import { BrandMark } from '@myskolos/ui';
+import { PlatformSessionBar } from './session-bar';
 
 const STORAGE_KEY = 'myskolos.platform.navExpanded';
 
@@ -11,11 +12,15 @@ const STORAGE_KEY = 'myskolos.platform.navExpanded';
  */
 export function PlatformShell({
   nav,
-  topbar,
+  sessionEmail,
+  sessionAccountId,
+  sessionMfaEnabled,
   children,
 }: {
   nav: ReactNode;
-  topbar: ReactNode;
+  sessionEmail: string | null;
+  sessionAccountId: string;
+  sessionMfaEnabled: boolean;
   children: ReactNode;
 }) {
   const [expanded, setExpanded] = useState(true);
@@ -81,7 +86,11 @@ export function PlatformShell({
         </div>
       </aside>
       <main id="main" className="ms-main" tabIndex={-1}>
-        {topbar}
+        <PlatformSessionBar
+          email={sessionEmail}
+          accountId={sessionAccountId}
+          mfaEnabled={sessionMfaEnabled}
+        />
         {children}
       </main>
     </div>

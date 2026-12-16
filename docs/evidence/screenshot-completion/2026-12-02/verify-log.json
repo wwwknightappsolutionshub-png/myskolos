@@ -1,0 +1,132 @@
+[
+  {
+    "id": "attendance_register_summary",
+    "result": "PASS",
+    "detail": {
+      "tab": "Summary",
+      "classGroupId": "1e30b5e5-68c3-45c0-9552-19f982442250"
+    },
+    "at": "2026-12-02T10:56:07.191Z"
+  },
+  {
+    "id": "attendance_summary_api_match",
+    "result": "PASS",
+    "detail": {
+      "apiPercent": 100,
+      "apiMarked": 1
+    },
+    "at": "2026-12-02T10:56:07.191Z"
+  },
+  {
+    "id": "attendance_register_trends",
+    "result": "PASS",
+    "detail": {
+      "tab": "Trends",
+      "classGroupId": "1e30b5e5-68c3-45c0-9552-19f982442250"
+    },
+    "at": "2026-12-02T10:56:08.539Z"
+  },
+  {
+    "id": "attendance_register_notes",
+    "result": "PASS",
+    "detail": {
+      "tab": "Notes",
+      "classGroupId": "1e30b5e5-68c3-45c0-9552-19f982442250"
+    },
+    "at": "2026-12-02T10:56:09.870Z"
+  },
+  {
+    "id": "attendance_trends_granularity",
+    "result": "PASS",
+    "detail": {
+      "detail": "Monthly granularity"
+    },
+    "at": "2026-12-02T10:56:11.359Z"
+  },
+  {
+    "id": "attendance_absence_reasons_admin",
+    "result": "PASS",
+    "detail": {},
+    "at": "2026-12-02T10:56:11.421Z"
+  },
+  {
+    "id": "reports_attendance_overview",
+    "result": "PASS",
+    "detail": {
+      "tab": "Overview"
+    },
+    "at": "2026-12-02T10:56:16.730Z"
+  },
+  {
+    "id": "reports_attendance_by-class",
+    "result": "PASS",
+    "detail": {
+      "tab": "By class"
+    },
+    "at": "2026-12-02T10:56:18.225Z"
+  },
+  {
+    "id": "reports_attendance_by-student",
+    "result": "PASS",
+    "detail": {
+      "tab": "By student"
+    },
+    "at": "2026-12-02T10:56:19.702Z"
+  },
+  {
+    "id": "reports_attendance_trends",
+    "result": "PASS",
+    "detail": {
+      "tab": "Trends"
+    },
+    "at": "2026-12-02T10:56:21.270Z"
+  },
+  {
+    "id": "reports_attendance_by-subject",
+    "result": "PASS",
+    "detail": {
+      "tab": "By subject"
+    },
+    "at": "2026-12-02T10:56:22.770Z"
+  },
+  {
+    "id": "page_/app/homework",
+    "result": "PASS",
+    "detail": {
+      "route": "/app/homework"
+    },
+    "at": "2026-12-02T10:56:25.303Z"
+  },
+  {
+    "id": "page_/app/users",
+    "result": "PASS",
+    "detail": {
+      "route": "/app/users"
+    },
+    "at": "2026-12-02T10:56:28.242Z"
+  },
+  {
+    "id": "page_/app/reports",
+    "result": "PASS",
+    "detail": {
+      "route": "/app/reports"
+    },
+    "at": "2026-12-02T10:56:31.421Z"
+  },
+  {
+    "id": "teacher_no_absence_reason_tab",
+    "result": "PASS",
+    "detail": {
+      "detail": "school-wide reasons admin-only"
+    },
+    "at": "2026-12-02T10:56:34.172Z"
+  },
+  {
+    "id": "teacher_absence_reason_api_denied",
+    "result": "PASS",
+    "detail": {
+      "status": 403
+    },
+    "at": "2026-12-02T10:56:34.179Z"
+  }
+]

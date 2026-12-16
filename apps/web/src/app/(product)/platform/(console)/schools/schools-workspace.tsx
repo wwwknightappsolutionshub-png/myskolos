@@ -10,22 +10,35 @@ import {
 } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Alert, Button, TextField } from '@myskolos/ui';
+import { Alert, Button, TextField, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
-import { ccPost } from '@/lib/platform-cc-api';
+import { ccGet, ccPost } from '@/lib/platform-cc-api';
 import {
   CONNECTION_STATUS_LABEL,
   type ConnectionStatus,
 } from '@/lib/platform-control-centre';
 import { ConnectionBadge } from '../cc-components';
 
+export type SchoolUsageSnapshot = {
+  studentsCount: number;
+  teachersCount: number;
+  guardiansCount: number;
+  staffCount: number;
+  schoolAccountsActive: number;
+  lastRefreshedAt: string | null;
+  lastJobStatus: string;
+  lastErrorCode: string;
+};
+
 export type SchoolRow = {
   id: string;
   slug: string;
+  display_name?: string;
   lifecycle_state: string;
   primary_host: string;
   /** ISO join/provision timestamp from control-plane tenants.created_at */
   created_at?: string | null;
+  usage?: SchoolUsageSnapshot;
 };
 
 const STANDARD_LIFECYCLES = ['ACTIVE', 'SUSPENDING', 'SUSPENDED'] as const;
@@ -63,6 +76,28 @@ type SchoolAction = {
   href?: string;
   hrefLabel?: string;
 };
+
+type RegistrySchoolApi = {
+  id: string;
+  slug: string;
+  displayName: string;
+  lifecycleState: string;
+  primaryHost: string;
+  createdAt: string;
+  usage: SchoolUsageSnapshot;
+};
+
+function mapRegistrySchool(row: RegistrySchoolApi): SchoolRow {
+  return {
+    id: row.id,
+    slug: row.slug,
+    display_name: row.displayName,
+    lifecycle_state: row.lifecycleState,
+    primary_host: row.primaryHost,
+    created_at: row.createdAt,
+    usage: row.usage,
+  };
+}
 
 function slugifySchoolName(name: string): string {
   return name
@@ -337,9 +372,9 @@ function schoolProviderActions(school: SchoolRow): SchoolAction[] {
     {
       id: 'details',
       title: 'School details, admin profile & plan',
-      purpose: 'Admin profile needs OD-13 grant; subscription package awaits OD-37.',
-      status: 'PARTIALLY_CONNECTED',
-      gate: 'Registry facts are in this modal. School-admin profile needs support grant. Package awaits Billing.',
+      purpose: 'Registry and B4 counts in this modal; row-level admin profile needs OD-13 grant.',
+      status: 'CONNECTED',
+      gate: 'B4 rollups and registry facts below. Named admin/pupil rows still require a support grant.',
       href: `/platform/support-grants?${q}`,
       hrefLabel: 'Request support grant',
     },
@@ -375,6 +410,10 @@ function SchoolDetailModal({
   err,
   msg,
   onLifecycleSubmit,
+  onUsageRefresh,
+  onDbHealth,
+  usageBusy,
+  dbReachable,
 }: {
   school: SchoolRow;
   onClose: () => void;
@@ -386,6 +425,10 @@ function SchoolDetailModal({
   err: string | null;
   msg: string;
   onLifecycleSubmit: (e: FormEvent) => void;
+  onUsageRefresh: () => void;
+  onDbHealth: () => void;
+  usageBusy: boolean;
+  dbReachable: boolean | null;
 }) {
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -427,7 +470,7 @@ function SchoolDetailModal({
             </span>
             <div className="ms-schools-modal-hero-copy">
               <p className="ms-schools-modal-kicker">School workspace</p>
-              <h2 id={titleId}>{school.slug}</h2>
+              <h2 id={titleId}>{school.display_name?.trim() || school.slug}</h2>
               <p className="ms-schools-modal-host">{school.primary_host}</p>
             </div>
           </div>
@@ -474,6 +517,63 @@ function SchoolDetailModal({
             </div>
           </dl>
 
+          <section className="ms-schools-panel" aria-labelledby="modal-b4-heading">
+            <header className="ms-schools-panel-head-inline">
+              <div>
+                <h3 id="modal-b4-heading">Population rollups (B4)</h3>
+                <p>Aggregate counts only — not individual pupil or staff records</p>
+              </div>
+              <ConnectionBadge status="CONNECTED" />
+            </header>
+            {school.usage ? (
+              <dl className="ms-schools-metrics" aria-label="Usage aggregates">
+                <div>
+                  <dt>Active accounts</dt>
+                  <dd>{school.usage.schoolAccountsActive}</dd>
+                </div>
+                <div>
+                  <dt>Students</dt>
+                  <dd>{school.usage.studentsCount}</dd>
+                </div>
+                <div>
+                  <dt>Teachers</dt>
+                  <dd>{school.usage.teachersCount}</dd>
+                </div>
+                <div>
+                  <dt>Guardians</dt>
+                  <dd>{school.usage.guardiansCount}</dd>
+                </div>
+                <div>
+                  <dt>Staff</dt>
+                  <dd>{school.usage.staffCount}</dd>
+                </div>
+                <div className="ms-schools-metrics-span">
+                  <dt>Rollup status</dt>
+                  <dd>
+                    {school.usage.lastJobStatus}
+                    {school.usage.lastErrorCode ? ` · ${school.usage.lastErrorCode}` : ''}
+                  </dd>
+                </div>
+              </dl>
+            ) : (
+              <p className="ms-schools-filter-hint">No rollup yet. Refresh to pull counts from the school DB.</p>
+            )}
+            <div className="ms-schools-life-footer">
+              <p>
+                DB health:{' '}
+                {dbReachable === null ? 'Not checked' : dbReachable ? 'Reachable' : 'Unreachable'}
+              </p>
+              <div className="ms-cc-page-actions">
+                <Button type="button" variant="secondary" disabled={usageBusy} onClick={onDbHealth}>
+                  Check DB
+                </Button>
+                <Button type="button" disabled={usageBusy} onClick={onUsageRefresh}>
+                  {usageBusy ? 'Refreshing…' : 'Refresh rollups'}
+                </Button>
+              </div>
+            </div>
+          </section>
+
           {err ? <Alert tone="error">{err}</Alert> : null}
           {msg ? <Alert tone="info">{msg}</Alert> : null}
 
@@ -491,16 +591,7 @@ function SchoolDetailModal({
                   <label className="ms-label" htmlFor="modal-life-state">
                     Transition to
                   </label>
-                  <select
-                    id="modal-life-state"
-                    className="ms-input"
-                    value={toState}
-                    onChange={(ev) => setToState(ev.target.value)}
-                  >
-                    <option value="SUSPENDING">SUSPENDING</option>
-                    <option value="SUSPENDED">SUSPENDED</option>
-                    <option value="ACTIVE">ACTIVE</option>
-                  </select>
+                  <SelectMenu id="modal-life-state" className="ms-input" value={toState} onChange={setToState} options={[{ value: "SUSPENDING", label: "SUSPENDING" }, { value: "SUSPENDED", label: "SUSPENDED" }, { value: "ACTIVE", label: "ACTIVE" }]} />
                 </div>
                 <div className="ms-schools-field ms-schools-field--grow">
                   <TextField
@@ -600,6 +691,8 @@ export function SchoolsWorkspace({ tenants: initialTenants }: { tenants: SchoolR
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [usageBusy, setUsageBusy] = useState(false);
+  const [dbReachable, setDbReachable] = useState<boolean | null>(null);
 
   useEffect(() => {
     setTenants(initialTenants);
@@ -666,6 +759,7 @@ export function SchoolsWorkspace({ tenants: initialTenants }: { tenants: SchoolR
     setErr(null);
     setMsg('');
     setReason('');
+    setDbReachable(null);
   }
 
   function closeModal() {
@@ -675,11 +769,38 @@ export function SchoolsWorkspace({ tenants: initialTenants }: { tenants: SchoolR
   }
 
   async function reloadTenants() {
-    const res = await browserApi('/platform/tenants', { method: 'GET', csrf: false });
-    if (!res.ok) throw new Error('Unable to refresh registry');
-    const data = (await res.json()) as { tenants?: SchoolRow[] };
-    setTenants(data.tenants ?? []);
+    const data = await ccGet<{ schools: RegistrySchoolApi[] }>('/schools/registry');
+    setTenants(data.schools.map(mapRegistrySchool));
     router.refresh();
+  }
+
+  async function refreshSelectedUsage() {
+    if (!selectedId) return;
+    setUsageBusy(true);
+    setErr(null);
+    try {
+      await ccPost(`/tenants/${selectedId}/usage/refresh`, {});
+      await reloadTenants();
+      setMsg('Rollup refreshed for this school.');
+    } catch (ex) {
+      setErr(ex instanceof Error ? ex.message : 'Rollup refresh failed');
+    } finally {
+      setUsageBusy(false);
+    }
+  }
+
+  async function checkSelectedDbHealth() {
+    if (!selectedId) return;
+    setUsageBusy(true);
+    setErr(null);
+    try {
+      const res = await ccGet<{ reachable: boolean }>(`/tenants/${selectedId}/db-health`);
+      setDbReachable(res.reachable === true);
+    } catch {
+      setDbReachable(false);
+    } finally {
+      setUsageBusy(false);
+    }
   }
 
   async function onLifecycleSubmit(e: FormEvent) {
@@ -735,54 +856,29 @@ export function SchoolsWorkspace({ tenants: initialTenants }: { tenants: SchoolR
           <label className="ms-label" htmlFor="school-filter-life">
             Lifecycle
           </label>
-          <select
+                    <SelectMenu
             id="school-filter-life"
             className="ms-input"
             value={lifecycle}
-            onChange={(e) => setLifecycle(e.target.value)}
-          >
-            <option value="all">All states</option>
-            <optgroup label="Common states">
-              {STANDARD_LIFECYCLES.map((l) => (
-                <option key={l} value={l}>
-                  {l === 'ACTIVE'
-                    ? 'Active'
-                    : l === 'SUSPENDING'
-                      ? 'Suspending'
-                      : 'Suspended'}
-                </option>
-              ))}
-            </optgroup>
-            {lifecycleOptions.some((l) => !(STANDARD_LIFECYCLES as readonly string[]).includes(l)) ? (
-              <optgroup label="Other states">
-                {lifecycleOptions
-                  .filter((l) => !(STANDARD_LIFECYCLES as readonly string[]).includes(l))
-                  .map((l) => (
-                    <option key={l} value={l}>
-                      {l}
-                    </option>
-                  ))}
-              </optgroup>
-            ) : null}
-          </select>
+            onChange={setLifecycle}
+            options={[
+              { value: 'all', label: 'All states' },
+              ...STANDARD_LIFECYCLES.map((l) => ({
+                value: l,
+                label:
+                  l === 'ACTIVE' ? 'Active' : l === 'SUSPENDING' ? 'Suspending' : 'Suspended',
+              })),
+              ...lifecycleOptions
+                .filter((l) => !(STANDARD_LIFECYCLES as readonly string[]).includes(l))
+                .map((l) => ({ value: l, label: l })),
+            ]}
+          />
         </div>
         <div className="ms-schools-field">
           <label className="ms-label" htmlFor="school-filter-join">
             Joining date
           </label>
-          <select
-            id="school-filter-join"
-            className="ms-input"
-            value={joinFilter}
-            onChange={(e) => setJoinFilter(e.target.value as JoinFilter)}
-          >
-            <option value="newest">Newest first</option>
-            <option value="oldest">Oldest first</option>
-            <option value="last_7">Joined last 7 days</option>
-            <option value="last_30">Joined last 30 days</option>
-            <option value="last_90">Joined last 90 days</option>
-            <option value="all">All dates (newest)</option>
-          </select>
+          <SelectMenu id="school-filter-join" className="ms-input" value={joinFilter} onChange={(v) => setJoinFilter(v as JoinFilter)} options={[{ value: "newest", label: "Newest first" }, { value: "oldest", label: "Oldest first" }, { value: "last_7", label: "Joined last 7 days" }, { value: "last_30", label: "Joined last 30 days" }, { value: "last_90", label: "Joined last 90 days" }, { value: "all", label: "All dates (newest)" }]} />
         </div>
       </div>
       <p className="ms-schools-filter-hint">
@@ -803,6 +899,9 @@ export function SchoolsWorkspace({ tenants: initialTenants }: { tenants: SchoolR
                 <th scope="col">Host</th>
                 <th scope="col">Lifecycle</th>
                 <th scope="col">Joined</th>
+                <th scope="col">Accounts</th>
+                <th scope="col">Students</th>
+                <th scope="col">Rollup</th>
                 <th scope="col" className="ms-schools-actions-col">
                   Actions
                 </th>
@@ -853,6 +952,9 @@ export function SchoolsWorkspace({ tenants: initialTenants }: { tenants: SchoolR
                         '—'
                       )}
                     </td>
+                    <td>{t.usage?.schoolAccountsActive ?? '—'}</td>
+                    <td>{t.usage?.studentsCount ?? '—'}</td>
+                    <td>{t.usage?.lastJobStatus ?? '—'}</td>
                     <td
                       className="ms-schools-actions-col"
                       onClick={(ev) => ev.stopPropagation()}
@@ -887,6 +989,10 @@ export function SchoolsWorkspace({ tenants: initialTenants }: { tenants: SchoolR
           err={err}
           msg={msg}
           onLifecycleSubmit={onLifecycleSubmit}
+          onUsageRefresh={() => void refreshSelectedUsage()}
+          onDbHealth={() => void checkSelectedDbHealth()}
+          usageBusy={usageBusy}
+          dbReachable={dbReachable}
         />
       ) : null}
 

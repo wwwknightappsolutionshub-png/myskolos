@@ -116,7 +116,7 @@ export function playwrightHarnessPlatformCreds(): LocalAcceptanceCreds {
         email: '',
         password: '',
         totpSecret: '',
-        loginUrl: `http://localhost:${webPort}/platform/login`,
+        loginUrl: `http://localhost:${webPort}/engine/welcome`,
       },
       schoolAAdmin: { tenantId: schools.schools.a.tenantId, host: schools.schools.a.host },
       schoolBAdmin: { tenantId: schools.schools.b.tenantId, host: schools.schools.b.host },
@@ -217,7 +217,7 @@ export async function platformApiLogin(
   if (csrf.status !== 200) throw new Error(`platform csrf failed: ${csrf.status}`);
 
   await waitForNextTotpWindow();
-  const login = await apiRequest(base, 'POST', '/api/v1/platform/auth/login', {
+  const login = await apiRequest(base, 'POST', '/api/v1/platform/auth/session', {
     origin,
     headers: { Cookie: cookies, 'X-CSRF-Token': String(csrf.json.csrfToken ?? '') },
     body: { email: account.email, password: account.password },
@@ -299,7 +299,7 @@ export async function seedPlatformAdminWithMfa(
     email,
     password,
     totpSecret: activated.json.totpSecret,
-    loginUrl: `${platformLoginOrigin}/platform/login`,
+    loginUrl: `${platformLoginOrigin}/engine/welcome`,
   };
 }
 

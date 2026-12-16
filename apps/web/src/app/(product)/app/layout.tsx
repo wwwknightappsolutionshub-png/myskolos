@@ -6,6 +6,7 @@ import { fetchMeServer, serverApiFetch } from '@/lib/server-api';
 import { LogoutButton } from './logout-button';
 import { NotificationBell } from './notification-bell';
 import { SchoolAppShell } from './school-app-shell';
+import { BranchSwitcher } from './branch-switcher';
 import { FAMILY_TOOL_PAGES } from '@/lib/family-tools';
 import { HOSTEL_DESK_CARDS, LIBRARY_DESK_CARDS, MEDICS_DESK_CARDS } from '@/lib/role-desk';
 import { isStorekeeperDesk } from '@/lib/staff-desk';
@@ -193,7 +194,7 @@ async function navForRoles(
       link('/app/imports', 'Imports', 'imports'),
       link('/app/reports', 'Reports & Performance', 'reports'),
       link('/app/account', 'My account', 'shield'),
-      link('/app/control-centre', 'Control Centre', 'settings'),
+      link('/app/control-centre', 'Settings', 'settings'),
     );
     return nav;
   }
@@ -205,6 +206,7 @@ async function navForRoles(
       link('/app/payments', 'Payments', 'fees'),
       link('/app/payroll', 'Payroll', 'payroll'),
       link('/app/students', 'Students', 'students'),
+      link('/app/reports', 'Reports', 'reports'),
       section('Ops'),
       link('/app/calendar', 'Calendar', 'academics'),
       link('/app/announcements', 'Announcements', 'megaphone'),
@@ -306,6 +308,7 @@ async function navForRoles(
       section('Medics'),
       ...MEDICS_DESK_CARDS.map((card) => link(card.href, card.label, card.icon)),
       link('/app/behaviour', 'Behaviour records', 'behaviour'),
+      link('/app/reports', 'Reports', 'reports'),
       section('Facilities'),
       link('/app/facilities/hostels', 'Hostels', 'layers'),
       link('/app/facilities/boarders', 'Boarders', 'students'),
@@ -318,6 +321,7 @@ async function navForRoles(
     nav.push(
       section('Library'),
       ...LIBRARY_DESK_CARDS.map((card) => link(card.href, card.label, card.icon)),
+      link('/app/reports', 'Reports', 'reports'),
       ...staffPortalNav(unread, unreadMessages),
     );
     return nav;
@@ -335,7 +339,7 @@ async function navForRoles(
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const me = await fetchMeServer();
   if (!me) {
-    redirect('/login?next=/app');
+    redirect('/welcome?next=/app');
   }
 
   const enrollmentRequired =
@@ -378,6 +382,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         role="banner"
         aria-label={`${me.schoolName?.trim() || 'School'} workspace top bar`}
       >
+        <BranchSwitcher schoolName={me.schoolName?.trim() || 'School'} />
         <div className="ms-school-topbar-actions">
           <NotificationBell />
           <LogoutButton appearance="icon" />

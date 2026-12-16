@@ -20,7 +20,7 @@ export default async function HrLeavePage() {
     if (typesRes.status === 403 && reqRes.status === 403) {
       return (
         <SchoolModuleShell title="Leave" purpose="Staff leave applications.">
-          <Alert tone="error">A staff directory profile or school administrator access is required.</Alert>
+          <Alert tone="error">A staff directory profile or school School lead access is required.</Alert>
         </SchoolModuleShell>
       );
     }

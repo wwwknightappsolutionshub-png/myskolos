@@ -1,7 +1,7 @@
 /** School sign-in is host-bound (OD-02). Bare loopback cannot pick a tenant. */
 
-export const LAB_SCHOOL_A_LOGIN = 'http://accept-a.lab.localhost:3000/login';
-export const LAB_SCHOOL_B_LOGIN = 'http://accept-b.lab.localhost:3000/login';
+export const LAB_SCHOOL_A_LOGIN = 'http://accept-a.lab.localhost:3000/welcome';
+export const LAB_SCHOOL_B_LOGIN = 'http://accept-b.lab.localhost:3000/welcome';
 
 export function hostnameFromHostHeader(hostHeader: string | null | undefined): string {
   return (hostHeader ?? '').trim().toLowerCase().split(':')[0] ?? '';
@@ -20,7 +20,7 @@ export function schoolLoginErrorMessage(
   if (code === 'TENANT_UNKNOWN' || code === 'HOST_UNTRUSTED' || onBareHost) {
     return (
       'This page is not tied to a school host. Open the school’s own sign-in URL ' +
-      '(for local lab: accept-a.lab.localhost:3000/login). Platform admins use /platform/login.'
+      '(for local lab: accept-a.lab.localhost:3000/welcome). Platform operators use /engine/welcome.'
     );
   }
   if (code === 'AUTH_LOGIN_LOCKED' || code === 'AUTH_RATE_LIMITED') {
