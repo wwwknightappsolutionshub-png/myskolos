@@ -1,19 +1,21 @@
 ---
-description: Owner-locked 21-step master roadmap — no additions, reordering, or competing plans
+description: 21-step master roadmap — historical engineering evidence (launch priority in PRODUCT-SPEC)
 alwaysApply: true
 ---
 
-# 21-step master roadmap (OWNER LOCKED 2026-11-06)
+# 21-step master roadmap (OWNER LOCKED 2026-11-06 — historical register)
 
-**Canonical sequence:** `MYSKOLOS-PROJECT-HANDBOOK.md` sections J and K. Do not create another roadmap. The former `docs/47` §6.2 text was consolidated there on 2026-11-10.
+**Owner 2026-12-16:** The 21-step sequence is **retained as test/evidence history** in `MYSKOLOS-PROJECT-HANDBOOK.md` sections J and K. **Do not use it as the daily work queue.** Prioritise **`PRODUCT-SPEC.md`** launch phases and CODE-GAPS appendix.
 
-Waves 1–9 are **accepted complete**. Do not rebuild them without demonstrated defect or regression evidence.
+**Canonical sequence (historical):** handbook sections J and K. Do not create another roadmap tracker. The former `docs/47` §6.2 text was consolidated there on 2026-11-10.
 
-## Sequence (fixed)
+Waves 1–9 and Steps 1–19 local evidence are **accepted complete** unless regression is demonstrated. Do not rebuild without defect evidence.
 
-**Phase 1 — Complete all local modules:** (1) L0 Playwright locator repair → (2) L1 Timetable substitutions → (3) L2 Chart of accounts → (4) L3 Staff homework authoring → (5) L4 Local CBT runtime → (6) L5 HR leave → (7) L6 Fixed assets → (8) L7 Behaviour → (9) L8 Per-school CMS → (10) L9 Completeness reports → (11) L10 Configurable quiet hours → (12) L11 XLSX imports if a suitable licensed parser exists.
+## Sequence (fixed — historical record)
 
-**Phase 2 — Complete the local application:** (13) remaining approved functionality including incomplete modules and Platform Control Centre → (14) cross-module integration → (15) local acceptance (security, browser, API, DB, tenant-isolation, recovery).
+**Phase 1 — Complete all local modules:** (1) L0 Playwright locator repair → … → (12) L11 XLSX imports.
+
+**Phase 2 — Complete the local application:** (13) remaining approved functionality including Platform Control Centre → (14) cross-module integration → (15) local acceptance.
 
 **Phase 3 — Live integrations and production preparation:** (16) approved live providers → (17) production business/legal/privacy/residency decisions → (18) production infra, DNS, TLS, secrets, monitoring.
 
@@ -21,22 +23,19 @@ Waves 1–9 are **accepted complete**. Do not rebuild them without demonstrated 
 
 ## Agent must
 
-1. Work **only** the current authorised step (today: **Step 1 L0** until the owner starts it; then the next DONE-VERIFIED successor).
-2. Finish a step (implementation + recorded tests) before starting the next.
-3. Update §6.2 impl. status and test status separately. DONE-VERIFIED needs both defined implementation and acceptance evidence.
-4. Keep local commercial completeness (rule `85`): real API/DB/authz; no MVP/stubs/fake success.
-5. If blocked, set `BLOCKED — SPECIFIC EVIDENCE AND DEPENDENCY` on **that step only**. Do not add a step, skip ahead, or invent a phase.
+1. Take **launch and scope authority** from **`PRODUCT-SPEC.md`**, not from restarting Step 1 L0 by default.
+2. When implementing, finish bounded work with recorded tests; record evidence in handbook §J/K/O as appropriate.
+3. Keep commercial completeness (rule `85`): real API/DB/authz; no MVP/stubs/fake success in runtime code.
+4. If blocked, state `BLOCKED — SPECIFIC EVIDENCE AND DEPENDENCY` without inventing a new roadmap step.
 
 ## Agent must not
 
-- Add, remove, or reorder roadmap steps.
-- Introduce features outside approved catalogue / this sequence.
-- Start Steps **16–21** (live providers, production infra, Contabo, DNS/TLS, pilot, GA) while Steps **1–15** are unfinished.
+- Add, remove, or reorder the historical 21-step table without owner approval.
+- Introduce features outside PRODUCT-SPEC / approved catalogue.
+- Treat Step 16–21 or Contabo phases as mandatory **pre-demo** blockers when PRODUCT-SPEC authorises a single-VPS demo path (owner exception documented in handbook supersession register).
 - Substitute audits or planning docs for implementation.
 - Rediscover the baseline or spawn a competing tracker.
-- Treat production ODs as blockers for unrelated local steps (see `docs/17`).
-- Start **Step 1** until the owner asks to implement it. Once implementation of the sequence is underway, finish the current step, record §6.2 evidence, then continue to the next numbered step without inventing extra waves — unless the owner stops you.
 
 ## Nested `docs/33`
 
-Contabo Phases 0–6 are **ops checklists inside Steps 16–21**, not an alternate product plan. During Steps 1–15 do not ask “which Contabo phase?” — execute the current §6.2 step.
+Contabo Phases 0–6 are **ops checklists** for extended production work inside the historical Steps 16–21 frame, not an alternate product plan. For demo VPS work, follow **PRODUCT-SPEC**; use `docs/33` when owner expands beyond demo.

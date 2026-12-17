@@ -11,3 +11,4 @@ alwaysApply: true
 - Do not suppress test/scan failure to obtain green CI. Every exception needs owner, risk, mitigation, expiry and approval; tenant isolation/auth bypass cannot be waived for production.
 - Release requires all critical E2E/isolation cases pass, no open critical/high release security findings, migration reconciliation, successful backup verification and approval evidence.
 - Final report uses the template in `docs/14-cursor-orchestration.md`; never claim “all tests pass” or “production ready” without evidence.
+- **PRODUCT-SPEC §13:** features are not “done” until relevant tests exist and have been run for the change; fix **critical CVEs** before demo.

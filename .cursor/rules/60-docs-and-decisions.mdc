@@ -5,12 +5,13 @@ alwaysApply: true
 # Documentation and decision rules
 
 - Any change to schema updates `docs/06-mds.md` and migration docs/tests. API changes update generated OpenAPI and `docs/07-api-contracts.md` where scope/standard changes.
-- Module changes update `docs/03-functional-modules.md`, module spec, permission map, acceptance/tests and roadmap as appropriate.
-- Material architectural choice requires an ADR. Record owner decisions in `MYSKOLOS-PROJECT-HANDBOOK.md`. Do not recreate `docs/17`.
-- Compliance-sensitive decisions include current official source link and date; do not invent legal guidance or claim compliance.
+- Module changes update `docs/03-functional-modules.md`, module spec, permission map, acceptance/tests and handbook evidence as appropriate.
+- Material architectural choice requires an ADR. **Owner launch/product policy** goes in **`PRODUCT-SPEC.md`** (dated entries). **Engineering decisions and test registers** go in `MYSKOLOS-PROJECT-HANDBOOK.md`. Do not recreate `docs/17`.
+- Compliance-sensitive decisions include current official source link and date; do not invent legal guidance or claim compliance. PRODUCT-SPEC §12 requires **counsel review before publish** for compliance statements.
 - Keep runbooks current after operational changes. An untested runbook must be labelled untested.
 - Documentation must distinguish implemented/verified, planned and not run. Never use past tense to imply a test or production action occurred without evidence.
 
-- Before each implementation stage, check `MYSKOLOS-PROJECT-HANDBOOK.md` (decisions and ADR-015 summary). Historical P0/P1 labels stay for first-pilot vs later-phase **product** language; they do **not** block local completion of approved catalogue modules (owner 2026-11-06, rule `85`). Do not silently invent answers for TRUE-OWNER-BLOCKER items (public child self-registration, enabling AI on pupil data, collecting BVN) or claim NDPA/live-data/GA. OD-39 disposition is approved; scan/derivative evidence is still required before sharing unsanitised screenshots. Unresolved ODs block only the named operation.
-- Contabo/staging/pilot/GA readiness follows locked Phases 0–6 in `docs/33-deployability-phase-lock.md`. Phase 0 may record owner-supplied decisions only; do not invent Contabo SKUs, email vendors, or legal roles. Do not mark OD-06/07/12 or production readiness closed without owner evidence.
-- Prefer `MYSKOLOS-PROJECT-HANDBOOK.md` for current milestone status. Update that handbook instead of adding competing checklists. The former phase ledgers were consolidated into it on 2026-11-10.
+- Before implementation, read **`PRODUCT-SPEC.md`** then `MYSKOLOS-PROJECT-HANDBOOK.md` (ADR-015 summary, supersession register 2026-12-16). Handbook §J–K is **historical** 21-step test evidence — daily priority follows PRODUCT-SPEC launch phases (rule `86`).
+- Historical P0/P1 labels do **not** block commercial local completion of approved catalogue modules (rule `85`). TRUE-OWNER-BLOCKER items (OD-14, OD-28, OD-29) stay blocked unless PRODUCT-SPEC adds a new dated exception (none for those).
+- Contabo/staging/pilot/GA: `docs/33-deployability-phase-lock.md` for **extended** production work; PRODUCT-SPEC demo VPS path may proceed without treating WP-19G/H as pre-demo blockers (rule `70`).
+- Prefer **PRODUCT-SPEC** for policy, **handbook** for evidence. Do not add competing status Markdown packs. Root audit files: `HISTORICAL.md` index only.

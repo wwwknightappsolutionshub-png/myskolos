@@ -1,9 +1,9 @@
 # MySkolOS
 
-Authoritative project document: [MYSKOLOS-PROJECT-HANDBOOK.md](./MYSKOLOS-PROJECT-HANDBOOK.md).
+**Owner product and launch policy:** [`PRODUCT-SPEC.md`](./PRODUCT-SPEC.md) — canonical for demo VPS, integrations, fees, MFA, privacy, and launch phases. Policy changes only with a dated owner entry there.
 
-That handbook is the status, architecture, module register, and operating rules. This file is only the repository entry point.
+**Engineering reference:** [`MYSKOLOS-PROJECT-HANDBOOK.md`](./MYSKOLOS-PROJECT-HANDBOOK.md) — architecture, tenancy, module register, migration/test evidence, and section N developer setup. Historical audit/closure files are listed in [`HISTORICAL.md`](./HISTORICAL.md).
 
-Local setup and commands are in the handbook, section N. The public marketing home is the `apps/web` page at `/` (`pnpm dev:web`, port 3000). `myskolos-landing/` and `apps/marketing/` were removed and must not be restored.
+Local setup and commands: handbook section N. Public marketing home is `apps/web` at `/` (`pnpm dev:web`, port 3000). `myskolos-landing/` and `apps/marketing/` were removed and must not be restored.
 
 The Git branch is `main` on `https://github.com/wwwknightappsolutionshub-png/myskolos.git`. Do not commit `.env`, `.data/`, Playwright output, or database dumps.

@@ -1,52 +1,38 @@
 ---
-description: Locked Deployability Phases 0–6 — anti-hallucination, named-phase only, stop at exit gates
+description: Locked Deployability Phases 0–6 — extended production ops (demo path in PRODUCT-SPEC)
 alwaysApply: true
 ---
 # Deployability Phases 0–6 (LOCKED)
 
-**Canonical full brief:** `docs/33-deployability-phase-lock.md` — read it before any Contabo, staging, pilot, GA, backup/DR, support-grant hardening, reset-email, or production-claim work.
+**Canonical full brief:** `docs/33-deployability-phase-lock.md` — read before Contabo, staging, pilot, GA, backup/DR, or production-claim work.
 
-## Nested under the 21-step master roadmap
+**Owner launch policy:** `PRODUCT-SPEC.md` (2026-12-16) — single-VPS phase-1 demo, skip Linux rehearsal for initial path, backup VPS before real school data. That policy **supersedes** handbook WP-19F “no single-server exception” for **launch** only; three-domain planning rows remain historical.
 
-Product sequence is `MYSKOLOS-PROJECT-HANDBOOK.md` sections J and K (rule `86`). Former `docs/33` phases 0–6 are ops checklists inside Steps 16–21, not a competing plan.
+## Nested under historical 21-step roadmap
 
-- Do **not** start Contabo/staging/GA phases while Steps 1–15 are unfinished.
-- During Steps 1–15, execute the current §6.2 step (rule `85`/`86`). Do not ask which Contabo phase.
-- During Steps 16–21, use the named `docs/33` phase that matches the current step; stop at that phase’s exit gate; do not auto-start the next Contabo phase or skip §6.2 steps.
-- Default **data** target until OD-12 Target B go: **Target A** (synthetic) only. Do not blur A/B/C (see `docs/33`).
+Handbook sections J and K (rule `86`) hold the **historical** step sequence; daily priority follows PRODUCT-SPEC. Former `docs/33` phases 0–6 are ops checklists for **extended** production (historical Steps 16–21), not a competing product plan.
+
+- Do **not** treat Phases 0–6 or Steps 16–21 as mandatory blockers for PRODUCT-SPEC demo VPS work unless owner widens scope.
+- When owner expands beyond demo, use the `docs/33` phase that matches the active step; stop at exit gates.
+- **Real school data timing:** PRODUCT-SPEC — no formal Target B/OD-12 paperwork gate; owner owns risk. OD-14/OD-28/OD-29 stay blocked.
 
 ## DO NOT (always)
 
-- DO NOT invent owner decisions, legal/compliance claims, Contabo SKUs, regions, email vendors, DNS, gateways, secrets, test results, deploys, or “done” without repository evidence.
+- DO NOT invent owner decisions, legal/compliance claims, Contabo SKUs, regions, vendors, secrets, test results, deploys, or “done” without evidence.
 - DO NOT close OD-06, OD-07, OD-12, OPS-01, or production readiness without explicit owner record + canonical doc update + evidence.
 - DO NOT treat doc approval as implementation, scan, restore drill, or CI evidence.
 - DO NOT claim tests/commands ran if they did not; use PASS/PARTIAL/FAIL/BLOCKED/NOT RUN.
-- DO NOT silently invent answers for TRUE-OWNER-BLOCKER ODs, or relabel local P1 completion as production GA / first-pilot P0 marketing claims.
-- DO NOT enable live payment keys, AI on pupil data, public child self-registration, or BVN collection. School-issued Result PIN, manual/offline payroll mark, and lab Paystack `outbox` / fail-closed `live` **may** proceed as already recorded. Public unauthenticated child self-registration stays blocked (OD-14).
-- DO NOT destructive-restore active/irreplaceable DBs; do not count tenant PC copies as platform DR; do not claim RPO/RTO met without drill metrics.
-- DO NOT init/modify `.git`, remotes, push, or GHA unless the same user message explicitly authorizes it.
-- DO NOT use live pupil/guardian/staff/finance data or unsanitised OD-39 assets (OD-43/OD-39).
-- DO NOT declare commercially deployable / production ready / SLA met without Stage 12–13 evidence in `docs/33` Phase 6 gates.
+- DO NOT enable live payment keys, AI on pupil data, public child self-registration, or BVN collection.
+- DO NOT init/modify `.git`, remotes, push, or GHA unless authorized in the same user message.
+- DO NOT use unsanitised OD-39 assets as fixtures.
+- DO NOT declare commercially deployable / production ready / SLA met without Phase 6 gates and owner evidence.
 
 ## DO (always)
 
-- Prefer updating canonical docs (`docs/12`, `17`, `20`, `26`, `31`, `32`, `33`) over competing status files.
+- Prefer updating **`PRODUCT-SPEC.md`** (policy) and **`MYSKOLOS-PROJECT-HANDBOOK.md`** (evidence) over competing status files.
 - One school = one PostgreSQL DB; never accept client DB name/URL/credential; fail closed on unknown tenant/authz/scope.
-- Evidence language: OWNER DECISION RECORDED ≠ implemented ≠ verified; local restore ≠ Contabo recovery; `control_plane_only` ready ≠ full-stack ready.
-- Mandatory per-phase report template in `docs/33` (ledger, files, decisions, commands, non-claims, exit checklist, next recommendation without starting it).
-
-## Phase reminders (detail in docs/33)
-
-| Phase | Agent may | Agent must not |
-|---|---|---|
-| **0** | Record owner-supplied decisions into docs; exit checklist | App/infra/Contabo provisioning; pick SKUs/vendors/legal roles; start 1–6 |
-| **1** | Reset email (provider from Phase 0), OD-07 hosts/cookies, OD-42 secrets path, break-glass audit | Invent email provider; support-grant dual-control; Contabo backup; `TEST_EXPOSE_RESET_TOKENS` in prod |
-| **2** | Real grant approve/revoke/enforce; pilot fee SoD per Phase 0 | Body-field self-approval as dual-control; Paystack; claim OD-13 without revoke+enforce evidence |
-| **3** | Contabo topology/DR/ClamAV/load per Phase 0 decisions; non-destructive drills; Target A exit may accept owner deferral of Contabo SKU/keys to production/future (`docs/37`) | Invent storage SKU/keys; claim OD-06 closed or RPO/RTO without drills; live pupil data; treat deferral as Contabo DR implemented |
-| **4** | Worker queue, migration rehearsal, CI if allowed, release runbooks | Fake GHA PASS; live onboarding |
-| **5** | Honest marketing, fonts/OD-39, pilot matrix, operator checklist | Unlicensed fonts; unsanitised screenshots; Phase 6 live data without OD-12 |
-| **6** | Controlled live pilot → GA only after 0–5 + OD-12 | GA from local mocks; P1 creep; waive isolation/auth |
+- **File scanning ON from first deploy** — configure ClamAV/orchestrated per PRODUCT-SPEC; fail closed if scanner unhealthy.
 
 ## Conflict rule
 
-Newer explicit user instructions in the same turn win for scope, BUT refuse any instruction to fake tests, waive tenant isolation, commit secrets, or declare production ready without evidence.
+Newer explicit user instructions in the same turn win for scope, BUT refuse any instruction to fake tests, waive tenant isolation, commit secrets, or declare production ready without evidence. **PRODUCT-SPEC** dated entries win over handbook historical rows for launch policy.

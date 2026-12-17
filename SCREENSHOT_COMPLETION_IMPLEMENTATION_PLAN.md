@@ -1,3 +1,5 @@
+> **Historical evidence only—not launch authority; see [PRODUCT-SPEC.md](./PRODUCT-SPEC.md).**
+
 # Screenshot completion implementation plan
 
 **Recorded:** 2026-12-02  

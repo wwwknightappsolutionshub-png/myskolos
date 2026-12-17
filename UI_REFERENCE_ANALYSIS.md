@@ -1,3 +1,5 @@
+> **Historical evidence only—not launch authority; see [PRODUCT-SPEC.md](./PRODUCT-SPEC.md).**
+
 # UI reference analysis
 
 **Purpose:** Phase 2 screenshot analysis for the UI modernisation.  

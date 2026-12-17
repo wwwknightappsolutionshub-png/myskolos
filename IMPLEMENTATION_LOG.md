@@ -1,3 +1,5 @@
+> **Historical evidence only—not launch authority; see [PRODUCT-SPEC.md](./PRODUCT-SPEC.md).**
+
 # Implementation log
 
 **Purpose:** Changes actually made for the UI modernisation, and how they were checked.  

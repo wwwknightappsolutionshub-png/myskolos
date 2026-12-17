@@ -1,3 +1,5 @@
+> **Historical evidence only—not launch authority; see [PRODUCT-SPEC.md](./PRODUCT-SPEC.md).**
+
 # Implementation approvals
 
 **Purpose:** Record of what may be built for the UI modernisation, and what was refused.  

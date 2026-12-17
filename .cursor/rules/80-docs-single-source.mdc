@@ -5,20 +5,25 @@ alwaysApply: true
 
 # Documentation single source of truth
 
-**Canonical status hub:** `MYSKOLOS-PROJECT-HANDBOOK.md` (root). The former `docs/47` bundle was consolidated on 2026-11-10. Do not recreate it.
+**Canonical owner product and launch policy:** `PRODUCT-SPEC.md` (root). Owner changes only with **dated entries** there.
+
+**Canonical engineering hub:** `MYSKOLOS-PROJECT-HANDBOOK.md` (root) — architecture, tenancy, migrations, module register, test evidence, section N setup. The former `docs/47` bundle was consolidated on 2026-11-10. Do not recreate it.
+
+**Historical evidence (not launch authority):** root files indexed in `HISTORICAL.md` (audits, closure packs, gap registers).
 
 ## DO
 
-- Read `MYSKOLOS-PROJECT-HANDBOOK.md` before reopening “what’s left”, blockers, or milestone readiness. Remaining work is the locked 21-step roadmap in that handbook (rule `86`), not a new tracker. Waves 1–9 stay complete.
-- Use the handbook’s confirmed and open decisions. Do not treat an open production decision as a local stop unless the handbook says it blocks that operation.
-- Update the handbook instead of creating a new status/blocker/TODO Markdown pack.
-- Treat `docs/34`–`docs/46` phase ledgers as **evidence**, not competing open checklists.
-- Mark completion with evidence; reopen DONE-VERIFIED / DEFERRED-APPROVED only on regression, failed acceptance, or approved scope change.
+- Read **`PRODUCT-SPEC.md`** before product behaviour, launch scope, integrations UX, fee SoD, MFA, or demo deploy decisions.
+- Read `MYSKOLOS-PROJECT-HANDBOOK.md` before reopening migration counts, test registers, or engineering facts. Handbook §J–K is **historical 21-step evidence** (owner 2026-12-16); daily priority comes from PRODUCT-SPEC launch phases.
+- Use handbook supersession register when handbook rows conflict with PRODUCT-SPEC (2026-12-16).
+- Update PRODUCT-SPEC for owner policy changes; update handbook for implementation/test evidence. Do not create parallel status/blocker Markdown packs.
+- Treat `docs/34`–`docs/46` and `docs/evidence/` as **evidence**, not competing open checklists.
+- Mark completion with evidence; reopen DONE-VERIFIED only on regression, failed acceptance, or approved scope change.
 - Keep production deployment gates (class D) separate from staging security gates (class A).
 
 ## DO NOT
 
-- Do not invent parallel “remaining work”, “blocker register”, or “audit pack” documents that duplicate the handbook.
-- Do not treat a short README as current status. Status is the handbook.
+- Do not treat root audit/closure files or the 21-step table alone as launch authority.
+- Do not invent parallel “remaining work” or blocker registers that duplicate PRODUCT-SPEC or the handbook.
 - Do not relabel staging security blockers as production-only TODOs to shrink scope.
 - Do not delete backups, fixtures, or unique decision history.

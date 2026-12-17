@@ -1,3 +1,5 @@
+> **Historical evidence only—not launch authority; see [PRODUCT-SPEC.md](./PRODUCT-SPEC.md).**
+
 # Feature gap register
 
 **Purpose:** Phase 3 comparison of the current application with `UI_REFERENCE_ANALYSIS.md`.  

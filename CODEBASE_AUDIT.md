@@ -1,3 +1,5 @@
+> **Historical evidence only—not launch authority; see [PRODUCT-SPEC.md](./PRODUCT-SPEC.md).**
+
 # Codebase audit
 
 **Purpose:** UI modernisation working record of the existing application.  

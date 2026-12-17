@@ -1,12 +1,40 @@
 # MySkolOS Project Handbook
 
-**Status:** Authoritative project document as of 2026-11-10.  
-**Supersedes:** the former engineering Markdown bundle (`docs/00`–`docs/47`, phase ledgers, duplicate doc packs, and deployment checklists) **after** those facts were transferred here.  
-**Does not supersede:** owner approval, the PostgreSQL migrations, the application source, or a future written owner decision.
+**Role (2026-12-16):** Engineering reference — architecture, tenancy, migrations, module register, test evidence, and developer setup (section N).  
+**Canonical owner product and launch policy:** [`PRODUCT-SPEC.md`](./PRODUCT-SPEC.md) (Split A/2, 2026-12-16). Policy changes only with a **dated entry in PRODUCT-SPEC**. This handbook records implementation facts and historical tests unless a row in the supersession register below says otherwise.
 
-This handbook is the single place a developer or coding agent should read to understand the product, what is built, what was tested, and what must not be changed. It is not a production-readiness certificate and it is not a legal opinion.
+**Supersedes:** the former engineering Markdown bundle (`docs/00`–`docs/47`, phase ledgers, duplicate doc packs, and deployment checklists) **after** those facts were transferred here.  
+**Does not supersede:** PostgreSQL migrations, application source, or dated owner entries in `PRODUCT-SPEC.md`.
+
+Read **`PRODUCT-SPEC.md`** for launch phases, demo VPS, integrations behaviour, fee/results policy, and ops expectations. This handbook is not a production-readiness certificate and not a legal opinion.
 
 A copy of the Markdown that existed before this consolidation is stored **outside** the repository at `C:\Users\Knight Hub\Desktop\MySkolOS-docs-backup-20261110` (564 Markdown files, taken 2026-11-10). That backup is for recovery of deleted documents. It is not a second status tracker.
+
+Root-level closure/audit Markdown files are indexed in [`HISTORICAL.md`](./HISTORICAL.md) — historical evidence only, not launch authority.
+
+---
+
+## Owner launch policy — handbook supersession register (2026-12-16)
+
+Owner launch authority is **`PRODUCT-SPEC.md`**. Rows below remain in this handbook as **engineering history**; agents and implementers follow **PRODUCT-SPEC** where they differ. Code may lag; gaps belong in PRODUCT-SPEC appendix CODE-GAPS.
+
+| Topic | Handbook still shows (historical) | Owner policy (`PRODUCT-SPEC.md`) |
+|---|---|---|
+| Infrastructure | §H WP-19F (2026-12-13): three failure domains; **no** single-server exception | **Single-VPS exception** for phase-1 public demo; dedicated backup VPS/UI before real school data |
+| Real school data | OD-12/OD-43; §A; §F; §K8: formal Target B before live pupil/finance data | **No formal Target B/OD-12 paperwork gate**; owner owns real-data timing and risk |
+| Fee SoD | OD-40 Option A: `school_admin` fee breadth (§A, §F) | **Bursar/finance only** creates fees/invoices; payment recording via **settings role matrix**; **admins may delete** posted fees |
+| Results | §F/D: released results via version/reversal, not silent edit | **More flexible edits** with permissions and audit (policy supersedes reversal-only wording here) |
+| MFA | Broad privileged-MFA language in §F | Required: platform operator, admin, staff, parent; **relaxed for pupils** (no pupil TOTP mandate) |
+| Malware scan | Fail-closed when scanner unavailable (§F, §G) | **Scanning ON from first deploy** — no `FILE_SCANNER=unavailable` on deployed hosts |
+| Deploy rehearsal | WP-19G statutory Linux checklist | **Skip Linux rehearsal** for owner’s initial demo path (PRODUCT-SPEC) |
+| Roadmap | §J–K 21-step sequence | Tables **retained as test evidence**; **not daily prioritisation** — use PRODUCT-SPEC launch phases |
+| Payments UI | Strict fail-closed without `secret_ref` in §G | Paystack **test** when configured; **“Coming soon”** when not; **no fake success**; **pluggable gateways** (not Paystack-only hardcode) |
+| Demo scope priority | §J–K daily queue | **K1–K15** (= roadmap Steps **1–15**) must be commercially demonstrable at public demo per PRODUCT-SPEC §14 |
+| Backup before real data | WP-19H statutory off-host drill | Platform UI connects **backup VPS**; daily per-school incremental; interim weekly manual on one VPS until connected |
+| File scanning | Fail-closed when scanner unavailable (lab) | **Scanning ON** on every deployed host (`orchestrated` / `clamav`) |
+| Git / CVEs | Historical process scattered in rules | **Critical CVEs** before demo; **commit/push owner-only** (PRODUCT-SPEC) |
+
+**Unchanged non-negotiables:** one PostgreSQL database per school; fail-closed unknown tenant/authz; OD-02 school-local identity; OD-13 grants for row-level school data; OD-13 **B4 aggregates only** (ADR-017); OD-14 public child self-registration off; OD-28 AI on pupil data off; OD-29 BVN off; secrets never in Git; tenant-isolation failures remain release blockers.
 
 ---
 
@@ -30,7 +58,7 @@ Do not brand the product as “SchoolKit”.
 
 1. Run school operations: admissions, pupils, guardians, staff, classes, attendance, assessments, results, fees, documents and the family portal.
 2. Run the platform business: school lifecycle, plans, support access and a public marketing site.
-3. Keep tenant isolation, posted-finance integrity and released-result integrity even when a feature is convenient to shortcut.
+3. Keep tenant isolation and integrity controls even when a feature is convenient to shortcut. **Launch policy (PRODUCT-SPEC 2026-12-16):** flexible fee/result corrections with permissions and audit — not silent edits (supersession register).
 4. Reach a commercially usable **local** product on synthetic data before any live school data or live vendor connection.
 
 ### Approved scope and deferred scope
@@ -45,7 +73,7 @@ The owner approved the catalogue on 2026-10-26 (ADR-015). Historical labels **P0
 - Public unauthenticated self-registration of children (OD-14).
 - Artificial intelligence on school or pupil data (OD-28).
 - Collection of Bank Verification Numbers (OD-29).
-- Live pupil, guardian, staff or finance data before an explicit Target B go (OD-12 / OD-43).
+- **(Superseded for launch policy by PRODUCT-SPEC 2026-12-16 — see supersession register.)** Handbook OD-12/OD-43 text: live pupil, guardian, staff or finance data before an explicit Target B go.
 - Treating a local test pass as a production launch.
 
 ### Confirmed owner decisions (do not reopen)
@@ -64,31 +92,21 @@ The owner approved the catalogue on 2026-10-26 (ADR-015). Historical labels **P0
 | BVN (OD-29) | Collection stays **off**. Do not relax rules or product gates without a new owner decision. |
 | Secrets policy | No production secrets in the repo. Managed store or a root-owned file outside the repo (OD-42, ADR-016). The product that will hold production secrets is still **open**. |
 | Reference screenshots | Disposition recorded (OD-39). A sanitisation scan is still required before unsanitised images are shared or used as fixtures. |
-| Data target | Synthetic data only (Target A) until the owner records Target B go (OD-43). |
+| Data target | **(Launch policy: PRODUCT-SPEC 2026-12-16 — no formal Target B gate.)** Historical: synthetic (Target A) until Target B go (OD-43). |
 | Local completion | Real APIs, real databases, real authorisation. No runtime stubs that pretend success (owner 2026-11-06). |
-| Fee segregation | Option A accepted for local work: `school_admin` may both raise and record fee payments. Do not invent a bursar maker-checker unless the owner reverses this (OD-40). |
+| Fee segregation | **(Superseded by PRODUCT-SPEC 2026-12-16 — bursar creates; role matrix for payments; admin delete allowed.)** Historical OD-40 Option A: `school_admin` fee breadth. |
 | UK hosting | 2026-11-09 the owner accepts UK hosting of Nigerian school data as a planning direction. There is **no** counsel opinion in the repository. Do not claim NDPA compliance. |
 | Payroll payout | Offline approve, then bank-export or a manual transfer mark, is in scope. A live Paystack payout stays fail-closed without a secret reference. |
 
 **Still open (do not turn these into implemented facts):** exact Contabo storage SKU and purchased host sizes (WP-19F fixes planning direction and minimum three-host shape; quote at purchase), first-host OS distribution/version in runbook, DNS/TLS issuance, live email/SMS/WhatsApp/Paystack, statutory payroll formulas, public data-processing agreement. WP-19C dependency deferrals are **DONE-VERIFIED** (2026-12-13). WP-19F production **planning** decisions are **DONE-VERIFIED** (2026-12-13); no server purchased.
 
-### Platform Owner Control Centre — owner directive (2026-12-03)
+### Platform Control Centre (2026-12-03)
 
-**Build standard (option A — comprehensive):** Every Platform Control Centre module in scope must ship as a complete local product slice: migrations on the control plane (and tenant DB only where the workflow requires it), versioned HTTP APIs under `/api/v1/platform/...`, server-side authorisation, web UI wired to real endpoints, and automated tests (unit and/or integration and/or e2e as appropriate). Thin placeholder pages, fake empty tables, and `CONNECTED` catalog labels without passing tests are not acceptable.
+Full vertical slices only (control-plane DB/API/authz/UI/tests); OD-13 **B4 aggregates only** (ADR-017); OD-29 BVN stays off. Launch bar and operator rules: **`PRODUCT-SPEC.md`**. Evidence: `docs/evidence/platform-cc/`; catalog honesty in `apps/web/src/lib/platform-control-centre.ts`.
 
-**OD-13 — option B4 (aggregates only):** Platform operators may see **authorised aggregates** derived from scheduled rollups and control-plane billing data: per-school and fleet totals such as student, teacher, guardian, and staff **counts**; login/MFA summaries where sourced from control-plane or grant-safe telemetry; MRR and subscription metrics from the SaaS ledger. They may **not** browse a cross-tenant searchable directory of school users (names, emails, pupil rows, fee ledgers) without an approved OD-13 support grant. School-admin **PII** remains grant-gated. Aggregates must not include fields that re-identify individuals across tenants. Rollup jobs use registry-mapped tenant credentials, fail closed on unknown tenants, and record job outcomes on the control plane (`tenant_usage_rollups`, ADR-017).
+### Step 19 — WP-19F/G/H (2026-12-13, historical classification)
 
-**OD-29 — not relaxed:** Bank Verification Number collection remains prohibited in product and agent rules.
-
-**Unchanged:** OD-02 school-local identity, one-school-one-database tenant isolation, OD-14 public child self-registration off, OD-28 AI on pupil data off, OD-12/OD-43 Target A synthetic until Target B go, no production GA or SLA claims from local work alone.
-
-**Roadmap interaction (rule `86`):** Platform CC vertical slices authorised by this directive may proceed in parallel with the current §6.2 engineering step. They do **not** authorise master-roadmap Steps 16–21 (live providers, Contabo production, DNS/TLS, pilot, GA) while Steps 1–15 remain incomplete.
-
-**Implementation tracking:** Cursor todos and evidence files under `docs/evidence/`; catalog honesty in `apps/web/src/lib/platform-control-centre.ts`.
-
-### Step 19 — WP-19F, WP-19G, and WP-19H classification (owner 2026-12-13)
-
-**WP-19F**, **WP-19G**, and **WP-19H** are **informational / statutory** packages. They hold production-planning decisions (§H), a synthetic deploy-rehearsal checklist, and an off-host backup/restore drill. They **do not block** local engineering, other Step 19 packages, or **Step 19 exit** (§K7). Missing an isolated Linux host, off-host storage, or a Contabo quote is **not** a Target A roadmap stopper. **Contabo purchase, live rehearsal on a host, off-host backup/restore proof, DNS/TLS, and measured RPO/RTO** belong to **Steps 16–21** (and §K5/K6 checklists when hosts exist) — not to blocking local Target A completion. **Production rollback runbook notes** are statutory with deploy/backup packages, not a separate Step 19 blocker; local migration/restore rollback is evidenced in **WP-19D**.
+Statutory packages **F/G/H** do not block Step 19 exit (§K7). Owner 2026-12-16 demo path may **skip Linux rehearsal** per **`PRODUCT-SPEC.md`** while this handbook retains WP-19G/H checklists as reference.
 
 ### Branding and frontend requirements
 
@@ -164,7 +182,7 @@ The worker uses an in-process job queue. Redis and BullMQ are **not** the implem
 
 Production planning uses container images defined in `infra/deploy/production.compose.yml`: a reverse proxy, web, API, worker, and PostgreSQL. Public ports on that template are 80 and 443. **Redis was removed from the production template** (WP-19F, 2026-12-13); the application queue does not use Redis.
 
-That file is a **single-host template**. The approved planning architecture is three failure domains (section H). The template does not implement three domains, and the owner has not signed a written single-server exception.
+That file is a **single-host template**. The **2026-12-13** WP-19F register still records three failure domains for **scale-out production** (section H). For **phase-1 public demo**, the owner records a **single-VPS exception** in **`PRODUCT-SPEC.md` (2026-12-16)** with a dedicated backup VPS before real school data. The compose template does not implement three domains by itself.
 
 ### External providers
 
@@ -337,13 +355,13 @@ The **school database** owns operational records. The **control database** owns 
 
 - School users and platform operators are different realms.
 - Passwords are hashed with Argon2id.
-- Privileged users require MFA (time-based one-time passwords). Local seed helpers: `pnpm totp:platform` and `pnpm totp:school-a`. Those helpers are for the local lab, not production enrolment.
+- Privileged users require MFA (time-based one-time passwords). **Launch policy (PRODUCT-SPEC 2026-12-16):** MFA for platform operator, admin, staff, and parents; **relaxed for pupils.** Local seed helpers: `pnpm totp:platform` and `pnpm totp:school-a`. Lab only, not production enrolment.
 - Password reset responses do not reveal whether the email exists. Reset tokens are not written to logs.
 - Sessions are server-side and bound to one tenant and one local account. They are stored in PostgreSQL, not in Redis.
 
 ### Roles
 
-Permissions are checked on the server for the specific record. The historical matrix lived in `docs/18-role-permission-matrix.md` and is now this rule: deny by default; scope to the signed-in person’s classes, children, or duties; `school_admin` is powerful and is the accepted fee-payment breadth under Option A.
+Permissions are checked on the server for the specific record. The historical matrix lived in `docs/18-role-permission-matrix.md` and is now this rule: deny by default; scope to the signed-in person’s classes, children, or duties. **Launch policy (PRODUCT-SPEC 2026-12-16):** fee **invoice create** is bursar/finance; **payment recording** follows the school settings role matrix; `school_admin` remains powerful outside those finance gates. Historical OD-40 Option A fee breadth is superseded for launch (supersession register).
 
 Known role names created by migrations include `school_admin`, `teacher`, `parent`, `student`, `accounts`, `bursar`, `bus_coordinator`, `driver`, `health_officer`, `house_master`, `librarian`, and `storekeeper`. A role name in the database is not by itself a new product surface. `GET /hr/admin` stays 404.
 
@@ -353,7 +371,7 @@ See section C. Negative tests must try a foreign host, a forged tenant id, and a
 
 ### Audit
 
-Security-sensitive reads and writes append an audit event. Posted finance, released results, and audit events are not silently edited or deleted. Corrections are versions or reversals.
+Security-sensitive reads and writes append an audit event. Audit events are not silently deleted. **Launch policy (PRODUCT-SPEC 2026-12-16):** more **flexible released-result edits** and **admin fee deletes** when permitted, with permissions and audit — not silent tampering. Historical reversal-only wording in this handbook is superseded for launch policy; tenant isolation and fail-closed remain mandatory.
 
 ### Platform administrators and support
 
@@ -361,7 +379,7 @@ Platform staff need a grant: who, which school, which scope, why, who approved, 
 
 ### Financial duties
 
-- Fee payments: Option A is the accepted local risk. Do not add a bursar split unless the owner asks.
+- Fee payments: **PRODUCT-SPEC 2026-12-16** (bursar creates; role matrix for recording; admin delete) supersedes historical Option A (`school_admin` breadth) in this section.
 - Cashbook: the reviewer is not the preparer.
 - Payroll: maker/checker before a bank export or a manual “transfer marked” step.
 - Store write-off and asset disposal: `school_admin`.
@@ -383,7 +401,7 @@ Platform staff need a grant: who, which school, which scope, why, who approved, 
 
 ### Data protection
 
-- Target A is synthetic data only.
+- Target A (synthetic) remains the demo default; PRODUCT-SPEC 2026-12-16 removes a formal Target B paperwork gate for real data timing.
 - Child data is minimised. Behaviour detail is not returned to parent or student APIs.
 - Health data is need-to-know.
 - Account deletion can be requested and reviewed. Nothing is automatically purged.
@@ -432,13 +450,13 @@ Sample provider names in tests are fixtures. They are not commercial contracts.
 **Planning provider:** Contabo.  
 **Planning region:** United Kingdom. Contabo’s own pages, read 2026-11-10, say UK and Ireland are served from Portsmouth, England. Marketing claims on those pages (including PCI or SOC) are the vendor’s statements. They were not independently verified. A help-article URL checked the same day returned 404. Euro prices on the vendor page are **not** a quote and **not** a selected plan.
 
-**Three failure domains (required planning shape unless the owner signs a written, time-bounded single-server exception):**
+**Three failure domains (2026-12-13 WP-19F planning record — superseded for launch by PRODUCT-SPEC 2026-12-16 single-VPS demo exception):**
 
 1. Edge and application.
 2. Database server.
 3. Off-host backups.
 
-`docs/26` allowed a single VPS only with that written acceptance. **No such acceptance is recorded.** The production compose file is still a single-host template and must not be described as the three-domain design.
+Owner **2026-12-16** records a **written single-VPS phase-1 demo** in **`PRODUCT-SPEC.md`** (backup VPS before real school data). The compose file remains a single-host template. Do not describe one VPS as the retired three-domain **planning** design without citing both dates.
 
 **Network:** public 80 and 443 only, plus a narrow administrative path. SSH keys, not password login, not root SSH. School databases are not reachable from the public internet.
 
@@ -460,7 +478,7 @@ Sample provider names in tests are fixtures. They are not commercial contracts.
 |---|---|---|
 | 1 | Off-host storage | Contabo, **UK planning region (Portsmouth)**. Product/tier at **purchase**; no SKU in repo. |
 | 2 | Backup-key holder | **Platform operator (product owner)**; offline custody **not** only on production hosts. |
-| 3 | Failure domains | **Three domains**; **no** single-server exception. |
+| 3 | Failure domains | **Three domains**; **no** single-server exception. *(Launch: PRODUCT-SPEC 2026-12-16 single-VPS demo exception.)* |
 | 4 | Hosts and sizing | **Minimum three** Linux servers (role-aligned); CPU/RAM/disk from **quote at purchase**. |
 | 5 | OS image | **Linux amd64**, Docker-capable; exact distro/version at **first host build** → runbook. |
 | 6 | Redis | **Removed** from production template (see above). |
@@ -501,7 +519,9 @@ Evidence: `docs/evidence/wp-19f-production-planning-2026-12-13.md`. Compose vali
 
 ## J. Roadmap and current project status
 
-The sequence is locked. Do not add, remove, or reorder steps.
+**Daily prioritisation:** **`PRODUCT-SPEC.md`** launch phases (owner 2026-12-16). **This section is historical engineering evidence** from the 21-step register — retain for test status; do not treat it as the only open-work list.
+
+The sequence is locked as a historical record. Do not add, remove, or reorder steps in this table without owner approval.
 
 **Phase 1 — local modules**
 
@@ -641,7 +661,7 @@ Do not insert extra roadmap steps. Work in this order.
 - **Owner decisions (recorded 2026-12-13):**
   1. **Off-host storage:** Contabo, UK planning region (Portsmouth); product/tier at purchase — no SKU in repo.
   2. **Backup-key holder:** platform operator (product owner); offline custody not only on production hosts.
-  3. **Architecture:** three failure domains; no single-server exception.
+  3. **Architecture:** three failure domains; no single-server exception. *(Superseded for **phase-1 demo** by PRODUCT-SPEC 2026-12-16 single-VPS exception — retained for scale-out production planning.)*
   4. **Sizing:** minimum three Linux hosts; CPU/RAM/disk from Contabo quote at purchase.
   5. **OS:** Linux amd64, Docker-capable; exact distro/version at first host build → deployment runbook.
   6. **Redis:** remove from production template (implemented).
@@ -656,7 +676,7 @@ Do not insert extra roadmap steps. Work in this order.
 - **Classification (owner 2026-12-13):** **Informational / statutory.** Rehearsal checklist for when a host exists. **Does not block** local work or Step 19 exit (§K7).
 - **Objective:** Boot the production-shaped stack on an **already isolated** Linux environment using synthetic data only.
 - **Prerequisites:** That environment must already exist. Do not install Docker or WSL to create it.
-- **Work:** Build images, start services, confirm PostgreSQL is not public, exercise two schools, restart the worker, then destroy the rehearsal. Do not use one server silently as the production design while the single-server exception is unsigned.
+- **Work:** Build images, start services, confirm PostgreSQL is not public, exercise two schools, restart the worker, then destroy the rehearsal. **PRODUCT-SPEC 2026-12-16:** owner may **skip** this checklist for the initial public demo path; run when widening beyond demo or before production-scale claims.
 - **Acceptance:** Smoke evidence from that environment when run. A local Windows build is not that evidence. **Absence of a host is not BLOCKED** for Step 19 under owner 2026-12-13.
 - **Status:** **STATUTORY — NOT RUN** (2026-11-10 environment recheck). Not a stopper.
 
@@ -679,7 +699,7 @@ Do not insert extra roadmap steps. Work in this order.
 
 ### K8. Step 20 — controlled pilot
 
-- **Objective:** One controlled pilot with real data only after the owner records Target B go (OD-12).
+- **Objective:** Historical handbook text: controlled pilot with real data after Target B go (OD-12). **Launch policy (PRODUCT-SPEC 2026-12-16): no formal Target B paperwork gate.**
 - **Prerequisites:** Step 19 complete, privacy and residency decisions the owner still owes, no live child self-registration, no AI on pupil data, no BVN.
 - **Status:** NOT STARTED.
 
@@ -759,11 +779,11 @@ This documentation task did **not** re-run the 105 browser tests or the API end-
 6. One bounded task at a time. Finish it and record evidence before the next package.
 7. After a correction, run the targeted test that proves that correction. A green file does not close a suite that was not run.
 8. Status claims must match commands that were actually run. Use PASS, PARTIAL, FAIL, BLOCKED, or NOT RUN.
-9. After relevant work, update **this handbook**. Do not create a parallel tracker.
-10. Stop at the package boundary. Do not start Step 20 or 21 without handbook prerequisites (Step 19 **DONE-VERIFIED**, OD-12 Target B, privacy/residency, statutory infra where required). Do not start live vendors, Contabo purchase, DNS, or TLS during ordinary local product work unless the owner opens that phase.
+9. After relevant work, update **this handbook** (facts/evidence) and **`PRODUCT-SPEC.md`** (owner policy). Do not create a parallel tracker.
+10. Follow **`PRODUCT-SPEC.md`** launch phases for demo/deploy priorities. Handbook Steps 16–21 and `docs/33` phases remain reference checklists — not automatic daily blockers after Step 19 local evidence. Do not start live vendors or purchase production hosts without owner direction in PRODUCT-SPEC.
 11. Material architecture and security decisions need the owner. Do not invent a vendor, a price, a region, a legal role, or a compliance claim.
 12. One school, one database. Fail closed.
-13. Synthetic data only until Target B is explicitly approved.
+13. Launch policy (**PRODUCT-SPEC** 2026-12-16): owner owns real-data timing; no formal Target B gate. Prefer synthetic data for demo schools until owner directs otherwise.
 14. Do not initialise Git, add a remote, commit, or push unless the same owner message authorises that exact Git action.
 15. Do not print `.env`, session cookies, reset tokens, or backup keys into chat, logs, or docs.
 
@@ -884,6 +904,7 @@ This handbook intentionally contains **no** live connection strings, passwords, 
 | 2026-11-11 | **v0.0.3.** The public homepage headline is “Fees, results, families. One school record.” Small uppercase labels above marketing headlines are removed, and em dashes are removed from marketing copy. The small-screen menu button is a three-line hamburger. | Public marketing copy. Not a production deployment. |
 | 2026-12-03 | Owner directive: Platform CC full vertical slices; OD-13 **B4 aggregates only** (ADR-017); OD-29 not relaxed. Control migration `025_tenant_usage_rollups`. | Governs platform dashboard work and rollup pipeline. |
 | 2026-12-03 | Platform CC sidebar IA (G0.5): twelve primary destinations, six rail accordions in `platform-control-centre.ts` + `platform-nav.tsx`. | Navigation-only; module depth unchanged. |
+| 2026-12-16 | **`PRODUCT-SPEC.md`** recorded (Split A/2): canonical owner launch policy; CODE-GAPS appendix; handbook supersession register; `.cursor/rules` aligned (`00`, `70`, `75`, `80`, `85`, `86`, `10`); `README.md` + `HISTORICAL.md` index | Launch authority moves to PRODUCT-SPEC. Handbook §J–K = historical test evidence. Implement gaps per CODE-GAPS. |
 
 ### Defect corrections worth keeping
 
@@ -898,8 +919,8 @@ This handbook intentionally contains **no** live connection strings, passwords, 
 - First-host OS distro/version must be written in the deployment runbook at provision time.
 - Four transitive advisories have no safe in-range patch.
 - Local Git is on branch `main`. The baseline commit is `bc506e40689b398dd9417cf4fe6f17d960a096fa`, message `Initial MySkolOS repository baseline`. It was pushed to `origin` (`https://github.com/wwwknightappsolutionshub-png/myskolos.git`) on 2026-11-11. The commit excludes `.env`, `.data/`, Playwright credentials, test output, keys, dumps, and build output. The 59 historical snapshot folders stay outside the tree at `C:\Users\Knight Hub\Desktop\MySkolOS-historical-snapshots-20261110`. A GitHub push is not a server deployment and does not complete Step 19.
-- `.cursor/rules/*.mdc` still describe older file paths in places. Where a rule and this handbook disagree on **status or canonical location**, this handbook wins. The security rules in those files (tenant isolation, no fake success, no Git unless asked) still apply.
+- `.cursor/rules/*.mdc` must align with **`PRODUCT-SPEC.md`** for owner policy and this handbook for engineering evidence. Tenant isolation, secrets-not-in-Git, and fail-closed defaults are not weakened unless **PRODUCT-SPEC** records a dated supersession.
 
 ---
 
-*End of handbook. Step 19 **DONE-VERIFIED** for local Target A (§K7, 2026-12-13). WP-19F/G/H are **statutory** — run before production deploy/recovery claims. Steps 20–21 stay gated on OD-12 Target B, privacy/residency, and statutory infra evidence — not automatic from Step 19 alone.*
+*End of handbook. **Owner launch policy:** `PRODUCT-SPEC.md`. Step 19 **DONE-VERIFIED** for local Target A (§K7, 2026-12-13) remains historical test evidence. WP-19F/G/H statutory items retained for production hardening when owner extends beyond demo VPS.*

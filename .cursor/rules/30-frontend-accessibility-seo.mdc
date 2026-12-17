@@ -10,7 +10,7 @@ alwaysApply: false
 - Self-hosted OFL binaries for Anek and Bricolage are the default (hashes in `apps/web/src/app/fonts/SOURCE.txt`). Do not add a Google Fonts runtime fetch or a third font family without a new owner decision.
 - Verify glyph coverage for `₦`, relevant Nigerian names/diacritics and report/ID punctuation; test font loading, fallback, layout shift, responsive heading wrapping and clipping.
 - Test critical layouts from small mobile to large desktop and portrait/landscape. Include loading, empty, error, denied, retry and success states. No dead controls.
-- Target WCAG 2.2 AA: keyboard use, visible focus, semantic headings, labels, contrast, error summaries and accessible tables. Validate actual contrast per state; do not use `#007EA7` as small text on pale tinted surfaces unless the rendered contrast passes.
+- Target WCAG 2.2 AA: keyboard use, visible focus, semantic headings, labels, contrast, error summaries and accessible tables. Validate actual contrast per state; do not use `#007EA7` as small text on pale tinted surfaces unless the rendered contrast passes. **PRODUCT-SPEC §9:** fix **serious** accessibility issues before public demo.
 - Public pages have unique metadata/canonical/structured data only when factual, sitemap and robots policy. Private school and authenticated content is noindex and never public-cached.
 - Never expose secrets in client bundles or `NEXT_PUBLIC_*`. Don't put sessions in localStorage. Frontend role hiding is not authorization.
 - Avoid XSS/open redirects, unsafe HTML, tenant cache bleed and analytics collection of student/guardian data.

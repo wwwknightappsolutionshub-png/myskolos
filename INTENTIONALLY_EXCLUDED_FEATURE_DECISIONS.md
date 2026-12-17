@@ -1,3 +1,5 @@
+> **Historical evidence only—not launch authority; see [PRODUCT-SPEC.md](./PRODUCT-SPEC.md).**
+
 # Intentionally excluded feature decisions
 
 **Purpose:** Owner decisions required before implementing features the audit marked as intentionally excluded.  

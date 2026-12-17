@@ -5,43 +5,46 @@ alwaysApply: true
 
 # Local completion before live integration (OWNER 2026-11-06)
 
-**Canonical OD register:** `MYSKOLOS-PROJECT-HANDBOOK.md` (owner decisions, classification as of 2026-11-06, consolidated 2026-11-10).  
-**Status hub / sequence:** `MYSKOLOS-PROJECT-HANDBOOK.md` sections J and K (rule `86`).  
-This rule **supersedes** older Cursor clauses that stop all work because an unrelated OD is OPEN, restrict local work to MVP/P0, or require Contabo/live vendors before internal functionality. Do **not** invent extra modules outside §6.2.
+**Canonical owner launch/product policy:** `PRODUCT-SPEC.md` (2026-12-16).  
+**Engineering / OD register / test evidence:** `MYSKOLOS-PROJECT-HANDBOOK.md` (supersession register when rows conflict).  
+**Historical roadmap table:** handbook sections J and K (rule `86`) — not daily prioritisation.
+
+This rule **supersedes** older Cursor clauses that stop all work because an unrelated OD is OPEN, restrict local work to MVP/P0, or require Contabo/live vendors before internal functionality. Do **not** invent extra modules outside the approved catalogue.
 
 ## Owner directive
 
-All **approved** MySkolOS modules, APIs, databases, module-to-module relationships and business workflows must be **commercially functional locally** (synthetic Target A) before live API/provider integration and production deployment. No MVP-only, mock, placeholder or stubbed **runtime** functionality.
+All **approved** MySkolOS modules, APIs, databases, module-to-module relationships and business workflows must be **commercially functional** with real persistence and authz before treating demo launch scope (PRODUCT-SPEC K1–K15) as met. No MVP-only, mock, placeholder or stubbed **runtime** functionality.
 
 Local completion includes: real persistence; real internal APIs; real module relationships; server-side authz; validation and integrity; local adapters for external dependencies; success/failure/recovery; relevant integration and E2E tests. Mocks belong in isolated automated tests only.
 
 ## Agent checklist (every module)
 
-1. Read `docs/17` classification for the relevant OD IDs. Do not treat an OPEN production item as a local stop unless status is **TRUE-OWNER-BLOCKER**.
-2. Use the recorded owner answer where one exists. Do not reopen CONFIRMED / CLOSED-IMPLEMENTED decisions.
-3. Use the documented **LOCAL-DEFAULT** where listed (reversible; not a silent production decision).
-4. For **LIVE-INTEGRATION-DEFERRED**, implement the full internal workflow + local/outbox/fail-closed adapter. Do not invent vendor names, live keys, or claim the vendor is live.
-5. For **PRODUCTION-GATE**, keep the acceptance criteria. Continue local work. Do not claim Contabo/TLS/GA/live-data.
-6. **TRUE-OWNER-BLOCKER** stops **only** the named operation. Unrelated modules continue.
-7. Record remaining dependencies in `MYSKOLOS-PROJECT-HANDBOOK.md` without creating a parallel tracker.
-8. Preserve completed Waves 1–9 and DONE-VERIFIED work. Do not re-implement them without regression evidence.
+1. Read **`PRODUCT-SPEC.md`** for launch bar, fee SoD, payments UX, and integrations expectations.
+2. Read handbook / `docs/17` classification for OD IDs where still relevant. OPEN production ODs block only the named operation unless PRODUCT-SPEC supersedes with date.
+3. Use recorded owner answers in PRODUCT-SPEC and handbook; do not reopen CONFIRMED items without owner date.
+4. For **LIVE-INTEGRATION-DEFERRED**, implement full internal workflow + local/outbox/fail-closed adapter (or PRODUCT-SPEC “coming soon” without fake payment success).
+5. For **PRODUCTION-GATE**, continue engineering; do not claim Contabo/TLS/GA/live-data without evidence.
+6. **TRUE-OWNER-BLOCKER** stops **only** the named operation (OD-14, OD-28, OD-29, etc.).
+7. Record remaining dependencies in **PRODUCT-SPEC** CODE-GAPS and handbook evidence sections — no parallel tracker.
+8. Preserve completed Waves 1–9 and DONE-VERIFIED work. Do not re-implement without regression evidence.
 9. Never stub runtime success. Never claim external integration without evidence.
 
 ## Platform Control Centre (owner 2026-12-03)
 
-- Implement **comprehensive** platform modules (persistence, API, authz, UI, tests). Do not ship thin `PlatformModuleShell`-only pages marked as connected.
-- **OD-13 B4:** Platform operators may use **aggregate counts and control-plane billing metrics** across tenants (ADR-017, `tenant_usage_rollups`). Row-level pupil/finance/staff data and cross-tenant user directory search remain **grant-gated**.
-- Platform CC work may proceed in parallel with the current master-roadmap §6.2 step per handbook; it does **not** open Steps 16–21 production deploy.
+- Implement **comprehensive** platform modules (persistence, API, authz, UI, tests). No thin `PlatformModuleShell`-only pages marked as connected.
+- **OD-13 B4:** aggregate counts and control-plane billing metrics across tenants (ADR-017). Row-level pupil/finance/staff and cross-tenant directory search remain **grant-gated**.
 
-## Still never
+## Still never (unless PRODUCT-SPEC adds dated owner exception — none for these)
 
-- Live pupil/guardian/staff/finance data until Target B go (OD-12 / OD-43).
 - Public unauthenticated self-registration of children (OD-14).
 - Enabling AI on school/pupil data (OD-28) or collecting BVN (OD-29).
-- Waiving tenant isolation, authz, posted-finance/result integrity, or fail-closed unknown tenant/scope.
+- Waiving tenant isolation, authz, or fail-closed unknown tenant/scope.
+- Secrets in Git.
 - Declaring production ready / GA / SLA from local work alone.
 - Git init/remote/push/GHA unless the same user message authorizes it.
 
+**Real school data timing:** PRODUCT-SPEC 2026-12-16 — no formal Target B paperwork gate; owner accepts responsibility. Demo schools should stay synthetic until owner directs otherwise.
+
 ## Contabo Phases 0–6
 
-`docs/33` / rule `70` apply **inside master-roadmap Steps 16–21** only. Steps 1–15 must not wait for SKU/keys/DNS and must not start production infrastructure.
+`docs/33` / rule `70` apply for **extended** production preparation. They do not block PRODUCT-SPEC single-VPS demo engineering.

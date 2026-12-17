@@ -1,3 +1,5 @@
+> **Historical evidence only—not launch authority; see [PRODUCT-SPEC.md](./PRODUCT-SPEC.md).**
+
 # MySkolOS screenshot UI modernisation — closure report
 
 **Recorded:** 2026-12-02  

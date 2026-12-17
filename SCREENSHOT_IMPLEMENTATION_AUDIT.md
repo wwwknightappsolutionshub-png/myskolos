@@ -1,3 +1,5 @@
+> **Historical evidence only—not launch authority; see [PRODUCT-SPEC.md](./PRODUCT-SPEC.md).**
+
 # Screenshot implementation audit
 
 **Recorded:** 2026-12-02 (pass 1: no images). Updated **2026-12-02 pass 2:** 54 PNGs inspected visually.  

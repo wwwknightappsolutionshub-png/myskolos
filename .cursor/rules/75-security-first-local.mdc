@@ -1,31 +1,34 @@
 ---
-description: Owner priority — security-first local Target A before structural/governance live work
+description: Owner priority — security-first application posture (launch policy in PRODUCT-SPEC)
 alwaysApply: true
 ---
 
-# Security-first local Target A (OWNER PRIORITY)
+# Security-first (OWNER PRIORITY)
 
-**Recorded:** 2026-10-28. Canonical detail: `docs/45-security-first-local-priority.md`.
+**Launch and security policy detail:** `PRODUCT-SPEC.md` (2026-12-16), including file scanning on first deploy and IP blocking expectations.  
+**Engineering detail:** `docs/45-security-first-local-priority.md` where still applicable.
 
 ## Priority order
 
-1. **Security** — production-grade *application and local-lab* security under Target A (synthetic data only).
-2. **Structural** — Contabo hosting, DNS/TLS hosts, off-host backup/DR — secondary until owner opens live-migration work.
-3. **Governance / policy** — Target B go, public DPA/privacy, residency legal claims — after structural when preparing live.
+1. **Security** — tenant isolation, authz, sessions, secrets hygiene, reset tokens, private files/AV **fail-closed on deployed hosts**, support grants, negative tests.
+2. **Structural** — extended Contabo/topology/DR when owner moves beyond PRODUCT-SPEC demo VPS.
+3. **Governance / policy** — privacy/compliance **wording** requires counsel review before publish (PRODUCT-SPEC §12); do not claim NDPA from the repo.
 
-## Option A (fee SoD)
+## Fee SoD and finance integrity
 
-Keep Phase 0 **OD-40 fee SoD deferred** as accepted Target A risk (`school_admin` payment breadth) unless the owner reverses Option A. Do not invent a bursar maker-checker. Offline payroll approve → bank-export / transfer-mark is in-scope (Wave 4). Live Paystack payout stays fail-closed without `secret_ref`.
+**PRODUCT-SPEC 2026-12-16** supersedes handbook OD-40 Option A: bursar/finance creates fees/invoices; payment recording via settings role matrix; admins may delete posted fees; more flexible released-result edits with audit. **Implement to PRODUCT-SPEC**; handbook reversal-only text is historical until code catches up. Tenant isolation and fail-closed remain mandatory.
+
+Offline payroll approve → bank-export / transfer-mark is in-scope. Live Paystack payout stays fail-closed without `secret_ref` unless PRODUCT-SPEC payment UX explicitly documents test/live paths.
 
 ## DO
 
-- Harden tenant isolation, authz, sessions, support grants, secrets hygiene, reset-token handling, private files/AV fail-closed, finance integrity (except accepted fee SoD), and negative tests for local/prod-like config.
-- Prefer honest PASS/PARTIAL/FAIL/NOT RUN; local PASS ≠ Contabo/production deploy claim.
-- Keep OD-43 synthetic-only unless owner records Target B go.
+- Harden tenant isolation, authz, sessions, support grants, secrets hygiene, reset-token handling, private files/AV fail-closed on **any deployed instance**, and negative tests.
+- Prefer honest PASS/PARTIAL/FAIL/NOT RUN; local PASS ≠ production deploy claim.
+- Fix **critical** CVEs before demo per PRODUCT-SPEC.
 
 ## DO NOT
 
-- Do not treat Contabo private-net, backup encryption keys, or off-host DR as in-scope “security fixes” while structural is secondary.
-- Do not waive tenant isolation or invent live-data exceptions.
+- Do not weaken tenant isolation, secrets-not-in-Git, or fail-closed unknown tenant/authz unless **PRODUCT-SPEC** records a dated supersession (none recorded for those).
+- Do not disable virus scanning on deployed hosts (PRODUCT-SPEC §12).
+- Do not waive tenant isolation or invent live-data exceptions that bypass authz.
 - Do not declare commercially deployable / GA from local security hardening alone.
-- Do not auto-start Phase 6 or Target B.

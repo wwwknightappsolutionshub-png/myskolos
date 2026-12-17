@@ -1,3 +1,5 @@
+> **Historical evidence only—not launch authority; see [PRODUCT-SPEC.md](./PRODUCT-SPEC.md).**
+
 # Export and print verification matrix
 
 **Recorded:** 2026-12-02 (completed pass).  

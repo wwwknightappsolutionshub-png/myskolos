@@ -1,3 +1,5 @@
+> **Historical evidence only—not launch authority; see [PRODUCT-SPEC.md](./PRODUCT-SPEC.md).**
+
 # Final verification report — screenshot UI phase
 
 **Date:** 2026-12-02  

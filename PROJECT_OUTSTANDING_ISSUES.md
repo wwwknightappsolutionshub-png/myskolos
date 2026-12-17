@@ -1,3 +1,5 @@
+> **Historical evidence only—not launch authority; see [PRODUCT-SPEC.md](./PRODUCT-SPEC.md).**
+
 # Project outstanding issues
 
 **Purpose:** Hold verification leftovers until the final hardening review. This is not a second roadmap and not a defect list.  
