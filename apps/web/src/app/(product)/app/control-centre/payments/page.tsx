@@ -17,7 +17,7 @@ export default async function ControlPaymentsPage() {
   return (
     <CtrlPage
       title="Payments"
-      detail="Connect your school’s Paystack subaccount to accept card and bank payments from parents directly into your own bank account. Manual payment methods (cash, POS, bank transfer) always remain available to staff regardless of this setting."
+      detail="Manage bank transfer details and the school payment connector (Bachs destination account when that is the platform default). Online card checkout shows Coming soon until platform keys and school fields are complete. Manual recording always stays available to staff."
     >
       <PaymentsSetupClient canEdit ownerEmail={me.email} initial={data.setup} />
     </CtrlPage>

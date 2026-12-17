@@ -62,6 +62,17 @@ export type SchoolPaymentSetup = {
   connectionLabel: 'Card payments not set up' | 'Bank request submitted. Card payments are not live.';
   paystackSubaccountCode: string | null;
   acceptPaystack: boolean;
+  acceptOnlinePayments: boolean;
+  bachsDestinationAccountId: string | null;
+  bachsSplitMode: 'platform_fee' | 'transfer_amount' | null;
+  bachsTransferAmountKobo: number | null;
+  bachsPlatformFeeKobo: number | null;
+  flutterwaveSubaccountId: string | null;
+  flutterwavePlatformFeeKobo: number | null;
+  stripeConnectedAccountId: string | null;
+  stripePlatformFeeKobo: number | null;
+  nombaSubaccountId: string | null;
+  nombaPlatformFeeKobo: number | null;
 };
 
 export type PlatformPaymentSetupRequest = {
@@ -116,6 +127,29 @@ function mapSchool(row: Record<string, unknown> | undefined): SchoolPaymentSetup
     paystackSubaccountCode:
       row?.paystack_subaccount_code == null ? null : String(row.paystack_subaccount_code),
     acceptPaystack: Boolean(row?.accept_paystack),
+    acceptOnlinePayments: Boolean(row?.accept_online_payments),
+    bachsDestinationAccountId:
+      row?.bachs_destination_account_id == null ? null : String(row.bachs_destination_account_id),
+    bachsSplitMode:
+      row?.bachs_split_mode === 'platform_fee' || row?.bachs_split_mode === 'transfer_amount'
+        ? row.bachs_split_mode
+        : null,
+    bachsTransferAmountKobo:
+      row?.bachs_transfer_amount_kobo == null ? null : Number(row.bachs_transfer_amount_kobo),
+    bachsPlatformFeeKobo:
+      row?.bachs_platform_fee_kobo == null ? null : Number(row.bachs_platform_fee_kobo),
+    flutterwaveSubaccountId:
+      row?.flutterwave_subaccount_id == null ? null : String(row.flutterwave_subaccount_id),
+    flutterwavePlatformFeeKobo:
+      row?.flutterwave_platform_fee_kobo == null ? null : Number(row.flutterwave_platform_fee_kobo),
+    stripeConnectedAccountId:
+      row?.stripe_connected_account_id == null ? null : String(row.stripe_connected_account_id),
+    stripePlatformFeeKobo:
+      row?.stripe_platform_fee_kobo == null ? null : Number(row.stripe_platform_fee_kobo),
+    nombaSubaccountId:
+      row?.nomba_subaccount_id == null ? null : String(row.nomba_subaccount_id),
+    nombaPlatformFeeKobo:
+      row?.nomba_platform_fee_kobo == null ? null : Number(row.nomba_platform_fee_kobo),
   };
 }
 
@@ -252,6 +286,213 @@ export async function savePaystackConnection(
     accountId,
     'payment_setup.paystack_saved',
     code ? `Subaccount ${code} accept=${accept}` : 'Paystack code cleared',
+  );
+  return getSchoolPaymentSetup(client, accountId);
+}
+
+export async function saveBachsSchoolConnector(
+  client: PoolClient,
+  accountId: string,
+  input: {
+    bachsDestinationAccountId?: string | null;
+    acceptOnlinePayments?: boolean;
+    bachsSplitMode?: 'platform_fee' | 'transfer_amount' | null;
+    bachsTransferAmountKobo?: number | null;
+    bachsPlatformFeeKobo?: number | null;
+  },
+): Promise<SchoolPaymentSetup> {
+  requireUuid(accountId, 'accountId');
+  await requireAdmin(client, accountId);
+  const current = await getSchoolPaymentSetup(client, accountId);
+  const dest =
+    input.bachsDestinationAccountId === undefined
+      ? current.bachsDestinationAccountId
+      : String(input.bachsDestinationAccountId ?? '').trim() || null;
+  if (dest && !/^acct_[A-Za-z0-9]{8,64}$/i.test(dest)) {
+    throw new TenantAccessError(
+      'VALIDATION_ERROR',
+      'Bachs destination account id should look like acct_… from the Bachs dashboard',
+    );
+  }
+  const accept =
+    input.acceptOnlinePayments === undefined
+      ? current.acceptOnlinePayments
+      : Boolean(input.acceptOnlinePayments);
+  const splitMode =
+    input.bachsSplitMode === undefined ? current.bachsSplitMode : input.bachsSplitMode;
+  const transferKobo =
+    input.bachsTransferAmountKobo === undefined
+      ? current.bachsTransferAmountKobo
+      : input.bachsTransferAmountKobo;
+  const feeKobo =
+    input.bachsPlatformFeeKobo === undefined ? current.bachsPlatformFeeKobo : input.bachsPlatformFeeKobo;
+  await client.query(
+    `INSERT INTO school_payment_setup (
+       id, bachs_destination_account_id, accept_online_payments,
+       bachs_split_mode, bachs_transfer_amount_kobo, bachs_platform_fee_kobo, updated_at
+     ) VALUES (1,$1,$2,$3,$4,$5, now())
+     ON CONFLICT (id) DO UPDATE SET
+       bachs_destination_account_id = EXCLUDED.bachs_destination_account_id,
+       accept_online_payments = EXCLUDED.accept_online_payments,
+       bachs_split_mode = EXCLUDED.bachs_split_mode,
+       bachs_transfer_amount_kobo = EXCLUDED.bachs_transfer_amount_kobo,
+       bachs_platform_fee_kobo = EXCLUDED.bachs_platform_fee_kobo,
+       updated_at = now()`,
+    [dest, accept, splitMode, transferKobo, feeKobo],
+  );
+  await audit(
+    client,
+    accountId,
+    'payment_setup.bachs_connector_saved',
+    dest ? `Bachs account ${dest} online=${accept}` : 'Bachs connector cleared',
+  );
+  return getSchoolPaymentSetup(client, accountId);
+}
+
+export async function saveFlutterwaveSchoolConnector(
+  client: PoolClient,
+  accountId: string,
+  input: {
+    flutterwaveSubaccountId?: string | null;
+    acceptOnlinePayments?: boolean;
+    flutterwavePlatformFeeKobo?: number | null;
+  },
+): Promise<SchoolPaymentSetup> {
+  requireUuid(accountId, 'accountId');
+  await requireAdmin(client, accountId);
+  const current = await getSchoolPaymentSetup(client, accountId);
+  const subId =
+    input.flutterwaveSubaccountId === undefined
+      ? current.flutterwaveSubaccountId
+      : String(input.flutterwaveSubaccountId ?? '').trim() || null;
+  if (subId && !/^RS_[A-Za-z0-9]{6,80}$/.test(subId)) {
+    throw new TenantAccessError(
+      'VALIDATION_ERROR',
+      'Flutterwave subaccount id should look like RS_… from the Flutterwave dashboard',
+    );
+  }
+  const accept =
+    input.acceptOnlinePayments === undefined
+      ? current.acceptOnlinePayments
+      : Boolean(input.acceptOnlinePayments);
+  const feeKobo =
+    input.flutterwavePlatformFeeKobo === undefined
+      ? current.flutterwavePlatformFeeKobo
+      : input.flutterwavePlatformFeeKobo;
+  await client.query(
+    `INSERT INTO school_payment_setup (
+       id, flutterwave_subaccount_id, accept_online_payments, flutterwave_platform_fee_kobo, updated_at
+     ) VALUES (1,$1,$2,$3, now())
+     ON CONFLICT (id) DO UPDATE SET
+       flutterwave_subaccount_id = EXCLUDED.flutterwave_subaccount_id,
+       accept_online_payments = EXCLUDED.accept_online_payments,
+       flutterwave_platform_fee_kobo = EXCLUDED.flutterwave_platform_fee_kobo,
+       updated_at = now()`,
+    [subId, accept, feeKobo],
+  );
+  await audit(
+    client,
+    accountId,
+    'payment_setup.flutterwave_connector_saved',
+    subId ? `Flutterwave subaccount ${subId} online=${accept}` : 'Flutterwave connector cleared',
+  );
+  return getSchoolPaymentSetup(client, accountId);
+}
+
+export async function saveStripeSchoolConnector(
+  client: PoolClient,
+  accountId: string,
+  input: {
+    stripeConnectedAccountId?: string | null;
+    acceptOnlinePayments?: boolean;
+    stripePlatformFeeKobo?: number | null;
+  },
+): Promise<SchoolPaymentSetup> {
+  requireUuid(accountId, 'accountId');
+  await requireAdmin(client, accountId);
+  const current = await getSchoolPaymentSetup(client, accountId);
+  const acct =
+    input.stripeConnectedAccountId === undefined
+      ? current.stripeConnectedAccountId
+      : String(input.stripeConnectedAccountId ?? '').trim() || null;
+  if (acct && !/^acct_[A-Za-z0-9]{6,80}$/.test(acct)) {
+    throw new TenantAccessError(
+      'VALIDATION_ERROR',
+      'Stripe connected account id should look like acct_… from the Stripe dashboard',
+    );
+  }
+  const accept =
+    input.acceptOnlinePayments === undefined
+      ? current.acceptOnlinePayments
+      : Boolean(input.acceptOnlinePayments);
+  const feeKobo =
+    input.stripePlatformFeeKobo === undefined
+      ? current.stripePlatformFeeKobo
+      : input.stripePlatformFeeKobo;
+  await client.query(
+    `INSERT INTO school_payment_setup (
+       id, stripe_connected_account_id, accept_online_payments, stripe_platform_fee_kobo, updated_at
+     ) VALUES (1,$1,$2,$3, now())
+     ON CONFLICT (id) DO UPDATE SET
+       stripe_connected_account_id = EXCLUDED.stripe_connected_account_id,
+       accept_online_payments = EXCLUDED.accept_online_payments,
+       stripe_platform_fee_kobo = EXCLUDED.stripe_platform_fee_kobo,
+       updated_at = now()`,
+    [acct, accept, feeKobo],
+  );
+  await audit(
+    client,
+    accountId,
+    'payment_setup.stripe_connector_saved',
+    acct ? `Stripe account ${acct} online=${accept}` : 'Stripe connector cleared',
+  );
+  return getSchoolPaymentSetup(client, accountId);
+}
+
+export async function saveNombaSchoolConnector(
+  client: PoolClient,
+  accountId: string,
+  input: {
+    nombaSubaccountId?: string | null;
+    acceptOnlinePayments?: boolean;
+    nombaPlatformFeeKobo?: number | null;
+  },
+): Promise<SchoolPaymentSetup> {
+  requireUuid(accountId, 'accountId');
+  await requireAdmin(client, accountId);
+  const current = await getSchoolPaymentSetup(client, accountId);
+  const subId =
+    input.nombaSubaccountId === undefined
+      ? current.nombaSubaccountId
+      : String(input.nombaSubaccountId ?? '').trim() || null;
+  if (subId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(subId)) {
+    throw new TenantAccessError(
+      'VALIDATION_ERROR',
+      'Nomba sub-account id should be a UUID from the Nomba dashboard',
+    );
+  }
+  const accept =
+    input.acceptOnlinePayments === undefined
+      ? current.acceptOnlinePayments
+      : Boolean(input.acceptOnlinePayments);
+  const feeKobo =
+    input.nombaPlatformFeeKobo === undefined ? current.nombaPlatformFeeKobo : input.nombaPlatformFeeKobo;
+  await client.query(
+    `INSERT INTO school_payment_setup (
+       id, nomba_subaccount_id, accept_online_payments, nomba_platform_fee_kobo, updated_at
+     ) VALUES (1,$1,$2,$3, now())
+     ON CONFLICT (id) DO UPDATE SET
+       nomba_subaccount_id = EXCLUDED.nomba_subaccount_id,
+       accept_online_payments = EXCLUDED.accept_online_payments,
+       nomba_platform_fee_kobo = EXCLUDED.nomba_platform_fee_kobo,
+       updated_at = now()`,
+    [subId, accept, feeKobo],
+  );
+  await audit(
+    client,
+    accountId,
+    'payment_setup.nomba_connector_saved',
+    subId ? `Nomba subaccount ${subId} online=${accept}` : 'Nomba connector cleared',
   );
   return getSchoolPaymentSetup(client, accountId);
 }

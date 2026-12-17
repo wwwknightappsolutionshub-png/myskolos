@@ -2120,9 +2120,23 @@ export async function issueResultPinSale(
   client: PoolClient,
   accountId: string,
   saleIdRaw: string,
-  trustedInternal: 'paystack_webhook' | false = false,
+  trustedInternal:
+    | 'paystack_webhook'
+    | 'bachs_webhook'
+    | 'flutterwave_webhook'
+    | 'stripe_webhook'
+    | 'nomba_webhook'
+    | false = false,
 ): Promise<ResultPinSale> {
-  if (trustedInternal !== 'paystack_webhook') await requirePinSaleStaff(client, accountId);
+  if (
+    trustedInternal !== 'paystack_webhook' &&
+    trustedInternal !== 'bachs_webhook' &&
+    trustedInternal !== 'flutterwave_webhook' &&
+    trustedInternal !== 'stripe_webhook' &&
+    trustedInternal !== 'nomba_webhook'
+  ) {
+    await requirePinSaleStaff(client, accountId);
+  }
   const saleId = requireUuid(saleIdRaw, 'saleId');
   const existing = await mapPinSale(client, saleId);
   if (existing.status === 'issued') return existing;

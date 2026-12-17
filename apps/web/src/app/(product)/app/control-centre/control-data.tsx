@@ -33,6 +33,7 @@ export type ControlSettings = {
   reportPositionFamilies: boolean;
   behaviourPointsEnabled: boolean;
   weeklyUpdatesEnabled: boolean;
+  feePaymentRecordRoles?: string[];
 };
 
 export type ControlBundle = {

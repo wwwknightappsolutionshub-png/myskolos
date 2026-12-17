@@ -1562,6 +1562,14 @@ test('FEE-01: invoices freeze prices; payments isolate; over-allocation rejected
       roleId: 'teacher',
     }),
   );
+  const bursarA = await env.connections.withTenantClient(schoolA, (client) =>
+    createSchoolAccount(client, {
+      email: 'bursar.fee@example.test',
+      password,
+      displayName: 'Bursar A',
+      roleId: 'bursar',
+    }),
+  );
   const adminB = await env.connections.withTenantClient(schoolB, (client) =>
     createSchoolAccount(client, {
       email: 'admin.fee@example.test',
@@ -1619,11 +1627,11 @@ test('FEE-01: invoices freeze prices; payments isolate; over-allocation rejected
           ],
         }),
       ),
-    (err: unknown) => err instanceof TenantAccessError && err.code === 'FEE_ADMIN_REQUIRED',
+    (err: unknown) => err instanceof TenantAccessError && err.code === 'FEE_FINANCE_REQUIRED',
   );
 
   const schedule = await env.connections.withTenantClient(schoolA, (client) =>
-    createFeeSchedule(client, adminA.id, {
+    createFeeSchedule(client, bursarA.id, {
       name: 'Term fees',
       academicYearId: ctx.year.id,
       academicTermId: ctx.term.id,
@@ -1633,17 +1641,17 @@ test('FEE-01: invoices freeze prices; payments isolate; over-allocation rejected
     }),
   );
   await env.connections.withTenantClient(schoolA, (client) =>
-    setFeeScheduleStatus(client, adminA.id, schedule.id, 'active'),
+    setFeeScheduleStatus(client, bursarA.id, schedule.id, 'active'),
   );
   const issued = await env.connections.withTenantClient(schoolA, (client) =>
-    generateInvoices(client, adminA.id, { feeScheduleId: schedule.id }),
+    generateInvoices(client, bursarA.id, { feeScheduleId: schedule.id }),
   );
   assert.equal(issued.invoices.length, 1);
   assert.equal(issued.invoices[0]?.totalKobo, 10_000_00);
   const invoiceId = issued.invoices[0]!.id;
 
   const again = await env.connections.withTenantClient(schoolA, (client) =>
-    generateInvoices(client, adminA.id, { feeScheduleId: schedule.id }),
+    generateInvoices(client, bursarA.id, { feeScheduleId: schedule.id }),
   );
   assert.equal(again.invoices.length, 0);
   assert.equal(again.outcomes[0]?.status, 'skipped_duplicate');
@@ -1651,19 +1659,19 @@ test('FEE-01: invoices freeze prices; payments isolate; over-allocation rejected
   await assert.rejects(
     () =>
       env.connections.withTenantClient(schoolA, (client) =>
-        updateFeeSchedule(client, adminA.id, schedule.id, {
+        updateFeeSchedule(client, bursarA.id, schedule.id, {
           items: [{ code: 'TUITION', description: 'Tuition', quantity: 1, unitPriceKobo: 1 }],
         }),
       ),
     (err: unknown) => err instanceof TenantAccessError && err.code === 'FEE_IN_USE',
   );
   const frozen = await env.connections.withTenantClient(schoolA, (client) =>
-    getInvoice(client, adminA.id, invoiceId),
+    getInvoice(client, bursarA.id, invoiceId),
   );
   assert.equal(frozen.totalKobo, 10_000_00);
 
   const partial = await env.connections.withTenantClient(schoolA, (client) =>
-    recordManualPayment(client, adminA.id, {
+    recordManualPayment(client, bursarA.id, {
       studentId: ctx.student.id,
       amountKobo: 4_000_00,
       method: 'cash',
@@ -1674,7 +1682,7 @@ test('FEE-01: invoices freeze prices; payments isolate; over-allocation rejected
   );
   assert.equal(partial.receipt?.receiptNumber.startsWith('RCP-'), true);
   const replay = await env.connections.withTenantClient(schoolA, (client) =>
-    recordManualPayment(client, adminA.id, {
+    recordManualPayment(client, bursarA.id, {
       studentId: ctx.student.id,
       amountKobo: 4_000_00,
       method: 'cash',
@@ -1688,7 +1696,7 @@ test('FEE-01: invoices freeze prices; payments isolate; over-allocation rejected
   await assert.rejects(
     () =>
       env.connections.withTenantClient(schoolA, (client) =>
-        recordManualPayment(client, adminA.id, {
+        recordManualPayment(client, bursarA.id, {
           studentId: ctx.student.id,
           amountKobo: 7_000_00,
           method: 'cash',
@@ -1701,13 +1709,13 @@ test('FEE-01: invoices freeze prices; payments isolate; over-allocation rejected
   );
 
   const afterPartial = await env.connections.withTenantClient(schoolA, (client) =>
-    getInvoice(client, adminA.id, invoiceId),
+    getInvoice(client, bursarA.id, invoiceId),
   );
   assert.equal(afterPartial.settlement, 'partial');
   assert.equal(afterPartial.outstandingKobo, 6_000_00);
 
   await env.connections.withTenantClient(schoolA, (client) =>
-    recordManualPayment(client, adminA.id, {
+    recordManualPayment(client, bursarA.id, {
       studentId: ctx.student.id,
       amountKobo: 6_000_00,
       method: 'bank_transfer',
@@ -1717,12 +1725,12 @@ test('FEE-01: invoices freeze prices; payments isolate; over-allocation rejected
     }),
   );
   const paid = await env.connections.withTenantClient(schoolA, (client) =>
-    getInvoice(client, adminA.id, invoiceId),
+    getInvoice(client, bursarA.id, invoiceId),
   );
   assert.equal(paid.settlement, 'paid');
 
   await env.connections.withTenantClient(schoolA, (client) =>
-    reversePayment(client, adminA.id, partial.id, 'Posted to the wrong invoice'),
+    reversePayment(client, bursarA.id, partial.id, 'Posted to the wrong invoice'),
   );
   const reversed = await env.connections.withTenantClient(schoolA, (client) =>
     getInvoice(client, adminA.id, invoiceId),
@@ -2006,6 +2014,14 @@ test('COM-01/POR-01: announcements and portal links stay school-local', async ()
       roleId: 'teacher',
     }),
   );
+  const bursarA = await env.connections.withTenantClient(schoolA, (client) =>
+    createSchoolAccount(client, {
+      email: 'bursar.portal@example.test',
+      password,
+      displayName: 'Bursar A',
+      roleId: 'bursar',
+    }),
+  );
   const adminB = await env.connections.withTenantClient(schoolB, (client) =>
     createSchoolAccount(client, {
       email: 'admin.portal@example.test',
@@ -2081,7 +2097,7 @@ test('COM-01/POR-01: announcements and portal links stay school-local', async ()
       classGroupId: klass.id,
       startsOn: '2026-09-01',
     });
-    const schedule = await createFeeSchedule(client, adminA.id, {
+    const schedule = await createFeeSchedule(client, bursarA.id, {
       name: 'Portal fees',
       academicYearId: year.id,
       academicTermId: term.id,
@@ -2089,8 +2105,8 @@ test('COM-01/POR-01: announcements and portal links stay school-local', async ()
       dueOn: '2026-10-31',
       items: [{ code: 'TUITION', description: 'Tuition', quantity: 1, unitPriceKobo: 15000000 }],
     });
-    await setFeeScheduleStatus(client, adminA.id, schedule.id, 'active');
-    await generateInvoices(client, adminA.id, { feeScheduleId: schedule.id });
+    await setFeeScheduleStatus(client, bursarA.id, schedule.id, 'active');
+    await generateInvoices(client, bursarA.id, { feeScheduleId: schedule.id });
     const linkedGuardians = await listGuardianLinks(client, linked.student.id);
     const otherGuardians = await listGuardianLinks(client, unrelated.student.id);
     const enrolments = await listEnrolments(client, linked.student.id);
@@ -2871,6 +2887,14 @@ test('FEE-01 discounts and refunds: freeze at issue; net collections; isolate sc
       displayName: 'Fee Admin B',
     }),
   );
+  const bursarA = await env.connections.withTenantClient(schoolA, (client) =>
+    createSchoolAccount(client, {
+      email: 'feedisc-bursar-a@example.test',
+      password,
+      displayName: 'Fee Bursar A',
+      roleId: 'bursar',
+    }),
+  );
 
   const year = await env.connections.withTenantClient(schoolA, (client) =>
     createAcademicYearRecord(client, adminA.id, {
@@ -2910,7 +2934,7 @@ test('FEE-01 discounts and refunds: freeze at issue; net collections; isolate sc
   );
 
   const schedule = await env.connections.withTenantClient(schoolA, (client) =>
-    createFeeSchedule(client, adminA.id, {
+    createFeeSchedule(client, bursarA.id, {
       name: 'Tuition Disc',
       academicYearId: year.id,
       academicTermId: term.id,
@@ -2927,13 +2951,13 @@ test('FEE-01 discounts and refunds: freeze at issue; net collections; isolate sc
     }),
   );
   await env.connections.withTenantClient(schoolA, (client) =>
-    setFeeScheduleStatus(client, adminA.id, schedule.id, 'active'),
+    setFeeScheduleStatus(client, bursarA.id, schedule.id, 'active'),
   );
 
   await assert.rejects(
     () =>
       env!.connections.withTenantClient(schoolA, (client) =>
-        generateInvoices(client, adminA.id, {
+        generateInvoices(client, bursarA.id, {
           feeScheduleId: schedule.id,
           studentIds: [student.student.id],
           discounts: [
@@ -2950,7 +2974,7 @@ test('FEE-01 discounts and refunds: freeze at issue; net collections; isolate sc
   );
 
   const issued = await env.connections.withTenantClient(schoolA, (client) =>
-    generateInvoices(client, adminA.id, {
+    generateInvoices(client, bursarA.id, {
       feeScheduleId: schedule.id,
       studentIds: [student.student.id],
       discounts: [
@@ -2977,7 +3001,7 @@ test('FEE-01 discounts and refunds: freeze at issue; net collections; isolate sc
   assert.equal(frozen.grossKobo, 10_000_00);
 
   const payment = await env.connections.withTenantClient(schoolA, (client) =>
-    recordManualPayment(client, adminA.id, {
+    recordManualPayment(client, bursarA.id, {
       studentId: student.student.id,
       amountKobo: 9_000_00,
       method: 'cash',
@@ -2989,7 +3013,7 @@ test('FEE-01 discounts and refunds: freeze at issue; net collections; isolate sc
   assert.equal(payment.refundableKobo, 9_000_00);
 
   const refund1 = await env.connections.withTenantClient(schoolA, (client) =>
-    recordPaymentRefund(client, adminA.id, payment.id, {
+    recordPaymentRefund(client, bursarA.id, payment.id, {
       invoiceId,
       amountKobo: 3_000_00,
       reason: 'Partial overpayment return',
@@ -3000,7 +3024,7 @@ test('FEE-01 discounts and refunds: freeze at issue; net collections; isolate sc
   assert.equal(refund1.payment.refundedKobo, 3_000_00);
 
   const replay = await env.connections.withTenantClient(schoolA, (client) =>
-    recordPaymentRefund(client, adminA.id, payment.id, {
+    recordPaymentRefund(client, bursarA.id, payment.id, {
       invoiceId,
       amountKobo: 3_000_00,
       reason: 'Partial overpayment return',
@@ -3012,7 +3036,7 @@ test('FEE-01 discounts and refunds: freeze at issue; net collections; isolate sc
   await assert.rejects(
     () =>
       env!.connections.withTenantClient(schoolA, (client) =>
-        recordPaymentRefund(client, adminA.id, payment.id, {
+        recordPaymentRefund(client, bursarA.id, payment.id, {
           invoiceId,
           amountKobo: 7_000_00,
           reason: 'Exceeds remaining',
@@ -3023,7 +3047,7 @@ test('FEE-01 discounts and refunds: freeze at issue; net collections; isolate sc
   );
 
   await env.connections.withTenantClient(schoolA, (client) =>
-    recordPaymentRefund(client, adminA.id, payment.id, {
+    recordPaymentRefund(client, bursarA.id, payment.id, {
       invoiceId,
       amountKobo: 2_000_00,
       reason: 'Second partial refund',
@@ -3042,7 +3066,7 @@ test('FEE-01 discounts and refunds: freeze at issue; net collections; isolate sc
   await assert.rejects(
     () =>
       env!.connections.withTenantClient(schoolA, (client) =>
-        reversePayment(client, adminA.id, payment.id, 'Should fail with refunds'),
+        reversePayment(client, bursarA.id, payment.id, 'Should fail with refunds'),
       ),
     (err: unknown) => err instanceof TenantAccessError && err.code === 'PAYMENT_HAS_REFUNDS',
   );

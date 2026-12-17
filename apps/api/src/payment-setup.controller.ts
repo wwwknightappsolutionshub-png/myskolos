@@ -18,17 +18,25 @@ import {
   PaymentSetupBankSchema,
   PaymentSetupRequestSchema,
   PaystackConnectionSchema,
+  BachsSchoolConnectorSchema,
+  FlutterwaveSchoolConnectorSchema,
+  StripeSchoolConnectorSchema,
+  NombaSchoolConnectorSchema,
 } from '@myskolos/contracts';
 import {
   TenantAccessError,
   TenantConnectionManager,
   TenantRegistry,
-  getSchoolPaymentSetup,
   getSchoolProfile,
   savePaystackConnection,
+  saveBachsSchoolConnector,
+  saveFlutterwaveSchoolConnector,
+  saveStripeSchoolConnector,
+  saveNombaSchoolConnector,
   saveSchoolBankDetails,
   submitSchoolPaymentSetupRequest,
 } from '@myskolos/db';
+import { schoolPaymentSetupForApi } from './payment-gateway-registry.js';
 import { CONTROL_POOL, TENANT_CONNECTIONS, TENANT_REGISTRY } from './tenant.module.js';
 import { SCHOOL_SESSION, SchoolSessionService } from './session.service.js';
 import { dispatchTransactionalEmail } from './email-dispatch.js';
@@ -70,7 +78,7 @@ export class PaymentSetupController {
     const { principal, record } = await this.tenantFor(req, forwardedHost);
     try {
       const setup = await this.connections.withTenantClient(record, (client) =>
-        getSchoolPaymentSetup(client, principal.accountId),
+        schoolPaymentSetupForApi(this.controlPool, client, principal.accountId),
       );
       return { tenantId: principal.tenantId, setup };
     } catch (err) {
@@ -91,14 +99,110 @@ export class PaymentSetupController {
       throw new BadRequestException({ code: 'VALIDATION_ERROR', message: 'Invalid bank details' });
     }
     try {
-      const setup = await this.connections.withTenantClient(record, (client) =>
-        saveSchoolBankDetails(client, principal.accountId, {
+      const setup = await this.connections.withTenantClient(record, async (client) => {
+        await saveSchoolBankDetails(client, principal.accountId, {
           bankName: parsed.data.bankName,
           accountName: parsed.data.accountName,
           accountNumber: parsed.data.accountNumber.replace(/\D/g, '').slice(0, 10),
           showToParents: Boolean(parsed.data.showToParents),
-        }),
-      );
+        });
+        return schoolPaymentSetupForApi(this.controlPool, client, principal.accountId);
+      });
+      return { tenantId: principal.tenantId, setup };
+    } catch (err) {
+      this.mapErr(err);
+    }
+  }
+
+  @Put('stripe')
+  @HttpCode(200)
+  async saveStripe(
+    @Req() req: Request,
+    @Body() body: unknown,
+    @Headers('x-forwarded-host') forwardedHost?: string,
+  ) {
+    const { principal, record } = await this.tenantFor(req, forwardedHost);
+    const parsed = StripeSchoolConnectorSchema.safeParse(body);
+    if (!parsed.success) {
+      throw new BadRequestException({ code: 'VALIDATION_ERROR', message: 'Invalid Stripe connector' });
+    }
+    try {
+      const setup = await this.connections.withTenantClient(record, async (client) => {
+        await saveStripeSchoolConnector(client, principal.accountId, parsed.data);
+        return schoolPaymentSetupForApi(this.controlPool, client, principal.accountId);
+      });
+      return { tenantId: principal.tenantId, setup };
+    } catch (err) {
+      this.mapErr(err);
+    }
+  }
+
+  @Put('nomba')
+  @HttpCode(200)
+  async saveNomba(
+    @Req() req: Request,
+    @Body() body: unknown,
+    @Headers('x-forwarded-host') forwardedHost?: string,
+  ) {
+    const { principal, record } = await this.tenantFor(req, forwardedHost);
+    const parsed = NombaSchoolConnectorSchema.safeParse(body);
+    if (!parsed.success) {
+      throw new BadRequestException({ code: 'VALIDATION_ERROR', message: 'Invalid Nomba connector' });
+    }
+    try {
+      const setup = await this.connections.withTenantClient(record, async (client) => {
+        await saveNombaSchoolConnector(client, principal.accountId, parsed.data);
+        return schoolPaymentSetupForApi(this.controlPool, client, principal.accountId);
+      });
+      return { tenantId: principal.tenantId, setup };
+    } catch (err) {
+      this.mapErr(err);
+    }
+  }
+
+  @Put('flutterwave')
+  @HttpCode(200)
+  async saveFlutterwave(
+    @Req() req: Request,
+    @Body() body: unknown,
+    @Headers('x-forwarded-host') forwardedHost?: string,
+  ) {
+    const { principal, record } = await this.tenantFor(req, forwardedHost);
+    const parsed = FlutterwaveSchoolConnectorSchema.safeParse(body);
+    if (!parsed.success) {
+      throw new BadRequestException({
+        code: 'VALIDATION_ERROR',
+        message: 'Invalid Flutterwave connector',
+      });
+    }
+    try {
+      const setup = await this.connections.withTenantClient(record, async (client) => {
+        await saveFlutterwaveSchoolConnector(client, principal.accountId, parsed.data);
+        return schoolPaymentSetupForApi(this.controlPool, client, principal.accountId);
+      });
+      return { tenantId: principal.tenantId, setup };
+    } catch (err) {
+      this.mapErr(err);
+    }
+  }
+
+  @Put('bachs')
+  @HttpCode(200)
+  async saveBachs(
+    @Req() req: Request,
+    @Body() body: unknown,
+    @Headers('x-forwarded-host') forwardedHost?: string,
+  ) {
+    const { principal, record } = await this.tenantFor(req, forwardedHost);
+    const parsed = BachsSchoolConnectorSchema.safeParse(body);
+    if (!parsed.success) {
+      throw new BadRequestException({ code: 'VALIDATION_ERROR', message: 'Invalid Bachs connector' });
+    }
+    try {
+      const setup = await this.connections.withTenantClient(record, async (client) => {
+        await saveBachsSchoolConnector(client, principal.accountId, parsed.data);
+        return schoolPaymentSetupForApi(this.controlPool, client, principal.accountId);
+      });
       return { tenantId: principal.tenantId, setup };
     } catch (err) {
       this.mapErr(err);
@@ -118,16 +222,17 @@ export class PaymentSetupController {
       throw new BadRequestException({ code: 'VALIDATION_ERROR', message: 'Invalid Paystack details' });
     }
     try {
-      const setup = await this.connections.withTenantClient(record, (client) =>
-        savePaystackConnection(client, principal.accountId, {
+      const setup = await this.connections.withTenantClient(record, async (client) => {
+        await savePaystackConnection(client, principal.accountId, {
           ...(parsed.data.paystackSubaccountCode !== undefined
             ? { paystackSubaccountCode: parsed.data.paystackSubaccountCode }
             : {}),
           ...(parsed.data.acceptPaystack !== undefined
             ? { acceptPaystack: parsed.data.acceptPaystack }
             : {}),
-        }),
-      );
+        });
+        return schoolPaymentSetupForApi(this.controlPool, client, principal.accountId);
+      });
       return { tenantId: principal.tenantId, setup };
     } catch (err) {
       this.mapErr(err);
@@ -151,7 +256,11 @@ export class PaymentSetupController {
     }
     try {
       const setup = await this.connections.withTenantClient(record, async (client) => {
-        const existing = await getSchoolPaymentSetup(client, principal.accountId);
+        const existing = await schoolPaymentSetupForApi(
+          this.controlPool,
+          client,
+          principal.accountId,
+        );
         const profile = await getSchoolProfile(client);
         const bankName = parsed.data.bankName?.trim() || existing.bankName;
         const accountName = parsed.data.accountName?.trim() || existing.accountName;
@@ -165,7 +274,11 @@ export class PaymentSetupController {
             'Save bank transfer details before sending the Paystack request',
           );
         }
-        return submitSchoolPaymentSetupRequest(client, this.controlPool, principal.accountId, {
+        await submitSchoolPaymentSetupRequest(
+          client,
+          this.controlPool,
+          principal.accountId,
+          {
           tenantId: record.id,
           tenantSlug: record.slug,
           schoolName: profile?.displayName || record.displayName,
@@ -184,7 +297,9 @@ export class PaymentSetupController {
           financeContact: parsed.data.financeContact,
           contactEmail: parsed.data.contactEmail.trim().toLowerCase(),
           contactPhone: parsed.data.contactPhone.trim(),
-        });
+          },
+        );
+        return schoolPaymentSetupForApi(this.controlPool, client, principal.accountId);
       });
 
       const emailTo = principal.email.trim();

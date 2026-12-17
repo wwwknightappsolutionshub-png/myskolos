@@ -8,7 +8,7 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "start": "node dist/main.js",
-    "test:unit": "node --import tsx --test --test-concurrency=1 src/host.test.ts src/cookie-flags.test.ts src/content-disposition.test.ts src/email-dispatch.test.ts src/channel-dispatch.test.ts src/hosting-readiness.test.ts src/break-glass-policy.test.ts src/transfer-security.test.ts src/security-headers.test.ts src/paystack-dispatch.test.ts src/readiness.test.ts",
+    "test:unit": "node --import tsx --test --test-concurrency=1 src/host.test.ts src/cookie-flags.test.ts src/content-disposition.test.ts src/email-dispatch.test.ts src/channel-dispatch.test.ts src/hosting-readiness.test.ts src/break-glass-policy.test.ts src/transfer-security.test.ts src/security-headers.test.ts src/paystack-dispatch.test.ts src/gateway-dispatch.test.ts src/webhook-headers.test.ts src/readiness.test.ts",
     "test:e2e": "node --import tsx --test --test-concurrency=1 src/e2e/**/*.e2e.test.ts",
     "lint": "eslint src --max-warnings 0"
   },

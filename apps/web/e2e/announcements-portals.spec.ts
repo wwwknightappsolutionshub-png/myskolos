@@ -81,7 +81,7 @@ async function loginNext(
   next: string,
   heading: string,
 ) {
-  // Fresh portal accounts must complete mandatory MFA enrollment before Portal.
+  // Guardians/staff need MFA; pupil portal grants use password-only full session (PRODUCT-SPEC §4).
   await loginViaUi(page, school, { next, heading });
 }
 
@@ -230,7 +230,6 @@ test('admin publishes announcements and provisions portals; recipients stay scop
     password: portalPassword,
   };
   const guardianTotp = await enrollMfaViaApi({ ...portalSchool, email: guardianEmail });
-  const studentTotp = await enrollMfaViaApi({ ...portalSchool, email: studentEmail });
 
   await page.goto('/app/announcements');
   await expect(page.getByRole('heading', { name: 'Announcements', exact: true })).toBeVisible();
@@ -356,7 +355,7 @@ test('admin publishes announcements and provisions portals; recipients stay scop
   const studentPage = await studentCtx.newPage();
   await loginNext(
     studentPage,
-    { ...creds.schools.a, email: studentEmail, password: portalPassword, totpSecret: studentTotp },
+    { ...creds.schools.a, email: studentEmail, password: portalPassword },
     '/app/portal',
     'Dashboard',
   );

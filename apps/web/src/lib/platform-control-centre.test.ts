@@ -7,13 +7,13 @@ import {
   platformNavPathIsActive,
 } from './platform-control-centre.js';
 
-test('catalog exposes exactly 18 menu groups with unique routes', () => {
-  assert.equal(PLATFORM_MENU_GROUPS.length, 18);
+test('catalog exposes 19 menu groups with unique routes', () => {
+  assert.equal(PLATFORM_MENU_GROUPS.length, 19);
   const hrefs = PLATFORM_MENU_GROUPS.map((g) => g.href);
-  assert.equal(new Set(hrefs).size, 18);
+  assert.equal(new Set(hrefs).size, 19);
   assert.deepEqual(
     PLATFORM_MENU_GROUPS.map((g) => g.number),
-    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18],
+    [1, 2, 3, 4, 5, 6, 7, 7.5, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18],
   );
   for (const g of PLATFORM_MENU_GROUPS) {
     assert.ok(g.navLabel.length > 0, g.id);
@@ -44,6 +44,18 @@ test('support grants group reports connected tools', () => {
   const grants = PLATFORM_MENU_GROUPS.find((g) => g.id === 'grants')!;
   const counts = countToolsByStatus(grants);
   assert.ok(counts.CONNECTED >= 4);
+});
+
+test('§6 build standard: maintenance windows and data-lifecycle export catalog match APIs', () => {
+  const releases = PLATFORM_MENU_GROUPS.find((g) => g.id === 'releases')!;
+  const windows = releases.tools.find((t) => t.id === 'windows');
+  assert.equal(windows?.status, 'CONNECTED');
+  assert.match(String(windows?.dependency ?? ''), /operations\/maintenance/);
+
+  const lifecycle = PLATFORM_MENU_GROUPS.find((g) => g.id === 'data-lifecycle')!;
+  const exportReq = lifecycle.tools.find((t) => t.id === 'export-requests');
+  assert.equal(exportReq?.status, 'PARTIALLY_CONNECTED');
+  assert.match(String(exportReq?.dependency ?? ''), /data-lifecycle/);
 });
 
 test('non-connected tools never claim empty success without dependency text', () => {

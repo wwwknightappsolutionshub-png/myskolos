@@ -22,7 +22,7 @@ Owner launch authority is **`PRODUCT-SPEC.md`**. Rows below remain in this handb
 |---|---|---|
 | Infrastructure | §H WP-19F (2026-12-13): three failure domains; **no** single-server exception | **Single-VPS exception** for phase-1 public demo; dedicated backup VPS/UI before real school data |
 | Real school data | OD-12/OD-43; §A; §F; §K8: formal Target B before live pupil/finance data | **No formal Target B/OD-12 paperwork gate**; owner owns real-data timing and risk |
-| Fee SoD | OD-40 Option A: `school_admin` fee breadth (§A, §F) | **Bursar/finance only** creates fees/invoices; payment recording via **settings role matrix**; **admins may delete** posted fees |
+| Fee SoD | OD-40 Option A: `school_admin` fee breadth (§A, §F) | **Bursar only** creates invoices; **`accounts`** may record payments via settings matrix; **school_admin** voids unpaid invoices |
 | Results | §F/D: released results via version/reversal, not silent edit | **More flexible edits** with permissions and audit (policy supersedes reversal-only wording here) |
 | MFA | Broad privileged-MFA language in §F | Required: platform operator, admin, staff, parent; **relaxed for pupils** (no pupil TOTP mandate) |
 | Malware scan | Fail-closed when scanner unavailable (§F, §G) | **Scanning ON from first deploy** — no `FILE_SCANNER=unavailable` on deployed hosts |
@@ -379,7 +379,7 @@ Platform staff need a grant: who, which school, which scope, why, who approved, 
 
 ### Financial duties
 
-- Fee payments: **PRODUCT-SPEC 2026-12-16** (bursar creates; role matrix for recording; admin delete) supersedes historical Option A (`school_admin` breadth) in this section.
+- Fee payments: **PRODUCT-SPEC 2026-12-16** (bursar creates invoices; accounts records via matrix; admin void) supersedes historical Option A (`school_admin` breadth) in this section.
 - Cashbook: the reviewer is not the preparer.
 - Payroll: maker/checker before a bank export or a manual “transfer marked” step.
 - Store write-off and asset disposal: `school_admin`.
@@ -905,6 +905,13 @@ This handbook intentionally contains **no** live connection strings, passwords, 
 | 2026-12-03 | Owner directive: Platform CC full vertical slices; OD-13 **B4 aggregates only** (ADR-017); OD-29 not relaxed. Control migration `025_tenant_usage_rollups`. | Governs platform dashboard work and rollup pipeline. |
 | 2026-12-03 | Platform CC sidebar IA (G0.5): twelve primary destinations, six rail accordions in `platform-control-centre.ts` + `platform-nav.tsx`. | Navigation-only; module depth unchanged. |
 | 2026-12-16 | **`PRODUCT-SPEC.md`** recorded (Split A/2): canonical owner launch policy; CODE-GAPS appendix; handbook supersession register; `.cursor/rules` aligned (`00`, `70`, `75`, `80`, `85`, `86`, `10`); `README.md` + `HISTORICAL.md` index | Launch authority moves to PRODUCT-SPEC. Handbook §J–K = historical test evidence. Implement gaps per CODE-GAPS. |
+| 2026-12-17 | Payment gateway Phase A: control migrations `031_platform_payment_gateways`, `032_platform_bachs_checkouts`; school `101_bachs_school_connector`; Nest `/api/v1/platform/payment-gateways`, `/api/v1/bachs/webhook`; Platform UI `/platform/payment-gateways` | Policy: PRODUCT-SPEC §11 (2026-12-17). Tests: `packages/db` unit `payment-gateway-phase-a.test.ts`, `payment-gateway.test.ts`; `apps/api` `gateway-dispatch.test.ts`. |
+| 2026-12-17 | PRODUCT-SPEC **§5** fee SoD implemented: migration `100_fee_sod_settings.sql`, `packages/db/src/fee-sod.ts`, Control Centre fee-access matrix UI | Tests: `pnpm --filter @myskolos/db exec node --import tsx --test src/unit/fee-sod.test.ts src/integration/fee-sod.integration.test.ts` → **3/3 PASS** (2026-12-17). |
+| 2026-12-17 | PRODUCT-SPEC **§4** pupil MFA relaxed: `school-auth.ts` student-only password/magic-link → full session; `auth.controller.ts` authenticated response; seed/e2e pupil without TOTP | Tests: `pnpm --filter @myskolos/db exec node --import tsx --test src/unit/school-auth-mfa-policy.test.ts src/integration/school-auth-mfa-policy.integration.test.ts` → **3/3 PASS** (2026-12-17). |
+| 2026-12-17 | PRODUCT-SPEC **§6** Platform CC slice: `MaintenanceWindowsPanel` on `/platform/operations` + `/platform/releases`; catalog `releases/windows` CONNECTED, `data-lifecycle/export-requests` PARTIALLY_CONNECTED | Tests: `platform-cc.e2e.test.ts` (maintenance GET list), `platform-control-centre.test.ts` (see session report). |
+| 2026-12-17 | PRODUCT-SPEC **§11** payment gateway abstraction: `packages/contracts/src/payment-gateway.ts`, `packages/db/src/payment-gateway.ts`, `apps/api/src/payment-gateway-registry.ts`; school GET additive fields; Coming soon UX | Tests: `payment-gateway.test.ts` unit (db + contracts); e2e `payment-setup.spec.ts` if harness available. |
+| 2026-12-17 | PRODUCT-SPEC **§11 v1.1** Flutterwave full adapter: control `033_platform_flutterwave_checkouts.sql`, school `102_flutterwave_school_connector.sql`, `flutterwave-gateway.ts`, `POST /api/v1/flutterwave/webhook`, school `PUT /school/payment-setup/flutterwave`, `gateway-dispatch.ts` Flutterwave branch | Tests: `payment-gateway-phase-a.test.ts` (verify + resolver), `gateway-dispatch.test.ts`; live sandbox HTTP **NOT RUN** unless `FLUTTERWAVE_SANDBOX_SECRET` set. |
+| 2026-12-17 | PRODUCT-SPEC **§11 v1.2** catalog gateway parity: control `034`/`035`, school `104`–`106`; `stripe-gateway.ts`, `nomba-gateway.ts`; webhooks `/stripe`, `/nomba`; runbook `docs/runbooks/payment-gateway-sandbox-checklist.md` | Tests: `stripe-nomba-gateway.test.ts`, `payment-gateway-phase-a.test.ts`, `gateway-dispatch.test.ts`, `payment-gateway.test.ts` (contracts); live sandbox **NOT RUN** without owner keys. |
 
 ### Defect corrections worth keeping
 

@@ -2,6 +2,7 @@ import { platformApiBase } from '@/lib/platform-session';
 import { getPlatformMenuGroup } from '@/lib/platform-control-centre';
 import { PlatformModuleShell } from '../cc-components';
 import { LiveCrudListPanel } from '../cc-live-panels';
+import { MaintenanceWindowsPanel } from './maintenance-windows-panel';
 
 export const dynamic = 'force-dynamic';
 
@@ -105,6 +106,7 @@ export default async function PlatformOperationsPage() {
           { key: 'createdAt', label: 'Created' },
         ]}
       />
+      <MaintenanceWindowsPanel />
       <LiveCrudListPanel
         title="Incident register"
         hint="Persisted platform_incidents"

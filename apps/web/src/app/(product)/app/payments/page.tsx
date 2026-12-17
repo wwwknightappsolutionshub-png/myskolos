@@ -16,7 +16,7 @@ export default async function PaymentsPage() {
     return (
       <SchoolModuleShell
         title="Payments"
-        purpose="Connect the school bank account so the platform can complete assisted Paystack setup."
+        purpose="Configure bank transfers and the school connector for the platform payment gateway."
       >
         <Alert tone="error">school_admin, bursar, or accounts is required.</Alert>
       </SchoolModuleShell>
@@ -32,7 +32,7 @@ export default async function PaymentsPage() {
   return (
     <SchoolModuleShell
       title="Payments"
-      purpose="Connect your school's Paystack subaccount to accept card and bank payments from parents directly into your own bank account. Manual payment methods (cash, POS, bank transfer) always remain available to staff regardless of this setting."
+      purpose="Configure parent bank transfers and online card checkout for the platform default gateway (Bachs in Phase A). Manual payment methods (cash, POS, bank transfer) always remain available to staff."
     >
       <PaymentsSetupClient
         canEdit={me.roles.includes('school_admin')}

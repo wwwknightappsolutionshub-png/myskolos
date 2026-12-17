@@ -39,6 +39,29 @@ export {
   type PaymentSetupAct,
 } from './payment-setup.js';
 export {
+  PAYMENT_GATEWAY_IDS,
+  PAYMENT_GATEWAY_CAPABILITIES,
+  PaymentGatewayIdSchema,
+  SchoolPaymentGatewayStatusSchema,
+  SchoolPaymentSetupGatewayFieldsSchema,
+  paymentGatewayDisplayName,
+  type PaymentGatewayId,
+  type PaymentGatewayCapabilities,
+  type SchoolPaymentGatewayStatus,
+  type SchoolPaymentSetupGatewayFields,
+} from './payment-gateway.js';
+export {
+  PLATFORM_GATEWAY_PROVIDERS,
+  PlatformGatewayProviderSchema,
+  PlatformGatewayModeSchema,
+  PlatformPaymentGatewayUpsertSchema,
+  PlatformPaymentGatewaySetDefaultSchema,
+  BachsSchoolConnectorSchema,
+  FlutterwaveSchoolConnectorSchema,
+  StripeSchoolConnectorSchema,
+  NombaSchoolConnectorSchema,
+} from './platform-payment-gateways.js';
+export {
   stripControlChars,
   sanitizeText,
   sanitizeRequiredText,

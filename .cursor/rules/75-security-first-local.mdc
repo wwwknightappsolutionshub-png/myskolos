@@ -16,7 +16,7 @@ alwaysApply: true
 
 ## Fee SoD and finance integrity
 
-**PRODUCT-SPEC 2026-12-16** supersedes handbook OD-40 Option A: bursar/finance creates fees/invoices; payment recording via settings role matrix; admins may delete posted fees; more flexible released-result edits with audit. **Implement to PRODUCT-SPEC**; handbook reversal-only text is historical until code catches up. Tenant isolation and fail-closed remain mandatory.
+**PRODUCT-SPEC 2026-12-16** supersedes handbook OD-40 Option A: **bursar only** creates fees/invoices; **`accounts`** records payments via settings role matrix; admins may void/delete where allowed; more flexible released-result edits with audit. **Implement to PRODUCT-SPEC**; handbook reversal-only text is historical until code catches up. Tenant isolation and fail-closed remain mandatory.
 
 Offline payroll approve → bank-export / transfer-mark is in-scope. Live Paystack payout stays fail-closed without `secret_ref` unless PRODUCT-SPEC payment UX explicitly documents test/live paths.
 

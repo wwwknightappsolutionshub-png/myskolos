@@ -28,6 +28,7 @@ import {
   recordPaystackEvent,
   resolvePaystackLiveSecret,
   transferPayrollRun,
+  assertSchoolOnlineCheckoutAllowed,
   type PaystackCheckout,
   type PaystackCheckoutKind,
 } from '@myskolos/db';
@@ -447,9 +448,12 @@ export async function startSchoolFeeCheckout(
     studentId: string;
     amountKobo: number;
     email: string;
+    successUrl: string;
+    cancelUrl: string;
   },
 ): Promise<PaystackCheckout> {
-  return initializePaystackCheckout(
+  const { initializeOnlineCheckout } = await import('./gateway-dispatch.js');
+  const checkout = await initializeOnlineCheckout(
     controlPool,
     {
       tenantId: input.tenantId,
@@ -459,9 +463,12 @@ export async function startSchoolFeeCheckout(
       schoolInvoiceId: input.invoiceId,
       schoolStudentId: input.studentId,
       initiatedBySchoolAccountId: input.accountId,
+      successUrl: input.successUrl,
+      cancelUrl: input.cancelUrl,
     },
     client,
   );
+  return checkout as PaystackCheckout;
 }
 
 export async function startStaffFeeCheckout(
@@ -469,6 +476,7 @@ export async function startStaffFeeCheckout(
   client: PoolClient,
   input: { tenantId: string; accountId: string; invoiceId: string; email: string },
 ): Promise<PaystackCheckout> {
+  await assertSchoolOnlineCheckoutAllowed(controlPool, client);
   const settings = await getPaystackSettingsInternal(controlPool);
   if (settings.adapter === 'none') {
     throw new TenantAccessError(
@@ -480,6 +488,7 @@ export async function startStaffFeeCheckout(
   if (invoice.outstandingKobo <= 0) {
     throw new TenantAccessError('INVOICE_NOT_PAYABLE', 'invoice is not payable');
   }
+  const base = process.env.PUBLIC_WEB_ORIGIN?.trim() || 'https://school.test.localhost';
   return startSchoolFeeCheckout(controlPool, client, {
     tenantId: input.tenantId,
     accountId: input.accountId,
@@ -487,6 +496,8 @@ export async function startStaffFeeCheckout(
     studentId: invoice.studentId,
     amountKobo: invoice.outstandingKobo,
     email: input.email,
+    successUrl: `${base}/app/fees?checkout=success`,
+    cancelUrl: `${base}/app/fees?checkout=cancel`,
   });
 }
 
@@ -499,6 +510,8 @@ export async function startFamilyFeeCheckout(
     studentId: string;
     invoiceId: string;
     email: string;
+    successUrl: string;
+    cancelUrl: string;
   },
 ): Promise<PaystackCheckout> {
   const { invoice } = await getPortalInvoice(
@@ -517,5 +530,7 @@ export async function startFamilyFeeCheckout(
     studentId: invoice.studentId,
     amountKobo: invoice.outstandingKobo,
     email: input.email,
+    successUrl: input.successUrl,
+    cancelUrl: input.cancelUrl,
   });
 }

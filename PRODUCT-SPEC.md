@@ -78,6 +78,8 @@ After documented abuse, operators may **block IP ranges** at the edge. The repos
 **Relaxed for pupils**  
 Pupil / **student** accounts must **not** be subject to a mandatory **TOTP** (authenticator app) mandate. The spec expects **documented alternative mechanisms** (for example device trust, school-issued step-up, or reduced scopes) — see CODE-GAPS for current code behaviour.
 
+**Technical implementation (2026-12-17):** After verified password (or magic-link) sign-in, accounts whose roles are **only** `student` receive a normal **`full`** school session cookie with no `enrollment_required` or `mfa_required` step. Optional voluntary MFA for pupils is not blocked, but the product does not force TOTP enrolment before portal or announcement flows. Admin, staff, parent, and mixed-role accounts keep mandatory MFA unchanged (`packages/db/src/school-auth.ts`).
+
 **Platform**  
 Platform administrator login remains MFA-gated consistent with existing control-plane auth.
 
@@ -86,7 +88,7 @@ Platform administrator login remains MFA-gated consistent with existing control-
 ## 5. Fees, payments, results, payroll
 
 **Invoices**  
-Only **bursar / finance** roles (not generic admins acting outside finance duty) **create** fee invoices.
+Only the **bursar** role **creates** fee invoices and schedules. The **`accounts`** role may **record payments** when enabled in the settings matrix — not create invoices.
 
 **Recording payments**  
 Who may **record** payments is driven by the school **settings role matrix** (configurable permissions), not an implicit “admin can do everything” default.
@@ -174,19 +176,36 @@ Email (SMTP), SMS, and WhatsApp send when **keys** are configured; otherwise fai
 
 ## 11. Payments and gateways
 
-**School fee checkout**  
-- **Paystack test** behaviour when keys and subaccount setup are configured.  
-- **“Coming soon”** (or equivalent honest not-available UI) when **not** configured.  
-- **No fake success** for payments.
+**Owner decision (2026-12-17) — Payment gateway Phase A**
 
-**Pluggable gateways**  
-Architecture must **not** be Paystack-only long term — document gateway abstraction gaps (CODE-GAPS).
+| Rule | Policy |
+|------|--------|
+| Secrets | **Platform-only**; paste in Platform → Payment gateways; **encrypt at rest** on control plane (`v1$`); **audit** writes; **GET never returns plaintext** secrets |
+| Catalog v1 | **bachs**, **flutterwave**, **stripe**, **nomba**. **Paystack legacy** code may remain but is **not** the Phase A default path |
+| Default | **One** active platform default provider at a time; **schools do not choose** provider |
+| Bachs Phase A | **Full** adapter (test + live): platform UI, school connector, parent fee checkout, SaaS checkout, webhooks, fail-closed when misconfigured |
+| Flutterwave v1.1+ | **Full** adapter (A.11.2): subaccount split, post-webhook transaction verify |
+| Stripe v1.2 (2026-12-17) | **Full** adapter (A.11.3): Connect destination Checkout Session, `checkout.session.completed`, session retrieve verify |
+| Nomba v1.2 (2026-12-17) | **Full** adapter (A.11.4): checkout order, `payment_success`, HMAC headers + transaction verify |
+| School UI | Provider-specific connector on `/app/payments` when that provider is platform default; enable online payments; bank transfers unchanged |
+| Rows | **Separate test and live** credential rows per provider |
+| Compliance | Full public compliance statement allowed only with **counsel review before publish** (unchanged) |
+
+**School fee checkout (behaviour)**  
+- When default is **Bachs** and school connector is ready: hosted checkout via Bachs (`POST /v1/checkout-sessions`, webhooks `collection.succeeded` / `checkout.completed`).  
+- When default is **Flutterwave** and school connector is ready: `POST https://api.flutterwave.com/v3/payments`; webhook **`charge.completed`**; **`verif-hash`**; optional **`GET /v3/transactions/{id}/verify`**.  
+- When default is **Stripe** and school connector is ready: Checkout Session NGN + Connect `payment_intent_data.transfer_data.destination`; webhook **`checkout.session.completed`**; **`Stripe-Signature`**.  
+- When default is **Nomba** and school connector is ready: `POST …/checkout/order`; webhook **`payment_success`**; **`nomba-signature`** + **`GET /v1/transactions/accounts/single`**.  
+- When default is **not ready** or school connector incomplete: **“Coming soon”** / honest not-configured copy — **no fake success**.  
+- **Paystack legacy** remains for environments with **no** `platform_payment_gateways` default (historical lab path only).
 
 **SaaS billing**  
-Platform **subscription** billing via Paystack when ready — control-plane ledger, distinct from parent fee collection.
+Subscription checkout uses the **same platform default** (any catalog provider when default). Control-plane ledger only — never mixed into school fee invoices.
+
+**Operator sandbox drills:** `docs/runbooks/payment-gateway-sandbox-checklist.md` (live HTTP **NOT RUN** without owner keys).
 
 **Public result PIN checker**  
-Remains **public** with **rate limits** on brute-force attempts.
+Unchanged — public with rate limits.
 
 ---
 
@@ -281,6 +300,7 @@ Retain **one year** (policy target; engineering retention enforcement — see CO
 |------|--------|
 | 2026-12-16 | Split A/2: Initial PRODUCT-SPEC from owner-approved launch, tenancy, security, and demo scope decisions. |
 | 2026-12-16 | Split B: Recorded in handbook (supersession register, §F/H/K clarifications, changelog); `.cursor/rules` and `README.md`/`HISTORICAL.md` aligned. |
+| 2026-12-17 | Payment gateway Phase A: platform `platform_payment_gateways`, Bachs adapter, stub providers, default-provider dispatch (owner decisions in §11). |
 
 ---
 
@@ -323,8 +343,8 @@ Retain **one year** (policy target; engineering retention enforcement — see CO
 
 | Action | Intended role gate |
 |--------|-------------------|
-| Create invoice | bursar / finance (`bursar`, `accounts` — exact matrix in settings) |
-| Record payment | Settings role matrix |
+| Create invoice | **bursar** only |
+| Record payment | Settings role matrix (`bursar`, `accounts`, `school_admin` toggles) |
 | Delete fee rows | `school_admin` where allowed |
 | Edit released results | Flexible correction workflows (owner) vs immutable audit rows (engineering rules) |
 
@@ -368,10 +388,61 @@ Platform UI: `backup_destination` infra settings + backup inventory modules (see
 
 ## A.11 Payments
 
-- School Paystack: test keys + subaccount fields when configured.  
-- UI must not show paid success without gateway or manual posting evidence.  
-- SaaS: `/platform/billing` Paystack checkout path on control-plane subscriptions.  
-- Gateway abstraction: target multi-vendor adapter layer (gap).
+- Platform default from `platform_payment_gateways.is_default` (Phase A 2026-12-17).  
+- Bachs sandbox base `https://sandbox-api.bachs.io`, live `https://api.bachs.io`.  
+- Checkout: `POST /v1/checkout-sessions` with **`pricing`** (`unit_amount` decimal NGN string, `currency` NGN) for dynamic school fees; optional **`transfer_data`** for school destination account (field name `account` per API reference — verify against live sandbox).  
+- Webhooks: verify **`X-Bachs-Signature-V2`** / **`X-Bachs-Timestamp`** HMAC-SHA256 over `{timestamp}.{raw_body}`; fulfil on **`collection.succeeded`** or **`checkout.completed`** only after **`GET /v1/checkout-sessions/{checkout_id}`** shows paid (`status` **completed**, `payment_status` **succeeded** when present) and amount/reference match the control-plane checkout row.  
+- Fixture key `test_fixture` skips HTTP in tests/lab.  
+- Paystack legacy: `platform_paystack_settings` when **no** default gateway row.
+
+### A.11.1 Catalog provider status (v1.2 — 2026-12-17)
+
+| Provider | Status |
+|----------|--------|
+| bachs | **Done** — A.11 Bachs rows + `transfer_data.account` tests |
+| flutterwave | **Done** — A.11.2 |
+| stripe | **Done** — A.11.3 |
+| nomba | **Done** — A.11.4 |
+| Paystack | Legacy only — **not** migrated into `platform_payment_gateways` |
+
+### A.11.2 Flutterwave (developer.flutterwave.com v3 — 2026-12-17)
+
+| Topic | Assumption |
+|-------|------------|
+| API base | `https://api.flutterwave.com/v3` for both sandbox and live; **mode is implied by secret key** (`FLUTTERWAVE_PUBLIC_KEY` optional in UI; not required for server init) |
+| Init | `POST /v3/payments`, `Authorization: Bearer {SECRET_KEY}`, body `amount` (NGN major units string), `tx_ref`, `currency` `NGN`, `redirect_url`, `customer.email` → response `data.link` hosted URL |
+| School split | `subaccounts: [{ id: "<subaccount_id>", transaction_charge_type: "flat_subaccount", transaction_charge: <NGN major> }]` when optional platform fee (kobo) set on school connector |
+| Webhook URL | `POST /api/v1/flutterwave/webhook` (CSRF-exempt; raw body preserved) |
+| Webhook verify | HTTP header **`verif-hash`** must equal dashboard **secret hash** stored in platform `webhookSecret` (constant-time compare; **not** body HMAC in v3) |
+| Fulfil event | **`charge.completed`** only; require `data.status === successful`, `data.tx_ref`, amount/currency check against control-plane checkout row |
+| Fixture | API secret `test_fixture` skips outbound HTTP (lab/tests) |
+| Post-webhook verify | **`GET /v3/transactions/{id}/verify`** when `data.id` present; amount must match checkout row |
+| Sandbox e2e | Owner keys only — see runbook; not claimed from repo tests |
+
+### A.11.3 Stripe (docs.stripe.com — 2026-12-17, NGN-first)
+
+| Topic | Assumption |
+|-------|------------|
+| API | `https://api.stripe.com/v1`; secret key in platform `apiSecret`; webhook signing secret `whsec_` in `webhookSecret` |
+| Init | `POST /v1/checkout/sessions`, `mode=payment`, `line_items[0][price_data][currency]=ngn`, `unit_amount` = kobo, `customer_email`, `success_url` / `cancel_url` |
+| Connect | School `stripe_connected_account_id` (`acct_…`) → `payment_intent_data[transfer_data][destination]`; optional `application_fee_amount` (kobo) from school connector |
+| Metadata | `metadata[myskolos_reference]` + `client_reference_id` for webhook mapping |
+| Webhook | `POST /api/v1/stripe/webhook`; event **`checkout.session.completed`**; verify **`Stripe-Signature`** on raw body |
+| Post-webhook verify | `GET /v1/checkout/sessions/{id}`; require `payment_status=paid` and amount_total match |
+| Fixture | `apiSecret=test_fixture` skips HTTP in unit tests |
+
+### A.11.4 Nomba (developer.nomba.com — 2026-12-17, NGN-first)
+
+| Topic | Assumption |
+|-------|------------|
+| Base URL | Live `https://api.nomba.com`; sandbox `https://sandbox.nomba.com` (pairs with gateway `mode`) |
+| Platform credentials | `publicKey` = parent **accountId** header; `apiSecret` = `clientId:clientSecret` (encrypted); `webhookSecret` = dashboard signature key |
+| Auth | `POST /v1/auth/token/issue` with `grant_type=client_credentials` + `accountId` header |
+| Init | Live `POST /v1/checkout/order`; sandbox `POST /sandbox/checkout/order`; body `order.amount` NGN major string, `orderReference`, `callbackUrl`, `customerEmail`, optional `order.accountId` (school sub-account UUID), `orderMetaData.myskolos_reference` |
+| Webhook | `POST /api/v1/nomba/webhook`; event **`payment_success`**; verify **`nomba-signature`** using colon-delimited HMAC payload per Nomba docs + **`nomba-timestamp`** |
+| Post-webhook verify | `GET /v1/transactions/accounts/single?transactionRef={transactionId}`; require `status=SUCCESS` |
+| Split | Optional `splitRequest.platformFee` major NGN string when school `nomba_platform_fee_kobo` set — confirm against live sandbox |
+| Fixture | `apiSecret=test_fixture` skips HTTP in unit tests |
 
 ## A.12 Demo scope mapping (K1–K15 → roadmap Steps 1–15)
 
@@ -404,15 +475,15 @@ Handbook §J lists DONE-VERIFIED for local Target A; demo still requires owner a
 | B6 hosts | `schoolname.yourdomain.com`, marketing split | Dev fixtures use `*.test.localhost`; marketing routes under `(marketing)`; handbook describes pattern | **Gap** (production DNS/TLS not in repo) |
 | Welcome-only; `/login` 404 | Auth surface | `legacy-auth-paths.ts`, `multi-host-auth.spec.ts` redirects `/app` → `/welcome` | **Met** |
 | MFA platform + staff + parent | Required | `school-auth.ts` line 185+: mandatory MFA; platform MFA e2e | **Met** for mandatory MFA generally |
-| Pupil MFA relaxed (no TOTP mandate) | Students exempt from TOTP mandate | Same mandatory `mfa_enabled` / enrollment path for all `school_accounts`; e2e enrolls student TOTP (`announcements-portals.spec.ts`) | **Gap** |
-| Bursar-only creates invoices | Finance-only invoice create | `requireFeeStaff` allows `school_admin`, `bursar`, **and** `accounts` (`fees.ts`); OD-40 Option A still allows broad admin fee work in handbook | **Gap** |
-| Payment recording via settings matrix | Configurable | Permissions enforced in DB/services; **no** editable payment-per-role matrix in school settings UI (`settings-catalogue`, `school-audit.ts` notes matrix not editable) | **Gap** |
-| Admins may delete fees | Owner allows delete | `voidInvoice` exists; SQL triggers **forbid** UPDATE/DELETE on posted `student_invoices` / payments (`010_fees.sql`); schedule item DELETE for drafts only | **Gap** / partial (void vs delete) |
+| Pupil MFA relaxed (no TOTP mandate) | Students exempt from TOTP mandate | `schoolAccountRolesRequireMandatoryMfa` — student-only → `full` session; staff/parent unchanged; e2e pupil portal password-only | **Met** |
+| Bursar-only creates invoices | **Bursar** only (not `accounts`) | `FEE_INVOICE_CREATOR_ROLES = ['bursar']` in `fee-sod.ts`; tests `fee-sod.integration.test.ts` | **Met** |
+| Payment recording via settings matrix | Configurable | `school_control_settings.fee_payment_record_roles` migration `100_fee_sod_settings.sql`; Control Centre `/app/control-centre/fee-access`; `requireFeePaymentRecorder` | **Met** |
+| Admins may delete fees | Owner allows delete | `voidInvoice` requires `school_admin` (`FEE_VOID_ADMIN_REQUIRED`); SQL triggers on posted money unchanged — void without allocations, not silent DELETE | **Partial** (void admin-only; hard DELETE still blocked by triggers) |
 | Flexible result edits | Owner allows correction | `updateReportCardFormComment` updates issued card payload; broader mark immutability rules in rules/docs (`released results` not silently edited) | **Partial** |
 | Payroll offline / payslips only | No live payout | Paystack payout fail-closed; payroll tables and payslip flows exist; statutory formulas not approved in handbook | **Mostly met** (statutory formulas still open) |
 | Platform aggregates without grant | B4 rollups | `tenant_usage_rollups`, platform analytics dashboards | **Met** |
 | Grant for row detail | OD-13 | Grant approve/revoke/enforce paths in API e2e | **Met** |
-| Full Platform CC, no thin shells | All modules real | `platform-control-centre.ts`: multiple tools **NOT_CONNECTED**, **DEFERRED**, **RESTRICTED**; pages use `PlatformModuleShell` (e.g. `account/page.tsx`, security denials) | **Gap** |
+| Full Platform CC, no thin shells | All modules real | Console routes use live `ccGet`/`ccPost` panels or honest restricted copy; catalog tracks **NOT_CONNECTED**/**DEFERRED** (migrations UI, tenant export delivery OD-12, deploy buttons); `PlatformModuleShell` is layout only | **Partial** |
 | Fake Connected UI forbidden | Honest status | Catalog explicitly marks PARTIALLY_CONNECTED with notes; some CONNECTED entries may lack demo-grade tests — requires per-module test audit | **Partial** |
 | Backup VPS before real data | UI connects destination | `infrastructure-settings.ts` key `backup_destination`; backup page copy says **lab metadata** / Contabo deferred; WP-19H **NOT RUN** | **Gap** |
 | Daily incremental per school; skip if unchanged | Backup policy | No job locating per-tenant incremental with change detection found | **Gap** |
@@ -426,11 +497,13 @@ Handbook §J lists DONE-VERIFIED for local Target A; demo still requires owner a
 | Serious a11y before demo | | `accessibility.spec.ts` and partial fixes; not a full audit certificate | **Partial** |
 | SMTP/SMS/WhatsApp when keys | | Adapters fail-closed; COM-02 deferred parts in platform catalog | **Partial** |
 | Quiet hours school + platform | | `quiet-hours.ts`, control-centre PATCH routes | **Met** |
-| Paystack test when configured | | Paystack settings, webhooks, subaccount fields | **Met** (test/lab configuration) |
-| “Coming soon” when not configured | | No literal “Coming soon” string found; “Not configured” / `acceptPaystack` false patterns in payments UI | **Partial** (wording) |
-| No fake payment success | | Fail-closed adapters; webhook-only gateway posts in `fees.ts` | **Met** |
-| Pluggable gateways (not Paystack-only) | | Paystack-specific contracts (`paystack.js`), controller routes `/paystack/` | **Gap** |
-| SaaS billing Paystack when ready | | `paystack-billing-panel.tsx`, subscriptions APIs | **Met** (when configured) |
+| Platform payment gateways catalog (2026-12-17) | Bachs, Flutterwave, Stripe, Nomba full checkout | `gateway-dispatch.ts`, four webhook routes, school PUT connectors, unit tests + runbook | **Met** (code + tests); live sandbox drill **NOT RUN** without keys (handbook §O) |
+| Platform secrets encrypted; GET no plaintext | | `platform-payment-gateways.ts` `v1$` sealing; list DTO masks secrets | **Met** |
+| Paystack test when configured | | Legacy `platform_paystack_settings` when no default row; Paystack UI on school payments | **Met** (legacy path) |
+| “Coming soon” when not configured | | `gatewayStatus` / `onlinePaymentsLabel` on GET `/school/payment-setup`; payments + finance dashboard copy | **Met** |
+| No fake payment success | | Webhook-only gateway posts in `fees.ts`; fail-closed when platform/school connector incomplete | **Met** |
+| Pluggable gateways (not Paystack-only) | | Default from `platform_payment_gateways.is_default`; Bachs adapter; Paystack fallback without default row | **Met** (Phase A) |
+| SaaS billing default gateway | | `initializeOnlineCheckout` for all four catalog defaults; ledger control-plane | **Met**; legacy Paystack naming in some status fields |
 | Public result PIN + rate limits | | `transfer-security.ts`, `RESULT_PIN_CHECK_RATE_PER_MINUTE` | **Met** (in-process limiter; Redis cluster gap in security audit doc) |
 | Secrets not in Git | | `.env.example` placeholders; gitleaks evidence in handbook | **Met** (process) |
 | Provisioning secret or platform session | | `provisioning-auth.ts`, onboarding `actions.ts` | **Met** |
@@ -459,6 +532,7 @@ Handbook §J lists DONE-VERIFIED for local Target A; demo still requires owner a
 | Invoice void vs delete | `packages/db/src/fees.ts` (`voidInvoice`), `migrations/school/010_fees.sql` triggers |
 | Results flexibility | `packages/db/src/grade-logbook.ts` (`updateReportCardFormComment`) |
 | Paystack vs gateway abstraction | `packages/contracts/src/paystack.js`, `apps/api/src/create-app.ts` webhook paths |
+| Platform payment gateways | `packages/db/src/platform-payment-gateways.ts`, `bachs-gateway.ts`, `flutterwave-gateway.ts`, `apps/api/src/platform-payment-gateways.controller.ts`, `apps/web/.../platform/payment-gateways/` |
 | Platform CC completeness | `apps/web/src/lib/platform-control-centre.ts`, `apps/web/src/app/(product)/platform/(console)/` |
 | Backup / incremental | `apps/web/src/app/(product)/platform/(console)/backup/`, `packages/db/src/infrastructure-settings.ts` |
 | IP blocks | `packages/db/src/ip-access-block.ts`, `migrations/control/025_client_ip_security.sql` |

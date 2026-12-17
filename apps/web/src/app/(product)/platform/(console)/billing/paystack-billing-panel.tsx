@@ -31,7 +31,7 @@ export function PaystackBillingPanel() {
   return (
     <section className="ms-desk-panel" aria-labelledby="paystack-billing-heading">
       <div className="ms-desk-panel-head">
-        <h2 id="paystack-billing-heading">Paystack (Wave 9)</h2>
+        <h2 id="paystack-billing-heading">SaaS billing · Paystack provider</h2>
         <p className="ms-desk-note">
           Lab <code>outbox</code> or fail-closed <code>live</code> with an env:/file: secret_ref.
           SaaS invoices stay on this control-plane ledger — they are never posted as school fees.

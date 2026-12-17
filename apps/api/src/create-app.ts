@@ -51,7 +51,13 @@ export async function createHttpApp(): Promise<INestApplication> {
       limit: '1mb',
       verify: (req, _res, buf) => {
         const url = req.url ?? '';
-        if (url.includes('/paystack/webhook')) {
+        if (
+          url.includes('/paystack/webhook') ||
+          url.includes('/bachs/webhook') ||
+          url.includes('/flutterwave/webhook') ||
+          url.includes('/stripe/webhook') ||
+          url.includes('/nomba/webhook')
+        ) {
           (req as Request & { rawBody?: Buffer }).rawBody = buf;
         }
       },

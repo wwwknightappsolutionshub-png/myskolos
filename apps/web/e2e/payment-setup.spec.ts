@@ -41,6 +41,11 @@ test('owner submits payment setup; dashboard kicker connects; platform can act',
     headers: { Cookie: session.cookie },
   });
   expect(getBefore.status).toBe(200);
+  const beforeBody = JSON.parse(getBefore.body) as {
+    setup: { gatewayStatus?: string; acceptOnlinePayments?: boolean };
+  };
+  expect(beforeBody.setup.acceptOnlinePayments).toBe(false);
+  expect(beforeBody.setup.gatewayStatus).toBe('not_configured');
 
   const bank = await loopbackRequest(school, 'PUT', '/api/v1/school/payment-setup/bank', {
     headers: {
@@ -79,11 +84,20 @@ test('owner submits payment setup; dashboard kicker connects; platform can act',
   });
   expect(req.status).toBe(200);
   const submitted = JSON.parse(req.body) as {
-    setup: { connected: boolean; connectionLabel: string };
+    setup: {
+      connected: boolean;
+      connectionLabel: string;
+      gatewayStatus?: string;
+      acceptOnlinePayments?: boolean;
+      onlinePaymentsLabel?: string;
+    };
     notifications: { email: string; whatsapp: string };
   };
   expect(submitted.setup.connected).toBe(true);
   expect(submitted.setup.connectionLabel).toBe('Bank request submitted. Card payments are not live.');
+  expect(submitted.setup.acceptOnlinePayments).toBe(false);
+  expect(submitted.setup.gatewayStatus).toBe('not_configured');
+  expect(String(submitted.setup.onlinePaymentsLabel ?? '')).toMatch(/Coming soon/i);
   expect(submitted.notifications.email).toMatch(/outbox|smtp_sent|skipped/);
   expect(submitted.notifications.whatsapp).toMatch(/outbox|skipped/);
 

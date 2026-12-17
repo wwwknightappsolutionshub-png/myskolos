@@ -449,7 +449,7 @@ export function PaystackFeePayButton({
       setError(body.message ?? 'Could not start Paystack checkout');
       return;
     }
-    setUrl(body.checkout?.authorizationUrl ?? null);
+    setUrl(body.checkout?.authorizationUrl ?? body.checkout?.checkoutUrl ?? null);
   }
   return (
     <div>

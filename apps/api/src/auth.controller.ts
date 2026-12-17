@@ -126,6 +126,36 @@ export class AuthController {
     return requestClientIp(req, this.env);
   }
 
+  private async issueAuthenticatedSchoolSession(
+    res: Response,
+    tenant: Awaited<ReturnType<AuthController['tenantFromReq']>>,
+    session: { token: string; expiresAt: Date; sessionId: string; accountId: string },
+    audit: { action: string; summary: string },
+  ) {
+    this.setSessionCookie(res, session.token, session.expiresAt);
+    const account = await this.connections.withTenantClient(tenant, (client) =>
+      getAccountSummary(client, session.accountId),
+    );
+    await auditAndAlertSchoolSecurity({
+      controlPool: this.controlPool,
+      connections: this.connections,
+      tenant,
+      action: audit.action,
+      summary: audit.summary,
+      actorAccountId: session.accountId,
+      actorEmail: account?.email ?? null,
+    });
+    return {
+      status: 'authenticated' as const,
+      tenantId: tenant.id,
+      accountId: session.accountId,
+      sessionId: session.sessionId,
+      displayName: account?.displayName ?? null,
+      roles: account?.roles ?? [],
+      mfaEnabled: account?.mfaEnabled ?? false,
+    };
+  }
+
   @Get('csrf')
   @HttpCode(200)
   csrf(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
@@ -197,7 +227,13 @@ export class AuthController {
         };
       }
 
-      // Defensive: password path must never return full without MFA under mandatory policy.
+      if (outcome.kind === 'full') {
+        return this.issueAuthenticatedSchoolSession(res, tenant, outcome.session, {
+          action: 'security.login',
+          summary: 'Successful school sign-in (password, pupil session)',
+        });
+      }
+
       throw new ForbiddenException({ code: 'MFA_REQUIRED' });
     } catch (err) {
       this.mapAuthError(err);
@@ -727,6 +763,13 @@ export class AuthController {
           tenantId: tenant.id,
           accountId: outcome.accountId,
         };
+      }
+
+      if (outcome.kind === 'full') {
+        return this.issueAuthenticatedSchoolSession(res, tenant, outcome.session, {
+          action: 'security.magic_link_consumed',
+          summary: 'Magic sign-in link consumed — full session issued',
+        });
       }
 
       throw new ForbiddenException({ code: 'MFA_REQUIRED' });

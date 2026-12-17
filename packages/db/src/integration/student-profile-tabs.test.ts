@@ -55,6 +55,14 @@ test('student bio extended fields, enrollment current flag, life-goal RBAC, fees
       roleId: 'teacher',
     }),
   );
+  const bursar = await env.connections.withTenantClient(school, (client) =>
+    createSchoolAccount(client, {
+      email: `bursar.sdp.${stamp}@example.test`,
+      password: 'Correct-Horse-Bursar-99!',
+      displayName: 'SDP Bursar',
+      roleId: 'bursar',
+    }),
+  );
 
   const ctx = await env.connections.withTenantClient(school, async (client) => {
     const year = await createAcademicYearRecord(client, admin.id, {
@@ -135,7 +143,7 @@ test('student bio extended fields, enrollment current flag, life-goal RBAC, fees
   assert.equal(teacherBundle.feeAccounts, null);
 
   const schedule = await env.connections.withTenantClient(school, (client) =>
-    createFeeSchedule(client, admin.id, {
+    createFeeSchedule(client, bursar.id, {
       name: `SDP fees ${stamp}`,
       academicYearId: ctx.year.id,
       academicTermId: ctx.term.id,
@@ -145,10 +153,10 @@ test('student bio extended fields, enrollment current flag, life-goal RBAC, fees
     }),
   );
   await env.connections.withTenantClient(school, (client) =>
-    setFeeScheduleStatus(client, admin.id, schedule.id, 'active'),
+    setFeeScheduleStatus(client, bursar.id, schedule.id, 'active'),
   );
   const issued = await env.connections.withTenantClient(school, (client) =>
-    generateInvoices(client, admin.id, {
+    generateInvoices(client, bursar.id, {
       feeScheduleId: schedule.id,
       studentIds: [ctx.student.id],
     }),
@@ -165,7 +173,7 @@ test('student bio extended fields, enrollment current flag, life-goal RBAC, fees
   assert.equal(afterIssue.feePaymentRisk, 'too_new');
 
   const withBus = await env.connections.withTenantClient(school, (client) =>
-    setInvoiceSchoolTransport(client, admin.id, invoiceId, true),
+    setInvoiceSchoolTransport(client, bursar.id, invoiceId, true),
   );
   assert.equal(withBus.usesSchoolTransport, true);
   const afterBus = await env.connections.withTenantClient(school, (client) =>
@@ -174,7 +182,7 @@ test('student bio extended fields, enrollment current flag, life-goal RBAC, fees
   assert.equal(afterBus.transportThisTerm, 'Yes');
 
   const promised = await env.connections.withTenantClient(school, (client) =>
-    setInvoicePaymentPromise(client, admin.id, invoiceId, {
+    setInvoicePaymentPromise(client, bursar.id, invoiceId, {
       promisedPayOn: '2026-11-30',
       promisedNote: 'Parent pledged',
     }),

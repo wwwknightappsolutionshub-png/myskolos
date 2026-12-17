@@ -48,6 +48,14 @@ import {
   readPaystackOutboxMessage,
   startFamilyFeeCheckout,
 } from './paystack-dispatch.js';
+import { requireWebhookHeader } from './webhook-headers.js';
+import {
+  applyBachsWebhook,
+  applyFlutterwaveWebhook,
+  applyStripeWebhook,
+  applyNombaWebhook,
+  initializeOnlineCheckout,
+} from './gateway-dispatch.js';
 
 function mapPaystackErr(err: unknown): never {
   if (err instanceof TenantAccessError) {
@@ -64,6 +72,30 @@ function mapPaystackErr(err: unknown): never {
       err.code === 'PAYSTACK_OUTBOX_HMAC_WEAK' ||
       err.code === 'PAYSTACK_PAYOUT_IN_FLIGHT' ||
       err.code === 'PAYSTACK_RAW_BODY_REQUIRED' ||
+      err.code === 'PAYMENT_GATEWAY_NOT_CONFIGURED' ||
+      err.code === 'GATEWAY_CHECKOUT_NOT_IMPLEMENTED' ||
+      err.code === 'BACHS_NOT_CONFIGURED' ||
+      err.code === 'BACHS_SIGNATURE_INVALID' ||
+      err.code === 'BACHS_AMOUNT_MISMATCH' ||
+      err.code === 'BACHS_VERIFY_FAILED' ||
+      err.code === 'BACHS_REFERENCE_MISMATCH' ||
+      err.code === 'BACHS_CURRENCY_INVALID' ||
+      err.code === 'FLUTTERWAVE_NOT_CONFIGURED' ||
+      err.code === 'FLUTTERWAVE_SIGNATURE_INVALID' ||
+      err.code === 'FLUTTERWAVE_AMOUNT_MISMATCH' ||
+      err.code === 'FLUTTERWAVE_EVENT_INVALID' ||
+      err.code === 'FLUTTERWAVE_VERIFY_FAILED' ||
+      err.code === 'FLUTTERWAVE_REFERENCE_MISMATCH' ||
+      err.code === 'STRIPE_NOT_CONFIGURED' ||
+      err.code === 'STRIPE_SIGNATURE_INVALID' ||
+      err.code === 'STRIPE_AMOUNT_MISMATCH' ||
+      err.code === 'STRIPE_EVENT_INVALID' ||
+      err.code === 'STRIPE_VERIFY_FAILED' ||
+      err.code === 'NOMBA_NOT_CONFIGURED' ||
+      err.code === 'NOMBA_SIGNATURE_INVALID' ||
+      err.code === 'NOMBA_AMOUNT_MISMATCH' ||
+      err.code === 'NOMBA_EVENT_INVALID' ||
+      err.code === 'NOMBA_VERIFY_FAILED' ||
       err.code === 'INVOICE_NOT_PAYABLE' ||
       err.code === 'SUBSCRIPTION_STATUS_INVALID'
     ) {
@@ -240,6 +272,9 @@ export class PaystackController {
       throw new BadRequestException({ code: 'VALIDATION_ERROR', message: 'invoiceId required' });
     }
     try {
+      const host = resolveRequestHost(req, forwardedHost);
+      const scheme = this.env.HTTPS_TRUSTED_PROXY === '1' ? 'https' : 'http';
+      const origin = `${scheme}://${host}`;
       const checkout = await this.connections.withTenantClient(record, (c) =>
         startFamilyFeeCheckout(this.controlPool, c, {
           tenantId: principal.tenantId,
@@ -247,6 +282,8 @@ export class PaystackController {
           studentId,
           invoiceId: parsed.data.invoiceId,
           email: principal.email,
+          successUrl: `${origin}/app/portal?checkout=success`,
+          cancelUrl: `${origin}/app/portal?checkout=cancel`,
         }),
       );
       return { tenantId: principal.tenantId, checkout };
@@ -278,7 +315,10 @@ export class PaystackController {
           guardianCheckout: true,
         });
         const invoice = await getInvoice(c, principal.accountId, sale.invoiceId, 'guardian_pin_checkout');
-        return initializePaystackCheckout(
+        const host = resolveRequestHost(req, forwardedHost);
+        const scheme = this.env.HTTPS_TRUSTED_PROXY === '1' ? 'https' : 'http';
+        const origin = `${scheme}://${host}`;
+        return initializeOnlineCheckout(
           this.controlPool,
           {
             tenantId: principal.tenantId,
@@ -289,6 +329,8 @@ export class PaystackController {
             schoolStudentId: studentId,
             schoolPinSaleId: sale.id,
             initiatedBySchoolAccountId: principal.accountId,
+            successUrl: `${origin}/app/portal?checkout=success`,
+            cancelUrl: `${origin}/app/portal?checkout=cancel`,
           },
           c,
         );
@@ -353,13 +395,18 @@ export class PaystackController {
       if (sub.status === 'paid_paystack' || sub.status === 'paid_manual' || sub.status === 'void') {
         throw new TenantAccessError('SUBSCRIPTION_STATUS_INVALID', 'subscription is not payable');
       }
-      const checkout = await initializePaystackCheckout(this.controlPool, {
+      const host = resolveRequestHost(req, forwardedHost);
+      const scheme = this.env.HTTPS_TRUSTED_PROXY === '1' ? 'https' : 'http';
+      const origin = `${scheme}://${host}`;
+      const checkout = await initializeOnlineCheckout(this.controlPool, {
         tenantId: sub.tenantId,
         kind: 'saas_subscription',
         amountKobo: sub.amountMinor,
         email: `billing+${sub.tenantSlug}@myskolos.invalid`,
         saasSubscriptionId: sub.id,
         initiatedByPlatformAccountId: principal.accountId,
+        successUrl: `${origin}/platform/billing?checkout=success`,
+        cancelUrl: `${origin}/platform/billing?checkout=cancel`,
       });
       return { checkout, note: 'SaaS ledger only — never posted to a school fee invoice' };
     } catch (err) {
@@ -374,8 +421,7 @@ export class PaystackController {
       throw new BadRequestException({ code: 'PAYSTACK_RAW_BODY_REQUIRED' });
     }
     const raw = req.rawBody.toString('utf8');
-    const signature = req.headers['x-paystack-signature'];
-    const sig = Array.isArray(signature) ? signature[0] : signature;
+    const sig = requireWebhookHeader(req.headers['x-paystack-signature'], 'PAYSTACK_SIGNATURE_REQUIRED');
     try {
       return await applyPaystackWebhook({
         controlPool: this.controlPool,
@@ -383,6 +429,85 @@ export class PaystackController {
         connections: this.connections,
         rawBody: raw,
         signature: sig,
+      });
+    } catch (err) {
+      mapPaystackErr(err);
+    }
+  }
+
+  @Post('stripe/webhook')
+  @HttpCode(200)
+  async stripeWebhook(@Req() req: RawReq) {
+    if (!req.rawBody || req.rawBody.length === 0) {
+      throw new BadRequestException({ code: 'STRIPE_RAW_BODY_REQUIRED' });
+    }
+    const raw = req.rawBody.toString('utf8');
+    const signatureHeader = requireWebhookHeader(req.headers['stripe-signature'], 'STRIPE_SIGNATURE_REQUIRED');
+    try {
+      return await applyStripeWebhook(this.controlPool, this.connections, this.registry, {
+        rawBody: raw,
+        signatureHeader,
+      });
+    } catch (err) {
+      mapPaystackErr(err);
+    }
+  }
+
+  @Post('nomba/webhook')
+  @HttpCode(200)
+  async nombaWebhook(@Req() req: RawReq) {
+    if (!req.rawBody || req.rawBody.length === 0) {
+      throw new BadRequestException({ code: 'NOMBA_RAW_BODY_REQUIRED' });
+    }
+    const raw = req.rawBody.toString('utf8');
+    const nombaSignature = requireWebhookHeader(req.headers['nomba-signature'], 'NOMBA_SIGNATURE_REQUIRED');
+    const nombaTimestamp = requireWebhookHeader(req.headers['nomba-timestamp'], 'NOMBA_TIMESTAMP_REQUIRED');
+    try {
+      return await applyNombaWebhook(this.controlPool, this.connections, this.registry, {
+        rawBody: raw,
+        nombaSignature,
+        nombaTimestamp,
+      });
+    } catch (err) {
+      mapPaystackErr(err);
+    }
+  }
+
+  @Post('flutterwave/webhook')
+  @HttpCode(200)
+  async flutterwaveWebhook(@Req() req: RawReq) {
+    if (!req.rawBody || req.rawBody.length === 0) {
+      throw new BadRequestException({ code: 'FLUTTERWAVE_RAW_BODY_REQUIRED' });
+    }
+    const raw = req.rawBody.toString('utf8');
+    const verifHash = requireWebhookHeader(req.headers['verif-hash'], 'FLUTTERWAVE_VERIF_HASH_REQUIRED');
+    try {
+      return await applyFlutterwaveWebhook(this.controlPool, this.connections, this.registry, {
+        rawBody: raw,
+        verifHash,
+      });
+    } catch (err) {
+      mapPaystackErr(err);
+    }
+  }
+
+  @Post('bachs/webhook')
+  @HttpCode(200)
+  async bachsWebhook(@Req() req: RawReq) {
+    if (!req.rawBody || req.rawBody.length === 0) {
+      throw new BadRequestException({ code: 'BACHS_RAW_BODY_REQUIRED' });
+    }
+    const raw = req.rawBody.toString('utf8');
+    const signatureV2 = requireWebhookHeader(
+      req.headers['x-bachs-signature-v2'],
+      'BACHS_SIGNATURE_REQUIRED',
+    );
+    const timestamp = requireWebhookHeader(req.headers['x-bachs-timestamp'], 'BACHS_TIMESTAMP_REQUIRED');
+    try {
+      return await applyBachsWebhook(this.controlPool, this.connections, this.registry, {
+        rawBody: raw,
+        signatureV2,
+        timestamp,
       });
     } catch (err) {
       mapPaystackErr(err);

@@ -6,6 +6,7 @@ import { hashToken } from './provisioning.js';
 import { hashPassword, verifyPassword } from './password.js';
 import { revokePushDevicesForAccount, revokePushDevicesForSession } from './push.js';
 import { loginLockoutActive, loginLockoutExpired, LOGIN_LOCKOUT_HOURS } from './login-lockout.js';
+import { listAccountRoles } from './school-setup.js';
 
 export interface SchoolAccount {
   id: string;
@@ -137,6 +138,57 @@ export async function issueFullSession(
   return insertSession(client, { ...input, authLevel: 'full' });
 }
 
+/**
+ * PRODUCT-SPEC §4: pupil (`student`) logins use password session only — no mandatory TOTP gate.
+ * Any non-student role (or empty role set) still requires MFA enrolment/challenge at login.
+ */
+export function schoolAccountRolesRequireMandatoryMfa(roles: string[]): boolean {
+  if (roles.length === 0) return true;
+  return roles.some((roleId) => roleId !== 'student');
+}
+
+async function loginOutcomeAfterVerifiedCredential(
+  client: PoolClient,
+  input: {
+    accountId: string;
+    mfaEnabled: boolean;
+    idleMinutes: number;
+    absoluteHours: number;
+    createMfaChallenge: (accountId: string) => Promise<{
+      token: string;
+      expiresAt: Date;
+    }>;
+  },
+): Promise<LoginOutcome> {
+  const roles = await listAccountRoles(client, input.accountId);
+  if (!schoolAccountRolesRequireMandatoryMfa(roles)) {
+    const session = await issueFullSession(client, {
+      accountId: input.accountId,
+      idleMinutes: input.idleMinutes,
+      absoluteHours: input.absoluteHours,
+    });
+    return { kind: 'full', session };
+  }
+
+  if (!input.mfaEnabled) {
+    const session = await insertSession(client, {
+      accountId: input.accountId,
+      idleMinutes: Math.min(input.idleMinutes, 30),
+      absoluteHours: Math.min(input.absoluteHours, 2),
+      authLevel: 'enrollment_required',
+    });
+    return { kind: 'enrollment_required', session };
+  }
+
+  const challenge = await input.createMfaChallenge(input.accountId);
+  return {
+    kind: 'mfa_required',
+    accountId: input.accountId,
+    challengeToken: challenge.token,
+    challengeExpiresAt: challenge.expiresAt,
+  };
+}
+
 export async function loginSchoolAccount(
   client: PoolClient,
   input: {
@@ -182,24 +234,13 @@ export async function loginSchoolAccount(
     emailNormalized,
   ]);
 
-  // Mandatory MFA: never issue a full session from password alone.
-  if (!row.mfa_enabled) {
-    const session = await insertSession(client, {
-      accountId: row.id,
-      idleMinutes: Math.min(input.idleMinutes, 30),
-      absoluteHours: Math.min(input.absoluteHours, 2),
-      authLevel: 'enrollment_required',
-    });
-    return { kind: 'enrollment_required', session };
-  }
-
-  const challenge = await input.createMfaChallenge(row.id);
-  return {
-    kind: 'mfa_required',
+  return loginOutcomeAfterVerifiedCredential(client, {
     accountId: row.id,
-    challengeToken: challenge.token,
-    challengeExpiresAt: challenge.expiresAt,
-  };
+    mfaEnabled: row.mfa_enabled,
+    idleMinutes: input.idleMinutes,
+    absoluteHours: input.absoluteHours,
+    createMfaChallenge: input.createMfaChallenge,
+  });
 }
 
 export async function resolveSession(
@@ -416,23 +457,13 @@ export async function consumeMagicLinkLogin(
     row.email_normalized,
   ]);
 
-  if (!row.mfa_enabled) {
-    const session = await insertSession(client, {
-      accountId: row.account_id,
-      idleMinutes: Math.min(input.idleMinutes, 30),
-      absoluteHours: Math.min(input.absoluteHours, 2),
-      authLevel: 'enrollment_required',
-    });
-    return { kind: 'enrollment_required', session };
-  }
-
-  const challenge = await input.createMfaChallenge(row.account_id);
-  return {
-    kind: 'mfa_required',
+  return loginOutcomeAfterVerifiedCredential(client, {
     accountId: row.account_id,
-    challengeToken: challenge.token,
-    challengeExpiresAt: challenge.expiresAt,
-  };
+    mfaEnabled: row.mfa_enabled,
+    idleMinutes: input.idleMinutes,
+    absoluteHours: input.absoluteHours,
+    createMfaChallenge: input.createMfaChallenge,
+  });
 }
 
 export async function changeSchoolAccountPassword(

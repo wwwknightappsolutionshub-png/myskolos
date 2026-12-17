@@ -3,6 +3,12 @@ import { TenantAccessError } from './errors.js';
 import { newId } from './migrate.js';
 import { accountHasRole, getSchoolProfile } from './school-setup.js';
 import { getAcademicTerm } from './academics.js';
+import {
+  requireFeeInvoiceCreator,
+  requireFeePaymentRecorder,
+  requireFeeStaffBrowse,
+  requireSchoolAdminFeeVoid,
+} from './fee-sod.js';
 
 /** Launch default currency. Not a legal or multi-currency policy. */
 export const FEE_CURRENCY = 'NGN';
@@ -82,34 +88,42 @@ function requireIsoDate(value: string, field: string): string {
   return value;
 }
 
-async function requireFeeStaff(client: PoolClient, accountId: string): Promise<void> {
-  const admin = await accountHasRole(client, accountId, 'school_admin');
-  const bursar = await accountHasRole(client, accountId, 'bursar');
-  const accounts = await accountHasRole(client, accountId, 'accounts');
-  if (!admin && !bursar && !accounts) {
-    throw new TenantAccessError(
-      'FEE_ADMIN_REQUIRED',
-      'Fee and payment operations require school_admin, bursar, or accounts',
-    );
-  }
-}
-
 /** Server-only fee-staff skip. Never accept this from HTTP/JSON. */
-export const FEE_INTERNAL_BYPASS = ['guardian_pin_checkout', 'paystack_webhook'] as const;
+export const FEE_INTERNAL_BYPASS = [
+  'guardian_pin_checkout',
+  'paystack_webhook',
+  'bachs_webhook',
+  'flutterwave_webhook',
+  'stripe_webhook',
+  'nomba_webhook',
+] as const;
 export type FeeInternalBypass = (typeof FEE_INTERNAL_BYPASS)[number];
 
 export function feeInternalBypassOf(raw: unknown): FeeInternalBypass | false {
-  return raw === 'guardian_pin_checkout' || raw === 'paystack_webhook' ? raw : false;
+  return raw === 'guardian_pin_checkout' ||
+    raw === 'paystack_webhook' ||
+    raw === 'bachs_webhook' ||
+    raw === 'flutterwave_webhook' ||
+    raw === 'stripe_webhook' ||
+    raw === 'nomba_webhook'
+    ? raw
+    : false;
 }
 
-/** @deprecated use requireFeeStaff — kept as alias for call sites during OD-40 bursary rollout */
-async function requireAdmin(
+async function requireFeeFinanceWrite(
   client: PoolClient,
   accountId: string,
   bypass: FeeInternalBypass | false = false,
 ): Promise<void> {
-  if (bypass) return;
-  await requireFeeStaff(client, accountId);
+  await requireFeeInvoiceCreator(client, accountId, bypass);
+}
+
+async function requireFeePaymentWrite(
+  client: PoolClient,
+  accountId: string,
+  bypass: FeeInternalBypass | false = false,
+): Promise<void> {
+  await requireFeePaymentRecorder(client, accountId, bypass);
 }
 
 export type FeeAccountStatus = 'fully_paid' | 'owing' | 'promised' | 'voided';
@@ -480,7 +494,7 @@ export async function listFeeSchedules(
   client: PoolClient,
   accountId: string,
 ): Promise<FeeSchedule[]> {
-  await requireAdmin(client, accountId);
+  await requireFeeStaffBrowse(client, accountId);
   const rows = await client.query(`${SCHEDULE_SELECT} ORDER BY s.created_at DESC`);
   const out: FeeSchedule[] = [];
   for (const row of rows.rows) {
@@ -495,7 +509,8 @@ export async function getFeeSchedule(
   scheduleId: string,
   trustedInternal: FeeInternalBypass | false = false,
 ): Promise<FeeSchedule> {
-  await requireAdmin(client, accountId, feeInternalBypassOf(trustedInternal));
+  const bypass = feeInternalBypassOf(trustedInternal);
+  if (!bypass) await requireFeeStaffBrowse(client, accountId);
   const row = await client.query(`${SCHEDULE_SELECT} WHERE s.id = $1`, [scheduleId]);
   if (!row.rows[0]) throw new TenantAccessError('FEE_NOT_FOUND', 'fee schedule not found');
   return mapSchedule(row.rows[0] as Record<string, unknown>, await loadItems(client, scheduleId));
@@ -544,7 +559,7 @@ export async function createFeeSchedule(
     trustedInternal?: FeeInternalBypass;
   },
 ): Promise<FeeSchedule> {
-  await requireAdmin(client, accountId, feeInternalBypassOf(input.trustedInternal));
+  await requireFeeFinanceWrite(client, accountId, feeInternalBypassOf(input.trustedInternal));
   const name = input.name.trim();
   if (!name || name.length > 160) throw new TenantAccessError('FEE_INVALID', 'name required');
   const dueOn = requireIsoDate(input.dueOn, 'dueOn');
@@ -600,7 +615,7 @@ export async function updateFeeSchedule(
     items?: Array<{ code: string; description: string; quantity: number; unitPriceKobo: number }>;
   },
 ): Promise<FeeSchedule> {
-  await requireAdmin(client, accountId);
+  await requireFeeFinanceWrite(client, accountId);
   const existing = await getFeeSchedule(client, accountId, scheduleId);
   if (existing.status === 'inactive') {
     throw new TenantAccessError('FEE_STATUS_INVALID', 'inactive schedules cannot be edited');
@@ -637,7 +652,7 @@ export async function setFeeScheduleStatus(
   trustedInternal: FeeInternalBypass | false = false,
 ): Promise<FeeSchedule> {
   const bypass = feeInternalBypassOf(trustedInternal);
-  await requireAdmin(client, accountId, bypass);
+  await requireFeeFinanceWrite(client, accountId, bypass);
   const existing = await getFeeSchedule(client, accountId, scheduleId, bypass);
   if (status === 'active') {
     if (existing.status === 'inactive') {
@@ -798,7 +813,7 @@ export async function listInvoices(
       throw new TenantAccessError('FEE_VIEW_DENIED', 'Not allowed to view fees for this student');
     }
   } else {
-    await requireFeeStaff(client, accountId);
+    await requireFeeStaffBrowse(client, accountId);
   }
   const params: string[] = [];
   const where: string[] = [];
@@ -834,7 +849,8 @@ export async function getInvoice(
   invoiceId: string,
   trustedInternal: FeeInternalBypass | false = false,
 ): Promise<Invoice> {
-  await requireAdmin(client, accountId, feeInternalBypassOf(trustedInternal));
+  const bypass = feeInternalBypassOf(trustedInternal);
+  if (!bypass) await requireFeeStaffBrowse(client, accountId);
   const row = await client.query(`${INVOICE_SELECT} WHERE i.id = $1`, [invoiceId]);
   if (!row.rows[0]) throw new TenantAccessError('INVOICE_NOT_FOUND', 'invoice not found');
   return mapInvoice(client, row.rows[0] as Record<string, unknown>, true);
@@ -864,7 +880,7 @@ export async function generateInvoices(
   },
 ): Promise<{ invoices: Invoice[]; outcomes: InvoiceGenerateOutcome[] }> {
   const bypass = feeInternalBypassOf(input.trustedInternal);
-  await requireAdmin(client, accountId, bypass);
+  await requireFeeFinanceWrite(client, accountId, bypass);
   const schedule = await getFeeSchedule(
     client,
     accountId,
@@ -1086,7 +1102,7 @@ export async function voidInvoice(
   invoiceId: string,
   reason: string,
 ): Promise<Invoice> {
-  await requireAdmin(client, accountId);
+  await requireSchoolAdminFeeVoid(client, accountId);
   const trimmed = reason.trim();
   if (trimmed.length < 3)
     throw new TenantAccessError('INVOICE_REASON_REQUIRED', 'void reason required');
@@ -1204,7 +1220,8 @@ export async function getPayment(
   paymentId: string,
   trustedInternal: FeeInternalBypass | false = false,
 ): Promise<PaymentRecord> {
-  await requireAdmin(client, accountId, feeInternalBypassOf(trustedInternal));
+  const bypass = feeInternalBypassOf(trustedInternal);
+  if (!bypass) await requireFeeStaffBrowse(client, accountId);
   const row = await client.query(`SELECT * FROM fee_payments WHERE id = $1`, [paymentId]);
   if (!row.rows[0]) throw new TenantAccessError('PAYMENT_NOT_FOUND', 'payment not found');
   return mapPayment(client, row.rows[0] as Record<string, unknown>);
@@ -1222,7 +1239,7 @@ export async function downloadPaymentReceiptPdf(
   accountId: string,
   paymentId: string,
 ): Promise<{ bytes: Buffer; filename: string; contentType: string }> {
-  await requireFeeStaff(client, accountId);
+  await requireFeeStaffBrowse(client, accountId);
   const payment = await getPayment(client, accountId, paymentId);
   if (payment.status !== 'posted' || !payment.receipt) {
     throw new TenantAccessError('RECEIPT_UNAVAILABLE', 'no posted receipt for this payment');
@@ -1271,7 +1288,7 @@ export async function listPayments(
       throw new TenantAccessError('FEE_VIEW_DENIED', 'Not allowed to view fees for this student');
     }
   } else {
-    await requireFeeStaff(client, accountId);
+    await requireFeeStaffBrowse(client, accountId);
   }
   const params: string[] = [];
   let sql = `SELECT DISTINCT p.* FROM fee_payments p`;
@@ -1306,7 +1323,7 @@ export async function recordManualPayment(
     allocations: Array<{ invoiceId: string; amountKobo: number }>;
   },
 ): Promise<PaymentRecord> {
-  await requireAdmin(client, accountId);
+  await requireFeePaymentWrite(client, accountId);
   const amount = asKobo(input.amountKobo, 'amountKobo');
   if (amount <= 0) throw new TenantAccessError('MONEY_INVALID', 'amount must be positive');
   if (!PAYMENT_METHODS.includes(input.method)) {
@@ -1454,12 +1471,33 @@ export async function recordGatewayConfirmedPayment(
     referenceText: string;
     idempotencyKey: string;
     allocations: Array<{ invoiceId: string; amountKobo: number }>;
-    source: 'paystack_webhook';
+    source:
+      | 'paystack_webhook'
+      | 'bachs_webhook'
+      | 'flutterwave_webhook'
+      | 'stripe_webhook'
+      | 'nomba_webhook';
   },
 ): Promise<PaymentRecord> {
-  if (input.source !== 'paystack_webhook') {
+  if (
+    input.source !== 'paystack_webhook' &&
+    input.source !== 'bachs_webhook' &&
+    input.source !== 'flutterwave_webhook' &&
+    input.source !== 'stripe_webhook' &&
+    input.source !== 'nomba_webhook'
+  ) {
     throw new TenantAccessError('PAYMENT_SOURCE_INVALID', 'gateway posts are webhook-only');
   }
+  const rail =
+    input.source === 'bachs_webhook'
+      ? 'bachs'
+      : input.source === 'flutterwave_webhook'
+        ? 'flutterwave'
+        : input.source === 'stripe_webhook'
+          ? 'stripe'
+          : input.source === 'nomba_webhook'
+            ? 'nomba'
+            : 'paystack';
   const amount = asKobo(input.amountKobo, 'amountKobo');
   if (amount <= 0) throw new TenantAccessError('MONEY_INVALID', 'amount must be positive');
   const paidOn = requireIsoDate(input.paidOn, 'paidOn');
@@ -1489,7 +1527,7 @@ export async function recordGatewayConfirmedPayment(
     ]);
     if (replay.rows[0]) {
       await client.query('COMMIT');
-      return getPayment(client, accountId, String(replay.rows[0].id), 'paystack_webhook');
+      return getPayment(client, accountId, String(replay.rows[0].id), input.source);
     }
     const invoiceIds = [...new Set(input.allocations.map((a) => a.invoiceId))];
     invoiceIds.sort();
@@ -1532,13 +1570,14 @@ export async function recordGatewayConfirmedPayment(
       `INSERT INTO fee_payments (
          id, payment_number, student_id, amount_kobo, currency, method, paid_on,
          reference_text, confirmation, idempotency_key, recorded_by
-       ) VALUES ($1,$2,$3,$4,$5,'paystack',$6::date,$7,'gateway_confirmed',$8,$9)`,
+       ) VALUES ($1,$2,$3,$4,$5,$6,$7::date,$8,'gateway_confirmed',$9,$10)`,
       [
         paymentId,
         paymentNumber,
         input.studentId,
         amount,
         FEE_CURRENCY,
+        rail,
         paidOn,
         input.referenceText.trim().slice(0, 80),
         key,
@@ -1564,7 +1603,7 @@ export async function recordGatewayConfirmedPayment(
       'fee.payment.post',
       'fee_payment',
       paymentId,
-      `${paymentNumber} gateway_confirmed paystack`,
+      `${paymentNumber} gateway_confirmed ${rail}`,
     );
     await syncStudentBursaryDerivedFields(client, input.studentId);
     const { journalPaymentPost } = await import('./journals.js');
@@ -1575,7 +1614,7 @@ export async function recordGatewayConfirmedPayment(
       amountKobo: amount,
     });
     await client.query('COMMIT');
-    return getPayment(client, accountId, paymentId, 'paystack_webhook');
+    return getPayment(client, accountId, paymentId, input.source);
   } catch (err) {
     await client.query('ROLLBACK');
     const code = (err as { code?: string }).code;
@@ -1584,7 +1623,7 @@ export async function recordGatewayConfirmedPayment(
         key,
       ]);
       if (replay.rows[0]) {
-        return getPayment(client, accountId, String(replay.rows[0].id), 'paystack_webhook');
+        return getPayment(client, accountId, String(replay.rows[0].id), input.source);
       }
     }
     throw err;
@@ -1597,7 +1636,7 @@ export async function reversePayment(
   paymentId: string,
   reason: string,
 ): Promise<PaymentRecord> {
-  await requireAdmin(client, accountId);
+  await requireFeePaymentWrite(client, accountId);
   const trimmed = reason.trim();
   if (trimmed.length < 3) {
     throw new TenantAccessError('PAYMENT_REASON_REQUIRED', 'reversal reason required');
@@ -1664,7 +1703,7 @@ export async function recordPaymentRefund(
     idempotencyKey: string;
   },
 ): Promise<{ payment: PaymentRecord; refund: PaymentRefund }> {
-  await requireAdmin(client, accountId);
+  await requireFeePaymentWrite(client, accountId);
   const amount = asKobo(input.amountKobo, 'amountKobo');
   if (amount <= 0) throw new TenantAccessError('MONEY_INVALID', 'refund amount must be positive');
   const reason = input.reason.trim();
@@ -1831,7 +1870,7 @@ export async function setInvoicePaymentPromise(
   invoiceId: string,
   input: { promisedPayOn: string | null; promisedNote?: string | null },
 ): Promise<Invoice> {
-  await requireFeeStaff(client, accountId);
+  await requireFeeFinanceWrite(client, accountId);
   const existing = await getInvoice(client, accountId, invoiceId);
   if (existing.status !== 'issued') {
     throw new TenantAccessError('INVOICE_NOT_ISSUED', 'Only issued invoices can carry a promise');
@@ -1874,7 +1913,7 @@ export async function setInvoiceSchoolTransport(
   invoiceId: string,
   usesSchoolTransport: boolean,
 ): Promise<Invoice> {
-  await requireFeeStaff(client, accountId);
+  await requireFeeFinanceWrite(client, accountId);
   const existing = await getInvoice(client, accountId, invoiceId);
   if (existing.status !== 'issued') {
     throw new TenantAccessError(

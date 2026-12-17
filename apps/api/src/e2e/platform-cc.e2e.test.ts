@@ -654,6 +654,15 @@ test('platform CC: operations health and maintenance', async () => {
   );
   assert.ok(saved.body.window?.id);
 
+  const listed = await request(app.getHttpServer())
+    .get('/api/v1/platform/cc/operations/maintenance')
+    .set('Host', host)
+    .set('Origin', TEST_ORIGIN)
+    .set('Cookie', session.cookies)
+    .expect(200);
+  const windows = listed.body.windows as Array<{ id: string; title: string }>;
+  assert.ok(windows.some((w) => w.title === `E2E window ${stamp}`));
+
   const unauth = await request(app.getHttpServer()).get('/api/v1/platform/cc/operations/health');
   assert.ok(unauth.status === 401 || unauth.status === 403);
 });

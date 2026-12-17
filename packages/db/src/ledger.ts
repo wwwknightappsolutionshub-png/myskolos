@@ -1711,7 +1711,8 @@ export async function generateFromCatalog(
     dueOn?: string | null | undefined;
   },
 ) {
-  await requireFeeStaff(client, accountId);
+  const { requireFeeInvoiceCreator } = await import('./fee-sod.js');
+  await requireFeeInvoiceCreator(client, accountId);
   const academicYearId = requireLedgerUuid(input.academicYearId, 'academicYearId');
   const academicTermId = requireLedgerUuid(input.academicTermId, 'academicTermId');
   const classGroupId = requireLedgerUuid(input.classGroupId, 'classGroupId');

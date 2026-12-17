@@ -37,6 +37,10 @@ export const SchoolControlPatchSchema = z
     phone: z.string().max(40).nullable().optional(),
     email: z.string().max(254).nullable().optional(),
     logoDocumentId: z.string().uuid().nullable().optional(),
+    feePaymentRecordRoles: z
+      .array(z.enum(['bursar', 'accounts', 'school_admin']))
+      .min(1)
+      .optional(),
   })
   .strict();
 

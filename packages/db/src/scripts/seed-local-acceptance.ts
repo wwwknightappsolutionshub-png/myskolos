@@ -637,13 +637,6 @@ async function main(): Promise<void> {
         roleId: 'student',
       }),
     );
-    const mfaStudent = await connections.withTenantClient(a.tenant, (client) =>
-      activateMfaForTests(client, {
-        accountId: studentA.id,
-        encryptionKey,
-        emailLabel: STUDENT_EMAIL,
-      }),
-    );
 
     const extraAccounts: Record<
       string,
@@ -802,7 +795,6 @@ async function main(): Promise<void> {
           role: 'student',
           email: STUDENT_EMAIL,
           password: passwordStudent,
-          totpSecret: mfaStudent.secretBase32,
           loginUrl: `http://${SCHOOL_A.primaryHost}:${webPort}/login`,
           created: studentA.created,
         },

@@ -269,7 +269,6 @@ export async function loginViaUi(
   } else if (body.status === 'enrollment_required') {
     throw new Error('loginViaUi: still enrollment_required after enroll confirm');
   } else if (body.status !== 'authenticated') {
-    // Mandatory MFA should never issue full auth from password alone.
     throw new Error(`loginViaUi: unexpected login status ${body.status ?? 'undefined'}`);
   }
 

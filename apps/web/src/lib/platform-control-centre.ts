@@ -660,8 +660,9 @@ export const PLATFORM_MENU_GROUPS: readonly PlatformMenuGroup[] = [
         id: 'export-requests',
         title: 'Tenant export requests',
         purpose: 'Request controlled tenant exports.',
-        status: 'NOT_CONNECTED',
-        dependency: 'Export orchestration + privacy review (OD-12).',
+        status: 'PARTIALLY_CONNECTED',
+        dependency:
+          '/platform/data-lifecycle · GET/POST /platform/cc/data-lifecycle — persisted requests with audit; full OD-12 export orchestration and delivery still open.',
         columns: ['Tenant', 'Requested', 'Status', 'Evidence'],
       },
       {
@@ -753,6 +754,12 @@ export const PLATFORM_MENU_GROUPS: readonly PlatformMenuGroup[] = [
       {
         href: '/platform/payment-setup',
         label: 'School payment setup',
+        match: 'prefix',
+        icon: 'fees',
+      },
+      {
+        href: '/platform/payment-gateways',
+        label: 'Payment gateways',
         match: 'prefix',
         icon: 'fees',
       },
@@ -967,8 +974,9 @@ export const PLATFORM_MENU_GROUPS: readonly PlatformMenuGroup[] = [
         id: 'windows',
         title: 'Maintenance windows & announcements',
         purpose: 'Schedule operator announcements.',
-        status: 'NOT_CONNECTED',
-        dependency: 'Announcement service for platform operators.',
+        status: 'CONNECTED',
+        dependency:
+          '/platform/releases and /platform/operations · GET/POST /platform/cc/operations/maintenance; also on /platform/operations/health.',
       },
     ],
   },

@@ -59,7 +59,7 @@ export async function listSchoolAuditEvents(
   };
 }
 
-/** Stored role id and description. Permissions stay in the API; this list is not an editable matrix. */
+/** Stored role id and description. Fee payment recording roles are configured in Control Centre (`fee_payment_record_roles`). */
 export async function listSchoolRoles(
   client: PoolClient,
   accountId: string,

@@ -69,7 +69,11 @@ export function csrfExemptPath(path: string): boolean {
   return (
     path === '/api/v1/health' ||
     path.startsWith('/api/v1/health/') ||
-    path === '/api/v1/paystack/webhook'
+    path === '/api/v1/paystack/webhook' ||
+    path === '/api/v1/bachs/webhook' ||
+    path === '/api/v1/flutterwave/webhook' ||
+    path === '/api/v1/stripe/webhook' ||
+    path === '/api/v1/nomba/webhook'
   );
 }
 

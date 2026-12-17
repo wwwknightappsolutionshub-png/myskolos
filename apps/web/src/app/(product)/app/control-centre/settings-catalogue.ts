@@ -131,6 +131,11 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
         detail: 'Paystack stays Not configured until this school’s existing payment setup is connected. Manual payments stay available.',
         href: '/app/control-centre/payments',
       },
+      {
+        title: 'Fee recording access',
+        detail: 'Which roles may record manual fee payments. Only bursar may create invoices.',
+        href: '/app/control-centre/fee-access',
+      },
     ],
   },
   {

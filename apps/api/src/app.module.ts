@@ -15,6 +15,7 @@ import { PupilsIdController } from './pupils-id.controller.js';
 import { StaffIdController } from './staff-id.controller.js';
 import { PaymentSetupController } from './payment-setup.controller.js';
 import { PaystackController } from './paystack.controller.js';
+import { PlatformPaymentGatewaysController } from './platform-payment-gateways.controller.js';
 import { PlatformPaymentSetupController } from './platform-payment-setup.controller.js';
 import { TimesheetController } from './timesheet.controller.js';
 import { TimetableController } from './timetable.controller.js';
@@ -76,6 +77,7 @@ import { QuietHoursScheduler } from './quiet-hours.scheduler.js';
     PlatformController,
     PlatformCcController,
     PlatformPaymentSetupController,
+    PlatformPaymentGatewaysController,
     OnboardingController,
     SchoolController,
     SchoolControlController,

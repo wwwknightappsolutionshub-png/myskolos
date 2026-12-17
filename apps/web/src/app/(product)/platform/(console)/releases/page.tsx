@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { getPlatformMenuGroup } from '@/lib/platform-control-centre';
 import { PlatformModuleShell } from '../cc-components';
 import { LiveCrudListPanel, RestrictedActionNote } from '../cc-live-panels';
+import { MaintenanceWindowsPanel } from '../operations/maintenance-windows-panel';
 
 export const dynamic = 'force-dynamic';
 
@@ -74,6 +75,10 @@ export default function PlatformReleasesPage() {
           </div>
         </dl>
       </section>
+      <MaintenanceWindowsPanel
+        title="Maintenance windows & announcements"
+        hint="Same control-plane store as Operations · GET/POST /platform/cc/operations/maintenance"
+      />
       <LiveCrudListPanel
         title="Release history"
         hint="platform_release_records — documentation of releases, not deploy buttons"

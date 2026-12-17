@@ -1,6 +1,7 @@
 import type { PoolClient } from 'pg';
 import { TenantAccessError } from './errors.js';
 import { newId } from './migrate.js';
+import { normalizeFeePaymentRecordRoles } from './fee-sod.js';
 import { accountHasRole } from './school-setup.js';
 import { STAFF_DIRECTORY_ROLES, createStaffProfile, staffProfileForAccount } from './staff.js';
 
@@ -50,6 +51,7 @@ export type SchoolControlSettings = {
   behaviourPointsEnabled: boolean;
   weeklyUpdatesEnabled: boolean;
   whatsappSchoolEnabled: boolean;
+  feePaymentRecordRoles: string[];
 };
 
 export type SchoolControlPatch = Partial<{
@@ -79,6 +81,7 @@ export type SchoolControlPatch = Partial<{
   weeklyUpdatesEnabled: boolean;
   notifyPush: boolean;
   whatsappSchoolEnabled: boolean;
+  feePaymentRecordRoles: string[];
 }>;
 
 function asLabels(value: unknown): string[] {
@@ -135,6 +138,10 @@ function mapSettings(r: Record<string, unknown>): SchoolControlSettings {
     reportPositionFamilies: Boolean(r.report_position_families),
     behaviourPointsEnabled: Boolean(r.behaviour_points_enabled),
     weeklyUpdatesEnabled: Boolean(r.weekly_updates_enabled),
+    feePaymentRecordRoles:
+      r.fee_payment_record_roles != null
+        ? normalizeFeePaymentRecordRoles(r.fee_payment_record_roles)
+        : ['bursar', 'accounts'],
   };
 }
 
@@ -211,6 +218,9 @@ export async function patchSchoolControlSettings(
     reportPositionFamilies: patch.reportPositionFamilies ?? current.reportPositionFamilies,
     behaviourPointsEnabled: patch.behaviourPointsEnabled ?? current.behaviourPointsEnabled,
     weeklyUpdatesEnabled: patch.weeklyUpdatesEnabled ?? current.weeklyUpdatesEnabled,
+    feePaymentRecordRoles: patch.feePaymentRecordRoles
+      ? normalizeFeePaymentRecordRoles(patch.feePaymentRecordRoles)
+      : current.feePaymentRecordRoles,
   };
   if (!['school', 'class', 'random'].includes(next.admissionMode)) {
     throw new TenantAccessError('CONTROL_INVALID', 'invalid admission mode');
@@ -251,6 +261,7 @@ export async function patchSchoolControlSettings(
        report_position_families = $22,
        behaviour_points_enabled = $23,
        weekly_updates_enabled = $24,
+       fee_payment_record_roles = $28::jsonb,
        updated_at = now(), updated_by = $25
      WHERE id = 1`,
     [
@@ -281,6 +292,7 @@ export async function patchSchoolControlSettings(
       accountId,
       next.notifyPush,
       next.whatsappSchoolEnabled,
+      JSON.stringify(next.feePaymentRecordRoles),
     ],
   );
   return getSchoolControlSettings(client);

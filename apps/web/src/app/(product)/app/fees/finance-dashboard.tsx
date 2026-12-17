@@ -184,7 +184,7 @@ export function FinanceDashboard({
   onOpenLedger: () => void;
   filters?: ReactNode;
 }) {
-  const [cardLabel, setCardLabel] = useState('Card payments not set up');
+  const [cardLabel, setCardLabel] = useState('Coming soon');
   const [cardConnected, setCardConnected] = useState(false);
 
   useEffect(() => {
@@ -193,11 +193,23 @@ export function FinanceDashboard({
       const res = await browserApi('/school/payment-setup', { method: 'GET', csrf: false });
       if (!res.ok || cancelled) return;
       const body = (await res.json()) as {
-        setup?: { acceptPaystack?: boolean; connectionLabel?: string };
+        setup?: {
+          acceptOnlinePayments?: boolean;
+          onlinePaymentsLabel?: string;
+          connectionLabel?: string;
+          gatewayStatus?: string;
+        };
       };
       if (cancelled || !body.setup) return;
-      setCardConnected(Boolean(body.setup.acceptPaystack));
-      setCardLabel(body.setup.connectionLabel || 'Card payments not set up');
+      const online = Boolean(body.setup.acceptOnlinePayments);
+      setCardConnected(online);
+      if (online) {
+        setCardLabel(body.setup.onlinePaymentsLabel || 'Online checkout enabled');
+      } else if (body.setup.gatewayStatus === 'not_configured') {
+        setCardLabel(body.setup.onlinePaymentsLabel || 'Coming soon');
+      } else {
+        setCardLabel(body.setup.connectionLabel || 'Card payments not set up');
+      }
     })();
     return () => {
       cancelled = true;

@@ -143,22 +143,6 @@ async function revealPaystackRef(
   return opened.value;
 }
 
-/** EX-12: card payments are connected only when platform secret + school opt-in + subaccount exist. */
-export async function schoolPaystackUiConnected(
-  controlPool: Pool,
-  client: import('pg').PoolClient,
-): Promise<boolean> {
-  const platform = await getPaystackSettings(controlPool);
-  if (!platform.secretRefConfigured || platform.adapter === 'none') return false;
-  const school = await client.query(
-    `SELECT accept_paystack, paystack_subaccount_code FROM school_payment_setup WHERE id = 1`,
-  );
-  const row = school.rows[0];
-  if (!row?.accept_paystack) return false;
-  const code = row.paystack_subaccount_code;
-  return typeof code === 'string' && code.trim().length > 0;
-}
-
 export async function getPaystackSettings(pool: Pool): Promise<PaystackSettingsPublic> {
   const result = await pool.query(
     `SELECT adapter, (secret_ref IS NOT NULL AND secret_ref <> '') AS secret_ref_configured,
