@@ -33,7 +33,8 @@ Start with **one or two synthetic demo schools** only (test data, not real pupil
 - **Three-host planning as mandatory for demo:** Prior planning assumed **three separate hosts** (handbook §H WP-19F, 2026-12-13). For this demo launch, the owner records a **single-VPS exception**: one VPS may host the public demo. That exception does **not** delete the historical three-host direction for later production scale-out.
 
 **Engineering policy for launch**  
-Fix **critical** publicly known security defects (**CVEs** — published vulnerability IDs) **before** demo. **Git commit and push** only when the owner asks.
+Fix **critical** publicly known security defects (**CVEs** — published vulnerability IDs) **before** demo. **Git commit and push** only when the owner asks.  
+**Operator deploy path (single VPS):** `docs/runbooks/single-vps-demo-deploy.md` — HTTPS (Caddy), migrations, ClamAV, synthetic school seed, monitoring test before public URL. Runbook is **untested** until first owner VPS drill (handbook §O).
 
 ---
 

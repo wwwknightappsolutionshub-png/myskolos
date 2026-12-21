@@ -1,0 +1,21 @@
+# MySkolOS production edge — TLS via Caddy automatic HTTPS.
+# Set SITE_DOMAIN (e.g. myskolos.com) and optional ACME_EMAIL in the compose env file.
+# DNS: apex + each school host (demo-a.SITE_DOMAIN) must point at this VPS.
+# Wildcard TLS (*.SITE_DOMAIN) needs DNS-01; HTTP-01 works for listed hostnames below.
+
+{
+	email {$ACME_EMAIL}
+}
+
+{$SITE_DOMAIN}, demo-a.{$SITE_DOMAIN}, demo-b.{$SITE_DOMAIN} {
+	encode gzip zstd
+
+	@api path /api/*
+	handle @api {
+		reverse_proxy api:4000
+	}
+
+	handle {
+		reverse_proxy web:3000
+	}
+}

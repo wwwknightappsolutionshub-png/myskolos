@@ -1,7 +1,7 @@
-# Production deployment template. Not started by local development.
-# Do not put secret values in this file. Required values use ${NAME:?message} and must be supplied at runtime.
-# Validate with: node scripts/validate-production-compose.mjs
-# This template has not been started against a production host.
+# Production deployment template (PRODUCT-SPEC single-VPS demo).
+# Do not put secret values in this file. Supply env at runtime — see infra/deploy/env.demo.example.
+# Validate: node scripts/validate-production-compose.mjs
+# Operator runbook: docs/runbooks/single-vps-demo-deploy.md (untested until first VPS drill).
 
 name: myskolos
 
@@ -13,7 +13,12 @@ services:
       - "80:80"
       - "443:443"
     environment:
-      SITE_ADDRESS: ${SITE_ADDRESS:?SITE_ADDRESS is required, for example app.example.com}
+      SITE_DOMAIN: ${SITE_DOMAIN:?SITE_DOMAIN is required, for example myskolos.com}
+      ACME_EMAIL: ${ACME_EMAIL:?ACME_EMAIL is required for Let's Encrypt}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
     networks:
       - edge
       - private
@@ -29,10 +34,12 @@ services:
         max-file: "5"
 
   web:
-    image: ${WEB_IMAGE:?WEB_IMAGE is required}
+    image: ${APP_IMAGE:?APP_IMAGE is required — build with scripts/build-demo-images.mjs}
     restart: unless-stopped
+    command: ["pnpm", "--filter", "@myskolos/web", "start"]
     environment:
       NODE_ENV: production
+      HOSTNAME: 0.0.0.0
       API_INTERNAL_URL: http://api:4000
       APP_PUBLIC_URL: ${APP_PUBLIC_URL:?APP_PUBLIC_URL is required}
     expose:
@@ -43,7 +50,8 @@ services:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/"]
       interval: 30s
       timeout: 5s
-      retries: 3
+      retries: 5
+      start_period: 120s
     logging:
       driver: json-file
       options:
@@ -51,8 +59,9 @@ services:
         max-file: "5"
 
   api:
-    image: ${API_IMAGE:?API_IMAGE is required}
+    image: ${APP_IMAGE:?APP_IMAGE is required}
     restart: unless-stopped
+    command: ["node", "apps/api/dist/main.js"]
     environment:
       NODE_ENV: production
       DEPLOYMENT_PROFILE: production
@@ -60,11 +69,23 @@ services:
       APP_PUBLIC_URL: ${APP_PUBLIC_URL:?APP_PUBLIC_URL is required}
       API_PUBLIC_URL: ${API_PUBLIC_URL:?API_PUBLIC_URL is required}
       API_INTERNAL_URL: http://api:4000
+      API_LISTEN_HOST: ${API_LISTEN_HOST:-0.0.0.0}
       TRUSTED_HOST_SUFFIX: ${TRUSTED_HOST_SUFFIX:?TRUSTED_HOST_SUFFIX is required}
+      WEB_ORIGIN_ALLOWLIST: ${WEB_ORIGIN_ALLOWLIST:?WEB_ORIGIN_ALLOWLIST is required}
+      HTTPS_TRUSTED_PROXY: ${HTTPS_TRUSTED_PROXY:-1}
       CONTROL_DATABASE_URL: ${CONTROL_DATABASE_URL:?CONTROL_DATABASE_URL is required}
+      LOCAL_PG_ADMIN_URL: ${LOCAL_PG_ADMIN_URL:?LOCAL_PG_ADMIN_URL is required for provisioning/migrations}
       APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY:?APP_ENCRYPTION_KEY is required}
       CSRF_SECRET: ${CSRF_SECRET:?CSRF_SECRET is required}
+      TENANT_PROVISIONING_SECRET: ${TENANT_PROVISIONING_SECRET:?TENANT_PROVISIONING_SECRET is required}
+      PLATFORM_BOOTSTRAP_SECRET: ${PLATFORM_BOOTSTRAP_SECRET:?PLATFORM_BOOTSTRAP_SECRET is required}
       FILE_SCANNER: ${FILE_SCANNER:?FILE_SCANNER is required}
+      CLAMAV_DAEMON_HOST: ${CLAMAV_DAEMON_HOST:-clamav}
+      CLAMAV_DAEMON_PORT: ${CLAMAV_DAEMON_PORT:-3310}
+      CLAMAV_ALLOW_NON_LOOPBACK: ${CLAMAV_ALLOW_NON_LOOPBACK:-1}
+      PRIVATE_FILE_ROOT: ${PRIVATE_FILE_ROOT:-/data/private-files}
+    volumes:
+      - private_files:/data/private-files
     expose:
       - "4000"
     networks:
@@ -72,11 +93,14 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      clamav:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4000/api/v1/health/live"]
       interval: 30s
       timeout: 5s
       retries: 5
+      start_period: 60s
     logging:
       driver: json-file
       options:
@@ -84,8 +108,9 @@ services:
         max-file: "5"
 
   worker:
-    image: ${WORKER_IMAGE:?WORKER_IMAGE is required}
+    image: ${APP_IMAGE:?APP_IMAGE is required}
     restart: unless-stopped
+    command: ["node", "apps/worker/dist/main.js"]
     environment:
       NODE_ENV: production
       LOG_LEVEL: ${LOG_LEVEL:-info}
@@ -103,6 +128,25 @@ services:
       options:
         max-size: "10m"
         max-file: "5"
+
+  clamav:
+    image: clamav/clamav:1.4.2
+    restart: unless-stopped
+    environment:
+      CLAMD_STARTUP_TIMEOUT: "1800"
+    networks:
+      - private
+    healthcheck:
+      test: ["CMD-SHELL", "clamdscan --ping 3 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 30
+      start_period: 300s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
   postgres:
     image: postgres:17-alpine
@@ -128,6 +172,57 @@ services:
         max-size: "10m"
         max-file: "5"
 
+  migrate:
+    profiles: ["tools"]
+    image: ${APP_IMAGE:?APP_IMAGE is required}
+    environment:
+      NODE_ENV: production
+      CONTROL_DATABASE_URL: ${CONTROL_DATABASE_URL:?CONTROL_DATABASE_URL is required}
+      LOCAL_PG_ADMIN_URL: ${LOCAL_PG_ADMIN_URL:?LOCAL_PG_ADMIN_URL is required}
+      APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY:?APP_ENCRYPTION_KEY is required}
+    networks:
+      - private
+    depends_on:
+      postgres:
+        condition: service_healthy
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        pnpm --filter @myskolos/db migrate:control
+        pnpm --filter @myskolos/db exec tsx src/scripts/apply-school-migrations-all.ts
+        echo "Migrations complete"
+
+  seed-demo:
+    profiles: ["tools"]
+    image: ${APP_IMAGE:?APP_IMAGE is required}
+    environment:
+      NODE_ENV: production
+      DEMO_VPS_SEED: ${DEMO_VPS_SEED:-1}
+      DEMO_SEED_SYNTHETIC_ACK: ${DEMO_SEED_SYNTHETIC_ACK:?set DEMO_SEED_SYNTHETIC_ACK=I_ACCEPT_SYNTHETIC_DEMO_ONLY}
+      DEMO_SCHOOL_A_PRIMARY_HOST: ${DEMO_SCHOOL_A_PRIMARY_HOST:?school A host required}
+      DEMO_SCHOOL_B_PRIMARY_HOST: ${DEMO_SCHOOL_B_PRIMARY_HOST:-}
+      DEMO_CREDENTIALS_PATH: ${DEMO_CREDENTIALS_PATH:-/data/demo-credentials/credentials.json}
+      CONTROL_DATABASE_URL: ${CONTROL_DATABASE_URL:?CONTROL_DATABASE_URL is required}
+      LOCAL_PG_ADMIN_URL: ${LOCAL_PG_ADMIN_URL:?LOCAL_PG_ADMIN_URL is required}
+      APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY:?APP_ENCRYPTION_KEY is required}
+      TENANT_PROVISIONING_SECRET: ${TENANT_PROVISIONING_SECRET:?TENANT_PROVISIONING_SECRET is required}
+      PLATFORM_BOOTSTRAP_SECRET: ${PLATFORM_BOOTSTRAP_SECRET:?PLATFORM_BOOTSTRAP_SECRET is required}
+    volumes:
+      - demo_credentials:/data/demo-credentials
+    networks:
+      - private
+    depends_on:
+      postgres:
+        condition: service_healthy
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        pnpm --filter @myskolos/db exec tsx src/scripts/seed-local-acceptance.ts
+
 networks:
   edge:
     driver: bridge
@@ -137,3 +232,7 @@ networks:
 
 volumes:
   pgdata:
+  caddy_data:
+  caddy_config:
+  private_files:
+  demo_credentials:

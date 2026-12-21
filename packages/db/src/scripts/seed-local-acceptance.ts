@@ -166,6 +166,16 @@ function credentialsDir(): string {
   return join(base, 'MySkolOS', 'local-acceptance');
 }
 
+function resolveCredentialsOutput(): { outDir: string; outFile: string } {
+  const demoPath = process.env.DEMO_CREDENTIALS_PATH?.trim();
+  if (demoPath) {
+    const outFile = demoPath.endsWith('.json') ? demoPath : join(demoPath, 'credentials.json');
+    return { outDir: dirname(outFile), outFile };
+  }
+  const outDir = credentialsDir();
+  return { outDir, outFile: join(outDir, 'credentials.json') };
+}
+
 function pgDatabaseName(url: string): string {
   const u = new URL(url);
   return decodeURIComponent((u.pathname || '').replace(/^\//, '') || '');
@@ -174,6 +184,26 @@ function pgDatabaseName(url: string): string {
 function assertLocalControlTarget(controlUrl: string, adminUrl: string): void {
   const control = parsePgUrl(controlUrl);
   const admin = parsePgUrl(adminUrl);
+  const demoVps =
+    process.env.DEMO_VPS_SEED === '1' &&
+    process.env.DEMO_SEED_SYNTHETIC_ACK === 'I_ACCEPT_SYNTHETIC_DEMO_ONLY';
+
+  if (demoVps) {
+    const dbName = pgDatabaseName(controlUrl);
+    if (dbName !== 'school_control') {
+      throw new Error(
+        `REFUSED: control database must be school_control (got ${dbName || '(empty)'})`,
+      );
+    }
+    const allowed = new Set(['127.0.0.1', 'localhost', '::1', 'postgres']);
+    if (!allowed.has(control.host.toLowerCase()) || !allowed.has(admin.host.toLowerCase())) {
+      throw new Error(
+        'REFUSED: demo VPS seed allows control/admin hosts postgres or loopback only',
+      );
+    }
+    return;
+  }
+
   const loopback = new Set(['127.0.0.1', 'localhost', '::1']);
   if (!loopback.has(control.host.toLowerCase()) || !loopback.has(admin.host.toLowerCase())) {
     throw new Error(
@@ -524,6 +554,34 @@ async function main(): Promise<void> {
     process.env.LOCAL_PG_ADMIN_URL ?? 'postgres://postgres:postgres@127.0.0.1:5432/postgres';
   assertLocalControlTarget(controlUrl, adminUrl);
 
+  const demoVpsSeed = process.env.DEMO_VPS_SEED === '1';
+  const schoolASpec = {
+    ...SCHOOL_A,
+    primaryHost:
+      (demoVpsSeed ? process.env.DEMO_SCHOOL_A_PRIMARY_HOST?.trim() : undefined) ||
+      SCHOOL_A.primaryHost,
+  };
+  const schoolBSpec = {
+    ...SCHOOL_B,
+    primaryHost:
+      (demoVpsSeed ? process.env.DEMO_SCHOOL_B_PRIMARY_HOST?.trim() : undefined) ||
+      SCHOOL_B.primaryHost,
+  };
+  if (demoVpsSeed) {
+    if (!process.env.DEMO_SCHOOL_A_PRIMARY_HOST?.trim()) {
+      throw new Error('DEMO_SCHOOL_A_PRIMARY_HOST is required when DEMO_VPS_SEED=1');
+    }
+    if (!process.env.DEMO_SCHOOL_B_PRIMARY_HOST?.trim()) {
+      throw new Error('DEMO_SCHOOL_B_PRIMARY_HOST is required when DEMO_VPS_SEED=1');
+    }
+    if (!process.env.TRUSTED_HOST_SUFFIX?.trim()) {
+      const parts = schoolASpec.primaryHost.split('.');
+      if (parts.length >= 2) {
+        process.env.TRUSTED_HOST_SUFFIX = `.${parts.slice(-2).join('.')}`;
+      }
+    }
+  }
+
   const encryptionKey = process.env.APP_ENCRYPTION_KEY;
   if (!encryptionKey || encryptionKey.length < 16) {
     throw new Error('APP_ENCRYPTION_KEY must be set in .env for MFA secret sealing');
@@ -561,8 +619,8 @@ async function main(): Promise<void> {
   ) as Record<string, string>;
 
   try {
-    const a = await ensureSchool(provisioner, controlPool, SCHOOL_A, dryRun);
-    const b = await ensureSchool(provisioner, controlPool, SCHOOL_B, dryRun);
+    const a = await ensureSchool(provisioner, controlPool, schoolASpec, dryRun);
+    const b = await ensureSchool(provisioner, controlPool, schoolBSpec, dryRun);
     void registry;
 
     const platform = await ensurePlatformAccount(controlPool, {
@@ -708,22 +766,32 @@ async function main(): Promise<void> {
       }),
     );
 
-    const outDir = credentialsDir();
+    const { outDir, outFile } = resolveCredentialsOutput();
     mkdirSync(outDir, { recursive: true });
-    const outFile = join(outDir, 'credentials.json');
     const readmeFile = join(outDir, 'README.txt');
+
+    const schoolEntryUrl = (host: string) =>
+      demoVpsSeed ? `https://${host}/welcome` : `http://${host}:${webPort}/login`;
+    const platformEntryUrl = demoVpsSeed
+      ? `${(process.env.APP_PUBLIC_URL || '').replace(/\/$/, '')}/platform/login`
+      : `http://127.0.0.1:${webPort}/platform/login`;
+    const apiBaseUrl = demoVpsSeed
+      ? `${(process.env.API_PUBLIC_URL || process.env.APP_PUBLIC_URL || '').replace(/\/$/, '')}`
+      : `http://127.0.0.1:${apiPort}`;
 
     const payload = {
       createdAt: new Date().toISOString(),
-      purpose: 'MySkolOS local acceptance — synthetic only (OD-43). Do not use in production.',
+      purpose: demoVpsSeed
+        ? 'MySkolOS demo VPS — synthetic schools only (PRODUCT-SPEC §1). Not real pupil data.'
+        : 'MySkolOS local acceptance — synthetic only (OD-43). Do not use in production.',
       webPort,
       apiPort,
       frontendUrls: {
-        platform: `http://127.0.0.1:${webPort}/platform/login`,
-        schoolA: `http://${SCHOOL_A.primaryHost}:${webPort}/login`,
-        schoolB: `http://${SCHOOL_B.primaryHost}:${webPort}/login`,
+        platform: platformEntryUrl,
+        schoolA: schoolEntryUrl(schoolASpec.primaryHost),
+        schoolB: schoolEntryUrl(schoolBSpec.primaryHost),
       },
-      apiBaseUrl: `http://127.0.0.1:${apiPort}`,
+      apiBaseUrl,
       notes: {
         schoolOwner:
           'No distinct school_owner role; School Owner stays school_admin. No bursar maker-checker redesign (OD-40 Option A).',
@@ -751,62 +819,62 @@ async function main(): Promise<void> {
           email: PLATFORM_EMAIL,
           password: passwordPlatform,
           totpSecret: platformMfa.secretBase32,
-          loginUrl: `http://127.0.0.1:${webPort}/platform/login`,
+          loginUrl: platformEntryUrl,
           created: platform.created,
         },
         schoolAAdmin: {
           realm: 'school',
           tenantId: a.tenant.id,
-          host: SCHOOL_A.primaryHost,
+          host: schoolASpec.primaryHost,
           role: 'school_admin',
           email: SHARED_ADMIN_EMAIL,
           password: passwordAdminA,
           totpSecret: mfaAdminA.secretBase32,
-          loginUrl: `http://${SCHOOL_A.primaryHost}:${webPort}/login`,
+          loginUrl: schoolEntryUrl(schoolASpec.primaryHost),
           created: adminA.created,
           schoolCreated: a.created,
         },
         schoolATeacher: {
           realm: 'school',
           tenantId: a.tenant.id,
-          host: SCHOOL_A.primaryHost,
+          host: schoolASpec.primaryHost,
           role: 'teacher',
           email: TEACHER_EMAIL,
           password: passwordTeacher,
           totpSecret: mfaTeacher.secretBase32,
-          loginUrl: `http://${SCHOOL_A.primaryHost}:${webPort}/login`,
+          loginUrl: schoolEntryUrl(schoolASpec.primaryHost),
           created: teacherA.created,
         },
         schoolAParent: {
           realm: 'school',
           tenantId: a.tenant.id,
-          host: SCHOOL_A.primaryHost,
+          host: schoolASpec.primaryHost,
           role: 'parent',
           email: PARENT_EMAIL,
           password: passwordParent,
           totpSecret: mfaParent.secretBase32,
-          loginUrl: `http://${SCHOOL_A.primaryHost}:${webPort}/login`,
+          loginUrl: schoolEntryUrl(schoolASpec.primaryHost),
           created: parentA.created,
         },
         schoolAStudent: {
           realm: 'school',
           tenantId: a.tenant.id,
-          host: SCHOOL_A.primaryHost,
+          host: schoolASpec.primaryHost,
           role: 'student',
           email: STUDENT_EMAIL,
           password: passwordStudent,
-          loginUrl: `http://${SCHOOL_A.primaryHost}:${webPort}/login`,
+          loginUrl: schoolEntryUrl(schoolASpec.primaryHost),
           created: studentA.created,
         },
         schoolBAdmin: {
           realm: 'school',
           tenantId: b.tenant.id,
-          host: SCHOOL_B.primaryHost,
+          host: schoolBSpec.primaryHost,
           role: 'school_admin',
           email: SHARED_ADMIN_EMAIL,
           password: passwordAdminB,
           totpSecret: mfaAdminB.secretBase32,
-          loginUrl: `http://${SCHOOL_B.primaryHost}:${webPort}/login`,
+          loginUrl: schoolEntryUrl(schoolBSpec.primaryHost),
           created: adminB.created,
           schoolCreated: b.created,
         },
@@ -818,12 +886,12 @@ async function main(): Promise<void> {
               {
                 realm: 'school',
                 tenantId: a.tenant.id,
-                host: SCHOOL_A.primaryHost,
+                host: schoolASpec.primaryHost,
                 role: spec.roleId,
                 email: spec.email,
                 password: extraPasswords[spec.key],
                 totpSecret: extra.totpSecret,
-                loginUrl: `http://${SCHOOL_A.primaryHost}:${webPort}/login`,
+                loginUrl: schoolEntryUrl(schoolASpec.primaryHost),
                 created: extra.created,
               },
             ];
@@ -856,9 +924,9 @@ async function main(): Promise<void> {
     );
 
     const cheatSheetFile = join(outDir, 'ROLE-LOGIN.txt');
-    const schoolALogin = `http://${SCHOOL_A.primaryHost}:${webPort}/login`;
-    const schoolBLogin = `http://${SCHOOL_B.primaryHost}:${webPort}/login`;
-    const platformLogin = `http://127.0.0.1:${webPort}/platform/login`;
+    const schoolALogin = schoolEntryUrl(schoolASpec.primaryHost);
+    const schoolBLogin = schoolEntryUrl(schoolBSpec.primaryHost);
+    const platformLogin = platformEntryUrl;
     const cheatRows: Array<{ host: string; email: string; role: string }> = [
       { host: platformLogin, email: PLATFORM_EMAIL, role: 'platform_admin' },
       { host: schoolALogin, email: SHARED_ADMIN_EMAIL, role: 'school_admin' },
@@ -904,8 +972,8 @@ async function main(): Promise<void> {
         ok: true,
         credentialsFile: outFile,
         schools: {
-          a: { host: SCHOOL_A.primaryHost, tenantId: a.tenant.id, created: a.created },
-          b: { host: SCHOOL_B.primaryHost, tenantId: b.tenant.id, created: b.created },
+          a: { host: schoolASpec.primaryHost, tenantId: a.tenant.id, created: a.created },
+          b: { host: schoolBSpec.primaryHost, tenantId: b.tenant.id, created: b.created },
         },
         accountsProvisioned: [
           'platformAdmin',
