@@ -30,6 +30,21 @@ const webRoot = path.resolve(dirname, '../..');
 dotenv.config({ path: path.resolve(webRoot, '.env.local') });
 dotenv.config({ path: path.resolve(webRoot, '.env') });
 
+async function loadNextRuntimeEnv(projectDir: string): Promise<void> {
+  try {
+    const nextEnv = await import('@next/env');
+    const loadEnvConfig = (nextEnv as { loadEnvConfig?: (dir: string) => unknown }).loadEnvConfig;
+    if (typeof loadEnvConfig === 'function') {
+      loadEnvConfig(projectDir);
+    }
+  } catch {
+  }
+  if (!process.env.MARKETING_DATABASE_URL) {
+    throw new Error('MARKETING_DATABASE_URL is required to seed the marketing CMS');
+  }
+}
+
+await loadNextRuntimeEnv(webRoot);
 
 async function upsertPage(
   payload: Awaited<ReturnType<typeof import('payload').getPayload>>,
@@ -143,8 +158,9 @@ async function seed() {
     slug: 'home',
     excerpt: 'MySkolOS marketing home',
     layout: homeLayout,
-    seoTitle: 'MySkolOS: school operations, connected',
-    seoDescription: 'MySkolOS helps schools run fees, results, attendance and parent updates in one place.',
+    seoTitle: 'MySkolOS | School management software for Nigerian schools',
+    seoDescription:
+      'School ERP for KG–SSS: admissions, bursary and fees, report cards, attendance, staff roles, and parent portal — one database per school.',
   });
 
   await upsertPage(payload, {

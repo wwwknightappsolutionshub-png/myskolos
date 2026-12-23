@@ -248,9 +248,14 @@ export async function loginPlatformAccount(
   };
 }
 
+export type PlatformSessionResolveOptions = {
+  slideIdleMinutes?: number;
+};
+
 export async function resolvePlatformSession(
   client: ControlClient,
   token: string,
+  options?: PlatformSessionResolveOptions,
 ): Promise<{ accountId: string; sessionId: string; authLevel: PlatformSessionAuthLevel } | null> {
   if (!token) return null;
   const result = await client.query<{
@@ -283,6 +288,21 @@ export async function resolvePlatformSession(
     row.auth_level === 'enrollment_required' ? 'enrollment_required' : 'full';
   if (authLevel === 'full' && !row.mfa_enabled) {
     return null;
+  }
+  if (options?.slideIdleMinutes) {
+    const slideMinutes = Math.min(
+      Math.max(1, options.slideIdleMinutes),
+      PLATFORM_SESSION_IDLE_CAP_MINUTES,
+    );
+    const nextIdle = new Date(Date.now() + slideMinutes * 60_000);
+    const absolute = new Date(row.absolute_expires_at);
+    const nextExpires =
+      nextIdle.getTime() < absolute.getTime() ? nextIdle : absolute;
+    await client.query(
+      `UPDATE platform_sessions SET expires_at = $2
+       WHERE id = $1 AND revoked_at IS NULL`,
+      [row.id, nextExpires.toISOString()],
+    );
   }
   return { accountId: row.account_id, sessionId: row.id, authLevel };
 }

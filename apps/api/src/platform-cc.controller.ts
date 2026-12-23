@@ -23,7 +23,6 @@ import type { AppEnv } from '@myskolos/contracts';
 import type { Pool } from 'pg';
 import {
   TenantAccessError,
-  resolvePlatformSession,
   resolveSession,
   TenantRegistry,
   TenantResolutionError,
@@ -132,6 +131,8 @@ import {
 } from '@myskolos/db';
 import { CONTROL_POOL, ENV, TENANT_CONNECTIONS, TENANT_REGISTRY } from './tenant.module.js';
 import { resolveRequestHost } from './host.js';
+import { resolvePlatformSessionForRequest } from './platform-session-resolve.js';
+import { runMonitoringAlertDeliveryTest } from './monitoring-alert-mail.js';
 import { summarizeHostingReadiness } from './hosting-readiness.js';
 
 /**
@@ -157,7 +158,11 @@ export class PlatformCcController {
     this.rejectLegacyHeader(req);
     const token = req.cookies?.[this.env.PLATFORM_SESSION_COOKIE_NAME] as string | undefined;
     if (!token) throw new UnauthorizedException({ code: 'PLATFORM_AUTH_REQUIRED' });
-    const session = await resolvePlatformSession(this.controlPool, token);
+    const session = await resolvePlatformSessionForRequest(
+      this.controlPool,
+      token,
+      this.env,
+    );
     if (!session || session.authLevel !== 'full') {
       throw new UnauthorizedException({ code: 'PLATFORM_AUTH_REQUIRED' });
     }
@@ -1360,7 +1365,8 @@ export class PlatformCcController {
   @HttpCode(200)
   async infrastructureAlertTest(@Req() req: Request, @Headers('x-forwarded-host') fwd?: string) {
     const principal = await this.gate(req, fwd);
-    return recordAlertTest(this.controlPool, principal.accountId);
+    const delivery = await runMonitoringAlertDeliveryTest(this.controlPool);
+    return recordAlertTest(this.controlPool, principal.accountId, delivery);
   }
 
   @Get('backups')

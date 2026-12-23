@@ -18,6 +18,7 @@ import pg, { type Pool, type PoolClient } from 'pg';
 import { applyMigrations } from '../migrate.js';
 import { TenantConnectionManager, parsePgUrl } from '../connection-manager.js';
 import { TenantProvisioner } from '../provisioning.js';
+import { healInlineTenantSecretRef } from '../tenant-secret-ref.js';
 import { TenantRegistry, type TenantRecord } from '../registry.js';
 import { createSchoolAccount, normalizeEmail } from '../school-auth.js';
 import { activateMfaForTests } from '../mfa.js';
@@ -250,7 +251,7 @@ async function ensureSchool(
   spec: { slug: string; displayName: string; primaryHost: string },
   dryRun: boolean,
 ): Promise<{ tenant: TenantRecord; created: boolean }> {
-  const existing = await findBySlug(controlPool, spec.slug);
+  let existing = await findBySlug(controlPool, spec.slug);
   if (existing) {
     if (existing.lifecycleState !== 'ACTIVE') {
       throw new Error(
@@ -261,6 +262,14 @@ async function ensureSchool(
       throw new Error(
         `Tenant ${spec.slug} host mismatch: DB has ${existing.primaryHost}, expected ${spec.primaryHost}`,
       );
+    }
+    const healedRef = healInlineTenantSecretRef(spec.slug, existing.secretRef);
+    if (healedRef) {
+      await controlPool.query(`UPDATE tenants SET secret_ref = $2, updated_at = now() WHERE id = $1`, [
+        existing.id,
+        healedRef,
+      ]);
+      existing = { ...existing, secretRef: healedRef };
     }
     return { tenant: existing, created: false };
   }

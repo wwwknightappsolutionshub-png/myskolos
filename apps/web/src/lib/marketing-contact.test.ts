@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { consumeContactRateLimit, validateContactInput } from './marketing-contact';
+import {
+  consumeContactRateLimit,
+  isMarketingContactOriginAllowed,
+  validateContactInput,
+} from './marketing-contact';
 
 test('validateContactInput accepts a complete inquiry', () => {
   const r = validateContactInput({
@@ -24,6 +28,27 @@ test('validateContactInput rejects short message and bad email', () => {
     assert.ok(r.fieldErrors.name);
     assert.ok(r.fieldErrors.email);
     assert.ok(r.fieldErrors.message);
+  }
+});
+
+test('isMarketingContactOriginAllowed honours allowlist in production', () => {
+  const prev = { ...process.env };
+  process.env.NODE_ENV = 'production';
+  process.env.APP_PUBLIC_URL = 'https://myskolos.com';
+  process.env.WEB_ORIGIN_ALLOWLIST = 'https://myskolos.com';
+  try {
+    const allowed = new Request('https://myskolos.com/api/marketing/contact', {
+      method: 'POST',
+      headers: { origin: 'https://myskolos.com' },
+    });
+    assert.equal(isMarketingContactOriginAllowed(allowed), true);
+    const denied = new Request('https://myskolos.com/api/marketing/contact', {
+      method: 'POST',
+      headers: { origin: 'https://evil.example' },
+    });
+    assert.equal(isMarketingContactOriginAllowed(denied), false);
+  } finally {
+    process.env = prev;
   }
 });
 

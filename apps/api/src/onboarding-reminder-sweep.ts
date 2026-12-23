@@ -14,6 +14,7 @@ import {
   type OnboardingReminderMilestone,
   type TenantRecord,
 } from '@myskolos/db';
+import { tenantSupportMailto } from '@myskolos/contracts';
 import { createLogger } from '@myskolos/observability';
 import { dispatchTransactionalEmail, renderSystemEmailTemplate, schoolAppBase } from './email-dispatch.js';
 import { dispatchWhatsAppOutbox } from './whatsapp-dispatch.js';
@@ -70,7 +71,7 @@ async function dispatchEmailForMilestone(
       ownerName: recipientName,
       incompleteStages: stages,
       setupUrl,
-      supportUrl: 'mailto:helpline@myskolos.com',
+      supportUrl: tenantSupportMailto(),
     });
     const result = await dispatchTransactionalEmail(controlPool, {
       to,

@@ -10,6 +10,7 @@ test('MKT-01 inventory includes required public pages', () => {
     '/',
     '/about',
     '/contact',
+    '/data-processing',
     '/modules',
     '/pricing',
     '/privacy',

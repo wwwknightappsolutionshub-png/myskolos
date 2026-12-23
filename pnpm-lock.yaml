@@ -134,8 +134,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/ui
       '@next/env':
-        specifier: ^16.4.3
-        version: 16.4.3
+        specifier: 15.5.28
+        version: 15.5.28
       '@payloadcms/db-postgres':
         specifier: ^3.49.1
         version: 3.92.1(payload@3.92.1(graphql@16.14.2)(typescript@5.9.3))
@@ -175,6 +175,9 @@ importers:
       next:
         specifier: ^15.5.4
         version: 15.5.28(@babel/core@7.29.7)(@playwright/test@1.64.1)(@types/node@24.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
+      nodemailer:
+        specifier: ^10.2.1
+        version: 10.2.1
       payload:
         specifier: ^3.49.1
         version: 3.92.1(graphql@16.14.2)(typescript@5.9.3)
@@ -206,6 +209,9 @@ importers:
       '@types/node':
         specifier: ^24.6.0
         version: 24.19.2
+      '@types/nodemailer':
+        specifier: ^8.0.2
+        version: 8.0.2
       '@types/qrcode':
         specifier: ^1.5.6
         version: 1.5.6
@@ -307,6 +313,9 @@ importers:
 
   packages/db:
     dependencies:
+      '@myskolos/contracts':
+        specifier: workspace:*
+        version: link:../contracts
       exceljs:
         specifier: 4.4.0
         version: 4.4.0
@@ -1606,9 +1615,6 @@ packages:
 
   '@next/env@15.5.28':
     resolution: {integrity: sha512-xxW5EBI8fMPuVTPBW7LL980IRbuDXlbkUAwp9DDhtb4Lnich3nJ13uYpvrX4VE74hWPf6AvHHAMmGCidcHjbfg==}
-
-  '@next/env@16.4.3':
-    resolution: {integrity: sha512-a7tz1QCcWWkwC/rPJcPMJk/UNRu9CFhDd3OHYE5hddbJrs8BqRTalxI6GlKCWEGzRLHN+S/B7a4PAHCtm25aBQ==}
 
   '@next/eslint-plugin-next@16.4.3':
     resolution: {integrity: sha512-oxuC06wt/71h6ACYCV9GbKOfnf5a7VlRe/p80YHTut15TNgDEmynDnaq8t/xhy5rlvk7dhItIPs6H3rvIM4kyw==}
@@ -6056,8 +6062,6 @@ snapshots:
       '@nestjs/platform-express': 11.2.8(@nestjs/common@11.2.8(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.2.8)
 
   '@next/env@15.5.28': {}
-
-  '@next/env@16.4.3': {}
 
   '@next/eslint-plugin-next@16.4.3(eslint@10.13.0)':
     dependencies:

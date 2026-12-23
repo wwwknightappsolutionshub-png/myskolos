@@ -1,7 +1,7 @@
 import { ForbiddenException } from '@nestjs/common';
 import { timingSafeEqual } from 'node:crypto';
 import type { AppEnv } from '@myskolos/contracts';
-import { resolvePlatformSession } from '@myskolos/db';
+import { resolvePlatformSessionForRequest } from './platform-session-resolve.js';
 import type { Pool } from 'pg';
 import type { Request } from 'express';
 
@@ -60,7 +60,7 @@ export async function assertProvisioningAuthorized(
   const cookieName = env.PLATFORM_SESSION_COOKIE_NAME;
   const token = req.cookies?.[cookieName];
   if (typeof token === 'string' && token.length > 0) {
-    const session = await resolvePlatformSession(controlPool, token);
+    const session = await resolvePlatformSessionForRequest(controlPool, token, env);
     if (session?.authLevel === 'full') return;
   }
 

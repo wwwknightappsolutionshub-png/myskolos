@@ -3,15 +3,28 @@ import {
   appendLocalContactInquiry,
   consumeContactRateLimit,
   hashContactIp,
+  isMarketingContactOriginAllowed,
   validateContactInput,
 } from '../../../../lib/marketing-contact';
+import { deliverMarketingContactEmail } from '../../../../lib/marketing-contact-mail';
+import { resolveTrustedClientIp } from '../../../../lib/trusted-client-ip';
 
 export const runtime = 'nodejs';
 
 export async function POST(request: Request) {
-  const forwarded = request.headers.get('x-forwarded-for');
-  const ip =
-    forwarded?.split(',')[0]?.trim() || request.headers.get('x-real-ip')?.trim() || 'unknown';
+  if (!isMarketingContactOriginAllowed(request)) {
+    return NextResponse.json(
+      { ok: false, code: 'ORIGIN_REJECTED', message: 'Forbidden' },
+      { status: 403 },
+    );
+  }
+
+  const trustProxy = process.env.HTTPS_TRUSTED_PROXY === '1';
+  const ip = resolveTrustedClientIp({
+    remoteAddress: trustProxy ? '127.0.0.1' : null,
+    forwardedFor: request.headers.get('x-forwarded-for'),
+    trustLoopbackProxy: trustProxy,
+  });
   const rateKey = hashContactIp(ip);
   if (!consumeContactRateLimit(rateKey)) {
     return NextResponse.json(
@@ -48,6 +61,7 @@ export async function POST(request: Request) {
   }
 
   const outcome = await appendLocalContactInquiry(validated.value, { ipHash: rateKey });
+  const mailOutcome = await deliverMarketingContactEmail(validated.value);
   if (outcome === 'DISABLED') {
     return NextResponse.json(
       {
@@ -60,5 +74,11 @@ export async function POST(request: Request) {
     );
   }
 
-  return NextResponse.json({ ok: true, code: 'ACCEPTED_LOCAL' }, { status: 202 });
+  const code =
+    mailOutcome === 'smtp_sent'
+      ? 'ACCEPTED_AND_EMAILED'
+      : mailOutcome === 'failed'
+        ? 'ACCEPTED_LOCAL_EMAIL_FAILED'
+        : 'ACCEPTED_LOCAL';
+  return NextResponse.json({ ok: true, code }, { status: 202 });
 }

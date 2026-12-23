@@ -5,7 +5,7 @@ import express from 'express';
 import type { NextFunction, Request, Response } from 'express';
 import { AppModule } from './app.module.js';
 import { loadEnv } from '@myskolos/contracts';
-import { resolveAuditClientIp, runWithAuditClientIp } from '@myskolos/db';
+import { resolveAuditClientIp, runWithAuditClientIp, syncMailboxesFromEnv } from '@myskolos/db';
 import { createLogger } from '@myskolos/observability';
 import { createCsrfHelpers, csrfExemptRequest } from './csrf.js';
 import { assertTrustedOrigin, isUnsafeMethod, parseOriginAllowlist } from './origin.js';
@@ -112,6 +112,11 @@ async function bootstrap(): Promise<void> {
   app.setGlobalPrefix('api/v1');
   await app.init();
   controlPool = app.get(CONTROL_POOL);
+  try {
+    await syncMailboxesFromEnv(controlPool, env);
+  } catch (err) {
+    log.warn({ err: String(err) }, 'mail_env_sync_skipped');
+  }
   const port = Number(new URL(env.API_PUBLIC_URL).port || 4000);
   const listenHost = resolveListenHost(env, process.env);
   await app.listen(port, listenHost);

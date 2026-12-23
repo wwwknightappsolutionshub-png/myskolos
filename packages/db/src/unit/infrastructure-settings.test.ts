@@ -136,7 +136,11 @@ test('saved infrastructure settings are not treated as connected', async () => {
       key: 'monitoring',
       publicConfig: { destination: 'unset', backupAgeHours: null },
     });
-    const alert = await recordAlertTest(pool, actorId);
+    const alert = await recordAlertTest(pool, actorId, {
+      delivered: false,
+      detail: 'fixture — no SMTP',
+      channel: 'none',
+    });
     assert.equal(alert.delivered, false);
 
     await assert.rejects(

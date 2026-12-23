@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { getPayload } from 'payload';
 import config from '@payload-config';
 import { notFound } from 'next/navigation';
@@ -5,6 +6,8 @@ import { SiteShell } from '@/marketing-cms/components/SiteShell';
 import { RenderBlocks } from '@/marketing-cms/components/RenderBlocks';
 import { LivePreviewListener } from '@/marketing-cms/components/LivePreviewListener';
 import { draftMode } from 'next/headers';
+import { cmsPageMetadata } from '@/components/marketing/page-meta';
+import { getCmsPublicPageBySlug } from '@/lib/cms-public-page';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,6 +28,14 @@ const RESERVED = new Set([
 type Args = {
   params: Promise<{ slug: string }>;
 };
+
+export async function generateMetadata({ params }: Args): Promise<Metadata> {
+  const { slug } = await params;
+  if (RESERVED.has(slug)) return {};
+  const page = await getCmsPublicPageBySlug(slug);
+  if (!page) return {};
+  return cmsPageMetadata(slug, page);
+}
 
 export default async function CmsPage({ params }: Args) {
   const { slug } = await params;

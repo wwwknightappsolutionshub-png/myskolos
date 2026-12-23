@@ -17,6 +17,7 @@ import {
   type PlatformEmailSystemKey,
   type RenderedEmail,
 } from '@myskolos/db';
+import { systemFromMailbox } from '@myskolos/contracts';
 import type { Pool } from 'pg';
 import nodemailer from 'nodemailer';
 
@@ -180,7 +181,7 @@ export async function dispatchTransactionalEmail(
     return { status: 'skipped', reason: 'disabled' };
   }
 
-  const from = settings.fromAddress?.trim() || 'helpline@myskolos.com';
+  const from = settings.fromAddress?.trim() || systemFromMailbox();
 
   if (settings.mode === 'outbox') {
     try {

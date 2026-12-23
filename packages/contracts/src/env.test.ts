@@ -16,6 +16,7 @@ test('loadEnv accepts valid local placeholders', () => {
   assert.equal(env.PAYMENT_PROVIDER, 'manual');
   assert.equal(env.PLATFORM_SESSION_COOKIE_NAME, 'platform_session');
   assert.equal(env.PLATFORM_MFA_CHALLENGE_COOKIE_NAME, 'ms_platform_mfa_challenge');
+  assert.equal(env.SESSION_IDLE_TIMEOUT_MINUTES, 5);
 });
 
 test('loadEnv fails closed when CONTROL_DATABASE_URL missing', () => {

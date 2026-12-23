@@ -5,14 +5,18 @@ import './landing.css';
 import './frontend.css';
 import './responsive.css';
 import { PwaChrome } from '@/components/pwa/PwaChrome';
+import { MarketingAnalyticsGate } from '@/components/marketing/MarketingAnalyticsGate';
+import { MarketingOrganizationJsonLd } from '@/components/marketing/MarketingJsonLd';
+import { marketingSiteMetadata } from '@/components/marketing/page-meta';
+import { MARKETING_DEFAULT_DESCRIPTION } from '@/lib/marketing-keywords';
 
 export const metadata: Metadata = {
+  ...marketingSiteMetadata(),
   title: {
     default: 'MySkolOS',
     template: '%s · MySkolOS',
   },
-  description:
-    'School operations for Nigerian private schools: fees, results, attendance, and families on one record.',
+  description: MARKETING_DEFAULT_DESCRIPTION,
   manifest: '/manifest.webmanifest',
   appleWebApp: {
     capable: true,
@@ -39,8 +43,10 @@ export const viewport: Viewport = {
 /** Payload-driven public marketing (Approach A absorb). */
 export default function CmsSiteLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${fontBody.variable} ${fontDisplay.variable} ${fontBody.className}`}>
+    <html lang="en-NG" className={`${fontBody.variable} ${fontDisplay.variable} ${fontBody.className}`}>
       <body>
+        <MarketingOrganizationJsonLd />
+        <MarketingAnalyticsGate />
         <PwaChrome />
         {children}
       </body>

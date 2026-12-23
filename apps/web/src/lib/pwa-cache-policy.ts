@@ -3,7 +3,9 @@
  * Fail-closed: school HTML, APIs, sessions, and other origins are never cached.
  */
 
-export const PWA_CACHE_NAME = 'myskolos-public-v3';
+import { MARKETING_CMS_ADMIN_PATH } from './marketing-cms-admin-path';
+
+export const PWA_CACHE_NAME = 'myskolos-public-v4';
 
 export const PWA_THEME_COLOR = '#00203F';
 
@@ -12,7 +14,7 @@ export const PWA_NEVER_CACHE_PREFIXES = [
   '/api/',
   '/app/',
   '/platform/',
-  '/admin',
+  MARKETING_CMS_ADMIN_PATH,
   '/welcome',
   '/engine/',
   '/onboarding',

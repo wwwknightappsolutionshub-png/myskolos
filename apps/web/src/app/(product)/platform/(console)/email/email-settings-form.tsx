@@ -151,12 +151,12 @@ export function PlatformEmailSettingsForm() {
                 type="email"
                 value={fromAddress}
                 onChange={(e) => setFromAddress(e.target.value)}
-                placeholder="helpline@myskolos.com"
+                placeholder="noreply@myskolos.com"
                 autoComplete="off"
               />
               <p className="ms-em-help">
                 All system emails and reminders use this From address. Default is
-                helpline@myskolos.com — change it here anytime.
+                Uses MAILBOX_NOREPLY from server `.env` on boot when set — change here to override in the dashboard.
               </p>
             </div>
 

@@ -118,8 +118,12 @@ export function validateInfraPublic(key: InfraKey, input: Record<string, unknown
     if (!['unset', 'central_email'].includes(destination)) {
       throw new TenantAccessError('INFRA_INVALID', 'Alert destination is not supported');
     }
+    const alertEmailRaw = text(input.alertEmail, 254);
+    const alertEmail =
+      alertEmailRaw && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(alertEmailRaw) ? alertEmailRaw : '';
     return {
       destination,
+      ...(alertEmail ? { alertEmail } : {}),
       backupAgeHours: optionalNumber('backupAgeHours'),
       diskFreeMb: optionalNumber('diskFreeMb'),
       certificateDays: optionalNumber('certificateDays'),
@@ -143,10 +147,26 @@ function view(row: SettingRow) {
     dnsTokenMatched: row.dns_token_matched,
     endpointReachable: row.endpoint_reachable,
     offHostRecoveryVerified: false,
-    externalDeliveryVerified: false,
+    externalDeliveryVerified: Boolean(row.external_delivery_verified),
     updatedAt: new Date(row.updated_at).toISOString(),
   };
 }
+
+export async function readMonitoringAlertEmail(pool: Pool): Promise<string | null> {
+  const row = await readRow(pool, 'monitoring');
+  if (!row) return null;
+  const dest = text(row.public_config?.destination, 40);
+  if (dest !== 'central_email') return null;
+  const email = text(row.public_config?.alertEmail, 254);
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return null;
+  return email.toLowerCase();
+}
+
+export type AlertTestDelivery = {
+  delivered: boolean;
+  detail: string;
+  channel?: 'smtp' | 'outbox' | 'none';
+};
 
 async function readRow(pool: Pool, key: InfraKey): Promise<SettingRow | null> {
   const result = await pool.query<SettingRow>(
@@ -343,21 +363,32 @@ export async function verifyInfrastructureSetting(
   return view(updated);
 }
 
-export async function recordAlertTest(pool: Pool, actorId: string) {
+export async function recordAlertTest(pool: Pool, actorId: string, delivery: AlertTestDelivery) {
+  const destRow = await readRow(pool, 'monitoring');
+  const hasCentral =
+    text(destRow?.public_config?.destination, 40) === 'central_email' &&
+    Boolean(text(destRow?.public_config?.alertEmail, 254));
+  const status = delivery.delivered
+    ? ('connection_verified' as const)
+    : hasCentral
+      ? ('awaiting_external' as const)
+      : ('awaiting_owner' as const);
   await pool.query(
     `INSERT INTO platform_infra_settings (key, public_config, status, status_detail, updated_by)
      VALUES ('monitoring', '{}'::jsonb, 'awaiting_owner', 'No alert destination is configured.', $1)
      ON CONFLICT (key) DO UPDATE SET
-       status = CASE WHEN platform_infra_settings.public_config->>'destination' = 'central_email'
-         THEN 'awaiting_external' ELSE 'awaiting_owner' END,
-       status_detail = 'Test delivery was requested. No external notification was sent.',
-       external_delivery_verified = false,
+       status = $2,
+       status_detail = $3,
+       external_delivery_verified = $4,
        updated_by = $1,
        updated_at = now()`,
-    [actorId],
+    [actorId, status, delivery.detail.slice(0, 500), delivery.delivered],
   );
-  await audit(pool, actorId, 'platform.infra.alert_test', { delivered: false });
-  return { delivered: false, status: 'awaiting_external' as const };
+  await audit(pool, actorId, 'platform.infra.alert_test', {
+    delivered: delivery.delivered,
+    channel: delivery.channel ?? 'none',
+  });
+  return { delivered: delivery.delivered, status, channel: delivery.channel ?? 'none' };
 }
 
 export async function recordWorkerHeartbeat(pool: Pool, detail = 'in_process') {

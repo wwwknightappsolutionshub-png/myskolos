@@ -42,7 +42,9 @@ export class SchoolSessionService {
       });
       const tenant = await this.registry.resolveActiveByHost(host);
       const session = await this.connections.withTenantClient(tenant, (client) =>
-        resolveSession(client, token),
+        resolveSession(client, token, {
+          slideIdleMinutes: this.env.SESSION_IDLE_TIMEOUT_MINUTES,
+        }),
       );
       if (!session) throw new UnauthorizedException({ code: 'SESSION_INVALID' });
       const account = await this.connections.withTenantClient(tenant, (client) =>

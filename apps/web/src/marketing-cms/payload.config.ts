@@ -27,13 +27,16 @@ const serverURL = process.env.NEXT_PUBLIC_SERVER_URL || 'http://127.0.0.1:3000';
 
 export default buildConfig({
   serverURL,
+  routes: {
+    admin: '/wheretogo',
+  },
   // Keep CMS cookie name distinct from school/platform sessions (ADR-003 / ADR-018).
   cookiePrefix: 'myskolos-cms',
   admin: {
     user: Users.slug,
     importMap: {
       baseDir: path.resolve(dirname),
-      importMapFile: path.resolve(dirname, '../app/(payload)/admin/importMap.js'),
+      importMapFile: path.resolve(dirname, '../app/(payload)/wheretogo/importMap.js'),
     },
     meta: {
       titleSuffix: ' · MySkolOS Marketing CMS',

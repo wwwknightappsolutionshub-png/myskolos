@@ -2,17 +2,19 @@ import type { ReactNode } from 'react';
 import type { Metadata, Viewport } from 'next';
 import { fontBody, fontDisplay } from './fonts';
 import './marketing.css';
-import { resolveMarketingOrigin } from '@/lib/site-origin';
 import { PwaChrome } from '@/components/pwa/PwaChrome';
-
-const { origin } = resolveMarketingOrigin();
+import { MarketingAnalyticsGate } from '@/components/marketing/MarketingAnalyticsGate';
+import { MarketingOrganizationJsonLd } from '@/components/marketing/MarketingJsonLd';
+import { marketingSiteMetadata } from '@/components/marketing/page-meta';
+import { MARKETING_DEFAULT_DESCRIPTION } from '@/lib/marketing-keywords';
 
 export const metadata: Metadata = {
+  ...marketingSiteMetadata(),
   title: {
     default: 'MySkolOS',
     template: '%s · MySkolOS',
   },
-  metadataBase: new URL(origin),
+  description: MARKETING_DEFAULT_DESCRIPTION,
   manifest: '/manifest.webmanifest',
   appleWebApp: {
     capable: true,
@@ -39,8 +41,10 @@ export const viewport: Viewport = {
 /** Legacy static marketing pages (about, privacy, …). Home is CMS-driven under `(cms)`. */
 export default function MarketingGroupLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${fontBody.variable} ${fontDisplay.variable} ${fontBody.className}`}>
+    <html lang="en-NG" className={`${fontBody.variable} ${fontDisplay.variable} ${fontBody.className}`}>
       <body>
+        <MarketingOrganizationJsonLd />
+        <MarketingAnalyticsGate />
         <PwaChrome />
         {children}
       </body>

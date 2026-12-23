@@ -88,3 +88,44 @@ export async function appendLocalContactInquiry(
 export function hashContactIp(ip: string): string {
   return createHash('sha256').update(ip).digest('hex').slice(0, 16);
 }
+
+function parseOriginAllowlist(): string[] {
+  const raw = process.env.WEB_ORIGIN_ALLOWLIST?.trim()
+    ? process.env.WEB_ORIGIN_ALLOWLIST.split(',')
+    : [process.env.APP_PUBLIC_URL ?? ''];
+  return raw
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .map((origin) => {
+      try {
+        return new URL(origin).origin;
+      } catch {
+        return '';
+      }
+    })
+    .filter(Boolean);
+}
+
+/** Fail closed in production: browser contact posts must come from an allowlisted origin. */
+export function isMarketingContactOriginAllowed(request: Request): boolean {
+  const allow = parseOriginAllowlist();
+  if (allow.length === 0 && process.env.NODE_ENV === 'production') return false;
+
+  const origin = request.headers.get('origin');
+  if (origin) {
+    try {
+      return allow.includes(new URL(origin).origin);
+    } catch {
+      return false;
+    }
+  }
+  const referer = request.headers.get('referer');
+  if (referer) {
+    try {
+      return allow.includes(new URL(referer).origin);
+    } catch {
+      return false;
+    }
+  }
+  return process.env.NODE_ENV !== 'production';
+}

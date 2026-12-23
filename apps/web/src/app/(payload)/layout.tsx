@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { ServerFunctionClient } from 'payload';
 import { handleServerFunctions, RootLayout } from '@payloadcms/next/layouts';
-import { importMap } from './admin/importMap';
+import { importMap } from './wheretogo/importMap';
 import config from '@payload-config';
 import '@payloadcms/next/css';
 import './custom.css';

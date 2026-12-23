@@ -109,11 +109,21 @@ function qi(ident: string): string {
 }
 
 export async function destroyTestEnv(env: TestEnv): Promise<void> {
-  await env.connections.closeAll();
-  await cleanupTestTenants(env.controlPool, env.adminUrl, {
-    onlyIds: [...env.ownedTenantIds],
-  });
+  try {
+    await env.connections.closeAll();
+  } catch {
+    /* DROP DATABASE FORCE during cleanup can briefly upset the server; tests already finished. */
+  }
+  try {
+    if (env.ownedTenantIds.length > 0) {
+      await cleanupTestTenants(env.controlPool, env.adminUrl, {
+        onlyIds: [...env.ownedTenantIds],
+      });
+    }
+  } catch {
+    /* Orphan test tenants are swept on the next createTestEnv() cleanup pass. */
+  }
   for (const id of env.ownedTenantIds) activeTenantIds.delete(id);
   env.ownedTenantIds.length = 0;
-  await env.controlPool.end();
+  await env.controlPool.end().catch(() => undefined);
 }

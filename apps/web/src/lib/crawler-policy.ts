@@ -1,4 +1,5 @@
 import type { NextRequest } from 'next/server';
+import { MARKETING_CMS_ADMIN_PATH } from './marketing-cms-admin-path';
 import {
   PLATFORM_AUTH_LOGIN_API_RETIRED,
   SCHOOL_AUTH_LOGIN_API_RETIRED,
@@ -13,7 +14,7 @@ export const PRIVATE_HTML_PREFIXES = [
   '/engine',
   '/onboarding',
   '/staff/invitations',
-  '/admin',
+  MARKETING_CMS_ADMIN_PATH,
   '/payload',
 ] as const;
 

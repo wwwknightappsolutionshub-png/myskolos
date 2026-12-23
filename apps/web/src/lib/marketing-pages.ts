@@ -18,7 +18,7 @@ export const MARKETING_PAGES: readonly MarketingPageDef[] = [
     path: '/',
     title: 'MySkolOS',
     description:
-      'School operations software for Nigerian KG–SSS schools: admissions, academics, fees, portals and database-per-school isolation.',
+      'School management software for Nigerian KG–SSS schools: admissions, fee billing, report cards, parent portal, and one database per school.',
     sitemap: true,
     changeFrequency: 'weekly',
     priority: 1,
@@ -27,7 +27,7 @@ export const MARKETING_PAGES: readonly MarketingPageDef[] = [
     path: '/modules',
     title: 'Modules',
     description:
-      'MySkolOS modules for school setup, admissions, attendance, results, fees, staff, portals, documents, and reports, scoped to what is implemented for the first pilot.',
+      'School ERP modules: admissions, attendance, results and report cards, bursary and fees, staff HR, parent and pupil portals, documents, and reports.',
     sitemap: true,
     changeFrequency: 'weekly',
     priority: 0.9,

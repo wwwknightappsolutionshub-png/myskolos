@@ -22,6 +22,10 @@ export function middleware(req: NextRequest) {
     return new NextResponse(null, { status: 404 });
   }
 
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) {
+    return new NextResponse(null, { status: 404 });
+  }
+
   if (isLegacyAuthPath(pathname)) {
     return NextResponse.rewrite(new URL('/auth-removed', req.url));
   }

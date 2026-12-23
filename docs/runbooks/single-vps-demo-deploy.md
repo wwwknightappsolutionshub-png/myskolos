@@ -1,7 +1,7 @@
 # Single-VPS public demo deploy (PRODUCT-SPEC §1)
 
 **Status:** Untested — no production host drill recorded from this repository (2026-12-21).  
-**Scope:** One Linux VPS, HTTPS via Caddy, synthetic demo schools only, ClamAV fail-closed uploads, platform monitoring email before sharing the URL.
+**Scope:** One Linux VPS, HTTPS via Caddy (or **aaPanel/OpenLiteSpeed** on 80/443 — see [aapanel-openlitespeed-security-headers.md](./aapanel-openlitespeed-security-headers.md) and merge `docker-compose.hybrid.yml`), synthetic demo schools only, ClamAV fail-closed uploads, platform monitoring email before sharing the URL.
 
 ## Prerequisites (operator)
 
@@ -29,10 +29,11 @@ Record OS version in this runbook’s footer when first provisioned (handbook: f
 
 ```bash
 cd infra/deploy
-cp env.demo.example .env.demo
-# Edit .env.demo: passwords, APP_ENCRYPTION_KEY (32-byte base64), CSRF/TENANT/PLATFORM secrets,
+cp env.demo.example .env
+# Edit .env: passwords, APP_ENCRYPTION_KEY (32-byte base64), CSRF/TENANT/PLATFORM secrets,
+# SESSION_IDLE_TIMEOUT_MINUTES (default 5), MARKETING_DATABASE_URL, PAYLOAD_SECRET,
 # real domain, DEMO_SCHOOL_* hosts, ACME_EMAIL.
-chmod 600 .env.demo
+chmod 600 .env
 ```
 
 Validate template (on any machine with the repo):
@@ -49,7 +50,7 @@ On the VPS (from repo root):
 node scripts/build-demo-images.mjs
 ```
 
-Default tag: `myskolos/demo-app:local` (must match `APP_IMAGE` in `.env.demo`).
+Default tag: `myskolos/demo-app:local` (must match `APP_IMAGE` in `.env`).
 
 **NOT RUN** in CI from this doc — first successful build must be recorded in handbook §O.
 
@@ -57,28 +58,28 @@ Default tag: `myskolos/demo-app:local` (must match `APP_IMAGE` in `.env.demo`).
 
 ```bash
 cd infra/deploy
-docker compose --env-file .env.demo -f production.compose.yml up -d postgres clamav
+docker compose --env-file .env -f production.compose.yml -f docker-compose.hybrid.yml up -d postgres clamav
 # Wait until clamav healthy (first start may take several minutes for signature download).
-docker compose --env-file .env.demo -f production.compose.yml ps
+docker compose --env-file .env -f production.compose.yml ps
 ```
 
 ## 5. Migrations
 
 ```bash
-docker compose --env-file .env.demo -f production.compose.yml --profile tools run --rm migrate
+docker compose --env-file .env -f production.compose.yml --profile tools run --rm migrate
 ```
 
 ## 6. Seed synthetic schools (1–2 tenants)
 
 ```bash
 export DEMO_SEED_SYNTHETIC_ACK=I_ACCEPT_SYNTHETIC_DEMO_ONLY
-docker compose --env-file .env.demo -f production.compose.yml --profile tools run --rm seed-demo
+docker compose --env-file .env -f production.compose.yml --profile tools run --rm seed-demo
 ```
 
 Credentials volume: `demo_credentials` → read with:
 
 ```bash
-docker compose --env-file .env.demo -f production.compose.yml --profile tools run --rm \
+docker compose --env-file .env -f production.compose.yml --profile tools run --rm \
   --entrypoint cat seed-demo /data/demo-credentials/credentials.json
 ```
 
@@ -87,8 +88,8 @@ Copy credentials to the operator workstation securely; **never** commit.
 ## 7. Start application stack
 
 ```bash
-docker compose --env-file .env.demo -f production.compose.yml up -d api worker web proxy
-docker compose --env-file .env.demo -f production.compose.yml ps
+docker compose --env-file .env -f production.compose.yml -f docker-compose.hybrid.yml up -d api worker web
+docker compose --env-file .env -f production.compose.yml ps
 ```
 
 Confirm HTTPS:

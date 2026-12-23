@@ -3,9 +3,11 @@
 export const PWA_INSTALL_DELAY_MS = 3000;
 export const PWA_INSTALL_DISMISS_KEY = 'myskolos.pwa-install.dismissed';
 
+import { MARKETING_CMS_ADMIN_PATH } from './marketing-cms-admin-path';
+
 export function pwaInstallPromptSurface(pathname: string): boolean {
   const path = (pathname.split('?')[0] || '/').replace(/\/+$/, '') || '/';
-  if (path.startsWith('/platform') || path.startsWith('/admin')) return false;
+  if (path.startsWith('/platform') || path.startsWith(MARKETING_CMS_ADMIN_PATH)) return false;
   return path === '/' || path === '/welcome' || path === '/app';
 }
 

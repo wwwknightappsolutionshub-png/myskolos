@@ -36,6 +36,15 @@ Start with **one or two synthetic demo schools** only (test data, not real pupil
 Fix **critical** publicly known security defects (**CVEs** — published vulnerability IDs) **before** demo. **Git commit and push** only when the owner asks.  
 **Operator deploy path (single VPS):** `docs/runbooks/single-vps-demo-deploy.md` — HTTPS (Caddy), migrations, ClamAV, synthetic school seed, monitoring test before public URL. Runbook is **untested** until first owner VPS drill (handbook §O).
 
+### 2026-12-23 — Production security pack (phase 1)
+
+| Topic | Policy |
+|-------|--------|
+| Marketing CMS admin | Obscured path **`/wheretogo`**; legacy **`/admin`** must not serve the CMS UI (404). |
+| Session idle | **`SESSION_IDLE_TIMEOUT_MINUTES`** default **5** on school + platform sessions; API slides idle on activity; signed-in web shells auto-logout after idle with server logout. |
+| Marketing CMS session | CMS editor token lifetime aligned to **5 minutes** (Payload auth). |
+| Demo VPS env | `infra/deploy/env.demo.example` documents session, marketing DB, mailboxes (`MAILBOX_*`), SMTP, and allowlist; operators use **`.env`** + optional `docker-compose.hybrid.yml` for aaPanel/OpenLiteSpeed. |
+
 ---
 
 ## 2. Tenancy and schools
@@ -379,7 +388,7 @@ Platform UI: `backup_destination` infra settings + backup inventory modules (see
 |------|---------|
 | `TENANT_PROVISIONING_SECRET` | Provisioning API when no platform session |
 | `FILE_SCANNER=orchestrated\|clamav` | Production-shaped scanning |
-| `SESSION_IDLE_TIMEOUT_MINUTES` | Shorter school timeout (owner tune) |
+| `SESSION_IDLE_TIMEOUT_MINUTES` | Idle timeout minutes (default **5** — 2026-12-23 security pack) |
 | `RESULT_PIN_CHECK_RATE_PER_MINUTE` | Public PIN checker rate limit |
 
 ## A.10 Messaging
@@ -510,7 +519,7 @@ Handbook §J lists DONE-VERIFIED for local Target A; demo still requires owner a
 | Provisioning secret or platform session | | `provisioning-auth.ts`, onboarding `actions.ts` | **Met** |
 | File scanning ON first deploy | | `FILE_SCANNER` prod boot rules in `env.ts` / API | **Met** (when env set) |
 | Keep IP blocks | | `ip-security-middleware.ts` | **Met** |
-| Shorter school session timeout | | Default `SESSION_IDLE_TIMEOUT_MINUTES` 30, absolute 8–12h in env — owner “shorter” is tuning | **Partial** |
+| Shorter school session timeout | | Default `SESSION_IDLE_TIMEOUT_MINUTES` **5** (2026-12-23); idle slide + web idle monitor; absolute cap via env | **Met** (default); tune via env |
 | Compliance statement + counsel note | | No compliance statement file in repo | **Gap** (content) |
 | Tests required before done | | Suites exist; individual features vary | **Process** |
 | K1–K15 demo scope | Steps 1–15 demonstrable | Handbook §J marks Steps 1–15 DONE-VERIFIED locally; CODE-GAPS rows show demo-vs-spec deltas | **Partial** |

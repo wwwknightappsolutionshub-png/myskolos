@@ -2895,6 +2895,14 @@ test('FEE-01 discounts and refunds: freeze at issue; net collections; isolate sc
       roleId: 'bursar',
     }),
   );
+  const accountsB = await env.connections.withTenantClient(schoolB, (client) =>
+    createSchoolAccount(client, {
+      email: 'feedisc-accounts-b@example.test',
+      password,
+      displayName: 'Fee Accounts B',
+      roleId: 'accounts',
+    }),
+  );
 
   const year = await env.connections.withTenantClient(schoolA, (client) =>
     createAcademicYearRecord(client, adminA.id, {
@@ -3081,7 +3089,7 @@ test('FEE-01 discounts and refunds: freeze at issue; net collections; isolate sc
   await assert.rejects(
     () =>
       env!.connections.withTenantClient(schoolB, (client) =>
-        recordPaymentRefund(client, adminB.id, payment.id, {
+        recordPaymentRefund(client, accountsB.id, payment.id, {
           invoiceId,
           amountKobo: 100,
           reason: 'Cross tenant',

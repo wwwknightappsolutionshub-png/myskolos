@@ -11,6 +11,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import type { Request } from 'express';
+import type { AppEnv } from '@myskolos/contracts';
 import type { Pool } from 'pg';
 import {
   PlatformPaymentGatewaySetDefaultSchema,
@@ -19,7 +20,6 @@ import {
 import {
   TenantAccessError,
   listPlatformPaymentGateways,
-  resolvePlatformSession,
   setDefaultPlatformPaymentGateway,
   upsertPlatformPaymentGateway,
   getPlatformPaymentGatewayInternal,
@@ -29,11 +29,15 @@ import {
   testStripeGatewayConnection,
   testNombaGatewayConnection,
 } from '@myskolos/db';
-import { CONTROL_POOL } from './tenant.module.js';
+import { CONTROL_POOL, ENV } from './tenant.module.js';
+import { resolvePlatformSessionForRequest } from './platform-session-resolve.js';
 
 @Controller('platform/payment-gateways')
 export class PlatformPaymentGatewaysController {
-  constructor(@Inject(CONTROL_POOL) private readonly controlPool: Pool) {}
+  constructor(
+    @Inject(CONTROL_POOL) private readonly controlPool: Pool,
+    @Inject(ENV) private readonly env: AppEnv,
+  ) {}
 
   private rejectLegacyHeader(req: Request): void {
     if (req.headers['x-platform-session']) {
@@ -45,7 +49,7 @@ export class PlatformPaymentGatewaysController {
     this.rejectLegacyHeader(req);
     const token = req.cookies?.ms_platform_session;
     if (!token) throw new UnauthorizedException({ code: 'PLATFORM_AUTH_REQUIRED' });
-    const session = await resolvePlatformSession(this.controlPool, token);
+    const session = await resolvePlatformSessionForRequest(this.controlPool, token, this.env);
     if (!session) throw new UnauthorizedException({ code: 'PLATFORM_AUTH_REQUIRED' });
     return { accountId: session.accountId };
   }

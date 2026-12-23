@@ -7,6 +7,7 @@ import {
 import { PlatformNav } from './platform-nav';
 import { PlatformShell } from './platform-shell';
 import '../platform-console.css';
+import { SessionIdleMonitor } from '@/components/session-idle-monitor';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,6 +20,8 @@ export default async function PlatformConsoleLayout({ children }: { children: Re
   if (!me) redirect('/engine/welcome');
   if (platformNeedsMfaEnrollment(me)) redirect('/platform/security/mfa');
 
+  const sessionIdleMinutes = Number(process.env.SESSION_IDLE_TIMEOUT_MINUTES ?? 5);
+
   return (
     <PlatformShell
       nav={<PlatformNav />}
@@ -26,6 +29,11 @@ export default async function PlatformConsoleLayout({ children }: { children: Re
       sessionAccountId={me.accountId}
       sessionMfaEnabled={Boolean(me.mfaEnabled)}
     >
+      <SessionIdleMonitor
+        idleMinutes={sessionIdleMinutes}
+        logoutPath="/platform/auth/logout"
+        signInPath="/engine/welcome"
+      />
       {children}
     </PlatformShell>
   );

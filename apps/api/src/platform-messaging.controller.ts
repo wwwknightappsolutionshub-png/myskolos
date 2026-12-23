@@ -29,9 +29,9 @@ import {
   listPlatformChatMessages,
   listPlatformChatThreads,
   postPlatformChatMessage,
-  resolvePlatformSession,
 } from '@myskolos/db';
 import { CONTROL_POOL, ENV, TENANT_CONNECTIONS } from './tenant.module.js';
+import { resolvePlatformSessionForRequest } from './platform-session-resolve.js';
 
 @Controller('platform/messaging')
 export class PlatformMessagingController {
@@ -51,7 +51,7 @@ export class PlatformMessagingController {
     this.rejectLegacyHeader(req);
     const token = req.cookies?.[this.env.PLATFORM_SESSION_COOKIE_NAME] as string | undefined;
     if (!token) throw new UnauthorizedException({ code: 'PLATFORM_AUTH_REQUIRED' });
-    const session = await resolvePlatformSession(this.controlPool, token);
+    const session = await resolvePlatformSessionForRequest(this.controlPool, token, this.env);
     if (!session || session.authLevel !== 'full') {
       throw new UnauthorizedException({ code: 'PLATFORM_AUTH_REQUIRED' });
     }

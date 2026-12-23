@@ -8,7 +8,7 @@ export const homeLayout = [
     lineTwo: 'One school record.',
     brandInLineTwo: false,
     support:
-      'MySkolOS keeps admissions, teaching, fees, and family updates on the same student record, so staff are not chasing the same question in three places.',
+      'School administration software that keeps admissions, classwork, bursary billing, and parent portal updates on one student record — so staff stop chasing the same answer in three places.',
     primaryCtaLabel: 'Request early access',
     primaryCtaHref: '#join',
     secondaryCtaLabel: 'Tour the platform →',

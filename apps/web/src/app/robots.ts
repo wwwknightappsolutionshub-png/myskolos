@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { absoluteMarketingUrl } from '../lib/site-origin';
+import { MARKETING_CMS_ADMIN_PATH } from '../lib/marketing-cms-admin-path';
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -16,7 +17,7 @@ export default function robots(): MetadataRoute.Robots {
         '/onboarding/',
         '/platform/',
         '/staff/invitations/',
-        '/admin/',
+        `${MARKETING_CMS_ADMIN_PATH}/`,
         '/login',
         '/login/',
         '/welcome',

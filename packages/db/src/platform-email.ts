@@ -117,7 +117,7 @@ export async function upsertPlatformEmailSettings(
     smtpUser?: string | null;
     smtpPasswordSecretRef?: string | null;
     smtpSecure?: boolean;
-    actorAccountId: string;
+    actorAccountId: string | null;
   },
 ): Promise<PlatformEmailSettings> {
   if (!['disabled', 'outbox', 'smtp'].includes(input.mode)) {

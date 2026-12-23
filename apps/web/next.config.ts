@@ -1,6 +1,7 @@
 import { withPayload } from '@payloadcms/next/withPayload';
 import type { NextConfig } from 'next';
 import { PRIVATE_ROBOTS_HEADER } from './src/lib/crawler-policy';
+import { MARKETING_CMS_ADMIN_PATH } from './src/lib/marketing-cms-admin-path';
 
 const privateRobotsHeaders = [
   { key: 'X-Robots-Tag', value: PRIVATE_ROBOTS_HEADER },
@@ -37,8 +38,8 @@ const nextConfig: NextConfig = {
       { source: '/app/:path*', headers: privateRobotsHeaders },
       { source: '/onboarding/:path*', headers: privateRobotsHeaders },
       { source: '/staff/invitations/:path*', headers: privateRobotsHeaders },
-      { source: '/admin', headers: privateRobotsHeaders },
-      { source: '/admin/:path*', headers: privateRobotsHeaders },
+      { source: MARKETING_CMS_ADMIN_PATH, headers: privateRobotsHeaders },
+      { source: `${MARKETING_CMS_ADMIN_PATH}/:path*`, headers: privateRobotsHeaders },
       { source: '/api/:path*', headers: [{ key: 'X-Robots-Tag', value: PRIVATE_ROBOTS_HEADER }] },
     ];
   },

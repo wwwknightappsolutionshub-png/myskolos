@@ -18,7 +18,7 @@ export const envSchema = z.object({
   /** Local/dev trusted host suffix, e.g. `.localhost` — OD-07 production domains remain OPEN */
   TRUSTED_HOST_SUFFIX: z.string().default('.localhost'),
   SESSION_COOKIE_NAME: z.string().default('school_session'),
-  SESSION_IDLE_TIMEOUT_MINUTES: z.coerce.number().int().positive().default(30),
+  SESSION_IDLE_TIMEOUT_MINUTES: z.coerce.number().int().positive().default(5),
   SESSION_ABSOLUTE_TIMEOUT_HOURS: z.coerce.number().int().positive().default(8),
   /** Short-lived MFA challenge cookie after password success (host-only). */
   MFA_CHALLENGE_COOKIE_NAME: z.string().default('ms_mfa_challenge'),
@@ -42,6 +42,19 @@ export const envSchema = z.object({
   APP_ENCRYPTION_KEY: z.string().min(16),
   LOG_LEVEL: z.enum(['trace', 'debug', 'info', 'warn', 'error', 'fatal']).default('info'),
   EMAIL_PROVIDER: z.string().default('disabled'),
+  /**
+   * Operator mailboxes (MySkolOS demo/production). SMTP_* supplies the shared relay;
+   * set SMTP_PASSWORD in the server `.env` only (wired as env:SMTP_PASSWORD in DB).
+   */
+  MAILBOX_CONNECT: z.string().email().optional(),
+  MAILBOX_NOREPLY: z.string().email().optional(),
+  MAILBOX_SUPPORT: z.string().email().optional(),
+  MAILBOX_ALERTS: z.string().email().optional(),
+  PLATFORM_EMAIL_MODE: z.enum(['disabled', 'outbox', 'smtp']).optional(),
+  SMTP_HOST: z.string().max(253).optional(),
+  SMTP_PORT: z.coerce.number().int().min(1).max(65535).optional(),
+  SMTP_USER: z.string().max(254).optional(),
+  SMTP_SECURE: z.enum(['0', '1']).optional(),
   SMS_PROVIDER: z.string().default('disabled'),
   PAYMENT_PROVIDER: z.string().default('manual'),
   /** Superuser URL used only by local provisioning/migrations — never accept from clients */

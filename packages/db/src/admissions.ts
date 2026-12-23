@@ -81,6 +81,28 @@ function requireDob(value: string): string {
   return value;
 }
 
+function requireEnrolmentDate(value: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    throw new TenantAccessError('ENROLMENT_INVALID', 'enrolmentStartedOn must be YYYY-MM-DD');
+  }
+  return value;
+}
+
+/** Align new enrolments with the academic year by default (not wall-clock insert day). */
+async function resolveEnrolmentStartedOn(
+  client: PoolClient,
+  academicYearId: string,
+  explicit?: string | null,
+): Promise<string> {
+  if (explicit?.trim()) return requireEnrolmentDate(explicit.trim());
+  const year = await client.query<{ starts_on: Date | string }>(
+    `SELECT starts_on FROM academic_years WHERE id = $1`,
+    [academicYearId],
+  );
+  if (!year.rows[0]) throw new TenantAccessError('YEAR_NOT_FOUND', 'academic year not found');
+  return isoDate(year.rows[0].starts_on);
+}
+
 function requireRelationship(value: string): GuardianRelationship {
   if (!RELATIONSHIPS.has(value as GuardianRelationship)) {
     throw new TenantAccessError('GUARDIAN_INVALID', 'invalid relationship');
@@ -1206,6 +1228,8 @@ export type StudentDirectCreateInput = {
   customFields?: Record<string, string>;
   photoDocumentId?: string | null;
   admissionNumber?: string | null;
+  /** Defaults to the academic year starts_on when omitted. */
+  enrolmentStartedOn?: string | null;
   guardian: {
     givenName: string;
     familyName: string;
@@ -1268,16 +1292,22 @@ export async function createStudentDirectInTransaction(
     ],
   );
   const enrolmentId = newId();
+  const startedOn = await resolveEnrolmentStartedOn(
+    client,
+    input.academicYearId,
+    input.enrolmentStartedOn,
+  );
   await client.query(
     `INSERT INTO student_enrolments (
-       id, student_id, academic_year_id, class_group_id, class_arm_id, created_by
-     ) VALUES ($1,$2,$3,$4,$5,$6)`,
+       id, student_id, academic_year_id, class_group_id, class_arm_id, started_on, created_by
+     ) VALUES ($1,$2,$3,$4,$5,$6::date,$7)`,
     [
       enrolmentId,
       studentId,
       input.academicYearId,
       input.classGroupId,
       input.classArmId?.trim() || null,
+      startedOn,
       accountId,
     ],
   );
@@ -1369,16 +1399,18 @@ export async function convertApplicationToEnrolment(
       ],
     );
     const enrolmentId = newId();
+    const startedOn = await resolveEnrolmentStartedOn(client, app.academic_year_id, null);
     await client.query(
       `INSERT INTO student_enrolments (
-         id, student_id, academic_year_id, class_group_id, class_arm_id, created_by
-       ) VALUES ($1,$2,$3,$4,$5,$6)`,
+         id, student_id, academic_year_id, class_group_id, class_arm_id, started_on, created_by
+       ) VALUES ($1,$2,$3,$4,$5,$6::date,$7)`,
       [
         enrolmentId,
         studentId,
         app.academic_year_id,
         classGroupId,
         classArmId?.trim() || null,
+        startedOn,
         accountId,
       ],
     );

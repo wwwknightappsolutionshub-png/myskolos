@@ -243,9 +243,15 @@ export async function loginSchoolAccount(
   });
 }
 
+export type SessionResolveOptions = {
+  /** When set, extends idle `expires_at` on each successful resolve (capped by absolute expiry). */
+  slideIdleMinutes?: number;
+};
+
 export async function resolveSession(
   client: PoolClient,
   token: string,
+  options?: SessionResolveOptions,
 ): Promise<{ accountId: string; sessionId: string; authLevel: SessionAuthLevel } | null> {
   const tokenHash = hashToken(token);
   const result = await client.query<{
@@ -272,6 +278,21 @@ export async function resolveSession(
   if (new Date(row.absolute_expires_at).getTime() < now) return null;
   const authLevel: SessionAuthLevel =
     row.auth_level === 'enrollment_required' ? 'enrollment_required' : 'full';
+  if (options?.slideIdleMinutes) {
+    const slideMinutes = Math.min(
+      Math.max(1, options.slideIdleMinutes),
+      SESSION_IDLE_CAP_MINUTES,
+    );
+    const nextIdle = new Date(Date.now() + slideMinutes * 60_000);
+    const absolute = new Date(row.absolute_expires_at);
+    const nextExpires =
+      nextIdle.getTime() < absolute.getTime() ? nextIdle : absolute;
+    await client.query(
+      `UPDATE school_sessions SET expires_at = $2
+       WHERE id = $1 AND revoked_at IS NULL`,
+      [row.id, nextExpires.toISOString()],
+    );
+  }
   return { accountId: row.account_id, sessionId: row.id, authLevel };
 }
 

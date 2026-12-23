@@ -26,7 +26,6 @@ import {
   listProviderTestRuns,
   listWhatsAppNumberRegistry,
   reactivateProviderConfig,
-  resolvePlatformSession,
   runProviderConfigTest,
   setProviderSchoolEligibility,
   suspendProviderConfig,
@@ -35,6 +34,7 @@ import {
   type ProviderKind,
 } from '@myskolos/db';
 import { CONTROL_POOL, ENV } from './tenant.module.js';
+import { resolvePlatformSessionForRequest } from './platform-session-resolve.js';
 import { emitSecurityEvent } from './security-events.js';
 
 const KINDS = new Set(['email', 'sms', 'whatsapp', 'web_push', 'education']);
@@ -56,7 +56,7 @@ export class ProviderIntegrationsController {
       await this.auditDenial('provider.credential.access', 'PLATFORM_AUTH_REQUIRED');
       throw new UnauthorizedException({ code: 'PLATFORM_AUTH_REQUIRED' });
     }
-    const session = await resolvePlatformSession(this.controlPool, token);
+    const session = await resolvePlatformSessionForRequest(this.controlPool, token, this.env);
     if (!session || session.authLevel !== 'full') {
       await this.auditDenial('provider.credential.access', 'PLATFORM_AUTH_REQUIRED');
       throw new UnauthorizedException({ code: 'PLATFORM_AUTH_REQUIRED' });

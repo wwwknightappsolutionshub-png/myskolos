@@ -25,7 +25,6 @@ import {
   TenantAccessError,
   loginPlatformAccount,
   issuePlatformFullSession,
-  resolvePlatformSession,
   revokePlatformSession,
   getPlatformAccountSummary,
   createPlatformAccount,
@@ -45,6 +44,7 @@ import { isPlatformMfaBreakGlassAllowed } from './break-glass-policy.js';
 
 const breakGlassLog = createLogger('platform-break-glass');
 import { CONTROL_POOL, ENV } from './tenant.module.js';
+import { resolvePlatformSessionForRequest } from './platform-session-resolve.js';
 import { cookieSecureForEnv } from './cookie-flags.js';
 import { rejectClientDbSelectors } from './host.js';
 import { requestClientIp, runPlatformAuthEndpoint } from './auth-security-helpers.js';
@@ -305,7 +305,7 @@ export class PlatformAuthController {
   async enrollStart(@Req() req: Request) {
     const token = this.sessionTokenFrom(req);
     if (!token) throw new UnauthorizedException({ code: 'PLATFORM_AUTH_REQUIRED' });
-    const session = await resolvePlatformSession(this.controlPool, token);
+    const session = await resolvePlatformSessionForRequest(this.controlPool, token, this.env);
     if (!session) throw new UnauthorizedException({ code: 'PLATFORM_AUTH_REQUIRED' });
     if (session.authLevel !== 'enrollment_required' && session.authLevel !== 'full') {
       throw new ForbiddenException({ code: 'PLATFORM_AUTH_REQUIRED' });
@@ -331,7 +331,7 @@ export class PlatformAuthController {
     if (!parsed.success) throw new BadRequestException({ code: 'VALIDATION_FAILED' });
     const token = this.sessionTokenFrom(req);
     if (!token) throw new UnauthorizedException({ code: 'PLATFORM_AUTH_REQUIRED' });
-    const session = await resolvePlatformSession(this.controlPool, token);
+    const session = await resolvePlatformSessionForRequest(this.controlPool, token, this.env);
     if (!session) throw new UnauthorizedException({ code: 'PLATFORM_AUTH_REQUIRED' });
     try {
       const result = await confirmPlatformMfaEnrollment(this.controlPool, {
@@ -411,7 +411,7 @@ export class PlatformAuthController {
   async me(@Req() req: Request) {
     const token = this.sessionTokenFrom(req);
     if (!token) throw new UnauthorizedException({ code: 'PLATFORM_AUTH_REQUIRED' });
-    const session = await resolvePlatformSession(this.controlPool, token);
+    const session = await resolvePlatformSessionForRequest(this.controlPool, token, this.env);
     if (!session) throw new UnauthorizedException({ code: 'PLATFORM_AUTH_REQUIRED' });
     const account = await getPlatformAccountSummary(this.controlPool, session.accountId);
     return {
@@ -440,7 +440,7 @@ export class PlatformAuthController {
     }
     const token = this.sessionTokenFrom(req);
     if (!token) throw new UnauthorizedException({ code: 'PLATFORM_AUTH_REQUIRED' });
-    const session = await resolvePlatformSession(this.controlPool, token);
+    const session = await resolvePlatformSessionForRequest(this.controlPool, token, this.env);
     if (!session || session.authLevel !== 'full') {
       throw new UnauthorizedException({ code: 'PLATFORM_AUTH_REQUIRED' });
     }

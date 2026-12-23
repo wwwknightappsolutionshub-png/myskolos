@@ -32,12 +32,12 @@ import {
   getPaystackSettings,
   getInvoice,
   getSubscriptionRecord,
-  resolvePlatformSession,
   resolveSession,
   upsertPaystackSettings,
   writeCredentialAudit,
 } from '@myskolos/db';
 import { CONTROL_POOL, ENV, TENANT_CONNECTIONS, TENANT_REGISTRY } from './tenant.module.js';
+import { resolvePlatformSessionForRequest } from './platform-session-resolve.js';
 import { emitSecurityEvent } from './security-events.js';
 import { resolveRequestHost } from './host.js';
 import { SCHOOL_SESSION, SchoolSessionService } from './session.service.js';
@@ -131,7 +131,7 @@ export class PaystackController {
     this.rejectLegacyHeader(req);
     const token = req.cookies?.[this.env.PLATFORM_SESSION_COOKIE_NAME] as string | undefined;
     if (!token) throw new UnauthorizedException({ code: 'PLATFORM_AUTH_REQUIRED' });
-    const session = await resolvePlatformSession(this.controlPool, token);
+    const session = await resolvePlatformSessionForRequest(this.controlPool, token, this.env);
     if (!session || session.authLevel !== 'full') {
       throw new UnauthorizedException({ code: 'PLATFORM_AUTH_REQUIRED' });
     }

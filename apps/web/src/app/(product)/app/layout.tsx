@@ -10,6 +10,7 @@ import { BranchSwitcher } from './branch-switcher';
 import { FAMILY_TOOL_PAGES } from '@/lib/family-tools';
 import { HOSTEL_DESK_CARDS, LIBRARY_DESK_CARDS, MEDICS_DESK_CARDS } from '@/lib/role-desk';
 import { isStorekeeperDesk } from '@/lib/staff-desk';
+import { SessionIdleMonitor } from '@/components/session-idle-monitor';
 
 export const dynamic = 'force-dynamic';
 
@@ -344,6 +345,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 
   const enrollmentRequired =
     me.authLevel === 'enrollment_required' || me.status === 'enrollment_required';
+  const sessionIdleMinutes = Number(process.env.SESSION_IDLE_TIMEOUT_MINUTES ?? 5);
 
   if (enrollmentRequired) {
     return (
@@ -367,6 +369,11 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           </p>
           <LogoutButton />
         </div>
+        <SessionIdleMonitor
+          idleMinutes={sessionIdleMinutes}
+          logoutPath="/auth/logout"
+          signInPath="/welcome"
+        />
         {children}
       </SchoolAppShell>
     );
@@ -388,6 +395,11 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           <LogoutButton appearance="icon" />
         </div>
       </div>
+      <SessionIdleMonitor
+        idleMinutes={sessionIdleMinutes}
+        logoutPath="/auth/logout"
+        signInPath="/welcome"
+      />
       {children}
     </SchoolAppShell>
   );

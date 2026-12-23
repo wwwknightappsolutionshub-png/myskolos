@@ -22,6 +22,8 @@ export * from './platform-mfa.js';
 export * from './support-grants.js';
 export * from './worker-jobs.js';
 export * from './platform-email.js';
+export * from './sync-mail-env.js';
+export * from './tenant-secret-ref.js';
 export * from './html-sanitize.js';
 export * from './platform-email-templates.js';
 export * from './platform-control-centre.js';

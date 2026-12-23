@@ -18,7 +18,7 @@ import {
   Res,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
-import type { AppEnv } from '@myskolos/contracts';
+import { tenantSupportMailto, type AppEnv } from '@myskolos/contracts';
 import type { Pool } from 'pg';
 import {
   TenantConnectionManager,
@@ -27,7 +27,6 @@ import {
   TenantProvisioner,
   ProvisioningError,
   resolveSession,
-  resolvePlatformSession,
   requestSupportGrant,
   approveSupportGrant,
   revokeSupportGrant,
@@ -83,7 +82,9 @@ import {
   TENANT_REGISTRY,
 } from './tenant.module.js';
 import { resolveRequestHost } from './host.js';
+import { resolvePlatformSessionForRequest } from './platform-session-resolve.js';
 import { emitSecurityEvent } from './security-events.js';
+import { notifyPlatformSecurityAlert } from './platform-audit-alert-mail.js';
 import {
   buildOwnerWelcomeEmail,
   dispatchTransactionalEmail,
@@ -163,7 +164,7 @@ export class PlatformController {
     this.rejectLegacyHeader(req);
     const token = req.cookies?.[this.env.PLATFORM_SESSION_COOKIE_NAME] as string | undefined;
     if (!token) throw new UnauthorizedException({ code: 'PLATFORM_AUTH_REQUIRED' });
-    const session = await resolvePlatformSession(this.controlPool, token);
+    const session = await resolvePlatformSessionForRequest(this.controlPool, token, this.env);
     if (!session || session.authLevel !== 'full') {
       throw new UnauthorizedException({ code: 'PLATFORM_AUTH_REQUIRED' });
     }
@@ -361,7 +362,7 @@ export class PlatformController {
             schoolName: displayName,
             ownerName,
             activateUrl: mail.activateUrl,
-            supportUrl: 'mailto:helpline@myskolos.com',
+            supportUrl: tenantSupportMailto(this.env),
           },
         );
         emailResult = await dispatchTransactionalEmail(this.controlPool, {
@@ -512,6 +513,11 @@ export class PlatformController {
         tenantId: grant.tenantId,
         grantId: grant.id,
       });
+      void notifyPlatformSecurityAlert(this.controlPool, grant.breakGlass ? 'break_glass_event' : 'support_grant_event', {
+        code: grant.breakGlass ? 'SUPPORT_GRANT_BREAK_GLASS' : 'SUPPORT_GRANT_REQUESTED',
+        tenantId: grant.tenantId,
+        grantId: grant.id,
+      });
       return publicGrant(grant);
     } catch (err) {
       this.mapGrantError(err);
@@ -621,6 +627,11 @@ export class PlatformController {
         reviewerId: principal.accountId,
       });
       emitSecurityEvent('break_glass_event', {
+        code: 'SUPPORT_GRANT_BREAK_GLASS_RETROSPECTIVE',
+        tenantId: grant.tenantId,
+        grantId: grant.id,
+      });
+      void notifyPlatformSecurityAlert(this.controlPool, 'break_glass_event', {
         code: 'SUPPORT_GRANT_BREAK_GLASS_RETROSPECTIVE',
         tenantId: grant.tenantId,
         grantId: grant.id,

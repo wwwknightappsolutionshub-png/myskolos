@@ -18,7 +18,7 @@ describe('pwa install prompt gates', () => {
     assert.equal(pwaInstallPromptSurface('/app/'), true);
     assert.equal(pwaInstallPromptSurface('/app/fees'), false);
     assert.equal(pwaInstallPromptSurface('/engine/welcome'), false);
-    assert.equal(pwaInstallPromptSurface('/admin'), false);
+    assert.equal(pwaInstallPromptSurface('/wheretogo'), false);
   });
 
   it('never auto-opens when already installed, dismissed, automated, or insecure', () => {

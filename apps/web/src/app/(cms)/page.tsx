@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { getPayload } from 'payload';
 import config from '@payload-config';
 import { notFound } from 'next/navigation';
@@ -6,8 +7,16 @@ import { RenderBlocks } from '@/marketing-cms/components/RenderBlocks';
 import { LivePreviewListener } from '@/marketing-cms/components/LivePreviewListener';
 import { draftMode } from 'next/headers';
 import { absoluteMarketingUrl } from '@/lib/site-origin';
+import { cmsPageMetadata } from '@/components/marketing/page-meta';
+import { getCmsPublicPageBySlug } from '@/lib/cms-public-page';
 
 export const dynamic = 'force-dynamic';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getCmsPublicPageBySlug('home');
+  if (!page) return cmsPageMetadata('home', { title: 'Home' });
+  return cmsPageMetadata('home', page);
+}
 
 export default async function HomePage() {
   const { isEnabled: isDraft } = await draftMode();
@@ -34,7 +43,7 @@ export default async function HomePage() {
     applicationCategory: 'EducationalApplication',
     operatingSystem: 'Web',
     description:
-      'School operations software for Nigerian KG–SSS schools with database-per-school isolation and school-local sign-in.',
+      'School management software for Nigerian KG–SSS schools: admissions, fees, results, attendance, and parent portal with database-per-school isolation.',
     url: absoluteMarketingUrl('/'),
     offers: {
       '@type': 'Offer',

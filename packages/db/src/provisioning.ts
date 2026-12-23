@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
+import { buildTenantSecretRef } from './tenant-secret-ref.js';
 import pg, { type Pool } from 'pg';
 import { ProvisioningError } from './errors.js';
 import { applyMigrations, newId } from './migrate.js';
@@ -127,7 +128,7 @@ export class TenantProvisioner {
     const dbName = safeDbIdent('school', slug);
     const dbRole = safeDbIdent('runtime', slug);
     const password = randomBytes(24).toString('base64url');
-    const secretRef = `password:${password}`;
+    const secretRef = buildTenantSecretRef(slug, password);
 
     await this.setState(tenantId, {
       slug,

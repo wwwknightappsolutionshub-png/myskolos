@@ -2,6 +2,7 @@ import { headers } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import config from '@payload-config';
 import { getPayload } from 'payload';
+import { marketingCmsAdminPath } from '@/lib/marketing-cms-admin-path';
 import { VisualEditor } from './visual-editor';
 
 export const dynamic = 'force-dynamic';
@@ -10,7 +11,11 @@ export default async function VisualEditPage({ params }: { params: Promise<{ slu
   const { slug } = await params;
   const payload = await getPayload({ config });
   const { user } = await payload.auth({ headers: await headers() });
-  if (!user) redirect(`/admin/login?redirect=${encodeURIComponent(`/edit/${slug}`)}`);
+  if (!user) {
+    redirect(
+      `${marketingCmsAdminPath('/login')}?redirect=${encodeURIComponent(`/edit/${slug}`)}`,
+    );
+  }
 
   const pages = await payload.find({
     collection: 'pages',

@@ -324,13 +324,18 @@ export async function hasTemplateSendReceipt(
 }
 
 export function sampleMergeVars(): Record<string, string> {
+  // Lazy import would pull contracts into db tests — keep preview default explicit.
+  const supportUrl =
+    typeof process.env.MAILBOX_SUPPORT === 'string' && process.env.MAILBOX_SUPPORT.includes('@')
+      ? `mailto:${process.env.MAILBOX_SUPPORT.trim()}`
+      : 'mailto:support@myskolos.com';
   return {
     schoolName: 'Demo Academy',
     ownerName: 'Alex Owner',
     activateUrl: 'https://demo.lab.localhost/login/activate?token=preview',
     setupUrl: 'https://demo.lab.localhost/app/setup',
     homeUrl: 'https://demo.lab.localhost/app',
-    supportUrl: 'mailto:helpline@myskolos.com',
+    supportUrl,
     incompleteStages: 'School profile, Academic year',
     trialEndsOn: '2026-11-30',
   };

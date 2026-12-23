@@ -3,7 +3,9 @@ import type { CollectionConfig } from 'payload';
 /** CMS editors only — not school/platform identities (Approach A keeps this separation). */
 export const Users: CollectionConfig = {
   slug: 'users',
-  auth: true,
+  auth: {
+    tokenExpiration: 60 * 5,
+  },
   admin: {
     useAsTitle: 'email',
     group: 'System',

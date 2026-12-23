@@ -10,3 +10,14 @@ test('resolveSecretRef reads env refs', () => {
 test('resolveSecretRef rejects inline password in production', () => {
   assert.throws(() => resolveSecretRef('password:x', { NODE_ENV: 'production' }));
 });
+
+test('resolveSecretRef blocks arbitrary file paths in production', () => {
+  assert.throws(
+    () =>
+      resolveSecretRef('file:/etc/passwd', {
+        NODE_ENV: 'production',
+        DEMO_CREDENTIALS_PATH: '/data/demo-credentials/credentials.json',
+      }),
+    /outside allowed tenant secrets directory/,
+  );
+});

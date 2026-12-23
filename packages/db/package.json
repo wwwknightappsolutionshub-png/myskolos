@@ -26,6 +26,7 @@
     "lint": "eslint src --max-warnings 0"
   },
   "dependencies": {
+    "@myskolos/contracts": "workspace:*",
     "exceljs": "4.4.0",
     "otpauth": "^9.5.2",
     "pg": "^8.16.3"

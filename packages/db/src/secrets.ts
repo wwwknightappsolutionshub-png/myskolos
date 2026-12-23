@@ -1,4 +1,6 @@
 import { readFileSync, existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { demoTenantSecretsDir } from './tenant-secret-ref.js';
 
 /**
  * Resolve a secret_ref.
@@ -17,11 +19,22 @@ export function resolveSecretRef(secretRef: string, env: NodeJS.ProcessEnv = pro
     return value;
   }
   if (secretRef.startsWith('file:')) {
-    const path = secretRef.slice(5);
-    if (!existsSync(path)) {
+    const filePath = secretRef.slice(5);
+    if ((env.NODE_ENV ?? 'development') === 'production') {
+      const allowedRoot = demoTenantSecretsDir(env);
+      if (!allowedRoot) {
+        throw new Error('file secret_ref requires DEMO_CREDENTIALS_PATH in production');
+      }
+      const absFile = resolve(filePath);
+      const absRoot = resolve(allowedRoot);
+      if (!absFile.startsWith(`${absRoot}${resolve.sep}`) && absFile !== absRoot) {
+        throw new Error('Secret file path outside allowed tenant secrets directory');
+      }
+    }
+    if (!existsSync(filePath)) {
       throw new Error(`Secret file missing for ref`);
     }
-    return readFileSync(path, 'utf8').trim();
+    return readFileSync(filePath, 'utf8').trim();
   }
   // Local-dev only: password:xxx stored in registry for disposable lab DBs.
   // Production must use env: or file: (ADR-016).

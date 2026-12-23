@@ -1,5 +1,13 @@
 export { envSchema, loadEnv, type AppEnv } from './env.js';
 export {
+  marketingContactMailbox,
+  monitoringAlertMailbox,
+  smtpPasswordSecretRefFromProcess,
+  systemFromMailbox,
+  tenantSupportMailto,
+  tenantSupportMailbox,
+} from './mailboxes.js';
+export {
   SCHOOL_AUTH_SESSION_API,
   PLATFORM_AUTH_SESSION_API,
   SCHOOL_AUTH_LOGIN_API_RETIRED,

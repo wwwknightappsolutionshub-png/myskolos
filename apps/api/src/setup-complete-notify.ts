@@ -12,6 +12,7 @@ import {
   recordTemplateSendReceipt,
   type TenantRecord,
 } from '@myskolos/db';
+import { tenantSupportMailto } from '@myskolos/contracts';
 import { createLogger } from '@myskolos/observability';
 import { dispatchTransactionalEmail, renderSystemEmailTemplate, schoolAppBase } from './email-dispatch.js';
 
@@ -50,7 +51,7 @@ export async function maybeNotifySuccessfulOnboarded(input: {
         ownerName: recipient.displayName,
         homeUrl,
         setupUrl: `${homeUrl}/setup`,
-        supportUrl: 'mailto:helpline@myskolos.com',
+        supportUrl: tenantSupportMailto(),
       },
     );
     if (!rendered) continue;

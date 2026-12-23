@@ -50,7 +50,7 @@ export class PublicWebsiteController {
     try {
       const record = await this.tenantFromHost(req, forwardedHost);
       const website = await this.connections.withTenantClient(record, (c) => getPublicWebsite(c));
-      return { tenantId: record.id, ...website };
+      return website;
     } catch (err) {
       this.mapErr(err);
     }
@@ -67,7 +67,7 @@ export class PublicWebsiteController {
       const website = await this.connections.withTenantClient(record, (c) =>
         getPublicWebsitePage(c, slug),
       );
-      return { tenantId: record.id, ...website };
+      return website;
     } catch (err) {
       this.mapErr(err);
     }
