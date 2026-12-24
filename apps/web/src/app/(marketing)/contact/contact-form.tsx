@@ -2,9 +2,10 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { Alert, Button, TextField } from '@myskolos/ui';
+import { CONTACT_HONEYPOT_FIELD } from '@/lib/marketing-contact';
 
 type SubmitResult =
-  | { ok: true; code: 'ACCEPTED_LOCAL' }
+  | { ok: true; code: 'ACCEPTED'; welcomeDispatched?: boolean }
   | { ok: false; code: string; message: string; fieldErrors?: Record<string, string> };
 
 export function ContactForm() {
@@ -16,6 +17,7 @@ export function ContactForm() {
   const [email, setEmail] = useState('');
   const [organisation, setOrganisation] = useState('');
   const [message, setMessage] = useState('');
+  const [honeypot, setHoneypot] = useState('');
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<SubmitResult | null>(null);
 
@@ -39,7 +41,13 @@ export function ContactForm() {
       const res = await fetch('/api/marketing/contact', {
         method: 'POST',
         headers: { 'content-type': 'application/json', accept: 'application/json' },
-        body: JSON.stringify({ name, email, organisation, message }),
+        body: JSON.stringify({
+          name,
+          email,
+          organisation,
+          message,
+          [CONTACT_HONEYPOT_FIELD]: honeypot,
+        }),
       });
       const text = await res.text();
       let body: SubmitResult;
@@ -108,11 +116,26 @@ export function ContactForm() {
       ) : null}
       {result?.ok === true ? (
         <Alert ref={successRef} tone="info" id={successId} data-testid="contact-form-success">
-          Your inquiry was accepted for local operator review in this environment. It was not sent
-          by email. Prefer <a href="/onboarding">school onboarding</a> for hands-on evaluation with
-          synthetic data.
+          Thank you — we have received your interest and you will be welcome shortly.
+          {result.welcomeDispatched
+            ? ' A confirmation email was sent when outbound mail is configured.'
+            : ' Our team will follow up using the details you provided.'}{' '}
+          For hands-on evaluation with synthetic data, see{' '}
+          <a href="/onboarding">school onboarding</a>.
         </Alert>
       ) : null}
+      <div className="mkt-honeypot" aria-hidden="true">
+        <label htmlFor="contact-company-web">Company website</label>
+        <input
+          id="contact-company-web"
+          name={CONTACT_HONEYPOT_FIELD}
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          value={honeypot}
+          onChange={(e) => setHoneypot(e.target.value)}
+        />
+      </div>
       <TextField
         id="contact-name"
         label="Your name"

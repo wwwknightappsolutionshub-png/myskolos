@@ -334,6 +334,10 @@ async function main() {
   }
   const creds = JSON.parse(readFileSync(credFile, 'utf8'));
   const origins = creds.origins.join(',');
+  const marketingIngestSecret =
+    process.env.MARKETING_CONTACT_INGEST_SECRET?.trim() ||
+    'browser_e2e_marketing_ingest_secret_32_plus';
+  process.env.MARKETING_CONTACT_INGEST_SECRET = marketingIngestSecret;
   process.env.WEB_ORIGIN_ALLOWLIST = origins;
   process.env.APP_PUBLIC_URL = creds.schools.a.origin;
   process.env.API_PUBLIC_URL = `http://127.0.0.1:${apiPort}`;
@@ -366,6 +370,7 @@ async function main() {
         // Labeled test adapter only — not a malware product. Production must use a real scanner.
         FILE_SCANNER: 'test_fixture',
         PRIVATE_FILE_ROOT: join(root, '.data', 'private-files-e2e'),
+        MARKETING_CONTACT_INGEST_SECRET: marketingIngestSecret,
       },
     );
     await waitHttp(`http://127.0.0.1:${apiPort}/api/v1/health/live`);
@@ -384,6 +389,8 @@ async function main() {
         PLAYWRIGHT_WEB_PORT: webPort,
         PLAYWRIGHT_BASE_URL: `http://127.0.0.1:${webPort}`,
         NEXT_PUBLIC_SERVER_URL: `http://127.0.0.1:${webPort}`,
+        MARKETING_CONTACT_INGEST_SECRET: marketingIngestSecret,
+        HTTPS_TRUSTED_PROXY: '0',
       },
     );
     // Bind to 127.0.0.1 — *.test.localhost still resolves to loopback for Host header

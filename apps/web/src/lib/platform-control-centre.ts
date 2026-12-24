@@ -115,10 +115,19 @@ export const PLATFORM_MENU_GROUPS: readonly PlatformMenuGroup[] = [
     purpose: 'Control-plane school directory and lifecycle — not pupil records.',
     navItems: [
       { href: '/platform/users/fleet', label: 'Fleet counts', match: 'prefix', icon: 'staff' },
+      { href: '/platform/marketing/leads', label: 'Marketing leads', match: 'prefix', icon: 'mail' },
       { href: '/platform/messaging', label: 'Messaging', match: 'prefix', icon: 'chat' },
       { href: '/platform/data-lifecycle', label: 'Data lifecycle', match: 'prefix', icon: 'lifecycle' },
     ],
     tools: [
+      {
+        id: 'marketing-leads',
+        title: 'Marketing contact leads',
+        purpose: 'Public site contact form inquiries stored in the control plane.',
+        status: 'CONNECTED',
+        dependency: 'GET /platform/cc/marketing/leads',
+        columns: ['When', 'Name', 'Email', 'Organisation', 'Message'],
+      },
       {
         id: 'directory',
         title: 'School directory',

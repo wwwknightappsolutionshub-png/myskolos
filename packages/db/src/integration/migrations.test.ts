@@ -103,9 +103,9 @@ test('control-plane migrations are idempotent', async () => {
     assert.deepEqual(second, []);
     const tables = await pool.query(
       `SELECT count(*)::int AS c FROM information_schema.tables
-       WHERE table_schema = 'public' AND table_name = 'tenants'`,
+       WHERE table_schema = 'public' AND table_name IN ('tenants', 'platform_marketing_leads')`,
     );
-    assert.equal(tables.rows[0]?.c, 1);
+    assert.equal(tables.rows[0]?.c, 2);
   } finally {
     await pool.end();
   }

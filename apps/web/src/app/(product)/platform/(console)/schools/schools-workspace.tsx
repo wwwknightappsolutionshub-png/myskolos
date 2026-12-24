@@ -18,6 +18,7 @@ import {
   type ConnectionStatus,
 } from '@/lib/platform-control-centre';
 import { ConnectionBadge } from '../cc-components';
+import { composePrimaryHost } from '@myskolos/db';
 
 export type SchoolUsageSnapshot = {
   studentsCount: number;
@@ -107,12 +108,10 @@ function slugifySchoolName(name: string): string {
     .slice(0, 48);
 }
 
-/** Local Target A school hosts: {slug}.test.localhost */
-const LAB_HOST_SUFFIX = '.test.localhost';
-
-function labPrimaryHost(slug: string): string {
+function primaryHostForSlug(slug: string, trustedHostSuffix: string): string {
   const s = slugifySchoolName(slug);
-  return s ? `${s}${LAB_HOST_SUFFIX}` : '';
+  if (!s) return '';
+  return composePrimaryHost(s, trustedHostSuffix || '.localhost');
 }
 
 /** Nest often wraps `{ code, message }` inside `message`. */
@@ -136,9 +135,11 @@ function extractApiErrorMessage(body: Record<string, unknown> | null, fallback: 
 function AddSchoolModal({
   onClose,
   onCreated,
+  trustedHostSuffix,
 }: {
   onClose: () => void;
   onCreated: (row: SchoolRow, note?: string) => void;
+  trustedHostSuffix: string;
 }) {
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -151,7 +152,9 @@ function AddSchoolModal({
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
-  const primaryHost = labPrimaryHost(slug) || labPrimaryHost(displayName);
+  const primaryHost =
+    primaryHostForSlug(slug, trustedHostSuffix) ||
+    primaryHostForSlug(displayName, trustedHostSuffix);
 
   useEffect(() => {
     closeRef.current?.focus();
@@ -177,9 +180,9 @@ function AddSchoolModal({
     setBusy(true);
     setErr(null);
     const effectiveSlug = slugifySchoolName(slug) || slugifySchoolName(displayName);
-    const host = labPrimaryHost(effectiveSlug);
+    const host = primaryHostForSlug(effectiveSlug, trustedHostSuffix);
     if (!effectiveSlug || !host) {
-      setErr('School name is required to build a primary host (e.g. ajayi.test.localhost).');
+      setErr('School name is required to build a primary host under your trusted domain suffix.');
       setBusy(false);
       return;
     }
@@ -228,7 +231,8 @@ function AddSchoolModal({
 
   const canSubmit =
     !!displayName.trim() &&
-    !!(labPrimaryHost(slug) || labPrimaryHost(displayName)) &&
+    !!(primaryHostForSlug(slug, trustedHostSuffix) ||
+      primaryHostForSlug(displayName, trustedHostSuffix)) &&
     !!ownerName.trim() &&
     !!ownerEmail.trim() &&
     !!ownerPhone.trim();
@@ -290,7 +294,7 @@ function AddSchoolModal({
               setSlug(slugifySchoolName(ev.target.value) || ev.target.value);
             }}
             placeholder="sunrise-academy"
-            hint="Lowercase letters, numbers, and hyphens only — used to derive the lab hostname."
+            hint="Lowercase letters, numbers, and hyphens only — used to derive the school hostname."
           />
           <TextField
             id="add-school-host"
@@ -298,8 +302,8 @@ function AddSchoolModal({
             value={primaryHost || '—'}
             readOnly
             required
-            placeholder="sunrise-academy.test.localhost"
-            hint="Trusted sign-in host for this school (read-only; derived from slug in Target A lab)."
+            placeholder="sunrise-academy.myskolos.com"
+            hint="Path A sign-in host for this school (read-only; derived from slug and TRUSTED_HOST_SUFFIX)."
           />
           <TextField
             id="add-owner-name"
@@ -675,7 +679,13 @@ function SchoolDetailModal({
 /**
  * School directory: selectable rows open a detail modal with lifecycle + gated provider actions.
  */
-export function SchoolsWorkspace({ tenants: initialTenants }: { tenants: SchoolRow[] }) {
+export function SchoolsWorkspace({
+  tenants: initialTenants,
+  trustedHostSuffix,
+}: {
+  tenants: SchoolRow[];
+  trustedHostSuffix: string;
+}) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const urlQ = searchParams.get('q')?.trim() ?? '';
@@ -998,6 +1008,7 @@ export function SchoolsWorkspace({ tenants: initialTenants }: { tenants: SchoolR
 
       {addOpen ? (
         <AddSchoolModal
+          trustedHostSuffix={trustedHostSuffix}
           onClose={() => setAddOpen(false)}
           onCreated={(row, note) => {
             setTenants((prev) => [row, ...prev.filter((t) => t.id !== row.id)]);

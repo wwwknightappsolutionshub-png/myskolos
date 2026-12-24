@@ -73,7 +73,8 @@ export function csrfExemptPath(path: string): boolean {
     path === '/api/v1/bachs/webhook' ||
     path === '/api/v1/flutterwave/webhook' ||
     path === '/api/v1/stripe/webhook' ||
-    path === '/api/v1/nomba/webhook'
+    path === '/api/v1/nomba/webhook' ||
+    path === '/api/v1/internal/marketing/contact'
   );
 }
 

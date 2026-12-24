@@ -31,6 +31,7 @@ import { BehaviourController } from './behaviour.controller.js';
 import { WebsitesController } from './websites.controller.js';
 import { PublicWebsiteController } from './public-website.controller.js';
 import { PublicMarketingController } from './public-marketing.controller.js';
+import { MarketingIngestController } from './marketing-ingest.controller.js';
 import { StaffController } from './staff.controller.js';
 import {
   FormTeacherAssignmentsController,
@@ -103,6 +104,7 @@ import { QuietHoursScheduler } from './quiet-hours.scheduler.js';
     WebsitesController,
     PublicWebsiteController,
     PublicMarketingController,
+    MarketingIngestController,
     StaffController,
     FormTeacherAssignmentsController,
     TeachingAssignmentsController,

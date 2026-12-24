@@ -8,7 +8,7 @@
 | Item | Notes |
 |------|--------|
 | VPS | Linux amd64, Docker + Compose v2, ports **80/443** open |
-| DNS | `A` records: apex domain, `demo-a.<domain>`, `demo-b.<domain>` → VPS public IP |
+| DNS | `A` records: apex domain and `demo-a.<domain>` → VPS public IP (single showcase tenant) |
 | Git | Clone `main` at a known commit SHA; record SHA in handbook §O after drill |
 | Secrets | Generate on a trusted machine; store only in server env file (never Git) |
 
@@ -32,7 +32,8 @@ cd infra/deploy
 cp env.demo.example .env
 # Edit .env: passwords, APP_ENCRYPTION_KEY (32-byte base64), CSRF/TENANT/PLATFORM secrets,
 # SESSION_IDLE_TIMEOUT_MINUTES (default 5), MARKETING_DATABASE_URL, PAYLOAD_SECRET,
-# real domain, DEMO_SCHOOL_* hosts, ACME_EMAIL.
+# real domain, DEMO_SCHOOL_* hosts, MARKETING_CONTACT_INGEST_SECRET (≥32 chars, same on api+web),
+# ALLOW_PROD_PROVISIONING=1 for CC school creation, ACME_EMAIL.
 chmod 600 .env
 ```
 
@@ -69,11 +70,20 @@ docker compose --env-file .env -f production.compose.yml ps
 docker compose --env-file .env -f production.compose.yml --profile tools run --rm migrate
 ```
 
-## 6. Seed synthetic schools (1–2 tenants)
+## 6. Seed synthetic showcase school
+
+With `DEMO_SCHOOL_B_PRIMARY_HOST` left empty in `.env`, seed creates **demo A only**.
 
 ```bash
 export DEMO_SEED_SYNTHETIC_ACK=I_ACCEPT_SYNTHETIC_DEMO_ONLY
 docker compose --env-file .env -f production.compose.yml --profile tools run --rm seed-demo
+```
+
+**Remove legacy demo B** (if it existed from an earlier deploy):
+
+```bash
+export DROP_TENANT_ACK=I_CONFIRM_DROP_SYNTHETIC_TENANT
+docker compose --env-file .env -f production.compose.yml --profile tools run --rm drop-tenant -- --host demo-b.myskolos.com
 ```
 
 Credentials volume: `demo_credentials` → read with:
@@ -96,6 +106,7 @@ Confirm HTTPS:
 
 - `https://<apex>/` marketing/cms home  
 - `https://demo-a.<domain>/welcome` school sign-in  
+- Marketing contact form on apex → Platform CC **Marketing leads** + welcome autoresponse (24h per email)  
 - `https://<apex>/api/v1/health/live` via browser or `curl -fsS`
 
 ## 8. File scanning (mandatory)

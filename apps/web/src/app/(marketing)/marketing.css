@@ -778,6 +778,14 @@
   max-width: 36rem;
 }
 
+.mkt-honeypot {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
 .mkt-textarea {
   resize: vertical;
   min-height: 8rem;

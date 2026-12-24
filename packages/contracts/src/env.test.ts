@@ -51,6 +51,7 @@ const prodBase = {
   TRUSTED_HOST_SUFFIX: '.example.test',
   WEB_ORIGIN_ALLOWLIST: 'https://app.example.test',
   FILE_SCANNER: 'orchestrated',
+  MARKETING_CONTACT_INGEST_SECRET: 'abcdefghijklmnopqrstuvwxyz123456',
 } as const;
 
 test('production rejects FILE_SCANNER unavailable and test_fixture', () => {
@@ -67,6 +68,14 @@ test('production rejects FILE_SCANNER unavailable and test_fixture', () => {
 test('production accepts FILE_SCANNER orchestrated with https public URLs', () => {
   const env = loadEnv({ ...prodBase, NODE_ENV: 'production' });
   assert.equal(env.FILE_SCANNER, 'orchestrated');
+});
+
+test('production rejects missing marketing contact ingest secret', () => {
+  const { MARKETING_CONTACT_INGEST_SECRET: _drop, ...without } = prodBase;
+  assert.throws(
+    () => loadEnv({ ...without, NODE_ENV: 'production' }),
+    /MARKETING_CONTACT_INGEST_SECRET/,
+  );
 });
 
 test('production rejects http public URLs and localhost host suffix', () => {

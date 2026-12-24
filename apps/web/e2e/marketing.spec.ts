@@ -75,7 +75,7 @@ test.describe('MKT-01 marketing site', () => {
       },
     });
     expect(ok.status()).toBe(202);
-    expect((await ok.json()).code).toBe('ACCEPTED_LOCAL');
+    expect((await ok.json()).code).toBe('ACCEPTED');
 
     const bad = await request.post(`${BASE}/api/marketing/contact`, {
       data: { name: '', email: 'bad', organisation: '', message: 'x' },
@@ -101,7 +101,7 @@ test.describe('MKT-01 marketing site', () => {
     const response = await responsePromise;
     expect(response.status()).toBe(202);
     await expect(page.getByTestId('contact-form-success')).toContainText(
-      /accepted for local operator review/i,
+      /received your interest/i,
       { timeout: 15_000 },
     );
   });

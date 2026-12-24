@@ -37,6 +37,11 @@ export const envSchema = z.object({
    * Never expose to the browser — web server actions / ops tooling only.
    */
   TENANT_PROVISIONING_SECRET: z.string().min(32).optional(),
+  /**
+   * Shared secret for marketing contact ingest (Next BFF → API). Min 32 when set.
+   * Required in production — public contact form persistence fails closed without it.
+   */
+  MARKETING_CONTACT_INGEST_SECRET: z.string().min(32).optional(),
   CSRF_SECRET: z.string().min(16),
   /** AES key material for MFA TOTP secrets at rest (base64 32-byte or scrypt-derived). */
   APP_ENCRYPTION_KEY: z.string().min(16),
@@ -190,5 +195,15 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
       );
     }
   }
+
+  if (env.NODE_ENV === 'production') {
+    const marketingSecret = String(source.MARKETING_CONTACT_INGEST_SECRET ?? '').trim();
+    if (marketingSecret.length < 32) {
+      throw new Error(
+        'Environment validation failed:\nMARKETING_CONTACT_INGEST_SECRET: required in production (min 32 chars; match on web and api)',
+      );
+    }
+  }
+
   return env;
 }

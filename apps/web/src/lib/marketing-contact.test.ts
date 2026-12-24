@@ -2,9 +2,16 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   consumeContactRateLimit,
+  CONTACT_HONEYPOT_FIELD,
+  isContactHoneypotTripped,
   isMarketingContactOriginAllowed,
   validateContactInput,
 } from './marketing-contact';
+
+test('isContactHoneypotTripped detects filled honeypot', () => {
+  assert.equal(isContactHoneypotTripped({ [CONTACT_HONEYPOT_FIELD]: '' }), false);
+  assert.equal(isContactHoneypotTripped({ [CONTACT_HONEYPOT_FIELD]: 'https://spam.test' }), true);
+});
 
 test('validateContactInput accepts a complete inquiry', () => {
   const r = validateContactInput({
@@ -14,6 +21,17 @@ test('validateContactInput accepts a complete inquiry', () => {
     message: 'We would like to evaluate MySkolOS for our secondary school.',
   });
   assert.equal(r.ok, true);
+});
+
+test('validateContactInput rejects plus-alias emails', () => {
+  const r = validateContactInput({
+    name: 'Ada Okonkwo',
+    email: 'ada+test@school.example',
+    organisation: 'Example Academy',
+    message: 'We would like to evaluate MySkolOS for our secondary school.',
+  });
+  assert.equal(r.ok, false);
+  if (!r.ok) assert.ok(r.fieldErrors.email);
 });
 
 test('validateContactInput rejects short message and bad email', () => {

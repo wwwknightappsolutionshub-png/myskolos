@@ -13,7 +13,8 @@ export type PlatformEmailSystemKey =
   | 'new_tenant_registration'
   | 'incomplete_onboarding'
   | 'trial_period_ending'
-  | 'successful_onboarded';
+  | 'successful_onboarded'
+  | 'marketing_lead_welcome';
 
 export type PlatformEmailTemplate = {
   id: string;

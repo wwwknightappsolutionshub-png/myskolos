@@ -84,6 +84,7 @@ import {
   runTenantUsageRollupsForAllActive,
   getPlatformSchoolUsersFleet,
   listPlatformSchoolsRegistry,
+  listMarketingLeads,
   getPlatformUsageReport,
   renderPlatformUsageReportCsv,
   getPlatformLifecycleReport,
@@ -539,6 +540,20 @@ export class PlatformCcController {
     } catch (err) {
       this.mapErr(err);
     }
+  }
+
+  @Get('marketing/leads')
+  async marketingLeads(
+    @Req() req: Request,
+    @Query('limit') limit?: string,
+    @Query('offset') offset?: string,
+    @Headers('x-forwarded-host') fwd?: string,
+  ) {
+    await this.gate(req, fwd);
+    return listMarketingLeads(this.controlPool, {
+      limit: limit ? Number(limit) : undefined,
+      offset: offset ? Number(offset) : undefined,
+    });
   }
 
   @Get('schools/registry')

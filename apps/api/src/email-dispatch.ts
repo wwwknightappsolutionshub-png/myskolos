@@ -296,6 +296,27 @@ export function buildMagicLinkEmail(input: {
   };
 }
 
+/** Autoresponse to marketing site contact submissions. */
+export function buildMarketingLeadWelcomeEmail(input: {
+  leadName: string;
+  organisation: string;
+  leadEmail: string;
+  marketingUrl: string;
+}): { subject: string; text: string } {
+  return {
+    subject: "We've received your interest — you will be welcome shortly",
+    text: [
+      `Hello ${input.leadName},`,
+      '',
+      "We've received your interest. You will be welcome shortly.",
+      '',
+      `We will follow up about ${input.organisation} at ${input.leadEmail}.`,
+      '',
+      `Learn more: ${input.marketingUrl}`,
+    ].join('\n'),
+  };
+}
+
 /** Branded school-owner welcome after platform provisioning. Never log the token. */
 export function buildOwnerWelcomeEmail(input: {
   schoolHost: string;

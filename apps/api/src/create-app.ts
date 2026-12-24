@@ -94,6 +94,7 @@ export async function createHttpApp(): Promise<INestApplication> {
       'X-Forwarded-Host',
       'X-MySkolOS-Internal',
       'X-MySkolOS-Provisioning-Key',
+      'X-MySkolOS-Marketing-Ingest',
     ],
     ...(exposed.length > 0 ? { exposedHeaders: exposed } : {}),
   });

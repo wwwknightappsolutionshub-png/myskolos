@@ -1,5 +1,3 @@
-import type { ContactInput } from './marketing-contact';
-
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/i;
 
 function pickMailbox(raw: string | undefined): string | null {
@@ -10,13 +8,17 @@ function pickMailbox(raw: string | undefined): string | null {
 
 export type ContactMailOutcome = 'skipped' | 'smtp_sent' | 'failed';
 
-/**
- * Delivers a marketing inquiry to MAILBOX_CONNECT when SMTP_* is configured in `.env`.
- * Fails closed (skipped) when host, password, or connect mailbox is missing.
- */
-export async function deliverMarketingContactEmail(
-  value: ContactInput,
-): Promise<ContactMailOutcome> {
+function subjectSafeOrganisation(raw: string): string {
+  return raw.replace(/[\r\n\x00-\x1f]/g, ' ').trim().slice(0, 120) || 'Inquiry';
+}
+
+/** Notify ops inbox (MAILBOX_CONNECT) when SMTP is configured. */
+export async function deliverMarketingContactEmailToOps(input: {
+  name: string;
+  email: string;
+  organisation: string;
+  message: string;
+}): Promise<ContactMailOutcome> {
   const host = process.env.SMTP_HOST?.trim();
   const to = pickMailbox(process.env.MAILBOX_CONNECT);
   const from = pickMailbox(process.env.MAILBOX_NOREPLY) ?? 'noreply@myskolos.com';
@@ -40,14 +42,14 @@ export async function deliverMarketingContactEmail(
     await transport.sendMail({
       from,
       to,
-      replyTo: value.email,
-      subject: `MySkolOS marketing inquiry — ${value.organisation}`,
+      replyTo: input.email,
+      subject: `MySkolOS marketing inquiry — ${subjectSafeOrganisation(input.organisation)}`,
       text: [
-        `Name: ${value.name}`,
-        `Email: ${value.email}`,
-        `Organisation: ${value.organisation}`,
+        `Name: ${input.name}`,
+        `Email: ${input.email}`,
+        `Organisation: ${input.organisation}`,
         '',
-        value.message,
+        input.message,
       ].join('\n'),
     });
     return 'smtp_sent';

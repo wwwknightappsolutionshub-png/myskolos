@@ -2,9 +2,16 @@
  * Marketing CMS seed (Approach A — runs inside apps/web).
  * Run: pnpm --filter @myskolos/web seed:marketing
  */
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
+
+const require = createRequire(import.meta.url);
+const nextEnv = require('@next/env') as {
+  loadEnvConfig: (dir: string, dev?: boolean) => unknown;
+};
+const { loadEnvConfig } = nextEnv;
 import {
   homeLayout,
   featuresLayout,
@@ -30,22 +37,37 @@ const webRoot = path.resolve(dirname, '../..');
 dotenv.config({ path: path.resolve(webRoot, '.env.local') });
 dotenv.config({ path: path.resolve(webRoot, '.env') });
 
-async function loadNextRuntimeEnv(projectDir: string): Promise<void> {
+/**
+ * Payload's bin/loadEnv expects a CJS default export on @next/env; tsx can leave it undefined.
+ * Pre-seed the require cache before any `import('payload')` (Docker seed:marketing / CLI).
+ */
+function patchNextEnvModuleForPayload(): void {
+  let resolved: string;
   try {
-    const nextEnv = await import('@next/env');
-    const loadEnvConfig = (nextEnv as { loadEnvConfig?: (dir: string) => unknown }).loadEnvConfig;
-    if (typeof loadEnvConfig === 'function') {
-      loadEnvConfig(projectDir);
-    }
+    resolved = require.resolve('@next/env');
   } catch {
-    /* optional @next/env — standalone seed may load MARKETING_* from process only */
+    return;
   }
+  const payloadEnvInterop = { ...nextEnv, loadEnvConfig, default: nextEnv };
+  const existing = require.cache[resolved];
+  require.cache[resolved] = {
+    id: resolved,
+    filename: resolved,
+    loaded: true,
+    exports: payloadEnvInterop,
+    children: existing?.children ?? [],
+    paths: existing?.paths ?? [],
+  } as NodeJS.Module;
+}
+
+patchNextEnvModuleForPayload();
+
+function loadNextRuntimeEnv(projectDir: string): void {
+  loadEnvConfig(projectDir);
   if (!process.env.MARKETING_DATABASE_URL) {
     throw new Error('MARKETING_DATABASE_URL is required to seed the marketing CMS');
   }
 }
-
-await loadNextRuntimeEnv(webRoot);
 
 async function upsertPage(
   payload: Awaited<ReturnType<typeof import('payload').getPayload>>,
@@ -93,6 +115,7 @@ async function upsertPage(
 }
 
 async function seed() {
+  loadNextRuntimeEnv(webRoot);
   const { getPayload } = await import('payload');
   const { default: config } = await import('./payload.config.ts');
 

@@ -59,6 +59,8 @@ services:
       META_PIXEL_ID: ${META_PIXEL_ID:-}
       META_DOMAIN_VERIFICATION: ${META_DOMAIN_VERIFICATION:-}
       MARKETING_ANALYTICS: ${MARKETING_ANALYTICS:-}
+      MARKETING_CONTACT_INGEST_SECRET: ${MARKETING_CONTACT_INGEST_SECRET:?MARKETING_CONTACT_INGEST_SECRET is required}
+      HTTPS_TRUSTED_PROXY: ${HTTPS_TRUSTED_PROXY:-1}
 
   api:
     networks:
@@ -86,6 +88,8 @@ services:
       SMTP_SECURE: ${SMTP_SECURE:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       MAIL_ENV_SYNC: ${MAIL_ENV_SYNC:-1}
+      ALLOW_PROD_PROVISIONING: ${ALLOW_PROD_PROVISIONING:-0}
+      MARKETING_CONTACT_INGEST_SECRET: ${MARKETING_CONTACT_INGEST_SECRET:?MARKETING_CONTACT_INGEST_SECRET is required}
     volumes:
       - demo_credentials:/data/demo-credentials
     command: ['pnpm', '--filter', '@myskolos/api', 'exec', 'tsx', 'src/main.ts']

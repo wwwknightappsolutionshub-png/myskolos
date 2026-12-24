@@ -576,12 +576,11 @@ async function main(): Promise<void> {
       (demoVpsSeed ? process.env.DEMO_SCHOOL_B_PRIMARY_HOST?.trim() : undefined) ||
       SCHOOL_B.primaryHost,
   };
+  const seedSchoolB =
+    !demoVpsSeed || Boolean(process.env.DEMO_SCHOOL_B_PRIMARY_HOST?.trim());
   if (demoVpsSeed) {
     if (!process.env.DEMO_SCHOOL_A_PRIMARY_HOST?.trim()) {
       throw new Error('DEMO_SCHOOL_A_PRIMARY_HOST is required when DEMO_VPS_SEED=1');
-    }
-    if (!process.env.DEMO_SCHOOL_B_PRIMARY_HOST?.trim()) {
-      throw new Error('DEMO_SCHOOL_B_PRIMARY_HOST is required when DEMO_VPS_SEED=1');
     }
     if (!process.env.TRUSTED_HOST_SUFFIX?.trim()) {
       const parts = schoolASpec.primaryHost.split('.');
@@ -629,7 +628,9 @@ async function main(): Promise<void> {
 
   try {
     const a = await ensureSchool(provisioner, controlPool, schoolASpec, dryRun);
-    const b = await ensureSchool(provisioner, controlPool, schoolBSpec, dryRun);
+    const b = seedSchoolB
+      ? await ensureSchool(provisioner, controlPool, schoolBSpec, dryRun)
+      : undefined;
     void registry;
 
     const platform = await ensurePlatformAccount(controlPool, {
@@ -759,21 +760,25 @@ async function main(): Promise<void> {
       });
     });
 
-    const adminB = await connections.withTenantClient(b.tenant, (client) =>
-      ensureSchoolAccount(client, {
-        email: SHARED_ADMIN_EMAIL,
-        password: passwordAdminB,
-        displayName: 'Local Accept Admin B',
-        roleId: 'school_admin',
-      }),
-    );
-    const mfaAdminB = await connections.withTenantClient(b.tenant, (client) =>
-      activateMfaForTests(client, {
-        accountId: adminB.id,
-        encryptionKey,
-        emailLabel: SHARED_ADMIN_EMAIL,
-      }),
-    );
+    const adminB = seedSchoolB && b
+      ? await connections.withTenantClient(b.tenant, (client) =>
+          ensureSchoolAccount(client, {
+            email: SHARED_ADMIN_EMAIL,
+            password: passwordAdminB,
+            displayName: 'Local Accept Admin B',
+            roleId: 'school_admin',
+          }),
+        )
+      : null;
+    const mfaAdminB = seedSchoolB && b && adminB
+      ? await connections.withTenantClient(b.tenant, (client) =>
+          activateMfaForTests(client, {
+            accountId: adminB.id,
+            encryptionKey,
+            emailLabel: SHARED_ADMIN_EMAIL,
+          }),
+        )
+      : null;
 
     const { outDir, outFile } = resolveCredentialsOutput();
     mkdirSync(outDir, { recursive: true });
@@ -875,18 +880,22 @@ async function main(): Promise<void> {
           loginUrl: schoolEntryUrl(schoolASpec.primaryHost),
           created: studentA.created,
         },
-        schoolBAdmin: {
-          realm: 'school',
-          tenantId: b.tenant.id,
-          host: schoolBSpec.primaryHost,
-          role: 'school_admin',
-          email: SHARED_ADMIN_EMAIL,
-          password: passwordAdminB,
-          totpSecret: mfaAdminB.secretBase32,
-          loginUrl: schoolEntryUrl(schoolBSpec.primaryHost),
-          created: adminB.created,
-          schoolCreated: b.created,
-        },
+        ...(seedSchoolB && b && adminB && mfaAdminB
+          ? {
+              schoolBAdmin: {
+                realm: 'school' as const,
+                tenantId: b.tenant.id,
+                host: schoolBSpec.primaryHost,
+                role: 'school_admin',
+                email: SHARED_ADMIN_EMAIL,
+                password: passwordAdminB,
+                totpSecret: mfaAdminB.secretBase32,
+                loginUrl: schoolEntryUrl(schoolBSpec.primaryHost),
+                created: adminB.created,
+                schoolCreated: b.created,
+              },
+            }
+          : {}),
         ...Object.fromEntries(
           EXTRA_SCHOOL_A_ROLES.map((spec) => {
             const extra = extraAccounts[spec.key]!;
@@ -947,7 +956,9 @@ async function main(): Promise<void> {
         email: spec.email,
         role: spec.roleId,
       })),
-      { host: schoolBLogin, email: SHARED_ADMIN_EMAIL, role: 'school_admin (School B only)' },
+      ...(seedSchoolB
+        ? [{ host: schoolBLogin, email: SHARED_ADMIN_EMAIL, role: 'school_admin (School B only)' }]
+        : []),
     ];
     writeFileSync(
       cheatSheetFile,
@@ -960,7 +971,7 @@ async function main(): Promise<void> {
         'Never copy this folder into git.',
         '',
         `School A:  ${schoolALogin}`,
-        `School B:  ${schoolBLogin}`,
+        ...(seedSchoolB ? [`School B:  ${schoolBLogin}`] : []),
         `Platform:  ${platformLogin}`,
         '',
         'Email'.padEnd(42) + 'Role'.padEnd(36) + 'Login URL',
@@ -982,7 +993,9 @@ async function main(): Promise<void> {
         credentialsFile: outFile,
         schools: {
           a: { host: schoolASpec.primaryHost, tenantId: a.tenant.id, created: a.created },
-          b: { host: schoolBSpec.primaryHost, tenantId: b.tenant.id, created: b.created },
+          ...(b
+            ? { b: { host: schoolBSpec.primaryHost, tenantId: b.tenant.id, created: b.created } }
+            : {}),
         },
         accountsProvisioned: [
           'platformAdmin',
@@ -991,7 +1004,7 @@ async function main(): Promise<void> {
           'schoolAParent',
           'schoolAStudent',
           ...EXTRA_SCHOOL_A_ROLES.map((r) => r.key),
-          'schoolBAdmin',
+          ...(seedSchoolB ? (['schoolBAdmin'] as const) : []),
         ],
         cheatSheetFile,
         note: 'Passwords and TOTP secrets written only to credentialsFile — not printed here.',

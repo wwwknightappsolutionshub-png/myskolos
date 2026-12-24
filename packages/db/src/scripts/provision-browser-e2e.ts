@@ -209,6 +209,7 @@ async function main(): Promise<void> {
         `http://${schoolBHost}:${webPort}`,
         `http://${schoolSuspendedHost}:${webPort}`,
         `http://localhost:${webPort}`,
+        `http://127.0.0.1:${webPort}`,
       ],
       schools: {
         a: {

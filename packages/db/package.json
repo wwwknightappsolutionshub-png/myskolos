@@ -19,6 +19,7 @@
     "migrate:control": "node --import tsx src/scripts/apply-control-migrations.ts",
     "setup:local": "node --import tsx src/scripts/setup-local.ts",
     "seed:local-acceptance": "node --import tsx src/scripts/seed-local-acceptance.ts",
+    "drop-tenant": "node --import tsx src/scripts/drop-tenant.ts",
     "seed:accounts-hub": "node --import tsx src/scripts/seed-accounts-hub-sample.ts",
     "totp:platform": "node --import tsx src/scripts/debug-platform-totp.ts",
     "totp:school-a": "node --import tsx src/scripts/debug-school-totp.ts --print-secret",

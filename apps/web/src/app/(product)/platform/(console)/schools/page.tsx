@@ -135,7 +135,10 @@ export default async function PlatformSchoolsPage() {
         </p>
       ) : (
         <Suspense fallback={<p className="ms-ov-quiet">Loading registry workspace…</p>}>
-          <SchoolsWorkspace tenants={tenants ?? []} />
+          <SchoolsWorkspace
+            tenants={tenants ?? []}
+            trustedHostSuffix={process.env.TRUSTED_HOST_SUFFIX ?? '.localhost'}
+          />
         </Suspense>
       )}
     </div>

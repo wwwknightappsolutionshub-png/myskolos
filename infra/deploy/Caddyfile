@@ -7,7 +7,7 @@
 	email {$ACME_EMAIL}
 }
 
-{$SITE_DOMAIN}, demo-a.{$SITE_DOMAIN}, demo-b.{$SITE_DOMAIN} {
+{$SITE_DOMAIN}, demo-a.{$SITE_DOMAIN} {
 	encode gzip zstd
 
 	@api path /api/*

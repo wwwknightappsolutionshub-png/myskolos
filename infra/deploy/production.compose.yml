@@ -63,6 +63,10 @@ services:
       META_PIXEL_ID: ${META_PIXEL_ID:-}
       META_DOMAIN_VERIFICATION: ${META_DOMAIN_VERIFICATION:-}
       MARKETING_ANALYTICS: ${MARKETING_ANALYTICS:-}
+      TRUSTED_HOST_SUFFIX: ${TRUSTED_HOST_SUFFIX:?TRUSTED_HOST_SUFFIX is required}
+      WEB_ORIGIN_ALLOWLIST: ${WEB_ORIGIN_ALLOWLIST:?WEB_ORIGIN_ALLOWLIST is required}
+      HTTPS_TRUSTED_PROXY: ${HTTPS_TRUSTED_PROXY:-1}
+      MARKETING_CONTACT_INGEST_SECRET: ${MARKETING_CONTACT_INGEST_SECRET:?MARKETING_CONTACT_INGEST_SECRET is required}
     expose:
       - "3000"
     networks:
@@ -100,6 +104,8 @@ services:
       CSRF_SECRET: ${CSRF_SECRET:?CSRF_SECRET is required}
       TENANT_PROVISIONING_SECRET: ${TENANT_PROVISIONING_SECRET:?TENANT_PROVISIONING_SECRET is required}
       PLATFORM_BOOTSTRAP_SECRET: ${PLATFORM_BOOTSTRAP_SECRET:?PLATFORM_BOOTSTRAP_SECRET is required}
+      ALLOW_PROD_PROVISIONING: ${ALLOW_PROD_PROVISIONING:-0}
+      MARKETING_CONTACT_INGEST_SECRET: ${MARKETING_CONTACT_INGEST_SECRET:?MARKETING_CONTACT_INGEST_SECRET is required}
       FILE_SCANNER: ${FILE_SCANNER:?FILE_SCANNER is required}
       CLAMAV_DAEMON_HOST: ${CLAMAV_DAEMON_HOST:-clamav}
       CLAMAV_DAEMON_PORT: ${CLAMAV_DAEMON_PORT:-3310}
@@ -260,6 +266,29 @@ services:
       - |
         set -e
         pnpm --filter @myskolos/db exec tsx src/scripts/seed-local-acceptance.ts
+
+  drop-tenant:
+    profiles: ["tools"]
+    image: ${APP_IMAGE:?APP_IMAGE is required}
+    environment:
+      NODE_ENV: production
+      DROP_TENANT_ACK: ${DROP_TENANT_ACK:?set DROP_TENANT_ACK=I_CONFIRM_DROP_SYNTHETIC_TENANT}
+      DROP_TENANT_ALLOW_HOST_PATTERN: ${DROP_TENANT_ALLOW_HOST_PATTERN:-^(demo-b\\.|local-accept-b\\.)}
+      DROP_TENANT_ALLOW_SLUG_PATTERN: ${DROP_TENANT_ALLOW_SLUG_PATTERN:-^local-accept-b$}
+      CONTROL_DATABASE_URL: ${CONTROL_DATABASE_URL:?CONTROL_DATABASE_URL is required}
+      LOCAL_PG_ADMIN_URL: ${LOCAL_PG_ADMIN_URL:?LOCAL_PG_ADMIN_URL is required}
+    networks:
+      - private
+    depends_on:
+      postgres:
+        condition: service_healthy
+    entrypoint:
+      - pnpm
+      - --filter
+      - '@myskolos/db'
+      - exec
+      - tsx
+      - src/scripts/drop-tenant.ts
 
 networks:
   edge:

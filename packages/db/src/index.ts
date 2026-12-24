@@ -26,6 +26,8 @@ export * from './sync-mail-env.js';
 export * from './tenant-secret-ref.js';
 export * from './html-sanitize.js';
 export * from './platform-email-templates.js';
+export * from './marketing-leads.js';
+export * from './drop-tenant.js';
 export * from './platform-control-centre.js';
 export * from './backup-integrity.js';
 export * from './infrastructure-settings.js';
