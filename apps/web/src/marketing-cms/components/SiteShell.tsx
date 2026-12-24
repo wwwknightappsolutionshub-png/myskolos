@@ -125,11 +125,13 @@ export async function SiteShell({
         </div>
       ) : null}
       <header className="site-header">
-        <a className="brand" href="/">
-          <PublicMark logo={marketing.logo} />
-          <span className="brand-name">{siteName}</span>
-        </a>
-        {quiet ? null : <NavToggleClient links={nav} />}
+        <div className="site-header-inner">
+          <a className="brand" href="/">
+            <PublicMark logo={marketing.logo} />
+            <span className="brand-name">{siteName}</span>
+          </a>
+          {quiet ? null : <NavToggleClient links={nav} />}
+        </div>
       </header>
       <main id="main" tabIndex={-1}>
         <SectionRiseClient>{children}</SectionRiseClient>

@@ -80,9 +80,9 @@ export default function ModulesPage() {
       </section>
       <section className="mkt-section mkt-section-alt">
         <h2>Next step</h2>
-        <p>Provision a local school host and walk the workflows with synthetic data.</p>
+        <p>Talk to the operator team about evaluation access and onboarding support.</p>
         <div className="mkt-cta-row">
-          <CtaLink href="/onboarding">Begin school setup</CtaLink>
+          <CtaLink href="/contact">Contact operator</CtaLink>
           <CtaLink href="/security" variant="secondary">
             Security overview
           </CtaLink>

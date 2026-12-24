@@ -63,7 +63,7 @@ export const MARKETING_PAGES: readonly MarketingPageDef[] = [
     path: '/contact',
     title: 'Contact',
     description:
-      'Contact MySkolOS or begin local school onboarding. Outbound message delivery depends on an owner-approved channel.',
+      'Contact MySkolOS for operator inquiries, evaluation access, and onboarding support.',
     sitemap: true,
     changeFrequency: 'monthly',
     priority: 0.8,

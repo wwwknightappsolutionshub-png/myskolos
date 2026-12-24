@@ -25,18 +25,34 @@ function cmsField(block: Block, field: string): Record<string, string> {
   return { 'data-cms-block': String(block.id), 'data-cms-field': field };
 }
 
+function normalizeLandingHeroBlock(block: Block): Block {
+  return {
+    ...block,
+    trustItems: [],
+    eyebrow:
+      typeof block.eyebrow === 'string' && block.eyebrow.trim()
+        ? block.eyebrow
+        : 'Centralizing All',
+  };
+}
+
 function LandingHeroView({ block }: { block: Block }) {
-  const trust = Array.isArray(block.trustItems) ? block.trustItems : [];
-  const lanes = Array.isArray(block.lanes) ? block.lanes : [];
+  const hero = normalizeLandingHeroBlock(block);
+  const lanes = Array.isArray(hero.lanes) ? hero.lanes : [];
+  const eyebrow = String(hero.eyebrow || 'Centralizing All');
   return (
     <section className="hero" id="top" aria-labelledby="hero-heading">
       <div className="hero-grid">
         <div className="hero-copy">
+          <p className="hero-eyebrow">
+            <span className="hero-dot" aria-hidden="true" />
+            {eyebrow}
+          </p>
           <h1 id="hero-heading" className={`${fontDisplay.className} hero-heading`}>
-            <span className="hero-line">{String(block.lineOne || '')}</span>
+            <span className="hero-line">{String(hero.lineOne || '')}</span>
             <span className="hero-line hero-line-brand">
-              {String(block.lineTwo || '')}
-              {block.brandInLineTwo ? (
+              {String(hero.lineTwo || '')}
+              {hero.brandInLineTwo ? (
                 <>
                   {' '}
                   <span className="hero-brand-mark">MySkolOS</span>
@@ -44,28 +60,20 @@ function LandingHeroView({ block }: { block: Block }) {
               ) : null}
             </span>
           </h1>
-          {typeof block.support === 'string' ? <p className="hero-support">{block.support}</p> : null}
+          {typeof hero.support === 'string' ? <p className="hero-support">{hero.support}</p> : null}
           <div className="cta-row">
-            {typeof block.primaryCtaHref === 'string' && block.primaryCtaLabel ? (
-              <a className="btn btn-action" href={block.primaryCtaHref}>
-                {String(block.primaryCtaLabel)} <span aria-hidden="true">→</span>
+            {typeof hero.primaryCtaHref === 'string' && hero.primaryCtaLabel ? (
+              <a className="btn btn-action" href={hero.primaryCtaHref}>
+                {String(hero.primaryCtaLabel)} <span aria-hidden="true">→</span>
               </a>
             ) : null}
-            {typeof block.secondaryCtaHref === 'string' && block.secondaryCtaLabel ? (
-              <a className="btn btn-text" href={block.secondaryCtaHref}>
-                {String(block.secondaryCtaLabel)}
+            {typeof hero.secondaryCtaHref === 'string' && hero.secondaryCtaLabel ? (
+              <a className="btn btn-text" href={hero.secondaryCtaHref}>
+                {String(hero.secondaryCtaLabel)}
               </a>
             ) : null}
           </div>
-          {typeof block.micro === 'string' && block.micro ? <p className="hero-micro">{block.micro}</p> : null}
-          {trust.length ? (
-            <ul className="hero-trust">
-              {trust.map((item, i) => {
-                const row = item as { text?: string; id?: string };
-                return <li key={row.id || i}>{row.text}</li>;
-              })}
-            </ul>
-          ) : null}
+          {typeof hero.micro === 'string' && hero.micro ? <p className="hero-micro">{hero.micro}</p> : null}
         </div>
         <div className="hero-visual">
           <div className="pulse-stage" role="list" aria-label="MySkolOS school lanes">
@@ -91,7 +99,7 @@ function LandingHeroView({ block }: { block: Block }) {
               );
             })}
           </div>
-          {typeof block.caption === 'string' && block.caption ? <p className="hero-caption">{block.caption}</p> : null}
+          {typeof hero.caption === 'string' && hero.caption ? <p className="hero-caption">{hero.caption}</p> : null}
         </div>
       </div>
     </section>

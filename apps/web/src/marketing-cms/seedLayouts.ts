@@ -3,7 +3,7 @@
 export const homeLayout = [
   {
     blockType: 'landingHero',
-    eyebrow: '',
+    eyebrow: 'Centralizing All',
     lineOne: 'Fees, results, families.',
     lineTwo: 'One school record.',
     brandInLineTwo: false,

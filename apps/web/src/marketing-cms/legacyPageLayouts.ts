@@ -35,21 +35,7 @@ export const contactLayout = [
     blockType: 'pageHero',
     title: 'Contact',
     breadcrumbLabel: 'Contact',
-    lede: 'Start a local school evaluation, or leave an inquiry for the operator inbox. Email/SMS delivery to an external mailbox is not configured by default and is not claimed here.',
-  },
-  {
-    blockType: 'textSection',
-    anchorId: 'start-heading',
-    heading: 'Fastest path',
-    paragraphs: [
-      {
-        text: 'Provision a synthetic school on a local host. Live pupil data remains out of scope until privacy/legal gates pass.',
-      },
-    ],
-    buttons: [
-      { label: 'Begin school setup', href: '/onboarding', variant: 'primary' },
-      { label: 'Sign in', href: '/welcome', variant: 'secondary' },
-    ],
+    lede: 'Start a school evaluation, or leave an inquiry for the operator inbox.',
   },
   {
     blockType: 'textSection',
@@ -142,9 +128,9 @@ export const resourcesLayout = [
         body: 'How the public marketing site treats information, and OD-12 limits on live school data.',
       },
       {
-        title: 'School onboarding',
-        href: '/onboarding',
-        body: 'Provision a local evaluation school with synthetic data.',
+        title: 'Operator contact',
+        href: '/contact',
+        body: 'Leave an inquiry for evaluation and onboarding support.',
       },
     ],
     note: 'Article publishing workflow: not started (content approval pending).',

@@ -16,9 +16,12 @@ body {
 }
 
 .site-header {
-  padding-top: max(0.85rem, env(safe-area-inset-top, 0px));
-  padding-left: max(1rem, calc((100% - 1120px) / 2), env(safe-area-inset-left, 0px));
-  padding-right: max(1rem, calc((100% - 1120px) / 2), env(safe-area-inset-right, 0px));
+  padding-top: max(0, env(safe-area-inset-top, 0px));
+}
+
+.site-header-inner {
+  padding-left: max(clamp(1rem, 4vw, 3rem), env(safe-area-inset-left, 0px));
+  padding-right: max(clamp(1rem, 4vw, 3rem), env(safe-area-inset-right, 0px));
 }
 
 .site-footer {
