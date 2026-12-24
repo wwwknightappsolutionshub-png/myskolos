@@ -15,12 +15,20 @@ import { Site } from './globals/Site';
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
 
-const databaseUrl = process.env.MARKETING_DATABASE_URL;
+const isNextProductionBuild = process.env.NEXT_PHASE === 'phase-production-build';
+const databaseUrl =
+  process.env.MARKETING_DATABASE_URL?.trim() ||
+  (isNextProductionBuild
+    ? 'postgres://payload_build:payload_build@127.0.0.1:5432/payload_build'
+    : undefined);
 if (!databaseUrl) {
   throw new Error(
     'MARKETING_DATABASE_URL is required (marketing CMS DB only — never school_control or a tenant DB).',
   );
 }
+const payloadSecret =
+  process.env.PAYLOAD_SECRET?.trim() ||
+  (isNextProductionBuild ? 'docker-build-placeholder-min-32-characters' : '');
 
 /** Public origin of apps/web (Approach A). */
 const serverURL = process.env.NEXT_PUBLIC_SERVER_URL || 'http://127.0.0.1:3000';
@@ -51,7 +59,7 @@ export default buildConfig({
   collections: [Users, Media, Pages, Posts, PricePlans],
   globals: [Site],
   editor: lexicalEditor(),
-  secret: process.env.PAYLOAD_SECRET || '',
+  secret: payloadSecret,
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },

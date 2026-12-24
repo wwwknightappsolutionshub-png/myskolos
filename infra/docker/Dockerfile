@@ -18,6 +18,11 @@ RUN pnpm --filter @myskolos/db build
 RUN pnpm --filter @myskolos/observability build
 RUN pnpm --filter @myskolos/api build
 RUN pnpm --filter @myskolos/worker build
+# `next build` loads Payload config; placeholders are overwritten at container runtime by compose `.env`.
+ENV NEXT_PHASE=phase-production-build \
+    PAYLOAD_SECRET=docker-build-placeholder-min-32-characters \
+    MARKETING_DATABASE_URL=postgres://payload_build:payload_build@127.0.0.1:5432/payload_build \
+    NEXT_PUBLIC_SERVER_URL=http://127.0.0.1:3000
 RUN pnpm --filter @myskolos/web build
 
 FROM node:22-bookworm-slim AS runtime
