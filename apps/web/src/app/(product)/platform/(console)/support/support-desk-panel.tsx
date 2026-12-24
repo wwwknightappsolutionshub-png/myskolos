@@ -184,7 +184,8 @@ export function SupportDeskPanel() {
                     >
                       <span className="font-medium">{t.ticketRef}</span> — {t.subject}
                       <span className="block text-muted text-xs">
-                        {t.status} · {t.tenantSlug ?? 'platform'} · {t.lastActivityAt.slice(0, 10)}
+                        {t.status} · {t.tenantSlug ?? 'platform'} ·{' '}
+                        {t.lastActivityAt ? t.lastActivityAt.slice(0, 10) : '—'}
                       </span>
                     </button>
                   </li>

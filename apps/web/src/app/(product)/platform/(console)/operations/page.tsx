@@ -1,27 +1,25 @@
 import { platformApiBase } from '@/lib/platform-session';
 import { getPlatformMenuGroup } from '@/lib/platform-control-centre';
+import {
+  formatReadinessCheck,
+  parseReadinessJson,
+  type ReadinessBody,
+} from '@/lib/readiness-display';
 import { PlatformModuleShell } from '../cc-components';
 import { LiveCrudListPanel } from '../cc-live-panels';
 import { MaintenanceWindowsPanel } from './maintenance-windows-panel';
 
 export const dynamic = 'force-dynamic';
 
-type ReadyBody = {
-  status?: string;
-  scope?: string;
-  residualRisk?: string;
-  checks?: { controlDatabase?: string };
-};
-
 export default async function PlatformOperationsPage() {
   const group = getPlatformMenuGroup('operations')!;
-  let body: ReadyBody | null = null;
+  let body: ReadinessBody | null = null;
   let httpStatus = 0;
   let unreachable = false;
   try {
     const res = await fetch(`${platformApiBase()}/api/v1/health/ready`, { cache: 'no-store' });
     httpStatus = res.status;
-    body = (await res.json().catch(() => null)) as ReadyBody | null;
+    body = parseReadinessJson(await res.json().catch(() => null));
   } catch {
     unreachable = true;
   }
@@ -53,7 +51,7 @@ export default async function PlatformOperationsPage() {
         },
         {
           label: 'Control DB',
-          value: body?.checks?.controlDatabase || '—',
+          value: formatReadinessCheck(body?.checks?.controlDatabase),
           note: unreachable ? 'Unavailable' : 'Ready check',
           textValue: true,
         },

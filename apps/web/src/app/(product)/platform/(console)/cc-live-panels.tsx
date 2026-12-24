@@ -381,7 +381,8 @@ export function LiveCrudListPanel(props: {
 }) {
   const { data, error, loading, reload, setError } = useLoad(async () => {
     const json = await ccGet<Record<string, unknown>>(props.loadPath);
-    return (json[props.listKey] as Array<Record<string, unknown>>) ?? [];
+    const raw = json[props.listKey];
+    return Array.isArray(raw) ? (raw as Array<Record<string, unknown>>) : [];
   }, `${props.loadPath}:${props.listKey}`);
   const [form, setForm] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState('');

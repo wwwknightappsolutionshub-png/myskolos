@@ -330,6 +330,29 @@
   max-width: 100%;
 }
 
+/* Full-bleed navy hero band edge-to-edge in the main column (label A on module headers). */
+.ms-shell--platform .ms-main > .ms-cc-page {
+  margin-inline: -1.5rem;
+  width: auto;
+  max-width: none;
+  padding-inline: 0;
+  box-sizing: border-box;
+}
+
+.ms-shell--platform .ms-main > .ms-cc-page > .ms-cc-page-head {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  border-radius: 0;
+}
+
+.ms-shell--platform .ms-main > .ms-cc-page > :not(.ms-cc-page-head) {
+  margin-inline: 1.5rem;
+  width: auto;
+  max-width: none;
+  box-sizing: border-box;
+}
+
 .ms-plat-topbar {
   position: sticky;
   top: 0;

@@ -1,15 +1,13 @@
 import { platformApiBase } from '@/lib/platform-session';
 import { getPlatformMenuGroup } from '@/lib/platform-control-centre';
+import {
+  formatReadinessCheck,
+  parseReadinessJson,
+  type ReadinessBody,
+} from '@/lib/readiness-display';
 import { PlatformModuleShell } from '../cc-components';
 
 export const dynamic = 'force-dynamic';
-
-type ReadyBody = {
-  status?: string;
-  scope?: string;
-  residualRisk?: string;
-  checks?: { controlDatabase?: string };
-};
 
 /**
  * Honest control-plane health view — does not claim full-stack readiness.
@@ -17,14 +15,14 @@ type ReadyBody = {
 export default async function PlatformHealthPage() {
   const group = getPlatformMenuGroup('operations')!;
   const base = platformApiBase();
-  let body: ReadyBody | null = null;
+  let body: ReadinessBody | null = null;
   let httpStatus = 0;
   let loadError = false;
 
   try {
     const res = await fetch(`${base}/api/v1/health/ready`, { cache: 'no-store' });
     httpStatus = res.status;
-    body = (await res.json().catch(() => null)) as ReadyBody | null;
+    body = parseReadinessJson(await res.json().catch(() => null));
     if (!res.ok && !body) loadError = true;
   } catch {
     loadError = true;
@@ -57,7 +55,7 @@ export default async function PlatformHealthPage() {
         },
         {
           label: 'Control DB',
-          value: body?.checks?.controlDatabase || '—',
+          value: formatReadinessCheck(body?.checks?.controlDatabase),
           note: loadError ? 'Unavailable' : 'Ready check',
           textValue: true,
         },
@@ -88,7 +86,7 @@ export default async function PlatformHealthPage() {
             </div>
             <div className="ms-desk-metric">
               <dt>Control database</dt>
-              <dd>{body?.checks?.controlDatabase ?? '—'}</dd>
+              <dd>{formatReadinessCheck(body?.checks?.controlDatabase)}</dd>
             </div>
           </dl>
         )}

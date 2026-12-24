@@ -1,5 +1,4 @@
 import React from 'react';
-import { BrandMark } from '@myskolos/ui';
 import { RichText as LexicalRichText } from '@payloadcms/richtext-lexical/react';
 import { AtlasCarouselClient } from './interactive/AtlasCarouselClient';
 import { FeatureBoardClient } from './interactive/FeatureBoardClient';
@@ -8,6 +7,8 @@ import { PublishedPricing } from '../../components/marketing/PublishedPricing';
 import { JoinFormClient } from './interactive/JoinFormClient';
 import { FaqAccordionClient } from './interactive/FaqAccordionClient';
 import { PainCarouselClient } from './interactive/PainCarouselClient';
+import { HeroCompareStory } from './interactive/HeroCompareStory';
+import { HeroStoryGrid } from './interactive/HeroStoryGrid';
 import { ContactForm } from '../../app/(marketing)/contact/contact-form';
 import { PublishedNotice } from '../../components/marketing/PublishedNotice';
 import { ResultsTool } from './tools/ResultsTool';
@@ -37,6 +38,15 @@ function normalizeLandingHeroBlock(block: Block): Block {
 }
 
 function renderHeroLineTwo(lineTwo: string, brandInLineTwo: boolean) {
+  const unify = lineTwo.match(/^(\s*)(unify)(\s+your\s+school\s+system\.?\s*)$/i);
+  if (unify) {
+    return (
+      <>
+        <span className="hero-unify-accent">{unify[2]}</span>
+        {unify[3]}
+      </>
+    );
+  }
   const match = lineTwo.match(/^([\s\S]*?)(one school record)([\s\S]*)$/i);
   if (!match) {
     return (
@@ -69,64 +79,44 @@ function renderHeroLineTwo(lineTwo: string, brandInLineTwo: boolean) {
 
 function LandingHeroView({ block }: { block: Block }) {
   const hero = normalizeLandingHeroBlock(block);
-  const lanes = Array.isArray(hero.lanes) ? hero.lanes : [];
   const eyebrow = String(hero.eyebrow || 'Centralizing All');
   return (
-    <section className="hero" id="top" aria-labelledby="hero-heading">
-      <div className="hero-grid">
-        <div className="hero-copy">
-          <p className="hero-eyebrow">
-            <span className="hero-dot" aria-hidden="true" />
-            {eyebrow}
-          </p>
-          <h1 id="hero-heading" className={`${fontDisplay.className} hero-heading`}>
-            <span className="hero-line">{String(hero.lineOne || '')}</span>
-            <span className="hero-line hero-line-brand">
-              {renderHeroLineTwo(String(hero.lineTwo || ''), Boolean(hero.brandInLineTwo))}
-            </span>
-          </h1>
-          {typeof hero.support === 'string' ? <p className="hero-support">{hero.support}</p> : null}
-          <div className="cta-row">
-            {typeof hero.primaryCtaHref === 'string' && hero.primaryCtaLabel ? (
-              <a className="btn btn-action" href={hero.primaryCtaHref}>
-                {String(hero.primaryCtaLabel)} <span aria-hidden="true">→</span>
-              </a>
-            ) : null}
-            {typeof hero.secondaryCtaHref === 'string' && hero.secondaryCtaLabel ? (
-              <a className="btn btn-text" href={hero.secondaryCtaHref}>
-                {String(hero.secondaryCtaLabel)}
-              </a>
-            ) : null}
-          </div>
-          {typeof hero.micro === 'string' && hero.micro ? <p className="hero-micro">{hero.micro}</p> : null}
-        </div>
-        <div className="hero-visual">
-          <div className="pulse-stage" role="list" aria-label="MySkolOS school lanes">
-            <svg className="pulse-paths" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-              <path d="M50 50 L12 14" />
-              <path d="M50 50 L88 12" />
-              <path d="M50 50 L10 86" />
-              <path d="M50 50 L90 88" />
-            </svg>
-            <div className="pulse-ring r1" aria-hidden="true" />
-            <div className="pulse-ring r2" aria-hidden="true" />
-            <div className="pulse-ring r3" aria-hidden="true" />
-            <div className="pulse-core" aria-hidden="true">
-              <BrandMark className="pulse-glyph" size={96} />
+    <section className="hero hero--story" id="top" aria-labelledby="hero-heading">
+      <HeroStoryGrid
+        copy={
+          <>
+            <p className="hero-eyebrow">
+              <span className="hero-dot" aria-hidden="true" />
+              {eyebrow}
+            </p>
+            <div className="hero-copy-measure">
+              <h1 id="hero-heading" className={`${fontDisplay.className} hero-heading`}>
+                <span className="hero-line">{String(hero.lineOne || '')}</span>
+                <span className="hero-line hero-line-brand">
+                  {renderHeroLineTwo(String(hero.lineTwo || ''), Boolean(hero.brandInLineTwo))}
+                </span>
+              </h1>
+              {typeof hero.support === 'string' ? (
+                <p className="hero-support">{hero.support}</p>
+              ) : null}
             </div>
-            {lanes.slice(0, 4).map((lane, i) => {
-              const row = lane as { label?: string; detail?: string; id?: string };
-              return (
-                <button key={row.id || i} type="button" className={`pulse-node n${i + 1}`} role="listitem">
-                  <span className="pulse-label">{row.label}</span>
-                  <span className="pulse-detail">{row.detail}</span>
-                </button>
-              );
-            })}
-          </div>
-          {typeof hero.caption === 'string' && hero.caption ? <p className="hero-caption">{hero.caption}</p> : null}
-        </div>
-      </div>
+            <div className="cta-row">
+              {typeof hero.primaryCtaHref === 'string' && hero.primaryCtaLabel ? (
+                <a className="btn btn-action" href={hero.primaryCtaHref}>
+                  {String(hero.primaryCtaLabel)} <span aria-hidden="true">→</span>
+                </a>
+              ) : null}
+              {typeof hero.secondaryCtaHref === 'string' && hero.secondaryCtaLabel ? (
+                <a className="btn btn-text" href={hero.secondaryCtaHref}>
+                  {String(hero.secondaryCtaLabel)}
+                </a>
+              ) : null}
+            </div>
+            {typeof hero.micro === 'string' && hero.micro ? <p className="hero-micro">{hero.micro}</p> : null}
+          </>
+        }
+        compare={<HeroCompareStory />}
+      />
     </section>
   );
 }

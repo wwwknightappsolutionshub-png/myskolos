@@ -3,12 +3,12 @@
 export const homeLayout = [
   {
     blockType: 'landingHero',
-    eyebrow: 'Centralizing All',
-    lineOne: 'Fees, results, families.',
-    lineTwo: 'One school record.',
+    eyebrow: 'Before spreadsheets · after one record',
+    lineOne: 'Stop reconciling versions.',
+    lineTwo: 'Unify your school system.',
     brandInLineTwo: false,
     support:
-      'School administration software that keeps admissions, classwork, bursary billing, and parent portal updates on one student record — so staff stop chasing the same answer in three places.',
+      'Watch fees, results, and family updates on one learner thread — not three files that never quite match.',
     primaryCtaLabel: 'Request early access',
     primaryCtaHref: '#join',
     secondaryCtaLabel: 'Tour the platform →',
@@ -21,7 +21,7 @@ export const homeLayout = [
       { label: 'Settle', detail: 'Fee structures, invoices and balances that match what was billed.' },
       { label: 'Families', detail: 'Parent updates and portal views scoped to their linked children.' },
     ],
-    caption: 'Hover a lane to see what it covers.',
+    caption: '',
   },
   {
     blockType: 'atlasCarousel',
