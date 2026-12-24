@@ -7,6 +7,8 @@
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
+    "./primary-host": "./src/primary-host.ts",
+    "./marketing-leads": "./src/marketing-leads.ts",
     "./test-utils": "./src/integration/test-harness.ts"
   },
   "scripts": {

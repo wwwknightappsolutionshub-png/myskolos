@@ -4,14 +4,9 @@ import pg, { type Pool } from 'pg';
 import { ProvisioningError } from './errors.js';
 import { applyMigrations, newId } from './migrate.js';
 import type { TenantLifecycle, TenantRecord } from './registry.js';
+import { composePrimaryHost, slugifyTenantLabel } from './primary-host.js';
 
-export function slugifyTenantLabel(input: string): string {
-  return input
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
-    .slice(0, 48);
-}
+export { composePrimaryHost, slugifyTenantLabel } from './primary-host.js';
 
 function slugify(input: string): string {
   return slugifyTenantLabel(input);
@@ -20,18 +15,6 @@ function slugify(input: string): string {
 function safeDbIdent(prefix: string, slug: string): string {
   const cleaned = slug.replace(/[^a-z0-9_]/g, '_').slice(0, 40);
   return `${prefix}_${cleaned}`;
-}
-
-/** Target A: `{slug}.test.localhost` when suffix is `.localhost`; else `{slug}{suffix}`. */
-export function composePrimaryHost(slug: string, trustedHostSuffix: string): string {
-  const s = slugifyTenantLabel(slug);
-  if (!s) return '';
-  const suffix = trustedHostSuffix || '.localhost';
-  if (suffix === '.localhost' || suffix.endsWith('.localhost')) {
-    return `${s}.test.localhost`;
-  }
-  const normalized = suffix.startsWith('.') ? suffix : `.${suffix}`;
-  return `${s}${normalized}`;
 }
 
 /** True when host has a usable DNS label before the trusted / `.localhost` suffix. */

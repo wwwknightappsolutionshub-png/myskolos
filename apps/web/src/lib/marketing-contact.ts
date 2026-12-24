@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { canonicalMarketingEmail, sanitizeMarketingTextField } from '@myskolos/db';
+import { canonicalMarketingEmail, sanitizeMarketingTextField } from '@myskolos/db/marketing-leads';
 
 export type ContactInput = {
   name: string;

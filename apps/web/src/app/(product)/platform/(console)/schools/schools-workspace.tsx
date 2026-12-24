@@ -18,7 +18,7 @@ import {
   type ConnectionStatus,
 } from '@/lib/platform-control-centre';
 import { ConnectionBadge } from '../cc-components';
-import { composePrimaryHost } from '@myskolos/db';
+import { composePrimaryHost } from '@myskolos/db/primary-host';
 
 export type SchoolUsageSnapshot = {
   studentsCount: number;

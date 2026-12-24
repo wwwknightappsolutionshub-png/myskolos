@@ -115,7 +115,7 @@ export const PLATFORM_MENU_GROUPS: readonly PlatformMenuGroup[] = [
     purpose: 'Control-plane school directory and lifecycle — not pupil records.',
     navItems: [
       { href: '/platform/users/fleet', label: 'Fleet counts', match: 'prefix', icon: 'staff' },
-      { href: '/platform/marketing/leads', label: 'Marketing leads', match: 'prefix', icon: 'mail' },
+      { href: '/platform/marketing/leads', label: 'Marketing leads', match: 'prefix', icon: 'email' },
       { href: '/platform/messaging', label: 'Messaging', match: 'prefix', icon: 'chat' },
       { href: '/platform/data-lifecycle', label: 'Data lifecycle', match: 'prefix', icon: 'lifecycle' },
     ],

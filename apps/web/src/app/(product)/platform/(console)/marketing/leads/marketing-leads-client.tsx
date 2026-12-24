@@ -25,12 +25,9 @@ export function MarketingLeadsClient() {
     setLoading(true);
     setErr(null);
     try {
-      const res = await ccGet('/platform/cc/marketing/leads?limit=100');
-      if (!res.ok) {
-        setErr('Unable to load marketing leads.');
-        return;
-      }
-      const body = (await res.json()) as { leads?: LeadRow[]; total?: number };
+      const body = await ccGet<{ leads?: LeadRow[]; total?: number }>(
+        '/marketing/leads?limit=100',
+      );
       setLeads(body.leads ?? []);
       setTotal(body.total ?? 0);
     } catch {
