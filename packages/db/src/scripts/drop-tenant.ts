@@ -8,8 +8,15 @@ import { TenantConnectionManager, parsePgUrl } from '../connection-manager.js';
 function parseArgs(argv: string[]): { host?: string; slug?: string } {
   const out: { host?: string; slug?: string } = {};
   for (let i = 0; i < argv.length; i++) {
-    if (argv[i] === '--host' && argv[i + 1]) out.host = argv[++i];
-    if (argv[i] === '--slug' && argv[i + 1]) out.slug = argv[++i];
+    const flag = argv[i];
+    const value = argv[i + 1];
+    if (flag === '--host' && value) {
+      out.host = value;
+      i += 1;
+    } else if (flag === '--slug' && value) {
+      out.slug = value;
+      i += 1;
+    }
   }
   return out;
 }
