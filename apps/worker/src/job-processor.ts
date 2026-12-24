@@ -55,7 +55,7 @@ export async function processTrustedTenantJob(
   const jobId = String(job.jobId ?? '').trim();
   const tenantId = String(job.tenantId ?? '').trim();
   const type = String(job.type ?? '').trim() || 'ping';
-  const payload = { ...(job.payload ?? {}), tenantId };
+  const payload: WorkerJobPayload = { ...(job.payload ?? {}), tenantId };
 
   if (!jobId) {
     return { status: 'failed', code: 'JOB_ID_REQUIRED', message: 'jobId required' };

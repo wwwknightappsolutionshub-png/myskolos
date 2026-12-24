@@ -149,7 +149,7 @@ export default async function SchoolAccountPage() {
               <AccountSignInFacts
                 email={me.email}
                 roleLabels={roleLabels}
-                mfaEnabled={me.mfaEnabled}
+                mfaEnabled={Boolean(me.mfaEnabled)}
               />
             </aside>
           </div>

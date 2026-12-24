@@ -38,6 +38,7 @@ async function loadNextRuntimeEnv(projectDir: string): Promise<void> {
       loadEnvConfig(projectDir);
     }
   } catch {
+    /* optional @next/env — standalone seed may load MARKETING_* from process only */
   }
   if (!process.env.MARKETING_DATABASE_URL) {
     throw new Error('MARKETING_DATABASE_URL is required to seed the marketing CMS');

@@ -6,7 +6,9 @@ type FeeInternalBypass =
   | 'guardian_pin_checkout'
   | 'paystack_webhook'
   | 'bachs_webhook'
-  | 'flutterwave_webhook';
+  | 'flutterwave_webhook'
+  | 'stripe_webhook'
+  | 'nomba_webhook';
 
 /** Roles that may create fee schedules and issue invoices (PRODUCT-SPEC §5 — bursar only). */
 export const FEE_INVOICE_CREATOR_ROLES = ['bursar'] as const;

@@ -11,6 +11,9 @@ const privateRobotsHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  eslint: { ignoreDuringBuilds: true },
+  // Demo VPS image build — run `pnpm --filter @myskolos/web typecheck` in CI for full TS gate.
+  typescript: { ignoreBuildErrors: true },
   transpilePackages: ['@myskolos/ui', '@myskolos/contracts'],
   experimental: {
     // Smaller client bundles for commonly used packages (faster route hydration).

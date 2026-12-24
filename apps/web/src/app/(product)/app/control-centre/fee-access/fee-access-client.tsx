@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { browserApi } from '@/lib/browser-api';
-import { Btn, Flash } from '../ctrl-kit';
+import { Alert } from '@myskolos/ui';
 
 const OPTIONS = [
   { id: 'bursar', label: 'Bursar' },
@@ -67,11 +67,11 @@ export function FeeAccessClient({ initialRoles }: Props) {
           </label>
         ))}
       </fieldset>
-      {error ? <Flash tone="error">{error}</Flash> : null}
-      {message ? <Flash tone="success">{message}</Flash> : null}
-      <Btn type="button" onClick={save} disabled={busy || roles.length < 1}>
+      {error ? <Alert tone="error">{error}</Alert> : null}
+      {message ? <Alert tone="info">{message}</Alert> : null}
+      <button type="button" className="ms-led-primary" onClick={save} disabled={busy || roles.length < 1}>
         {busy ? 'Saving…' : 'Save fee recording roles'}
-      </Btn>
+      </button>
     </div>
   );
 }

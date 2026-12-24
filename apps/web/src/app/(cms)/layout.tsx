@@ -10,6 +10,8 @@ import { MarketingOrganizationJsonLd } from '@/components/marketing/MarketingJso
 import { marketingSiteMetadata } from '@/components/marketing/page-meta';
 import { MARKETING_DEFAULT_DESCRIPTION } from '@/lib/marketing-keywords';
 
+export const dynamic = 'force-dynamic';
+
 export const metadata: Metadata = {
   ...marketingSiteMetadata(),
   title: {

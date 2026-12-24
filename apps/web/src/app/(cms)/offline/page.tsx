@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { SiteShell } from '@/marketing-cms/components/SiteShell';
 
+export const dynamic = 'force-dynamic';
+
 export const metadata: Metadata = {
   title: 'Offline',
   robots: { index: false, follow: false },

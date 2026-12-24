@@ -112,6 +112,9 @@ async function bootstrap(): Promise<void> {
   app.setGlobalPrefix('api/v1');
   await app.init();
   controlPool = app.get(CONTROL_POOL);
+  if (!controlPool) {
+    throw new Error('CONTROL_POOL is not configured');
+  }
   try {
     await syncMailboxesFromEnv(controlPool, env);
   } catch (err) {

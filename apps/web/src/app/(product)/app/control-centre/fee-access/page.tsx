@@ -1,4 +1,3 @@
-import { Alert } from '@myskolos/ui';
 import { loadControlCentre } from '../control-data';
 import { CtrlPage } from '../ctrl-kit';
 import { FeeAccessClient } from './fee-access-client';

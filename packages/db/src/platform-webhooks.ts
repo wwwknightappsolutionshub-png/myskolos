@@ -138,7 +138,8 @@ function isBlockedAddress(host: string): boolean {
   }
   const v4 = ipv4Parts(name);
   if (v4) {
-    const [a, b] = v4;
+    const a = v4[0] ?? 0;
+    const b = v4[1] ?? 0;
     if (a === 0 || a === 10 || a === 127) return true;
     if (a === 169 && b === 254) return true;
     if (a === 172 && b >= 16 && b <= 31) return true;

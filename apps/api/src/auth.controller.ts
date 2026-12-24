@@ -47,6 +47,7 @@ import {
   consumeStaffInviteAndLogin,
   getSchoolProfile,
   changeSchoolAccountPassword,
+  type SecurityAuditAction,
 } from '@myskolos/db';
 import type { Pool } from 'pg';
 import { ENV, CONTROL_POOL, TENANT_CONNECTIONS, TENANT_REGISTRY } from './tenant.module.js';
@@ -130,7 +131,7 @@ export class AuthController {
     res: Response,
     tenant: Awaited<ReturnType<AuthController['tenantFromReq']>>,
     session: { token: string; expiresAt: Date; sessionId: string; accountId: string },
-    audit: { action: string; summary: string },
+    audit: { action: SecurityAuditAction; summary: string },
   ) {
     this.setSessionCookie(res, session.token, session.expiresAt);
     const account = await this.connections.withTenantClient(tenant, (client) =>

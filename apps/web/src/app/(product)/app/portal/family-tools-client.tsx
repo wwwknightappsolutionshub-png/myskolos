@@ -442,7 +442,7 @@ export function PaystackFeePayButton({
     });
     const body = (await res.json().catch(() => ({}))) as {
       message?: string;
-      checkout?: { authorizationUrl?: string; reference?: string };
+      checkout?: { authorizationUrl?: string; checkoutUrl?: string; reference?: string };
     };
     setBusy(false);
     if (!res.ok) {

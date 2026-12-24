@@ -66,7 +66,7 @@ export function AttendanceRegisterAnalytics({
       const res = await browserApi(path, { method: 'GET', csrf: false });
       const body = (await res.json().catch(() => ({}))) as {
         summary?: Summary;
-        trends?: { points: TrendPoint[] };
+        trends?: { points: TrendPoint[]; note?: string | null };
         message?: string;
       };
       if (cancelled) return;

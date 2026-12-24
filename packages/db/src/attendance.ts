@@ -357,11 +357,14 @@ export async function saveAttendanceRegister(
     }
     seen.add(studentId);
     const status = requireStatus(String(r.status ?? ''));
-    const absence = normalizeAbsenceMark({
-      status,
-      absenceReason: r.absenceReason,
-      absenceAuthorised: r.absenceAuthorised,
-    });
+    const absenceMark: {
+      status: AttendanceStatus;
+      absenceReason?: string | null;
+      absenceAuthorised?: boolean | null;
+    } = { status };
+    if (r.absenceReason !== undefined) absenceMark.absenceReason = r.absenceReason;
+    if (r.absenceAuthorised !== undefined) absenceMark.absenceAuthorised = r.absenceAuthorised;
+    const absence = normalizeAbsenceMark(absenceMark);
     return { studentId, status, ...absence };
   });
 

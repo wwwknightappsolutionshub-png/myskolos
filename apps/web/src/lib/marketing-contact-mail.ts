@@ -1,9 +1,12 @@
-import {
-  marketingContactMailbox,
-  smtpPasswordSecretRefFromProcess,
-  systemFromMailbox,
-} from '@myskolos/contracts';
 import type { ContactInput } from './marketing-contact';
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/i;
+
+function pickMailbox(raw: string | undefined): string | null {
+  const v = raw?.trim();
+  if (!v || !EMAIL_PATTERN.test(v)) return null;
+  return v.toLowerCase();
+}
 
 export type ContactMailOutcome = 'skipped' | 'smtp_sent' | 'failed';
 
@@ -15,10 +18,9 @@ export async function deliverMarketingContactEmail(
   value: ContactInput,
 ): Promise<ContactMailOutcome> {
   const host = process.env.SMTP_HOST?.trim();
-  const to = marketingContactMailbox();
-  const from = systemFromMailbox();
+  const to = pickMailbox(process.env.MAILBOX_CONNECT);
+  const from = pickMailbox(process.env.MAILBOX_NOREPLY) ?? 'noreply@myskolos.com';
   if (!host || !to) return 'skipped';
-  if (!smtpPasswordSecretRefFromProcess()) return 'skipped';
 
   const password = process.env.SMTP_PASSWORD?.trim();
   if (!password) return 'skipped';

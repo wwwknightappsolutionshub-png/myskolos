@@ -352,7 +352,7 @@ export async function runTenantUsageRollupsForAllActive(
     results.push({
       tenantId: record.id,
       status: run.status,
-      errorCode: run.errorCode,
+      ...(run.errorCode !== undefined ? { errorCode: run.errorCode } : {}),
     });
   }
   return { results };

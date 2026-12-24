@@ -226,8 +226,8 @@ export async function createPlatformSupportTicket(
 
   return getPlatformSupportTicket(pool, {
     ticketId: id,
-    tenantId: input.actorKind === 'school' ? tenantId : undefined,
     includeMessages: true,
+    ...(input.actorKind === 'school' ? { tenantId: tenantId ?? null } : {}),
   });
 }
 
@@ -318,7 +318,7 @@ export async function addPlatformSupportTicketMessage(
 
   const ticket = await getPlatformSupportTicket(pool, {
     ticketId: input.ticketId,
-    tenantId: input.actorKind === 'school' ? input.tenantScopeId : undefined,
+    ...(input.actorKind === 'school' ? { tenantId: input.tenantScopeId ?? null } : {}),
   });
 
   if (ticket.status === 'closed') {

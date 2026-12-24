@@ -117,6 +117,12 @@ function mapStudentRow(r: Record<string, unknown>): StudentProfile {
     transferReason: r.transfer_reason ? String(r.transfer_reason) : null,
     classGroupId: r.class_group_id ? String(r.class_group_id) : null,
     className: r.class_name ? String(r.class_name) : null,
+    classArmId: r.class_arm_id ? String(r.class_arm_id) : null,
+    classArmName: r.class_arm_name ? String(r.class_arm_name) : null,
+    campusId: r.campus_id ? String(r.campus_id) : null,
+    campusName: r.campus_name ? String(r.campus_name) : null,
+    gradeName: r.grade_name ? String(r.grade_name) : null,
+    educationStage: r.education_stage ? String(r.education_stage) : null,
     enrolledOn: r.enrolled_on ? isoDate(r.enrolled_on) : null,
   };
 }

@@ -1,5 +1,5 @@
 import { readFileSync, existsSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { resolve, sep } from 'node:path';
 import { demoTenantSecretsDir } from './tenant-secret-ref.js';
 
 /**
@@ -27,7 +27,7 @@ export function resolveSecretRef(secretRef: string, env: NodeJS.ProcessEnv = pro
       }
       const absFile = resolve(filePath);
       const absRoot = resolve(allowedRoot);
-      if (!absFile.startsWith(`${absRoot}${resolve.sep}`) && absFile !== absRoot) {
+      if (!absFile.startsWith(`${absRoot}${sep}`) && absFile !== absRoot) {
         throw new Error('Secret file path outside allowed tenant secrets directory');
       }
     }
