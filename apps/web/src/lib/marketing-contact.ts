@@ -1,5 +1,9 @@
 import { createHash } from 'node:crypto';
-import { canonicalMarketingEmail, sanitizeMarketingTextField } from '@myskolos/db/marketing-leads';
+import {
+  canonicalMarketingEmail,
+  sanitizeMarketingTextField,
+} from '@myskolos/db/marketing-contact-validation';
+export { CONTACT_HONEYPOT_FIELD, isContactHoneypotTripped } from './marketing-contact-honeypot';
 
 export type ContactInput = {
   name: string;
@@ -15,15 +19,6 @@ export type ContactValidation =
 const RATE_WINDOW_MS = 15 * 60 * 1000;
 const RATE_MAX = 5;
 const hits = new Map<string, number[]>();
-
-/** Honeypot field name — must stay empty (bots only). */
-export const CONTACT_HONEYPOT_FIELD = 'companyWebsite';
-
-export function isContactHoneypotTripped(raw: unknown): boolean {
-  if (!raw || typeof raw !== 'object') return false;
-  const hp = (raw as Record<string, unknown>)[CONTACT_HONEYPOT_FIELD];
-  return typeof hp === 'string' && hp.trim().length > 0;
-}
 
 export function validateContactInput(raw: unknown): ContactValidation {
   if (!raw || typeof raw !== 'object') {

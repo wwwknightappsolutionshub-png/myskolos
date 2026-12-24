@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { Alert, Button, TextField } from '@myskolos/ui';
-import { CONTACT_HONEYPOT_FIELD } from '@/lib/marketing-contact';
+import { CONTACT_HONEYPOT_FIELD } from '@/lib/marketing-contact-honeypot';
 
 type SubmitResult =
   | { ok: true; code: 'ACCEPTED'; welcomeDispatched?: boolean }

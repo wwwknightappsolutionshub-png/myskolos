@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   canonicalMarketingEmail,
-  marketingLeadWelcomeReceiptKey,
   sanitizeMarketingTextField,
-} from '../marketing-leads.js';
+} from '../marketing-contact-validation.js';
+import { marketingLeadWelcomeReceiptKey } from '../marketing-leads.js';
 
 test('canonicalMarketingEmail rejects plus aliases', () => {
   assert.equal(canonicalMarketingEmail('user+1@mail.com'), null);

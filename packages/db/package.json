@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./primary-host": "./src/primary-host.ts",
+    "./marketing-contact-validation": "./src/marketing-contact-validation.ts",
     "./marketing-leads": "./src/marketing-leads.ts",
     "./test-utils": "./src/integration/test-harness.ts"
   },
