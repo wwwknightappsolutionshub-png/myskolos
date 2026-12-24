@@ -13,26 +13,28 @@ function pickMailbox(raw: string | undefined | null): string | null {
 }
 
 /** Marketing contact form deliveries (inbox). */
-export function marketingContactMailbox(env: MailboxEnv = process.env as AppEnv): string | null {
+const processMailboxEnv = (): MailboxEnv => process.env as unknown as MailboxEnv;
+
+export function marketingContactMailbox(env: MailboxEnv = processMailboxEnv()): string | null {
   return pickMailbox(env.MAILBOX_CONNECT);
 }
 
 /** Transactional / system From address (password reset, invites, etc.). */
-export function systemFromMailbox(env: MailboxEnv = process.env as AppEnv): string {
+export function systemFromMailbox(env: MailboxEnv = processMailboxEnv()): string {
   return pickMailbox(env.MAILBOX_NOREPLY) ?? 'noreply@myskolos.com';
 }
 
 /** Tenant-facing support identity (templates, reply-to). */
-export function tenantSupportMailbox(env: MailboxEnv = process.env as AppEnv): string {
+export function tenantSupportMailbox(env: MailboxEnv = processMailboxEnv()): string {
   return pickMailbox(env.MAILBOX_SUPPORT) ?? 'support@myskolos.com';
 }
 
-export function tenantSupportMailto(env: MailboxEnv = process.env as AppEnv): string {
+export function tenantSupportMailto(env: MailboxEnv = processMailboxEnv()): string {
   return `mailto:${tenantSupportMailbox(env)}`;
 }
 
 /** Platform monitoring and security alert destination. */
-export function monitoringAlertMailbox(env: MailboxEnv = process.env as AppEnv): string | null {
+export function monitoringAlertMailbox(env: MailboxEnv = processMailboxEnv()): string | null {
   return pickMailbox(env.MAILBOX_ALERTS);
 }
 
