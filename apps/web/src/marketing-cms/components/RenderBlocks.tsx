@@ -69,6 +69,12 @@ function LandingHeroView({ block }: { block: Block }) {
         </div>
         <div className="hero-visual">
           <div className="pulse-stage" role="list" aria-label="MySkolOS school lanes">
+            <svg className="pulse-paths" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+              <path d="M50 50 L12 14" />
+              <path d="M50 50 L88 12" />
+              <path d="M50 50 L10 86" />
+              <path d="M50 50 L90 88" />
+            </svg>
             <div className="pulse-ring r1" aria-hidden="true" />
             <div className="pulse-ring r2" aria-hidden="true" />
             <div className="pulse-ring r3" aria-hidden="true" />
@@ -520,9 +526,14 @@ function TextSectionView({ block }: { block: Block }) {
   const links = Array.isArray(block.links) ? block.links : [];
   const buttons = Array.isArray(block.buttons) ? block.buttons : [];
   const headingId = String(block.anchorId || 'section-heading');
+  const isInquiry = block.embed === 'contactForm';
   return (
-    <section className="band" id={block.anchorId ? String(block.anchorId) : undefined} aria-labelledby={block.heading ? headingId : undefined}>
-      <div className="band-inner">
+    <section
+      className={isInquiry ? 'band band--inquiry' : 'band'}
+      id={block.anchorId ? String(block.anchorId) : undefined}
+      aria-labelledby={block.heading ? headingId : undefined}
+    >
+      <div className={isInquiry ? 'band-inner band-inner--inquiry' : 'band-inner'}>
         {block.heading ? (
           <h2 id={headingId} className="display section-title" {...cmsField(block, 'heading')}>
             {String(block.heading)}

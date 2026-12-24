@@ -42,7 +42,7 @@ export function SectionRiseClient({ children }: { children: ReactNode }) {
 
           visible.forEach((entry, index) => {
             const el = entry.target as HTMLElement;
-            el.style.setProperty('--rise-delay', `${index * 90}ms`);
+            el.style.setProperty('--rise-delay', `${index * 165}ms`);
             el.classList.add('is-risen');
             io?.unobserve(el);
           });

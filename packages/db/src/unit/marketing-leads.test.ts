@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   canonicalMarketingEmail,
+  sanitizeMarketingPhoneField,
   sanitizeMarketingTextField,
 } from '../marketing-contact-validation.js';
 import { marketingLeadWelcomeReceiptKey } from '../marketing-leads.js';
@@ -22,6 +23,15 @@ test('sanitizeMarketingTextField strips non-ASCII', () => {
 
 test('sanitizeMarketingTextField rejects angle brackets', () => {
   assert.equal(sanitizeMarketingTextField('<script>', { min: 2, max: 120 }), null);
+});
+
+test('sanitizeMarketingPhoneField accepts Nigerian-style numbers', () => {
+  assert.equal(sanitizeMarketingPhoneField('08012345678', { max: 24 }), '08012345678');
+  assert.equal(sanitizeMarketingPhoneField('', { max: 24 }), '');
+});
+
+test('sanitizeMarketingPhoneField rejects letters', () => {
+  assert.equal(sanitizeMarketingPhoneField('077777fggggggss2342', { max: 24 }), null);
 });
 
 test('marketingLeadWelcomeReceiptKey is unique per claimed send instant', () => {

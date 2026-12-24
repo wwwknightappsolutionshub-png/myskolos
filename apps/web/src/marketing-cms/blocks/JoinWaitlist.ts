@@ -17,7 +17,7 @@ export const JoinWaitlist: Block = {
       name: 'formNote',
       type: 'textarea',
       defaultValue:
-        'By joining, you agree to our Terms of Service and Privacy Policy. This demo form stores nothing on a server. It confirms locally only.',
+        'By joining, you agree to our Terms of Service and Privacy Policy. Submissions are validated and stored securely for follow-up.',
     },
   ],
 };

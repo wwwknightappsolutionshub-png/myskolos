@@ -6,6 +6,7 @@ import {
   isContactHoneypotTripped,
   isMarketingContactOriginAllowed,
   validateContactInput,
+  validateEarlyAccessInput,
 } from './marketing-contact';
 
 test('isContactHoneypotTripped detects filled honeypot', () => {
@@ -68,6 +69,23 @@ test('isMarketingContactOriginAllowed honours allowlist in production', () => {
   } finally {
     process.env = prev;
   }
+});
+
+test('validateEarlyAccessInput rejects invalid whatsapp characters', () => {
+  const r = validateEarlyAccessInput({
+    email: 'ops@school.example',
+    whatsapp: '077777fggggggss2342',
+  });
+  assert.equal(r.ok, false);
+  if (!r.ok) assert.ok(r.fieldErrors.whatsapp);
+});
+
+test('validateEarlyAccessInput accepts email-only signup', () => {
+  const r = validateEarlyAccessInput({
+    email: 'ops@school.example',
+    whatsapp: '',
+  });
+  assert.equal(r.ok, true);
 });
 
 test('consumeContactRateLimit blocks after burst', () => {

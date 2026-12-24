@@ -1,5 +1,8 @@
 'use server';
 
+import { sanitizeMarketingTextField } from '@myskolos/db/marketing-contact-validation';
+import { ProvisionSchoolRequestSchema } from '@myskolos/contracts';
+
 type ProvisionInput = {
   displayName: string;
   slug: string;
@@ -32,17 +35,36 @@ export async function provisionSchoolAction(
     };
   }
 
+  const displayName = sanitizeMarketingTextField(input.displayName, { min: 2, max: 200 });
+  const slug = input.slug.trim().toLowerCase();
+  const primaryHost = sanitizeMarketingTextField(input.primaryHost.toLowerCase(), {
+    min: 3,
+    max: 253,
+  });
+  if (!displayName || !primaryHost) {
+    return {
+      ok: false,
+      code: 'INVALID_INPUT',
+      message: 'School name and host must use ASCII letters, numbers and common punctuation only.',
+    };
+  }
+
+  const parsed = ProvisionSchoolRequestSchema.safeParse({ displayName, slug, primaryHost });
+  if (!parsed.success) {
+    return {
+      ok: false,
+      code: 'INVALID_INPUT',
+      message: 'Check school name, slug, and trusted host format.',
+    };
+  }
+
   const res = await fetch(`${apiBase.replace(/\/$/, '')}/api/v1/onboarding/schools`, {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
       'x-myskolos-provisioning-key': secret,
     },
-    body: JSON.stringify({
-      displayName: input.displayName.trim(),
-      slug: input.slug.trim(),
-      primaryHost: input.primaryHost.trim().toLowerCase(),
-    }),
+    body: JSON.stringify(parsed.data),
     cache: 'no-store',
   });
 

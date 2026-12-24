@@ -245,6 +245,14 @@ body.nav-open {
 
 /* —— Desktop (landing.css already stacks below 900; reinforce footer/tools) —— */
 @media (min-width: 901px) {
+  .hero {
+    overflow: clip;
+  }
+
+  .hero-visual {
+    overflow: visible;
+  }
+
   .footer-top {
     flex-direction: row;
   }

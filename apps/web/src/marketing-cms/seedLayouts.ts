@@ -14,10 +14,7 @@ export const homeLayout = [
     secondaryCtaLabel: 'Tour the platform →',
     secondaryCtaHref: '#platform',
     micro: 'Join the waitlist. No card needed to begin.',
-    trustItems: [
-      { text: 'Built for Nigerian school rhythms' },
-      { text: 'Leaders, staff and families aligned' },
-    ],
+    trustItems: [],
     lanes: [
       { label: 'Admit', detail: 'Intake applications, reviews and enrolment into the same learner record.' },
       { label: 'Teach', detail: 'Attendance, assessments and report sheets stay with the class day.' },
@@ -75,7 +72,7 @@ export const homeLayout = [
     blockType: 'spineSection',
     anchorId: 'platform',
     kicker: 'The school day, rethreaded',
-    heading: 'Fees and results should share a spine.',
+    heading: 'Fees and results shares a spine.',
     lede: 'When billing and learning sit on the same learner record, staff stop reconciling three versions of the truth, and families get one answer that holds.',
     panels: [
       {
@@ -135,7 +132,7 @@ export const homeLayout = [
       "Leave your email and, if you'd like, your WhatsApp number. We'll help you take the next step with your school.",
     submitLabel: 'Join early access',
     formNote:
-      'By joining, you agree to our Terms of Service and Privacy Policy. This demo form stores nothing on a server. It confirms locally only.',
+      'By joining, you agree to our Terms of Service and Privacy Policy. Submissions are validated and stored securely for follow-up.',
   },
   {
     blockType: 'pricingPlans',
@@ -452,7 +449,7 @@ export function featureDetailLayout(opts: {
     {
       blockType: 'centeredCta',
       heading: 'Ready to try this with your school?',
-      body: 'Join early access. This form confirms locally until email is connected.',
+      body: 'Join early access. Submissions are validated and stored for operator follow-up.',
       buttonLabel: 'Join early access',
       buttonHref: '/#join',
     },

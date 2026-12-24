@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { Alert, Button, TextField } from '@myskolos/ui';
 import { CONTACT_HONEYPOT_FIELD } from '@/lib/marketing-contact-honeypot';
+import { clampAsciiInput } from '@/lib/marketing-form-input';
 
 type SubmitResult =
   | { ok: true; code: 'ACCEPTED'; welcomeDispatched?: boolean }
@@ -84,113 +85,123 @@ export function ContactForm() {
   const successId = `${feedbackId}-success`;
 
   return (
-    <form
-      className="mkt-form"
-      onSubmit={onSubmit}
-      noValidate
-      data-hydrated={hydrated ? 'true' : 'false'}
-      data-testid="marketing-contact-form"
-      aria-describedby="contact-form-help"
-    >
-      <p id="contact-form-help">
-        Fields are validated on the server. Do not include pupil names, marks, fees or other school
-        records. Outbound email delivery is not claimed unless an approved channel is configured.
-      </p>
-      {result?.ok === false ? (
-        <Alert
-          ref={errorRef}
-          tone="error"
-          id={errorSummaryId}
-          data-testid="contact-form-error"
-          aria-labelledby={errorSummaryId}
-        >
-          <strong>Unable to submit inquiry.</strong> {result.message}
-          {fieldErrors
-            ? Object.values(fieldErrors).map((err) => (
-                <span key={err} style={{ display: 'block' }}>
-                  {err}
-                </span>
-              ))
-            : null}
-        </Alert>
-      ) : null}
-      {result?.ok === true ? (
-        <Alert ref={successRef} tone="info" id={successId} data-testid="contact-form-success">
-          Thank you — we have received your interest and you will be welcome shortly.
-          {result.welcomeDispatched
-            ? ' A confirmation email was sent when outbound mail is configured.'
-            : ' Our team will follow up using the details you provided.'}{' '}
-          For hands-on evaluation with synthetic data, see{' '}
-          <a href="/onboarding">school onboarding</a>.
-        </Alert>
-      ) : null}
-      <div className="mkt-honeypot" aria-hidden="true">
-        <label htmlFor="contact-company-web">Company website</label>
-        <input
-          id="contact-company-web"
-          name={CONTACT_HONEYPOT_FIELD}
-          type="text"
-          tabIndex={-1}
-          autoComplete="off"
-          value={honeypot}
-          onChange={(e) => setHoneypot(e.target.value)}
-        />
+    <div className="inquiry-studio">
+      <div className="inquiry-studio-rail" aria-hidden="true">
+        <p className="inquiry-studio-kicker">Secure operator channel</p>
+        <ul>
+          <li>ASCII-only fields validated on your device and on the server</li>
+          <li>No pupil names, marks, fees or school records in this form</li>
+          <li>Rate-limited ingest with origin checks on production hosts</li>
+        </ul>
       </div>
-      <TextField
-        id="contact-name"
-        label="Your name"
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        autoComplete="name"
-        required
-        maxLength={120}
-        aria-invalid={Boolean(fieldErrors?.name) || undefined}
-        aria-describedby={
-          fieldErrors?.name ? `${errorSummaryId} contact-form-help` : 'contact-form-help'
-        }
-      />
-      <TextField
-        id="contact-email"
-        label="Work email"
-        type="email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        autoComplete="email"
-        required
-        maxLength={254}
-        aria-invalid={Boolean(fieldErrors?.email) || undefined}
-        aria-describedby={fieldErrors?.email ? errorSummaryId : undefined}
-      />
-      <TextField
-        id="contact-org"
-        label="School or organisation"
-        value={organisation}
-        onChange={(e) => setOrganisation(e.target.value)}
-        autoComplete="organization"
-        required
-        maxLength={160}
-        aria-invalid={Boolean(fieldErrors?.organisation) || undefined}
-        aria-describedby={fieldErrors?.organisation ? errorSummaryId : undefined}
-      />
-      <div className="ms-field">
-        <label className="ms-label" htmlFor="contact-message">
-          Message
-        </label>
-        <textarea
-          id="contact-message"
-          className="ms-input mkt-textarea"
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
+      <form
+        className="inquiry-studio-form"
+        onSubmit={onSubmit}
+        noValidate
+        data-hydrated={hydrated ? 'true' : 'false'}
+        data-testid="marketing-contact-form"
+        aria-describedby="contact-form-help"
+      >
+        <p id="contact-form-help" className="inquiry-studio-help">
+          Fields are validated on the server. Do not include pupil names, marks, fees or other school
+          records. Outbound email delivery depends on approved mail configuration.
+        </p>
+        {result?.ok === false ? (
+          <Alert
+            ref={errorRef}
+            tone="error"
+            id={errorSummaryId}
+            data-testid="contact-form-error"
+            aria-labelledby={errorSummaryId}
+          >
+            <strong>Unable to submit inquiry.</strong> {result.message}
+            {fieldErrors
+              ? Object.values(fieldErrors).map((err) => (
+                  <span key={err} style={{ display: 'block' }}>
+                    {err}
+                  </span>
+                ))
+              : null}
+          </Alert>
+        ) : null}
+        {result?.ok === true ? (
+          <Alert ref={successRef} tone="info" id={successId} data-testid="contact-form-success">
+            Thank you — we have received your interest and you will be welcome shortly.
+            {result.welcomeDispatched
+              ? ' A confirmation email was sent when outbound mail is configured.'
+              : ' Our team will follow up using the details you provided.'}{' '}
+            For hands-on evaluation with synthetic data, see{' '}
+            <a href="/onboarding">school onboarding</a>.
+          </Alert>
+        ) : null}
+        <div className="mkt-honeypot" aria-hidden="true">
+          <label htmlFor="contact-company-web">Company website</label>
+          <input
+            id="contact-company-web"
+            name={CONTACT_HONEYPOT_FIELD}
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            value={honeypot}
+            onChange={(e) => setHoneypot(e.target.value)}
+          />
+        </div>
+        <TextField
+          id="contact-name"
+          label="Your name"
+          value={name}
+          onChange={(e) => setName(clampAsciiInput(e.target.value, 120))}
+          autoComplete="name"
           required
-          maxLength={2000}
-          rows={6}
-          aria-invalid={Boolean(fieldErrors?.message) || undefined}
-          aria-describedby={fieldErrors?.message ? errorSummaryId : undefined}
+          maxLength={120}
+          aria-invalid={Boolean(fieldErrors?.name) || undefined}
+          aria-describedby={
+            fieldErrors?.name ? `${errorSummaryId} contact-form-help` : 'contact-form-help'
+          }
         />
-      </div>
-      <Button type="submit" disabled={!hydrated || busy}>
-        {busy ? 'Submitting…' : 'Submit inquiry'}
-      </Button>
-    </form>
+        <TextField
+          id="contact-email"
+          label="Work email"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(clampAsciiInput(e.target.value, 254))}
+          autoComplete="email"
+          required
+          maxLength={254}
+          aria-invalid={Boolean(fieldErrors?.email) || undefined}
+          aria-describedby={fieldErrors?.email ? errorSummaryId : undefined}
+        />
+        <TextField
+          id="contact-org"
+          label="School or organisation"
+          value={organisation}
+          onChange={(e) => setOrganisation(clampAsciiInput(e.target.value, 160))}
+          autoComplete="organization"
+          required
+          maxLength={160}
+          aria-invalid={Boolean(fieldErrors?.organisation) || undefined}
+          aria-describedby={fieldErrors?.organisation ? errorSummaryId : undefined}
+        />
+        <div className="ms-field">
+          <label className="ms-label" htmlFor="contact-message">
+            Message
+          </label>
+          <textarea
+            id="contact-message"
+            className="ms-input mkt-textarea inquiry-studio-textarea"
+            value={message}
+            onChange={(e) => setMessage(clampAsciiInput(e.target.value, 2000))}
+            required
+            maxLength={2000}
+            rows={6}
+            aria-invalid={Boolean(fieldErrors?.message) || undefined}
+            aria-describedby={fieldErrors?.message ? errorSummaryId : undefined}
+          />
+        </div>
+        <Button type="submit" disabled={!hydrated || busy}>
+          {busy ? 'Submitting…' : 'Submit inquiry'}
+        </Button>
+      </form>
+    </div>
   );
 }
