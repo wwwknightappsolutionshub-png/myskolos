@@ -19,7 +19,7 @@ export const aboutLayout = [
         text: 'Reference screenshots from other products are inspiration only. MySkolOS uses its own brand palette, information architecture and copy. No customer logos, testimonials or school counts are fabricated here.',
       },
       {
-        text: 'The project is under active local development. A production deployment and service-level commitments have not been established.',
+        text: 'MySkolOS is offered as a hosted school platform. Schools onboard with our team; commercial terms are agreed during setup.',
       },
     ],
     links: [
@@ -35,12 +35,12 @@ export const contactLayout = [
     blockType: 'pageHero',
     title: 'Contact',
     breadcrumbLabel: 'Contact',
-    lede: 'Start a school evaluation, or leave an inquiry for the operator inbox.',
+    lede: 'Talk with our team about onboarding your school or ask a product question.',
   },
   {
     blockType: 'textSection',
     anchorId: 'inquiry-heading',
-    heading: 'Operator inquiry',
+    heading: 'Get in touch',
     embed: 'contactForm',
   },
 ];
@@ -50,7 +50,7 @@ export const securityLayout = [
     blockType: 'pageHero',
     title: 'Security posture',
     breadcrumbLabel: 'Security',
-    lede: 'This page describes controls that exist in the product design and local implementation. It is not a certification, penetration-test report or legal compliance claim.',
+    lede: 'How MySkolOS protects school data and access. This overview supports your security review — it is not a third-party certification.',
   },
   {
     blockType: 'textSection',
@@ -83,15 +83,17 @@ export const securityLayout = [
   {
     blockType: 'textSection',
     anchorId: 'limits-heading',
-    heading: 'Limits and open work',
+    heading: 'Transparency',
     bullets: [
-      { text: 'Production domain, cookie and TLS strategy remain open (OD-07).' },
-      { text: 'Live-data privacy/legal duties remain open (OD-12); evaluation uses synthetic data.' },
-      { text: 'No claim of completed external security audit or certification is made here.' },
       {
-        text: 'Contabo off-host backup and RPO/RTO targets are engineering goals. They are not proven and not an SLA.',
+        text: 'We design for tenant isolation, audited access, and fail-closed behaviour when something is unknown.',
       },
-      { text: 'No uptime percentage, ISO/SOC, or NDPA certification claim is made on this page.' },
+      {
+        text: 'Schools work with our team on onboarding and privacy before importing live pupil data.',
+      },
+      {
+        text: 'We do not display ISO, SOC, or regulator certification badges here; ask us for current review materials.',
+      },
     ],
     buttons: [
       { label: 'Contact', href: '/contact', variant: 'primary' },
@@ -105,7 +107,7 @@ export const resourcesLayout = [
     blockType: 'pageHero',
     title: 'Resources',
     breadcrumbLabel: 'Resources',
-    lede: 'Approved long-form articles are not published yet. This index links to truthful product pages already on the marketing site. No fabricated case studies or partner blogs.',
+    lede: 'Product guides and articles for school leaders. Explore modules, security, and privacy on MySkolOS.',
   },
   {
     blockType: 'textSection',
@@ -130,10 +132,10 @@ export const resourcesLayout = [
       {
         title: 'Operator contact',
         href: '/contact',
-        body: 'Leave an inquiry for evaluation and onboarding support.',
+        body: 'Contact our team for onboarding and product questions.',
       },
     ],
-    note: 'Article publishing workflow: not started (content approval pending).',
+    note: 'New articles are added here as they are published.',
   },
 ];
 
@@ -142,27 +144,24 @@ export const termsLayout = [
     blockType: 'pageHero',
     title: 'Terms of use',
     breadcrumbLabel: 'Terms',
-    lede: 'Interim terms for browsing the public marketing site and running local evaluation onboarding. Not a production SaaS agreement.',
+    lede: 'Terms for browsing myskolos.com and joining early access. Your school’s service agreement is provided during onboarding.',
   },
   {
     blockType: 'textSection',
     anchorId: 'terms-body',
-    heading: 'Evaluation use',
+    heading: 'Using this site',
     bullets: [
       {
-        text: 'The software and documentation are provided for evaluation and development. Production readiness has not been declared.',
+        text: 'Use the marketing site and signup forms lawfully. Do not misuse contact forms or attempt to disrupt the service.',
       },
       {
-        text: 'Do not upload live pupil, guardian, staff or financial records into evaluation environments while OD-12 remains open.',
+        text: 'Do not attempt to access another school’s tenant, bypass authentication, or probe systems without authorisation.',
       },
       {
-        text: 'Do not attempt to access another school’s tenant, bypass authentication, or probe systems beyond authorised testing.',
+        text: 'Feature descriptions reflect the current product. If a capability needs setup, we say so clearly in the app.',
       },
       {
-        text: 'Marketing claims on this site are limited to implemented capabilities. Deferred modules are labelled as such.',
-      },
-      {
-        text: 'Published pricing and commercial contracts are not offered on this site until OD-18 / OD-20 are resolved.',
+        text: 'Published pricing is indicative; your operator confirms plans and contracts when you onboard.',
       },
     ],
     links: [

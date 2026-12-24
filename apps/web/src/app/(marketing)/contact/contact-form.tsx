@@ -106,8 +106,8 @@ export function ContactForm() {
       >
         <h3 className="inquiry-form-title">Send your inquiry</h3>
         <p id="contact-form-help" className="inquiry-studio-help">
-          ASCII-only fields, server validation, honeypot, origin checks and rate limits on production
-          hosts. Do not include pupil names, marks, fees or school records.
+          Tell us about your school and how to reach you. For privacy, share general contact details
+          here — not student records, grades, or fee amounts.
         </p>
         {result?.ok === false ? (
           <div

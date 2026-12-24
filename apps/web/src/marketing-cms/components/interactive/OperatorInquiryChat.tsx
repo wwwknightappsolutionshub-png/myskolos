@@ -7,8 +7,6 @@ type ChatLine = {
   text: string;
 };
 
-type DraftLine = ChatLine & { visibleChars: number };
-
 const SCRIPT: ChatLine[] = [
   {
     from: 'school',
@@ -16,21 +14,28 @@ const SCRIPT: ChatLine[] = [
   },
   {
     from: 'platform',
-    text: 'Thanks for reaching out. Share your work email and school name in the form — our operator team picks up from there.',
+    text: 'Thanks for reaching out. Share your work email and school name in the form — our team picks up from there.',
   },
   {
     from: 'school',
-    text: 'Understood. We will avoid pupil names or marks in this channel.',
+    text: 'Sounds good. We will add our details in the form now.',
   },
   {
     from: 'platform',
-    text: 'Perfect. Inquiries are validated, rate-limited, and reviewed with tenant isolation in mind.',
+    text: 'Perfect. We will follow up by email and help you plan the next steps for your school.',
   },
 ];
 
-const TYPING_MS = 850;
-const BETWEEN_MS = 700;
-const CHAR_MS = 24;
+/** Pause after a bubble lands before the other side starts typing. */
+const PAUSE_AFTER_MESSAGE_MS = 1_200;
+const TYPING_BASE_MS = 1_600;
+const TYPING_PER_CHAR_MS = 14;
+const TYPING_CAP_MS = 3_400;
+const INITIAL_DELAY_MS = 700;
+
+function typingDelayMs(text: string): number {
+  return Math.min(TYPING_CAP_MS, TYPING_BASE_MS + text.length * TYPING_PER_CHAR_MS);
+}
 
 function schedule(fn: () => void, ms: number, timers: number[]) {
   timers.push(window.setTimeout(fn, ms));
@@ -41,13 +46,11 @@ export function OperatorInquiryChat() {
   const windowRef = useRef<HTMLDivElement | null>(null);
   const [lines, setLines] = useState<ChatLine[]>([]);
   const [typingFrom, setTypingFrom] = useState<'school' | 'platform' | null>(null);
-  const [draft, setDraft] = useState<DraftLine | null>(null);
 
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const timers: number[] = [];
     let scriptIndex = 0;
-    let charIndex = 0;
 
     function scrollToEnd() {
       const el = windowRef.current;
@@ -55,42 +58,30 @@ export function OperatorInquiryChat() {
       el.scrollTop = el.scrollHeight;
     }
 
-    function startLine() {
-      if (scriptIndex >= SCRIPT.length) return;
+    function playLine() {
+      if (scriptIndex >= SCRIPT.length) {
+        setTypingFrom(null);
+        return;
+      }
       const row = SCRIPT[scriptIndex]!;
       if (reduce) {
         setLines((prev) => [...prev, row]);
         scriptIndex += 1;
-        schedule(() => startLine(), 120, timers);
+        schedule(playLine, 220, timers);
         return;
       }
+
       setTypingFrom(row.from);
       schedule(() => {
         setTypingFrom(null);
-        setDraft({ ...row, visibleChars: 0 });
-        charIndex = 0;
-        schedule(revealChars, CHAR_MS, timers);
-      }, TYPING_MS, timers);
-    }
-
-    function revealChars() {
-      const row = SCRIPT[scriptIndex];
-      if (!row) return;
-      charIndex += 1;
-      if (charIndex <= row.text.length) {
-        setDraft({ ...row, visibleChars: charIndex });
+        setLines((prev) => [...prev, row]);
+        scriptIndex += 1;
         scrollToEnd();
-        schedule(revealChars, CHAR_MS, timers);
-        return;
-      }
-      setDraft(null);
-      setLines((prev) => [...prev, row]);
-      scriptIndex += 1;
-      scrollToEnd();
-      schedule(startLine, BETWEEN_MS, timers);
+        schedule(playLine, PAUSE_AFTER_MESSAGE_MS, timers);
+      }, typingDelayMs(row.text), timers);
     }
 
-    schedule(startLine, 400, timers);
+    schedule(playLine, INITIAL_DELAY_MS, timers);
 
     return () => timers.forEach((t) => window.clearTimeout(t));
   }, []);
@@ -99,12 +90,12 @@ export function OperatorInquiryChat() {
     const el = windowRef.current;
     if (!el) return;
     el.scrollTop = el.scrollHeight;
-  }, [lines, draft, typingFrom]);
+  }, [lines, typingFrom]);
 
   return (
     <div className="operator-chat" aria-labelledby={`${regionId}-label`}>
       <p id={`${regionId}-label`} className="operator-chat-kicker">
-        Live operator thread (demo)
+        Conversation preview
       </p>
       <div
         ref={windowRef}
@@ -124,20 +115,7 @@ export function OperatorInquiryChat() {
             <p>{line.text}</p>
           </div>
         ))}
-        {draft ? (
-          <div
-            className={`operator-chat-bubble operator-chat-bubble--${draft.from} operator-chat-bubble--composing`}
-          >
-            <span className="operator-chat-meta">
-              {draft.from === 'school' ? 'School admin' : 'Platform provider'}
-            </span>
-            <p>
-              {draft.text.slice(0, draft.visibleChars)}
-              <span className="operator-chat-caret" aria-hidden="true" />
-            </p>
-          </div>
-        ) : null}
-        {typingFrom && !draft ? (
+        {typingFrom ? (
           <div
             className={`operator-chat-bubble operator-chat-bubble--${typingFrom} operator-chat-bubble--typing`}
             aria-label={`${typingFrom === 'school' ? 'School' : 'Platform'} typing`}

@@ -2134,32 +2134,11 @@ input:focus-visible {
 
 .operator-chat-bubble--typing {
   padding: 0.85rem 1rem;
-  min-width: 3.5rem;
+  min-width: 4.25rem;
 }
 
-.operator-chat-bubble--composing p {
-  white-space: pre-wrap;
-}
-
-.operator-chat-caret {
-  display: inline-block;
-  width: 2px;
-  height: 1em;
-  margin-left: 1px;
-  vertical-align: text-bottom;
-  background: currentColor;
-  opacity: 0.75;
-  animation: chat-caret 1s step-end infinite;
-}
-
-@keyframes chat-caret {
-  0%,
-  100% {
-    opacity: 0;
-  }
-  50% {
-    opacity: 0.85;
-  }
+.operator-chat-bubble--typing .operator-chat-dots {
+  margin-top: 0.15rem;
 }
 
 .operator-chat-dots {
@@ -2624,8 +2603,7 @@ input:focus-visible {
   }
 
   .operator-chat-bubble,
-  .operator-chat-dots span,
-  .operator-chat-caret {
+  .operator-chat-dots span {
     animation: none !important;
   }
 }

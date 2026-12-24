@@ -13,7 +13,7 @@ export const homeLayout = [
     primaryCtaHref: '#join',
     secondaryCtaLabel: 'Tour the platform →',
     secondaryCtaHref: '#platform',
-    micro: 'Join the waitlist. No card needed to begin.',
+    micro: 'Request access. No card required to get started.',
     trustItems: [],
     lanes: [
       { label: 'Admit', detail: 'Intake applications, reviews and enrolment into the same learner record.' },
@@ -131,8 +131,7 @@ export const homeLayout = [
     panelCopy:
       "Leave your email and, if you'd like, your WhatsApp number. We'll help you take the next step with your school.",
     submitLabel: 'Join early access',
-    formNote:
-      'By joining, you agree to our Terms of Service and Privacy Policy. Submissions are validated and stored securely for follow-up.',
+    formNote: 'By joining, you agree to our Terms of Service and Privacy Policy.',
   },
   {
     blockType: 'pricingPlans',
@@ -140,7 +139,7 @@ export const homeLayout = [
     kicker: 'Room to start. Room to grow.',
     heading: 'Pay for the seats you fill',
     headingEmphasis: 'not a skyscraper licence.',
-    lede: 'Start free for up to 100 students. Compare what is included before you choose a paid plan. Figures below are illustrative for early access, and they do not start a live checkout.',
+    lede: 'Start free for up to 100 students. Compare what is included before you choose a paid plan. Prices shown are starting points — your operator confirms the right plan at onboarding.',
     plans: [
       {
         planCode: 'free',
