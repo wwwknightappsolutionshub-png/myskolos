@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en-NG">
+  <head>
+    <meta charset="utf-8" />
+    <title>MySkolOS hero mock — central register</title>
+    <style>
+      @font-face {
+        font-family: 'Bricolage Mock';
+        src: url('../../../apps/web/src/app/fonts/BricolageGrotesque-latin-wght.woff2') format('woff2');
+        font-weight: 200 800;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'Anek Mock';
+        src: url('../../../apps/web/src/app/fonts/AnekLatin-latin-wght.ttf') format('truetype');
+        font-weight: 400 700;
+        font-display: swap;
+      }
+
+      :root {
+        --deep: #00203f;
+        --primary: #004e89;
+        --bright: #007ea7;
+        --paper: #f4f1ea;
+        --paper-line: #c8c2b4;
+        --ink: #141c2e;
+        --ink-muted: #5a6178;
+        --rule: color-mix(in srgb, var(--deep) 14%, transparent);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--paper);
+      }
+
+      .frame {
+        width: 1920px;
+        height: 1080px;
+        position: relative;
+        overflow: hidden;
+        background: var(--paper);
+        color: var(--ink);
+      }
+
+      /* Diagonal navy plane — breaks the “white box + cards” template */
+      .plane {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          118deg,
+          transparent 0%,
+          transparent 46%,
+          var(--deep) 46%,
+          var(--deep) 100%
+        );
+        pointer-events: none;
+      }
+
+      .grid-rule {
+        position: absolute;
+        inset: 0;
+        background-image: linear-gradient(var(--rule) 1px, transparent 1px),
+          linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+        background-size: 64px 64px;
+        opacity: 0.45;
+        mask-image: linear-gradient(90deg, #000 0%, #000 42%, transparent 72%);
+        pointer-events: none;
+      }
+
+      .nav {
+        position: relative;
+        z-index: 3;
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        padding: 2.25rem 3.25rem 0;
+        font-family: 'Anek Mock', sans-serif;
+      }
+
+      .nav-mark {
+        font-family: 'Bricolage Mock', sans-serif;
+        font-weight: 800;
+        font-size: 1.05rem;
+        letter-spacing: 0.32em;
+        text-transform: uppercase;
+        color: var(--deep);
+      }
+
+      .nav-access {
+        font-weight: 700;
+        font-size: 0.92rem;
+        color: var(--ink);
+        text-decoration: none;
+        border-bottom: 2px solid var(--bright);
+        padding-bottom: 0.2rem;
+      }
+
+      .hero {
+        position: relative;
+        z-index: 2;
+        display: grid;
+        grid-template-columns: 0.95fr 1.05fr;
+        gap: 0;
+        height: calc(1080px - 5.5rem);
+        padding: 1.5rem 3.25rem 2.75rem;
+        align-items: stretch;
+      }
+
+      .copy {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        padding-bottom: 2.5rem;
+        max-width: 640px;
+      }
+
+      .serial {
+        font-family: 'Anek Mock', monospace;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--primary);
+        margin: 0 0 1.75rem;
+      }
+
+      h1 {
+        margin: 0;
+        font-family: 'Bricolage Mock', sans-serif;
+        font-weight: 800;
+        font-size: 5.5rem;
+        line-height: 0.94;
+        letter-spacing: -0.04em;
+        font-variation-settings: 'opsz' 96, 'wght' 800;
+      }
+
+      .h1-quiet {
+        display: block;
+        color: var(--ink);
+        font-weight: 700;
+        font-size: 0.58em;
+        letter-spacing: -0.02em;
+        margin-bottom: 0.2em;
+      }
+
+      .h1-loud {
+        display: block;
+        color: var(--deep);
+        text-transform: uppercase;
+        max-width: 9ch;
+      }
+
+      .h1-loud em {
+        font-style: normal;
+        color: var(--bright);
+      }
+
+      .lede {
+        margin: 1.65rem 0 0;
+        max-width: 34ch;
+        font-size: 1.05rem;
+        line-height: 1.7;
+        color: var(--ink-muted);
+      }
+
+      .cta-block {
+        margin-top: 2.25rem;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.85rem;
+      }
+
+      .cta-main {
+        display: inline-block;
+        background: var(--deep);
+        color: #fff;
+        text-decoration: none;
+        padding: 1rem 1.35rem;
+        font-weight: 800;
+        font-size: 0.88rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        border: none;
+        clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+      }
+
+      .cta-ghost {
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: var(--primary);
+        text-decoration: none;
+      }
+
+      .cta-ghost span {
+        color: var(--ink-muted);
+        font-weight: 500;
+      }
+
+      /* Right: continuous register — not floating widgets */
+      .register-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        padding-left: 2rem;
+      }
+
+      .register {
+        position: relative;
+        width: min(100%, 780px);
+        min-height: 620px;
+        background: #fff;
+        border: 1px solid var(--paper-line);
+        box-shadow: 12px 0 0 color-mix(in srgb, var(--deep) 8%, transparent);
+        display: grid;
+        grid-template-columns: 48px 1fr;
+      }
+
+      .perforation {
+        background: repeating-linear-gradient(
+          180deg,
+          var(--paper) 0,
+          var(--paper) 7px,
+          #fff 7px,
+          #fff 14px
+        );
+        border-right: 2px dashed var(--paper-line);
+        position: relative;
+      }
+
+      .perforation::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 50%;
+        width: 12px;
+        translate: -50% 0;
+        background: repeating-linear-gradient(
+          180deg,
+          transparent 0,
+          transparent 10px,
+          var(--paper-line) 10px,
+          var(--paper-line) 18px
+        );
+        opacity: 0.65;
+      }
+
+      .register-body {
+        padding: 1.35rem 1.5rem 1.5rem 1.25rem;
+        font-family: 'Anek Mock', ui-monospace, monospace;
+        font-size: 0.78rem;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .register-head {
+        display: grid;
+        grid-template-columns: 72px 1.4fr 72px 88px 88px;
+        gap: 0.5rem;
+        padding-bottom: 0.65rem;
+        border-bottom: 2px solid var(--deep);
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        font-size: 0.62rem;
+        color: var(--deep);
+      }
+
+      .register-row {
+        display: grid;
+        grid-template-columns: 72px 1.4fr 72px 88px 88px;
+        gap: 0.5rem;
+        padding: 0.55rem 0;
+        border-bottom: 1px solid color-mix(in srgb, var(--paper-line) 80%, #fff);
+        color: var(--ink-muted);
+        align-items: center;
+      }
+
+      .register-row.muted {
+        opacity: 0.38;
+      }
+
+      .register-row.active {
+        background: color-mix(in srgb, var(--bright) 10%, #fff);
+        margin: 0 -1.25rem;
+        padding-left: 1.25rem;
+        padding-right: 1.25rem;
+        color: var(--ink);
+        font-weight: 700;
+        border-bottom-color: color-mix(in srgb, var(--bright) 35%, transparent);
+        box-shadow: inset 4px 0 0 var(--bright);
+      }
+
+      .register-row.active .col-status {
+        color: var(--primary);
+      }
+
+      .register-title {
+        position: absolute;
+        top: -0.35rem;
+        right: 1.5rem;
+        font-family: 'Bricolage Mock', sans-serif;
+        font-weight: 800;
+        font-size: 0.68rem;
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
+        color: #fff;
+        background: var(--primary);
+        padding: 0.35rem 0.65rem;
+        clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+      }
+
+      .spine-label {
+        position: absolute;
+        right: -2.75rem;
+        top: 50%;
+        translate: 0 -50%;
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        font-family: 'Bricolage Mock', sans-serif;
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.35em;
+        text-transform: uppercase;
+        color: color-mix(in srgb, #fff 72%, var(--bright));
+      }
+
+      .atlas-lines {
+        position: absolute;
+        left: 8%;
+        right: 22%;
+        bottom: 8%;
+        height: 200px;
+        opacity: 0.55;
+        pointer-events: none;
+      }
+
+      .watermark {
+        position: absolute;
+        left: 3.25rem;
+        bottom: 1.5rem;
+        font-size: 0.68rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: color-mix(in srgb, var(--ink-muted) 60%, transparent);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="frame">
+      <div class="plane" aria-hidden="true"></div>
+      <div class="grid-rule" aria-hidden="true"></div>
+
+      <header class="nav">
+        <span class="nav-mark">MySkolOS</span>
+        <a class="nav-access" href="#">Request access</a>
+      </header>
+
+      <section class="hero" aria-label="Hero mock central register">
+        <div class="copy">
+          <p class="serial">Reg. 2025 · one thread per learner</p>
+          <h1>
+            <span class="h1-quiet">Fees, results, families —</span>
+            <span class="h1-loud">not three files.<br /><em>One</em> register.</span>
+          </h1>
+          <p class="lede">
+            School ops software that keeps billing, classwork, and parent updates on the same index
+            line — so staff stop re-typing what admission already knew.
+          </p>
+          <div class="cta-block">
+            <a class="cta-main" href="#">Request early access</a>
+            <a class="cta-ghost" href="#">Tour the platform <span>— no card to start</span></a>
+          </div>
+        </div>
+
+        <div class="register-wrap">
+          <span class="spine-label" aria-hidden="true">Central register</span>
+          <div class="register" aria-hidden="true">
+            <span class="register-title">Active row</span>
+            <div class="perforation"></div>
+            <div class="register-body">
+              <div class="register-head">
+                <span>Reg</span>
+                <span>Name</span>
+                <span>Class</span>
+                <span>Fees</span>
+                <span>Result</span>
+              </div>
+              <div class="register-row muted">
+                <span>A-1182</span><span>Chidi O.</span><span>SS1</span><span>cleared</span><span>—</span>
+              </div>
+              <div class="register-row muted">
+                <span>A-1204</span><span>Funke A.</span><span>JSS3</span><span>part</span><span>B+</span>
+              </div>
+              <div class="register-row active">
+                <span>A-1240</span><span>Ada M.</span><span>JSS2B</span><span class="col-status">paid</span
+                ><span>B+ / A</span>
+              </div>
+              <div class="register-row">
+                <span>A-1241</span><span>Ibrahim K.</span><span>JSS1</span><span>due</span><span>—</span>
+              </div>
+              <div class="register-row">
+                <span>A-1242</span><span>Grace E.</span><span>SS2</span><span>cleared</span><span>A</span>
+              </div>
+              <div class="register-row muted">
+                <span>A-1243</span><span>…</span><span>…</span><span>…</span><span>…</span>
+              </div>
+              <div class="register-row muted">
+                <span>A-1244</span><span>…</span><span>…</span><span>…</span><span>…</span>
+              </div>
+            </div>
+          </div>
+
+          <svg class="atlas-lines" viewBox="0 0 800 200" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="g" x1="0" x2="1">
+                <stop offset="0" stop-color="#007ea7" stop-opacity="0" />
+                <stop offset="0.5" stop-color="#007ea7" stop-opacity="0.85" />
+                <stop offset="1" stop-color="#004e89" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <g fill="none" stroke="url(#g)" stroke-width="1.5">
+              <path d="M0 160 H760" opacity="0.35" />
+              <path d="M40 120 H720" opacity="0.25" />
+              <path d="M80 178 C220 40, 380 60, 520 140" stroke-width="2.2" />
+              <path d="M520 140 C620 200, 700 100, 780 40" stroke-width="1.8" opacity="0.7" />
+            </g>
+            <circle cx="520" cy="140" r="5" fill="#007ea7" />
+          </svg>
+        </div>
+      </section>
+
+      <p class="watermark">Hero mock v2 · central register · not implemented</p>
+    </div>
+  </body>
+</html>

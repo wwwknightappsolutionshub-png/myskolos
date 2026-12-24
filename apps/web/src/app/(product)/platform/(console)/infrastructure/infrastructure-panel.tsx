@@ -1,8 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Alert } from '@myskolos/ui';
+import { Alert, Button, TextField } from '@myskolos/ui';
 import { ccGet, ccPost } from '@/lib/platform-cc-api';
+import {
+  PlatformDeskCallout,
+  PlatformDeskDisclosure,
+  infraStatusClass,
+} from '../platform-desk';
 
 type Setting = {
   key: string;
@@ -52,6 +57,15 @@ const FORMS: Record<string, { label: string; fields: { name: string; label: stri
   },
 };
 
+function savedSummary(setting: Setting): string {
+  const parts = Object.entries(setting.publicConfig)
+    .filter(([, value]) => value != null && value !== '')
+    .map(([name, value]) => `${name}=${Array.isArray(value) ? value.join(',') : String(value)}`);
+  if (parts.length === 0 && !setting.secretConfigured) return 'Nothing saved yet';
+  if (parts.length === 0 && setting.secretConfigured) return 'Secret stored (not shown)';
+  return parts.join(' · ');
+}
+
 export function InfrastructureSettingsPanel() {
   const [settings, setSettings] = useState<Setting[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -79,8 +93,9 @@ export function InfrastructureSettingsPanel() {
         continue;
       }
       if (field.name === 'allow') publicConfig.allow = value.split(',').map((item) => item.trim()).filter(Boolean);
-      else if (field.name === 'retentionDays' || field.name === 'backupAgeHours') publicConfig[field.name] = value === '' ? null : Number(value);
-      else publicConfig[field.name] = value;
+      else if (field.name === 'retentionDays' || field.name === 'backupAgeHours') {
+        publicConfig[field.name] = value === '' ? null : Number(value);
+      } else publicConfig[field.name] = value;
     }
     setError(null);
     const body = await ccPost<{ setting: Setting }>(`/infrastructure/${key}`, { publicConfig, secret });
@@ -89,78 +104,109 @@ export function InfrastructureSettingsPanel() {
   }
 
   return (
-    <section className="ms-desk-stack">
-      {error ? <Alert tone="error">{error}</Alert> : null}
-      {notice ? <Alert tone="info">{notice}</Alert> : null}
-      <p className="ms-desk-note">
-        Saved configuration is not a live connection. Off-host recovery and external alert delivery stay unverified until those checks succeed.
-      </p>
-      {settings.map((setting) => {
-        const spec = FORMS[setting.key];
-        if (!spec) return null;
-        return (
-          <form
-            key={setting.key}
-            className="ms-desk-stack"
-            onSubmit={(event) => {
-              event.preventDefault();
-              void save(setting.key, event.currentTarget).catch((err: unknown) =>
-                setError(err instanceof Error ? err.message : 'Save failed'),
-              );
-            }}
-          >
-            <h2>{spec.label}</h2>
-            <p>
-              Status: {setting.status}. {setting.statusDetail}
-              {setting.secretConfigured ? ' A secret is stored and is not shown.' : ''}
-            </p>
-            <p>
-              Saved:{' '}
-              {Object.entries(setting.publicConfig)
-                .filter(([, value]) => value != null && value !== '')
-                .map(([name, value]) => `${name}=${Array.isArray(value) ? value.join(',') : String(value)}`)
-                .join('; ') || 'nothing yet'}
-            </p>
-            {spec.fields.map((field) => (
-              <label key={field.name}>
-                {field.label}
-                <input name={field.name} type={field.secret ? 'password' : 'text'} autoComplete="off" />
-              </label>
-            ))}
-            <button type="submit">Save</button>
-            <button
-              type="button"
-              onClick={() => {
-                void ccPost(`/infrastructure/${setting.key}/verify`, {})
-                  .then(() => reload())
-                  .catch((err: unknown) => setError(err instanceof Error ? err.message : 'Verification failed'));
-              }}
+    <div className="ms-plat-infra">
+      {(error || notice) && (
+        <div className="ms-plat-infra-alerts">
+          {error ? <Alert tone="error">{error}</Alert> : null}
+          {notice ? <Alert tone="info">{notice}</Alert> : null}
+        </div>
+      )}
+
+      <PlatformDeskCallout>
+        Saved configuration is not a live connection. Off-host recovery and external alert delivery stay
+        unverified until those checks succeed.
+      </PlatformDeskCallout>
+
+      <div className="ms-plat-infra-list">
+        {settings.map((setting) => {
+          const spec = FORMS[setting.key];
+          if (!spec) return null;
+          return (
+            <PlatformDeskDisclosure
+              key={setting.key}
+              className="ms-plat-disclosure--infra"
+              summary={
+                <>
+                  <span className="ms-plat-infra-title">{spec.label}</span>
+                  <span className={infraStatusClass(setting.status)}>{setting.status}</span>
+                  <span className="ms-plat-disclosure-meta">{savedSummary(setting)}</span>
+                </>
+              }
             >
-              Check
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                void ccPost(`/infrastructure/${setting.key}/rollback`, {})
-                  .then(() => reload())
-                  .catch((err: unknown) => setError(err instanceof Error ? err.message : 'Rollback failed'));
-              }}
-            >
-              Roll back
-            </button>
-          </form>
-        );
-      })}
-      <button
-        type="button"
-        onClick={() => {
-          void ccPost<{ delivered: boolean }>('/infrastructure/monitoring/test-delivery', {}).then((result) => {
-            setNotice(result.delivered ? 'A notification was delivered.' : 'No external notification was sent.');
-          });
-        }}
-      >
-        Test alert delivery
-      </button>
-    </section>
+              <form
+                className="ms-plat-infra-form"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void save(setting.key, event.currentTarget).catch((err: unknown) =>
+                    setError(err instanceof Error ? err.message : 'Save failed'),
+                  );
+                }}
+              >
+                <p className="ms-plat-infra-detail">{setting.statusDetail}</p>
+                <div className="ms-plat-form-grid">
+                  {spec.fields.map((field) => (
+                    <TextField
+                      key={field.name}
+                      id={`infra-${setting.key}-${field.name}`}
+                      name={field.name}
+                      label={field.label}
+                      type={field.secret ? 'password' : 'text'}
+                      autoComplete="off"
+                      defaultValue=""
+                      hint={field.secret && setting.secretConfigured ? 'Leave blank to keep stored secret.' : undefined}
+                    />
+                  ))}
+                </div>
+                <div className="ms-plat-infra-actions">
+                  <Button type="submit">Save</Button>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => {
+                      void ccPost(`/infrastructure/${setting.key}/verify`, {})
+                        .then(() => reload())
+                        .catch((err: unknown) => setError(err instanceof Error ? err.message : 'Verification failed'));
+                    }}
+                  >
+                    Check
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => {
+                      void ccPost(`/infrastructure/${setting.key}/rollback`, {})
+                        .then(() => reload())
+                        .catch((err: unknown) => setError(err instanceof Error ? err.message : 'Rollback failed'));
+                    }}
+                  >
+                    Roll back
+                  </Button>
+                </div>
+              </form>
+            </PlatformDeskDisclosure>
+          );
+        })}
+      </div>
+
+      <section className="ms-desk-panel ms-plat-infra-test">
+        <header className="ms-desk-panel-head">
+          <div>
+            <h2>Monitoring test</h2>
+            <p>Send one alert through the configured delivery path</p>
+          </div>
+        </header>
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={() => {
+            void ccPost<{ delivered: boolean }>('/infrastructure/monitoring/test-delivery', {}).then((result) => {
+              setNotice(result.delivered ? 'A notification was delivered.' : 'No external notification was sent.');
+            });
+          }}
+        >
+          Test alert delivery
+        </Button>
+      </section>
+    </div>
   );
 }

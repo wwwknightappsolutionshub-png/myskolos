@@ -44,11 +44,13 @@ export function MarketingLeadsClient() {
   return (
     <section className="ms-desk-panel">
       <header className="ms-desk-panel-head">
-        <h2>Marketing leads</h2>
-        <p className="ms-ov-quiet">
+        <div>
+          <h2>Inbox</h2>
+          <p className="ms-ov-quiet">
           Inquiries from the public marketing contact form ({total} total
           {total > 100 ? ', showing latest 100' : ''}).
-        </p>
+          </p>
+        </div>
       </header>
       {err ? <Alert tone="error">{err}</Alert> : null}
       {loading ? <p className="ms-ov-quiet">Loading…</p> : null}

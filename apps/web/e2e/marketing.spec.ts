@@ -27,6 +27,34 @@ test.describe('MKT-01 marketing site', () => {
     });
   }
 
+  test('home hero v6 before/after compare is wired', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
+    const hero = page.locator('section.hero.hero--story');
+    await expect(hero).toBeVisible();
+    await expect(hero.getByRole('heading', { level: 1 })).toContainText(/Unify your school system/i);
+    await expect(page.locator('.hero-compare-stage')).toBeVisible();
+    await expect(page.locator('.hero-compare-brandbar .hero-compare-wordmark')).toHaveText(
+      'MySkolOS',
+    );
+    await expect(page.getByRole('tab', { name: 'Fees' })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'One record' })).toBeVisible();
+    const copy = page.locator('.hero-copy');
+    const visual = page.locator('.hero-visual--compare.hero-visual--height-locked');
+    await expect(copy).toBeVisible();
+    await expect(visual).toBeVisible();
+    const heights = await page.evaluate(() => {
+      const c = document.querySelector('.hero-copy');
+      const v = document.querySelector('.hero-visual--compare');
+      if (!c || !v) return { copy: 0, visual: 0 };
+      return {
+        copy: Math.round(c.getBoundingClientRect().height),
+        visual: Math.round(v.getBoundingClientRect().height),
+      };
+    });
+    expect(Math.abs(heights.copy - heights.visual)).toBeLessThanOrEqual(2);
+  });
+
   test('home structured data is present and truthful', async ({ page }) => {
     await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
     const json = await page.locator('script[type="application/ld+json"]').first().textContent();

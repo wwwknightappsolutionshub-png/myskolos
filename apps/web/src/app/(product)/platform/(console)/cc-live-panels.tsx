@@ -4,6 +4,7 @@ import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Button, TextField, SelectMenu } from '@myskolos/ui';
 import { ccGet, ccPost } from '@/lib/platform-cc-api';
 import { browserApi } from '@/lib/browser-api';
+import { PlatformDeskDisclosure } from './platform-desk';
 
 function useLoad<T>(loader: () => Promise<T>, reloadKey = '') {
   const [data, setData] = useState<T | null>(null);
@@ -415,20 +416,22 @@ export function LiveCrudListPanel(props: {
       {error ? <Alert tone="error">{error}</Alert> : null}
       {msg ? <Alert tone="info">{msg}</Alert> : null}
       {props.createPath && props.createFields ? (
-        <form onSubmit={onCreate} className="ms-cc-filters" style={{ marginBottom: '1rem' }}>
-          {props.createFields.map((f) => (
-            <TextField
-              key={f.name}
-              id={`cc-${props.listKey}-${f.name}`}
-              label={f.label}
-              value={form[f.name] ?? ''}
-              placeholder={f.placeholder}
-              onChange={(ev) => setForm((prev) => ({ ...prev, [f.name]: ev.target.value }))}
-              required
-            />
-          ))}
-          <Button type="submit">Create</Button>
-        </form>
+        <PlatformDeskDisclosure className="ms-plat-disclosure--inline" summary="Add or update record">
+          <form onSubmit={onCreate} className="ms-plat-form-grid ms-plat-form-grid--actions">
+            {props.createFields.map((f) => (
+              <TextField
+                key={f.name}
+                id={`cc-${props.listKey}-${f.name}`}
+                label={f.label}
+                value={form[f.name] ?? ''}
+                placeholder={f.placeholder}
+                onChange={(ev) => setForm((prev) => ({ ...prev, [f.name]: ev.target.value }))}
+                required
+              />
+            ))}
+            <Button type="submit">Create</Button>
+          </form>
+        </PlatformDeskDisclosure>
       ) : null}
       {loading ? <p className="ms-ov-quiet">Loading…</p> : null}
       {data && data.length === 0 ? <p className="ms-empty">No records yet.</p> : null}

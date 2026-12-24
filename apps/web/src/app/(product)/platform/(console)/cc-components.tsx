@@ -8,6 +8,7 @@ import {
   countToolsByStatus,
 } from '@/lib/platform-control-centre';
 import type { DashAction, DashStat } from '@/components/dash/DashLayout';
+import { PlatformDeskDisclosure } from './platform-desk';
 
 export function ConnectionBadge({ status }: { status: ConnectionStatus }) {
   const tone =
@@ -127,7 +128,10 @@ export function PlatformModuleShell({
       </header>
 
       {stats && stats.length > 0 ? (
-        <section className="ms-cc-pulse" aria-label={`${group.navLabel} snapshot`}>
+        <section
+          className="ms-cc-pulse ms-desk-pulse-compact ms-plat-pulse-row"
+          aria-label={`${group.navLabel} snapshot`}
+        >
           {stats.map((s) => (
             <div key={s.label} className="ms-cc-pulse-item">
               <span className="ms-cc-pulse-label">{s.label}</span>
@@ -139,70 +143,97 @@ export function PlatformModuleShell({
           ))}
         </section>
       ) : (
-        <section className="ms-cc-pulse ms-desk-pulse-compact" aria-label="Catalog coverage">
-          {STATUS_ORDER.map((key) =>
-            counts[key] > 0 ? (
-              <div key={key} className="ms-cc-pulse-item">
-                <span className="ms-cc-pulse-label">{CONNECTION_STATUS_LABEL[key]}</span>
-                <strong className="ms-cc-pulse-value">{counts[key]}</strong>
-                <span className="ms-cc-pulse-note">catalog tools</span>
-              </div>
-            ) : null,
-          )}
-        </section>
+        <PlatformDeskDisclosure
+          className="ms-plat-disclosure--pulse"
+          summary={
+            <>
+              Catalog coverage
+              <span className="ms-plat-disclosure-meta">
+                {counts.CONNECTED > 0 ? `${counts.CONNECTED} connected` : 'No connected tools'}
+                {counts.PARTIALLY_CONNECTED > 0
+                  ? ` · ${counts.PARTIALLY_CONNECTED} partial`
+                  : ''}
+              </span>
+            </>
+          }
+        >
+          <section className="ms-cc-pulse ms-desk-pulse-compact ms-plat-pulse-row" aria-label="Catalog coverage">
+            {STATUS_ORDER.map((key) =>
+              counts[key] > 0 ? (
+                <div key={key} className="ms-cc-pulse-item">
+                  <span className="ms-cc-pulse-label">{CONNECTION_STATUS_LABEL[key]}</span>
+                  <strong className="ms-cc-pulse-value">{counts[key]}</strong>
+                  <span className="ms-cc-pulse-note">catalog tools</span>
+                </div>
+              ) : null,
+            )}
+          </section>
+        </PlatformDeskDisclosure>
       )}
 
       <div className="ms-desk-layout ms-desk-layout--solo">
         <div className="ms-desk-main">{children}</div>
       </div>
 
-      {showRelated ? (
-        <footer className="ms-desk-foot" aria-label="Module context">
-          {gapTools.length > 0 ? (
-            <section className="ms-desk-foot-card">
-              <header className="ms-desk-foot-head">
-                <h2>Coverage gaps</h2>
-                <p>Honest catalog — not live feeds</p>
-              </header>
-              <ul className="ms-desk-gap-grid">
-                {gapTools.slice(0, 6).map((tool) => (
-                  <li key={tool.id}>
-                    <div className="ms-desk-gap-top">
-                      <strong>{tool.title}</strong>
-                      <ConnectionBadge status={tool.status} />
-                    </div>
-                    <span>{tool.dependency ?? tool.purpose}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
+      {showRelated && (gapTools.length > 0 || related.length > 0) ? (
+        <PlatformDeskDisclosure
+          className="ms-plat-disclosure--foot"
+          summary={
+            <>
+              Context &amp; shortcuts
+              <span className="ms-plat-disclosure-meta">
+                {gapTools.length > 0 ? `${Math.min(gapTools.length, 6)} gaps` : 'Destinations only'}
+              </span>
+            </>
+          }
+        >
+          <footer className="ms-desk-foot" aria-label="Module context">
+            {gapTools.length > 0 ? (
+              <section className="ms-desk-foot-card">
+                <header className="ms-desk-foot-head">
+                  <h2>Coverage gaps</h2>
+                  <p>Honest catalog — not live feeds</p>
+                </header>
+                <ul className="ms-desk-gap-grid">
+                  {gapTools.slice(0, 6).map((tool) => (
+                    <li key={tool.id}>
+                      <div className="ms-desk-gap-top">
+                        <strong>{tool.title}</strong>
+                        <ConnectionBadge status={tool.status} />
+                      </div>
+                      <span>{tool.dependency ?? tool.purpose}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
 
-          {related.length > 0 ? (
-            <section className="ms-desk-foot-card">
-              <header className="ms-desk-foot-head">
-                <h2>Related destinations</h2>
-                <p>Jump without leaving the desk</p>
-              </header>
-              <div className="ms-desk-dest-cols">
-                {related.map((section) => (
-                  <div key={section.title} className="ms-desk-dest-col">
-                    <h3>{section.title}</h3>
-                    <ul className="ms-desk-dest-links">
-                      {section.items.map((item) => (
-                        <li key={item.href}>
-                          <a href={item.href} title={item.detail}>
-                            {item.label}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            </section>
-          ) : null}
-        </footer>
+            {related.length > 0 ? (
+              <section className="ms-desk-foot-card">
+                <header className="ms-desk-foot-head">
+                  <h2>Related destinations</h2>
+                  <p>Jump without leaving the desk</p>
+                </header>
+                <div className="ms-desk-dest-cols">
+                  {related.map((section) => (
+                    <div key={section.title} className="ms-desk-dest-col">
+                      <h3>{section.title}</h3>
+                      <ul className="ms-desk-dest-links">
+                        {section.items.map((item) => (
+                          <li key={item.href}>
+                            <a href={item.href} title={item.detail}>
+                              {item.label}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            ) : null}
+          </footer>
+        </PlatformDeskDisclosure>
       ) : null}
     </div>
   );

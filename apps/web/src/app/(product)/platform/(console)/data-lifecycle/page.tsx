@@ -1,6 +1,7 @@
 import { getPlatformMenuGroup } from '@/lib/platform-control-centre';
 import { PlatformModuleShell } from '../cc-components';
 import { LiveCrudListPanel, RestrictedActionNote } from '../cc-live-panels';
+import { PlatformDeskCallout } from '../platform-desk';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,11 +18,11 @@ export default function PlatformDataLifecyclePage() {
         { href: '/platform/backup', label: 'Backup', primary: true },
       ]}
     >
-      <p className="ms-desk-note">
+      <PlatformDeskCallout>
         Requests persist with audit. Export can progress; deletion and offboarding stay{' '}
         <code>blocked_pending_safeguards</code> until retention/recovery approvals exist. No pupil
         content is shown here.
-      </p>
+      </PlatformDeskCallout>
       <LiveCrudListPanel
         title="Lifecycle requests"
         hint="Export, deletion and offboarding requests"

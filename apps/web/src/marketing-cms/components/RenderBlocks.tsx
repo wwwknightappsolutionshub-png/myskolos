@@ -33,7 +33,7 @@ function normalizeLandingHeroBlock(block: Block): Block {
     eyebrow:
       typeof block.eyebrow === 'string' && block.eyebrow.trim()
         ? block.eyebrow
-        : 'Centralizing All',
+        : 'Before spreadsheets · after one record',
   };
 }
 
@@ -79,7 +79,7 @@ function renderHeroLineTwo(lineTwo: string, brandInLineTwo: boolean) {
 
 function LandingHeroView({ block }: { block: Block }) {
   const hero = normalizeLandingHeroBlock(block);
-  const eyebrow = String(hero.eyebrow || 'Centralizing All');
+  const eyebrow = String(hero.eyebrow || 'Before spreadsheets · after one record');
   return (
     <section className="hero hero--story" id="top" aria-labelledby="hero-heading">
       <HeroStoryGrid

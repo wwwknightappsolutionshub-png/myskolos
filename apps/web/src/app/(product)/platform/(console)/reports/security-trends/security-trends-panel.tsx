@@ -3,6 +3,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Button } from '@myskolos/ui';
 import { ccGet } from '@/lib/platform-cc-api';
+import {
+  PlatformDeskCallout,
+  PlatformDeskCategory,
+  PlatformDeskDisclosure,
+} from '../../platform-desk';
 
 type Trends = {
   generatedAt: string;
@@ -56,14 +61,14 @@ export function SecurityTrendsPanel() {
   const totals = trends?.totals;
 
   return (
-    <div className="ms-security-trends-panel">
+    <div className="ms-security-trends-panel ms-plat-desk-stack">
       {error ? (
-        <Alert tone="danger">
+        <Alert tone="error">
           <strong>Error</strong>
           <p>{error}</p>
         </Alert>
       ) : null}
-      {trends ? <p className="ms-desk-note">{trends.scopeNote}</p> : null}
+      {trends ? <PlatformDeskCallout>{trends.scopeNote}</PlatformDeskCallout> : null}
       <p className="ms-cc-page-actions">
         <Button type="button" variant="secondary" onClick={() => void load()} disabled={loading}>
           {loading ? 'Refreshing…' : 'Refresh'}
@@ -74,26 +79,29 @@ export function SecurityTrendsPanel() {
       </p>
 
       {totals ? (
-        <section className="ms-an-kpis" aria-label="Security trend totals">
-          <article className="ms-an-kpi">
-            <span className="ms-an-kpi-label">Failed platform logins</span>
-            <strong className="ms-an-kpi-value">{totals.failedAuthAttempts}</strong>
-          </article>
-          <article className="ms-an-kpi">
-            <span className="ms-an-kpi-label">Denied audits</span>
-            <strong className="ms-an-kpi-value">{totals.auditDenials}</strong>
-          </article>
-          <article className="ms-an-kpi">
-            <span className="ms-an-kpi-label">Grant events</span>
-            <strong className="ms-an-kpi-value">{totals.grantEvents}</strong>
-          </article>
-          <article className="ms-an-kpi">
-            <span className="ms-an-kpi-label">Incidents still open</span>
-            <strong className="ms-an-kpi-value">{totals.incidentsOpenNow}</strong>
-          </article>
-        </section>
+        <PlatformDeskCategory title="Trend totals" description="Window aggregate before day breakdown">
+          <section className="ms-an-kpis" aria-label="Security trend totals">
+            <article className="ms-an-kpi">
+              <span className="ms-an-kpi-label">Failed platform logins</span>
+              <strong className="ms-an-kpi-value">{totals.failedAuthAttempts}</strong>
+            </article>
+            <article className="ms-an-kpi">
+              <span className="ms-an-kpi-label">Denied audits</span>
+              <strong className="ms-an-kpi-value">{totals.auditDenials}</strong>
+            </article>
+            <article className="ms-an-kpi">
+              <span className="ms-an-kpi-label">Grant events</span>
+              <strong className="ms-an-kpi-value">{totals.grantEvents}</strong>
+            </article>
+            <article className="ms-an-kpi">
+              <span className="ms-an-kpi-label">Incidents still open</span>
+              <strong className="ms-an-kpi-value">{totals.incidentsOpenNow}</strong>
+            </article>
+          </section>
+        </PlatformDeskCategory>
       ) : null}
 
+      <PlatformDeskCategory title="Daily series (UTC)" description="Auth, audit denials, grants, incidents">
       <section className="ms-an-card ms-an-card--wide" aria-labelledby="sec-byday-heading">
         <header className="ms-an-card-head">
           <h2 id="sec-byday-heading">Last {trends?.days ?? 7} days (UTC)</h2>
@@ -125,39 +133,42 @@ export function SecurityTrendsPanel() {
           </table>
         </div>
       </section>
+      </PlatformDeskCategory>
 
-      <section className="ms-an-card" aria-labelledby="sec-prefix-heading">
-        <header className="ms-an-card-head">
-          <h2 id="sec-prefix-heading">Denied audit prefixes</h2>
-        </header>
-        {(trends?.deniedByActionPrefix.length ?? 0) === 0 ? (
-          <p className="ms-an-empty">No denied audit rows in this window.</p>
-        ) : (
-          <table className="ms-cc-table">
-            <thead>
-              <tr>
-                <th scope="col">Prefix</th>
-                <th scope="col">Count</th>
-              </tr>
-            </thead>
-            <tbody>
-              {(trends?.deniedByActionPrefix ?? []).map((p) => (
-                <tr key={p.prefix}>
-                  <td>
-                    <code>{p.prefix}</code>
-                  </td>
-                  <td>{p.count}</td>
+      <PlatformDeskDisclosure summary="Denied audit prefixes">
+        <section className="ms-an-card" aria-labelledby="sec-prefix-heading">
+          <header className="ms-an-card-head">
+            <h2 id="sec-prefix-heading">Denied audit prefixes</h2>
+          </header>
+          {(trends?.deniedByActionPrefix.length ?? 0) === 0 ? (
+            <p className="ms-an-empty">No denied audit rows in this window.</p>
+          ) : (
+            <table className="ms-cc-table">
+              <thead>
+                <tr>
+                  <th scope="col">Prefix</th>
+                  <th scope="col">Count</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-        {trends?.generatedAt ? (
-          <p className="ms-cc-freshness">
-            Generated <time dateTime={trends.generatedAt}>{trends.generatedAt}</time>
-          </p>
-        ) : null}
-      </section>
+              </thead>
+              <tbody>
+                {(trends?.deniedByActionPrefix ?? []).map((p) => (
+                  <tr key={p.prefix}>
+                    <td>
+                      <code>{p.prefix}</code>
+                    </td>
+                    <td>{p.count}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+          {trends?.generatedAt ? (
+            <p className="ms-cc-freshness">
+              Generated <time dateTime={trends.generatedAt}>{trends.generatedAt}</time>
+            </p>
+          ) : null}
+        </section>
+      </PlatformDeskDisclosure>
     </div>
   );
 }

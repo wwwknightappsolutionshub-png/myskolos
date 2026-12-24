@@ -4,6 +4,11 @@ import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { Alert, Button } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
 import { ccGet } from '@/lib/platform-cc-api';
+import {
+  PlatformDeskCallout,
+  PlatformDeskCategory,
+  PlatformDeskDisclosure,
+} from '../platform-desk';
 
 type TenantSlice = {
   registered: number;
@@ -349,7 +354,11 @@ export function ReportsDashboard() {
   );
 
   return (
-    <div className="ms-rpt">
+    <div className="ms-rpt ms-plat-desk-stack">
+      <PlatformDeskCallout>
+        Report pack pulls live control-plane queries only — no pupil names, fee rows, or cross-tenant
+        directory exports (B4 rollups are aggregate counts).
+      </PlatformDeskCallout>
       <header className="ms-an-toolbar">
         <div>
           <p className="ms-an-live">
@@ -374,53 +383,58 @@ export function ReportsDashboard() {
 
       {bundle && analytics ? (
         <>
-          <section className="ms-an-kpis" aria-label="Operations report headlines">
-            <article className="ms-an-kpi">
-              <span className="ms-an-kpi-label">Backup inventory</span>
-              <strong className="ms-an-kpi-value">{bundle.backupCount}</strong>
-              <span className="ms-an-kpi-note">Recorded backup sets</span>
-            </article>
-            <article
-              className="ms-an-kpi"
-              data-tone={bundle.openIncidents > 0 ? 'warn' : undefined}
-            >
-              <span className="ms-an-kpi-label">Open incidents</span>
-              <strong className="ms-an-kpi-value">{bundle.openIncidents}</strong>
-              <span className="ms-an-kpi-note">Not closed</span>
-            </article>
-            <article className="ms-an-kpi">
-              <span className="ms-an-kpi-label">Release records</span>
-              <strong className="ms-an-kpi-value">{bundle.releaseCount}</strong>
-              <span className="ms-an-kpi-note">Control-plane releases</span>
-            </article>
-            <article className="ms-an-kpi">
-              <span className="ms-an-kpi-label">Audit (24h)</span>
-              <strong className="ms-an-kpi-value">{analytics.auditLast24h}</strong>
-              <span className="ms-an-kpi-note">From report analytics</span>
-            </article>
-          </section>
+          <PlatformDeskCategory title="Operations headlines" description="Counters bundled for this refresh">
+            <section className="ms-an-kpis" aria-label="Operations report headlines">
+              <article className="ms-an-kpi">
+                <span className="ms-an-kpi-label">Backup inventory</span>
+                <strong className="ms-an-kpi-value">{bundle.backupCount}</strong>
+                <span className="ms-an-kpi-note">Recorded backup sets</span>
+              </article>
+              <article
+                className="ms-an-kpi"
+                data-tone={bundle.openIncidents > 0 ? 'warn' : undefined}
+              >
+                <span className="ms-an-kpi-label">Open incidents</span>
+                <strong className="ms-an-kpi-value">{bundle.openIncidents}</strong>
+                <span className="ms-an-kpi-note">Not closed</span>
+              </article>
+              <article className="ms-an-kpi">
+                <span className="ms-an-kpi-label">Release records</span>
+                <strong className="ms-an-kpi-value">{bundle.releaseCount}</strong>
+                <span className="ms-an-kpi-note">Control-plane releases</span>
+              </article>
+              <article className="ms-an-kpi">
+                <span className="ms-an-kpi-label">Audit (24h)</span>
+                <strong className="ms-an-kpi-value">{analytics.auditLast24h}</strong>
+                <span className="ms-an-kpi-note">From report analytics</span>
+              </article>
+            </section>
+          </PlatformDeskCategory>
 
-          <section className="ms-an-card" aria-labelledby="rpt-ops-heading">
-            <header className="ms-an-card-head">
-              <h2 id="rpt-ops-heading">Operations snapshot</h2>
-              <p>Relative scale of live ops counters in this bundle</p>
-            </header>
-            <BarList
-              ariaLabel="Operations counters"
-              max={opsMax}
-              rows={[
-                { label: 'Backup sets', value: bundle.backupCount, color: '#004e89' },
-                {
-                  label: 'Open incidents',
-                  value: bundle.openIncidents,
-                  color: bundle.openIncidents > 0 ? '#8a5a00' : '#0f6b4c',
-                },
-                { label: 'Release records', value: bundle.releaseCount, color: '#007ea7' },
-                { label: 'Audit events (24h)', value: analytics.auditLast24h, color: '#00203f' },
-              ]}
-            />
-          </section>
+          <PlatformDeskDisclosure summary="Operations snapshot (relative scale)">
+            <section className="ms-an-card" aria-labelledby="rpt-ops-heading">
+              <header className="ms-an-card-head">
+                <h2 id="rpt-ops-heading">Operations snapshot</h2>
+                <p>Relative scale of live ops counters in this bundle</p>
+              </header>
+              <BarList
+                ariaLabel="Operations counters"
+                max={opsMax}
+                rows={[
+                  { label: 'Backup sets', value: bundle.backupCount, color: '#004e89' },
+                  {
+                    label: 'Open incidents',
+                    value: bundle.openIncidents,
+                    color: bundle.openIncidents > 0 ? '#8a5a00' : '#0f6b4c',
+                  },
+                  { label: 'Release records', value: bundle.releaseCount, color: '#007ea7' },
+                  { label: 'Audit events (24h)', value: analytics.auditLast24h, color: '#00203f' },
+                ]}
+              />
+            </section>
+          </PlatformDeskDisclosure>
 
+          <PlatformDeskCategory title="Report sections" description="Lifecycle, access posture, grants, distribution">
           <div className="ms-an-grid">
             <section className="ms-an-card" aria-labelledby="rpt-life-heading">
               <header className="ms-an-card-head">
@@ -499,6 +513,7 @@ export function ReportsDashboard() {
               )}
             </section>
           </div>
+          </PlatformDeskCategory>
         </>
       ) : null}
 
@@ -507,6 +522,7 @@ export function ReportsDashboard() {
       ) : null}
 
       {usageReport ? (
+        <PlatformDeskDisclosure summary="Account &amp; usage aggregates (B4 fleet table)">
         <section className="ms-an-card" aria-labelledby="rpt-usage-heading">
           <header className="ms-an-card-head">
             <h2 id="rpt-usage-heading">Account &amp; usage aggregates (B4)</h2>
@@ -564,8 +580,10 @@ export function ReportsDashboard() {
             Generated <time dateTime={usageReport.generatedAt}>{usageReport.generatedAt}</time>
           </p>
         </section>
+        </PlatformDeskDisclosure>
       ) : null}
 
+      <PlatformDeskDisclosure summary="Exports &amp; deferred reports">
       <section className="ms-an-gaps" aria-labelledby="rpt-gaps-heading">
         <header className="ms-an-card-head">
           <h2 id="rpt-gaps-heading">Exports &amp; deferred reports</h2>
@@ -596,6 +614,7 @@ export function ReportsDashboard() {
           </li>
         </ul>
       </section>
+      </PlatformDeskDisclosure>
     </div>
   );
 }

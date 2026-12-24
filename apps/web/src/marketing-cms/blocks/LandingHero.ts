@@ -1,6 +1,6 @@
 import type { Block } from 'payload';
 
-/** Home hero with pulse lanes — Approach A portable. */
+/** Home hero v6 — copy left, before/after compare story right (`HeroCompareStory`). */
 export const LandingHero: Block = {
   slug: 'landingHero',
   interfaceName: 'LandingHeroBlock',
@@ -24,13 +24,22 @@ export const LandingHero: Block = {
     {
       name: 'lanes',
       type: 'array',
-      minRows: 1,
       maxRows: 4,
+      admin: {
+        description:
+          'Legacy pulse-diagram lanes (pre–v6). Unused in render; safe to leave empty.',
+      },
       fields: [
         { name: 'label', type: 'text', required: true },
         { name: 'detail', type: 'textarea', required: true },
       ],
     },
-    { name: 'caption', type: 'text' },
+    {
+      name: 'caption',
+      type: 'text',
+      admin: {
+        description: 'Legacy pulse caption. v6 uses the fixed compare footnote in code.',
+      },
+    },
   ],
 };

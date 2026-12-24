@@ -255,23 +255,20 @@ export function PlatformMessagingClient() {
 
   return (
     <div className="ms-mx-desk" data-hydrated="true">
-      <section className="ms-cc-pulse" aria-label="Messaging snapshot">
-        <div className="ms-cc-pulse-item">
-          <span className="ms-cc-pulse-label">Active schools</span>
-          <strong className="ms-cc-pulse-value">{loading ? '—' : tenants.length}</strong>
-          <span className="ms-cc-pulse-note">Can receive notices</span>
-        </div>
-        <div className="ms-cc-pulse-item">
-          <span className="ms-cc-pulse-label">Conversations</span>
-          <strong className="ms-cc-pulse-value">{loading ? '—' : threads.length}</strong>
-          <span className="ms-cc-pulse-note">With school admins</span>
-        </div>
-        <div className="ms-cc-pulse-item">
-          <span className="ms-cc-pulse-label">Broadcasts</span>
-          <strong className="ms-cc-pulse-value">{loading ? '—' : broadcasts.length}</strong>
-          <span className="ms-cc-pulse-note">In-app channel</span>
-        </div>
-      </section>
+      <ul className="ms-plat-kpi-strip" aria-label="Messaging snapshot">
+        <li>
+          <span className="ms-plat-kpi-label">Schools</span>
+          <strong className="ms-plat-kpi-value">{loading ? '—' : tenants.length}</strong>
+        </li>
+        <li>
+          <span className="ms-plat-kpi-label">Threads</span>
+          <strong className="ms-plat-kpi-value">{loading ? '—' : threads.length}</strong>
+        </li>
+        <li>
+          <span className="ms-plat-kpi-label">Broadcasts</span>
+          <strong className="ms-plat-kpi-value">{loading ? '—' : broadcasts.length}</strong>
+        </li>
+      </ul>
 
       {(error || ok) && (
         <div className="ms-mx-alerts">

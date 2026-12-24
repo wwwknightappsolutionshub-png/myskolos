@@ -3,6 +3,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Button, TextField } from '@myskolos/ui';
 import { ccGet } from '@/lib/platform-cc-api';
+import {
+  PlatformDeskCallout,
+  PlatformDeskCategory,
+  PlatformDeskDisclosure,
+} from '../../platform-desk';
 
 type Report = {
   generatedAt: string;
@@ -58,20 +63,18 @@ export function LifecycleExportPanel() {
   }
 
   return (
-    <div className="ms-lifecycle-export-panel">
+    <div className="ms-lifecycle-export-panel ms-plat-desk-stack">
       {error ? (
-        <Alert tone="danger">
+        <Alert tone="error">
           <strong>Error</strong>
           <p>{error}</p>
         </Alert>
       ) : null}
-      {report ? <p className="ms-desk-note">{report.scopeNote}</p> : null}
+      {report ? <PlatformDeskCallout>{report.scopeNote}</PlatformDeskCallout> : null}
 
-      <section className="ms-an-card" aria-labelledby="life-filter-heading">
-        <header className="ms-an-card-head">
-          <h2 id="life-filter-heading">Filter</h2>
-        </header>
+      <PlatformDeskCategory title="Export filter" description="Slug, display name, or host — no credentials in CSV">
         <form
+          className="ms-plat-form-grid"
           onSubmit={(e) => {
             e.preventDefault();
             void load();
@@ -84,7 +87,7 @@ export function LifecycleExportPanel() {
             onChange={(e) => setQ(e.target.value)}
             autoComplete="off"
           />
-          <p className="ms-cc-page-actions" style={{ marginTop: '0.75rem' }}>
+          <p className="ms-cc-page-actions">
             <Button type="submit" variant="secondary" disabled={loading}>
               {loading ? 'Refreshing…' : 'Apply'}
             </Button>
@@ -93,15 +96,12 @@ export function LifecycleExportPanel() {
             </a>
           </p>
         </form>
-      </section>
+      </PlatformDeskCategory>
 
-      <section className="ms-an-card" aria-labelledby="life-state-heading">
-        <header className="ms-an-card-head">
-          <h2 id="life-state-heading">Registry totals</h2>
-          <p>
-            {report?.total ?? 0} school{report?.total === 1 ? '' : 's'} in the control-plane directory
-          </p>
-        </header>
+      <PlatformDeskCategory
+        title="Registry snapshot"
+        description={`${report?.total ?? 0} school${report?.total === 1 ? '' : 's'} in this export`}
+      >
         <table className="ms-cc-table">
           <thead>
             <tr>
@@ -118,48 +118,50 @@ export function LifecycleExportPanel() {
             ))}
           </tbody>
         </table>
-      </section>
+      </PlatformDeskCategory>
 
-      <section className="ms-an-card ms-an-card--wide" aria-labelledby="life-rows-heading">
-        <header className="ms-an-card-head">
-          <h2 id="life-rows-heading">Schools in this export</h2>
-        </header>
-        {(report?.schools.length ?? 0) === 0 ? (
-          <p className="ms-an-empty">No matching schools.</p>
-        ) : (
-          <div className="ms-cc-table-wrap">
-            <table className="ms-cc-table">
-              <thead>
-                <tr>
-                  <th scope="col">School</th>
-                  <th scope="col">Lifecycle</th>
-                  <th scope="col">Host</th>
-                  <th scope="col">Created</th>
-                </tr>
-              </thead>
-              <tbody>
-                {(report?.schools ?? []).map((s) => (
-                  <tr key={s.id}>
-                    <td>
-                      {s.displayName} <code>{s.slug}</code>
-                    </td>
-                    <td>{s.lifecycleState}</td>
-                    <td>{s.primaryHost}</td>
-                    <td>
-                      <time dateTime={s.createdAt}>{s.createdAt}</time>
-                    </td>
+      <PlatformDeskDisclosure summary="School rows in this export">
+        <section className="ms-an-card ms-an-card--wide" aria-labelledby="life-rows-heading">
+          <header className="ms-an-card-head">
+            <h2 id="life-rows-heading">Schools in this export</h2>
+          </header>
+          {(report?.schools.length ?? 0) === 0 ? (
+            <p className="ms-an-empty">No matching schools.</p>
+          ) : (
+            <div className="ms-cc-table-wrap">
+              <table className="ms-cc-table">
+                <thead>
+                  <tr>
+                    <th scope="col">School</th>
+                    <th scope="col">Lifecycle</th>
+                    <th scope="col">Host</th>
+                    <th scope="col">Created</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-        {report?.generatedAt ? (
-          <p className="ms-cc-freshness">
-            Generated <time dateTime={report.generatedAt}>{report.generatedAt}</time>
-          </p>
-        ) : null}
-      </section>
+                </thead>
+                <tbody>
+                  {(report?.schools ?? []).map((s) => (
+                    <tr key={s.id}>
+                      <td>
+                        {s.displayName} <code>{s.slug}</code>
+                      </td>
+                      <td>{s.lifecycleState}</td>
+                      <td>{s.primaryHost}</td>
+                      <td>
+                        <time dateTime={s.createdAt}>{s.createdAt}</time>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {report?.generatedAt ? (
+            <p className="ms-cc-freshness">
+              Generated <time dateTime={report.generatedAt}>{report.generatedAt}</time>
+            </p>
+          ) : null}
+        </section>
+      </PlatformDeskDisclosure>
     </div>
   );
 }

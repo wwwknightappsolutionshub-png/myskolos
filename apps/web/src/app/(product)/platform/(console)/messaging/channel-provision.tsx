@@ -5,6 +5,7 @@ import { Alert, Button, TextField, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
 import { SmsOutboxPanel } from './sms-outbox-panel';
 import { PushOutboxPanel } from './push-outbox-panel';
+import { PlatformDeskDisclosure } from '../platform-desk';
 
 type Settings = {
   smsAdapter: string;
@@ -130,7 +131,8 @@ export function ChannelProvisionPanel() {
       {error ? <Alert tone="error">{error}</Alert> : null}
       {status ? <Alert tone="info">{status}</Alert> : null}
       {settings ? (
-        <form onSubmit={(e) => void onSave(e)}>
+        <PlatformDeskDisclosure summary="Adapter settings (SMS, WhatsApp, Web Push)">
+        <form onSubmit={(e) => void onSave(e)} className="ms-plat-form-grid ms-plat-form-grid--actions">
           <label>
             SMS adapter
             <SelectMenu name="smsAdapter" defaultValue={settings.smsAdapter} options={[{ value: "none", label: "None" }, { value: "outbox", label: "Lab outbox" }, { value: "twilio", label: "Twilio" }, { value: "custom_http", label: "Custom HTTP" }]} />
@@ -212,10 +214,11 @@ export function ChannelProvisionPanel() {
           />
           <Button type="submit">Save provision</Button>
         </form>
+        </PlatformDeskDisclosure>
       ) : (
         <p>Loading provision…</p>
       )}
-      <h3>Per-school availability</h3>
+      <PlatformDeskDisclosure summary="Per-school channel availability">
       <table className="ms-plat-table">
         <thead>
           <tr>
@@ -267,8 +270,11 @@ export function ChannelProvisionPanel() {
           ))}
         </tbody>
       </table>
-      <SmsOutboxPanel />
-      <PushOutboxPanel />
+      </PlatformDeskDisclosure>
+      <PlatformDeskDisclosure summary="Lab outbox inspection (SMS &amp; Web Push)">
+        <SmsOutboxPanel />
+        <PushOutboxPanel />
+      </PlatformDeskDisclosure>
     </section>
   );
 }

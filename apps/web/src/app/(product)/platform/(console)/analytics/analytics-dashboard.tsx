@@ -4,6 +4,11 @@ import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { Alert, Button } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
 import { ccGet } from '@/lib/platform-cc-api';
+import {
+  PlatformDeskCallout,
+  PlatformDeskCategory,
+  PlatformDeskDisclosure,
+} from '../platform-desk';
 
 type TenantSlice = {
   registered: number;
@@ -284,7 +289,11 @@ export function AnalyticsDashboard() {
   }, [summary]);
 
   return (
-    <div className="ms-an">
+    <div className="ms-an ms-plat-desk-stack">
+      <PlatformDeskCallout>
+        Charts use live control-plane summary and tenant registry only — no invented login trends or
+        school-account warehouses.
+      </PlatformDeskCallout>
       <header className="ms-an-toolbar">
         <div>
           <p className="ms-an-live">
@@ -305,31 +314,34 @@ export function AnalyticsDashboard() {
 
       {summary ? (
         <>
-          <section className="ms-an-kpis" aria-label="Headline metrics">
-            <article className="ms-an-kpi">
-              <span className="ms-an-kpi-label">Registered schools</span>
-              <strong className="ms-an-kpi-value">{summary.tenants.registered}</strong>
-              <span className="ms-an-kpi-note">Tenant registry</span>
-            </article>
-            <article className="ms-an-kpi">
-              <span className="ms-an-kpi-label">Audit events (24h)</span>
-              <strong className="ms-an-kpi-value">{summary.auditLast24h}</strong>
-              <span className="ms-an-kpi-note">audit_events</span>
-            </article>
-            <article className="ms-an-kpi">
-              <span className="ms-an-kpi-label">Worker receipts</span>
-              <strong className="ms-an-kpi-value">{summary.workerReceipts}</strong>
-              <span className="ms-an-kpi-note">Job receipts stored</span>
-            </article>
-            <article className="ms-an-kpi">
-              <span className="ms-an-kpi-label">Platform accounts</span>
-              <strong className="ms-an-kpi-value">{summary.platformAccounts.total}</strong>
-              <span className="ms-an-kpi-note">
-                {summary.platformAccounts.suspended} suspended
-              </span>
-            </article>
-          </section>
+          <PlatformDeskCategory title="Headline metrics" description="Live counters from control-plane tables">
+            <section className="ms-an-kpis" aria-label="Headline metrics">
+              <article className="ms-an-kpi">
+                <span className="ms-an-kpi-label">Registered schools</span>
+                <strong className="ms-an-kpi-value">{summary.tenants.registered}</strong>
+                <span className="ms-an-kpi-note">Tenant registry</span>
+              </article>
+              <article className="ms-an-kpi">
+                <span className="ms-an-kpi-label">Audit events (24h)</span>
+                <strong className="ms-an-kpi-value">{summary.auditLast24h}</strong>
+                <span className="ms-an-kpi-note">audit_events</span>
+              </article>
+              <article className="ms-an-kpi">
+                <span className="ms-an-kpi-label">Worker receipts</span>
+                <strong className="ms-an-kpi-value">{summary.workerReceipts}</strong>
+                <span className="ms-an-kpi-note">Job receipts stored</span>
+              </article>
+              <article className="ms-an-kpi">
+                <span className="ms-an-kpi-label">Platform accounts</span>
+                <strong className="ms-an-kpi-value">{summary.platformAccounts.total}</strong>
+                <span className="ms-an-kpi-note">
+                  {summary.platformAccounts.suspended} suspended
+                </span>
+              </article>
+            </section>
+          </PlatformDeskCategory>
 
+          <PlatformDeskCategory title="Visual breakdown" description="Mix, MFA, grants, and lifecycle distribution">
           <div className="ms-an-grid">
             <section className="ms-an-card" aria-labelledby="an-schools-heading">
               <header className="ms-an-card-head">
@@ -370,6 +382,7 @@ export function AnalyticsDashboard() {
               <LifecycleBars rows={lifecycleRows} />
             </section>
           </div>
+          </PlatformDeskCategory>
         </>
       ) : null}
 
@@ -377,30 +390,35 @@ export function AnalyticsDashboard() {
         <p className="ms-an-empty">No analytics summary returned.</p>
       ) : null}
 
-      <section className="ms-an-gaps" aria-labelledby="an-gaps-heading">
-        <header className="ms-an-card-head">
-          <h2 id="an-gaps-heading">Not connected yet</h2>
-          <p>No charts invented for missing pipelines</p>
-        </header>
-        <ul>
-          <li>
-            <strong>Login success/failure trends</strong>
-            <span>Needs metrics / SIEM time series</span>
-          </li>
-          <li>
-            <strong>School-account warehouse</strong>
-            <span>School accounts stay in tenant DBs (OD-02)</span>
-          </li>
-          <li>
-            <strong>Session anomalies</strong>
-            <span>Anomaly detection not productised</span>
-          </li>
-          <li>
-            <strong>API usage &amp; capacity</strong>
-            <span>Observability backend not exposed here</span>
-          </li>
-        </ul>
-      </section>
+      <PlatformDeskDisclosure summary="Pipelines not connected yet">
+        <section className="ms-an-gaps" aria-labelledby="an-gaps-heading">
+          <header className="ms-an-card-head">
+            <h2 id="an-gaps-heading">Not connected yet</h2>
+            <p>No charts invented for missing pipelines</p>
+          </header>
+          <ul>
+            <li>
+              <strong>Login success/failure trends</strong>
+              <span>Needs metrics / SIEM time series</span>
+            </li>
+            <li>
+              <strong>School-account warehouse</strong>
+              <span>School accounts stay in tenant DBs (OD-02)</span>
+            </li>
+            <li>
+              <strong>Session anomalies</strong>
+              <span>Anomaly detection not productised</span>
+            </li>
+            <li>
+              <strong>API usage &amp; capacity</strong>
+              <span>
+                Day series on <a href="/platform/analytics/api-usage">API activity</a> — capacity SIEM
+                not exposed
+              </span>
+            </li>
+          </ul>
+        </section>
+      </PlatformDeskDisclosure>
     </div>
   );
 }

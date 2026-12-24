@@ -832,7 +832,10 @@ export function SchoolsWorkspace({
   }
 
   return (
-    <section className="ms-schools-workspace" aria-labelledby="schools-registry-heading">
+    <section
+      className="ms-schools-workspace ms-desk-panel"
+      aria-labelledby="schools-registry-heading"
+    >
       <header className="ms-schools-panel-head">
         <div>
           <h2 id="schools-registry-heading">School directory</h2>

@@ -2,7 +2,9 @@ import {
   platformApiBase,
   platformCookieHeader,
 } from '@/lib/platform-session';
+import { getPlatformMenuGroup } from '@/lib/platform-control-centre';
 import { summarizeTenantLifecycle } from '@/lib/platform-tenant-metrics';
+import { PlatformModuleShell } from './cc-components';
 
 export const dynamic = 'force-dynamic';
 
@@ -82,7 +84,7 @@ function emailModeLabel(mode: string | undefined): string {
  * Control-plane signals only; pupil/fee records stay behind OD-13 grants.
  */
 export default async function PlatformHomePage() {
-  const loadedAt = new Date().toISOString();
+  const group = getPlatformMenuGroup('overview')!;
   const { tenants, grants, email, tenantsError, grantsError, emailError } =
     await loadDashboard();
   const schoolMetrics = tenants ? summarizeTenantLifecycle(tenants) : null;
@@ -134,30 +136,48 @@ export default async function PlatformHomePage() {
     });
   }
 
-  return (
-    <div className="ms-ov ms-cc-page ms-desk">
-      <header className="ms-cc-page-head">
-        <div className="ms-cc-page-head-copy">
-          <p className="ms-cc-kicker">Command Centre</p>
-          <h1 className="ms-display">Overview</h1>
-          <p>
-            Work outstanding access and school lifecycle items first. This desk never shows pupil or
-            fee records.
-          </p>
-          <p className="ms-cc-freshness">
-            Snapshot loaded <time dateTime={loadedAt}>{loadedAt}</time> · Local Target A (synthetic)
-          </p>
-        </div>
-        <div className="ms-cc-page-actions">
-          <a className="ms-cc-page-btn" href="/platform/security-audit">
-            Security audit
-          </a>
-          <a className="ms-cc-page-btn ms-cc-page-btn--primary" href="/platform/schools">
-            School registry
-          </a>
-        </div>
-      </header>
+  const pulseStats = [
+    {
+      label: 'Registered',
+      value: schoolMetrics ? String(schoolMetrics.registered) : '—',
+      note: tenantsError ? 'Unavailable' : 'Tenant registry',
+    },
+    {
+      label: 'Pending',
+      value: schoolMetrics ? String(schoolMetrics.pending) : '—',
+      note: 'Awaiting ACTIVE',
+    },
+    {
+      label: 'Active',
+      value: schoolMetrics ? String(schoolMetrics.active) : '—',
+      note: 'Lifecycle ACTIVE',
+    },
+    {
+      label: 'Grants',
+      value: grantsError ? '—' : `${pendingGrants ?? 0} / ${activeGrants ?? 0}`,
+      note: 'Pending / active',
+    },
+    {
+      label: 'Email',
+      value: emailError ? '—' : emailModeLabel(email?.mode),
+      note: emailError ? 'Unavailable' : email?.fromAddress || 'From unset',
+      textValue: true,
+    },
+  ];
 
+  return (
+    <PlatformModuleShell
+      group={group}
+      kicker="Command Centre"
+      title="Overview"
+      purpose="Work outstanding access and school lifecycle items first. This desk never shows pupil or fee records."
+      stats={pulseStats}
+      showRelated={false}
+      actions={[
+        { href: '/platform/security-audit', label: 'Security audit' },
+        { href: '/platform/schools', label: 'School registry', primary: true },
+      ]}
+    >
       <section className="ms-desk-inbox" aria-labelledby="desk-inbox-heading">
         <header className="ms-desk-block-head">
           <div>
@@ -185,58 +205,6 @@ export default async function PlatformHomePage() {
             ))}
           </ul>
         )}
-      </section>
-
-      <section className="ms-cc-pulse" aria-label="School network pulse">
-        <a className="ms-cc-pulse-item" href="/platform/schools">
-          <span className="ms-cc-pulse-label">Registered</span>
-          <strong className="ms-cc-pulse-value">
-            {schoolMetrics ? schoolMetrics.registered : '—'}
-          </strong>
-          <span className="ms-cc-pulse-note">{tenantsError ? 'Unavailable' : 'Open registry'}</span>
-        </a>
-        <a
-          className="ms-cc-pulse-item"
-          href="/platform/schools"
-          data-tone={schoolMetrics && schoolMetrics.pending > 0 ? 'warn' : undefined}
-        >
-          <span className="ms-cc-pulse-label">Pending</span>
-          <strong className="ms-cc-pulse-value">
-            {schoolMetrics ? schoolMetrics.pending : '—'}
-          </strong>
-          <span className="ms-cc-pulse-note">Awaiting ACTIVE</span>
-        </a>
-        <a className="ms-cc-pulse-item" href="/platform/schools">
-          <span className="ms-cc-pulse-label">Active</span>
-          <strong className="ms-cc-pulse-value">
-            {schoolMetrics ? schoolMetrics.active : '—'}
-          </strong>
-          <span className="ms-cc-pulse-note">Lifecycle ACTIVE</span>
-        </a>
-        <a
-          className="ms-cc-pulse-item"
-          href="/platform/support-grants"
-          data-tone={!grantsError && (pendingGrants ?? 0) > 0 ? 'warn' : undefined}
-        >
-          <span className="ms-cc-pulse-label">Grants</span>
-          <strong className="ms-cc-pulse-value">
-            {grantsError ? '—' : `${pendingGrants ?? 0} / ${activeGrants ?? 0}`}
-          </strong>
-          <span className="ms-cc-pulse-note">Pending / active</span>
-        </a>
-        <a
-          className="ms-cc-pulse-item"
-          href="/platform/email"
-          data-tone={emailError || !email?.fromAddress ? 'warn' : undefined}
-        >
-          <span className="ms-cc-pulse-label">Email</span>
-          <strong className="ms-cc-pulse-value ms-cc-pulse-value--text">
-            {emailError ? '—' : emailModeLabel(email?.mode)}
-          </strong>
-          <span className="ms-cc-pulse-note">
-            {emailError ? 'Unavailable' : email?.fromAddress || 'From unset'}
-          </span>
-        </a>
       </section>
 
       <div className="ms-desk-grid">
@@ -340,6 +308,6 @@ export default async function PlatformHomePage() {
           </section>
         </aside>
       </div>
-    </div>
+    </PlatformModuleShell>
   );
 }

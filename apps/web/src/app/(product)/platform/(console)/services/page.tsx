@@ -1,6 +1,7 @@
 import { getPlatformMenuGroup } from '@/lib/platform-control-centre';
 import { PlatformModuleShell } from '../cc-components';
 import { LiveCrudListPanel } from '../cc-live-panels';
+import { PlatformDeskCallout } from '../platform-desk';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,10 +19,10 @@ export default function PlatformServicesPage() {
         { href: '/platform/configuration', label: 'Configuration', primary: true },
       ]}
     >
-      <p className="ms-desk-note">
+      <PlatformDeskCallout>
         Configure password-reset mail on Email delivery. SMS/push vendors remain deferred (OD-09) —
         in-app notifications are the live channel for Target A.
-      </p>
+      </PlatformDeskCallout>
       <LiveCrudListPanel
         title="Module catalogue"
         hint="platform_module_catalogue (seeded + queryable)"

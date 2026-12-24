@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { Alert, Button, TextField, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
+import { PlatformDeskDisclosure } from '../platform-desk';
 
 type Config = {
   id: string;
@@ -275,7 +276,7 @@ export function IntegrationsClient() {
   }
 
   return (
-    <section className="ms-desk-panel">
+    <section className="ms-desk-panel ms-plat-integrations">
       {error ? <Alert tone="error">{error}</Alert> : null}
       {notice ? <Alert tone="info">{notice}</Alert> : null}
       <div className="ms-ccpg-inline">
@@ -310,76 +311,86 @@ export function IntegrationsClient() {
             {current.effectiveGlobalEnabled ? 'on' : 'off'}. Status {current.configStatus}. Revision{' '}
             {current.revision}. Updated {current.updatedAt}.
           </p>
-          <TextField id="displayName" name="displayName" label="Display name" defaultValue={current.displayName} />
-          <TextField id="providerType" name="providerType" label="Provider type" defaultValue={current.providerType} />
-          <TextField id="accountRef" name="accountRef" label="Account reference" defaultValue={current.accountRef ?? ''} />
-          <TextField id="deliveryMethod" name="deliveryMethod" label="Delivery method" defaultValue={current.deliveryMethod ?? ''} />
-          <TextField id="endpointUrl" name="endpointUrl" label="API endpoint" defaultValue={current.endpointUrl ?? ''} />
-          <TextField id="smtpHost" name="smtpHost" label="SMTP hostname" defaultValue={current.smtpHost ?? ''} />
-          <TextField id="smtpPort" name="smtpPort" label="SMTP port" defaultValue={current.smtpPort ?? ''} />
-          <TextField id="securityMode" name="securityMode" label="Encryption / security mode" defaultValue={current.securityMode ?? ''} />
-          <TextField id="senderName" name="senderName" label="Sender name" defaultValue={current.senderName ?? ''} />
-          <TextField id="senderEmail" name="senderEmail" label="Sender email" defaultValue={current.senderEmail ?? ''} />
-          <TextField id="replyTo" name="replyTo" label="Reply-to" defaultValue={current.replyTo ?? ''} />
-          <TextField id="username" name="username" label="Username or account identifier" defaultValue={current.username ?? ''} />
-          <TextField
-            id="secretRef"
-            name="secretRef"
-            label={`Credential reference${current.secretConfigured ? ' (configured, hidden)' : ''}`}
-          />
-          <TextField id="webhookUrl" name="webhookUrl" label="Webhook URL" defaultValue={current.webhookUrl ?? ''} />
-          <TextField
-            id="webhookSecretRef"
-            name="webhookSecretRef"
-            label={`Webhook secret reference${current.webhookSecretConfigured ? ' (configured, hidden)' : ''}`}
-          />
-          <TextField id="timeoutMs" name="timeoutMs" label="Timeout (ms)" defaultValue={String(current.timeoutMs)} />
-          <TextField id="retryMax" name="retryMax" label="Retries" defaultValue={String(current.retryMax)} />
-          <TextField
-            id="rateLimitPerMinute"
-            name="rateLimitPerMinute"
-            label="Rate limit per minute"
-            defaultValue={String(current.rateLimitPerMinute)}
-          />
-          <TextField id="environment" name="environment" label="Environment" defaultValue={current.environment} />
-          <TextField id="countryRegion" name="countryRegion" label="Country / region" defaultValue={current.countryRegion ?? ''} />
-          <TextField id="defaultCountryCode" name="defaultCountryCode" label="Default country code" defaultValue={current.defaultCountryCode ?? ''} />
-          <TextField id="messageEncoding" name="messageEncoding" label="Message encoding" defaultValue={current.messageEncoding ?? ''} />
-          <TextField id="segmentLimit" name="segmentLimit" label="Segment limit" defaultValue={current.segmentLimit ?? ''} />
-          <TextField id="vapidPublicKey" name="vapidPublicKey" label="VAPID public key" defaultValue={current.vapidPublicKey ?? ''} />
-          <TextField id="vapidSubject" name="vapidSubject" label="VAPID subject" defaultValue={current.vapidSubject ?? ''} />
-          <TextField id="organisationName" name="organisationName" label="Organisation" defaultValue={current.organisationName ?? ''} />
-          <TextField id="category" name="category" label="Category" defaultValue={current.category ?? ''} />
-          <TextField id="authType" name="authType" label="Authentication type" defaultValue={current.authType ?? ''} />
-          <TextField id="approvalStatus" name="approvalStatus" label="Approval status" defaultValue={current.approvalStatus} />
-          <TextField id="approvalEvidence" name="approvalEvidence" label="Approval evidence" defaultValue={current.approvalEvidence ?? ''} />
-          <TextField
-            id="supportedMessageTypes"
-            name="supportedMessageTypes"
-            label="Supported message types"
-            defaultValue={current.supportedMessageTypes ?? ''}
-          />
-          <TextField id="templateNotes" name="templateNotes" label="Template notes" defaultValue={current.templateNotes ?? ''} />
-          <TextField id="scopes" name="scopes" label="Required scopes" defaultValue={current.scopes ?? ''} />
-          <TextField id="dataDirection" name="dataDirection" label="Data exchange direction" defaultValue={current.dataDirection ?? ''} />
-          <TextField id="operations" name="operations" label="Supported operations" defaultValue={current.operations ?? ''} />
-          <TextField id="syncFrequency" name="syncFrequency" label="Sync frequency" defaultValue={current.syncFrequency ?? ''} />
-          <TextField
-            id="dataClassification"
-            name="dataClassification"
-            label="Data classification"
-            defaultValue={current.dataClassification ?? ''}
-          />
-          <TextField id="notes" name="notes" label="Internal notes" defaultValue={current.notes ?? ''} />
-          <label>
-            <input type="checkbox" name="testMode" defaultChecked={current.testMode} /> Test mode
-          </label>
-          <label>
-            <input type="checkbox" name="globalEnabled" defaultChecked={current.globalEnabled} /> Global availability switch
-          </label>
-          <label>
-            <input type="checkbox" name="isCentral" defaultChecked={current.isCentral} /> Central provider for schools
-          </label>
+          <div className="ms-plat-form-grid">
+            <TextField id="displayName" name="displayName" label="Display name" defaultValue={current.displayName} />
+            <TextField id="providerType" name="providerType" label="Provider type" defaultValue={current.providerType} />
+            <TextField id="accountRef" name="accountRef" label="Account reference" defaultValue={current.accountRef ?? ''} />
+            <TextField id="deliveryMethod" name="deliveryMethod" label="Delivery method" defaultValue={current.deliveryMethod ?? ''} />
+            <TextField id="endpointUrl" name="endpointUrl" label="API endpoint" defaultValue={current.endpointUrl ?? ''} />
+            <TextField id="smtpHost" name="smtpHost" label="SMTP hostname" defaultValue={current.smtpHost ?? ''} />
+            <TextField id="smtpPort" name="smtpPort" label="SMTP port" defaultValue={current.smtpPort ?? ''} />
+            <TextField id="securityMode" name="securityMode" label="Encryption / security mode" defaultValue={current.securityMode ?? ''} />
+            <TextField id="senderName" name="senderName" label="Sender name" defaultValue={current.senderName ?? ''} />
+            <TextField id="senderEmail" name="senderEmail" label="Sender email" defaultValue={current.senderEmail ?? ''} />
+            <TextField id="replyTo" name="replyTo" label="Reply-to" defaultValue={current.replyTo ?? ''} />
+            <TextField id="username" name="username" label="Username or account identifier" defaultValue={current.username ?? ''} />
+            <TextField
+              id="secretRef"
+              name="secretRef"
+              label={`Credential reference${current.secretConfigured ? ' (configured, hidden)' : ''}`}
+            />
+          </div>
+          <PlatformDeskDisclosure summary="Advanced connection &amp; registry fields">
+            <div className="ms-plat-form-grid">
+              <TextField id="webhookUrl" name="webhookUrl" label="Webhook URL" defaultValue={current.webhookUrl ?? ''} />
+              <TextField
+                id="webhookSecretRef"
+                name="webhookSecretRef"
+                label={`Webhook secret reference${current.webhookSecretConfigured ? ' (configured, hidden)' : ''}`}
+              />
+              <TextField id="timeoutMs" name="timeoutMs" label="Timeout (ms)" defaultValue={String(current.timeoutMs)} />
+              <TextField id="retryMax" name="retryMax" label="Retries" defaultValue={String(current.retryMax)} />
+              <TextField
+                id="rateLimitPerMinute"
+                name="rateLimitPerMinute"
+                label="Rate limit per minute"
+                defaultValue={String(current.rateLimitPerMinute)}
+              />
+              <TextField id="environment" name="environment" label="Environment" defaultValue={current.environment} />
+              <TextField id="countryRegion" name="countryRegion" label="Country / region" defaultValue={current.countryRegion ?? ''} />
+              <TextField id="defaultCountryCode" name="defaultCountryCode" label="Default country code" defaultValue={current.defaultCountryCode ?? ''} />
+              <TextField id="messageEncoding" name="messageEncoding" label="Message encoding" defaultValue={current.messageEncoding ?? ''} />
+              <TextField id="segmentLimit" name="segmentLimit" label="Segment limit" defaultValue={current.segmentLimit ?? ''} />
+              <TextField id="vapidPublicKey" name="vapidPublicKey" label="VAPID public key" defaultValue={current.vapidPublicKey ?? ''} />
+              <TextField id="vapidSubject" name="vapidSubject" label="VAPID subject" defaultValue={current.vapidSubject ?? ''} />
+              <TextField id="organisationName" name="organisationName" label="Organisation" defaultValue={current.organisationName ?? ''} />
+              <TextField id="category" name="category" label="Category" defaultValue={current.category ?? ''} />
+              <TextField id="authType" name="authType" label="Authentication type" defaultValue={current.authType ?? ''} />
+              <TextField id="approvalStatus" name="approvalStatus" label="Approval status" defaultValue={current.approvalStatus} />
+              <TextField id="approvalEvidence" name="approvalEvidence" label="Approval evidence" defaultValue={current.approvalEvidence ?? ''} />
+              <TextField
+                id="supportedMessageTypes"
+                name="supportedMessageTypes"
+                label="Supported message types"
+                defaultValue={current.supportedMessageTypes ?? ''}
+              />
+              <TextField id="templateNotes" name="templateNotes" label="Template notes" defaultValue={current.templateNotes ?? ''} />
+              <TextField id="scopes" name="scopes" label="Required scopes" defaultValue={current.scopes ?? ''} />
+              <TextField id="dataDirection" name="dataDirection" label="Data exchange direction" defaultValue={current.dataDirection ?? ''} />
+              <TextField id="operations" name="operations" label="Supported operations" defaultValue={current.operations ?? ''} />
+              <TextField id="syncFrequency" name="syncFrequency" label="Sync frequency" defaultValue={current.syncFrequency ?? ''} />
+              <TextField
+                id="dataClassification"
+                name="dataClassification"
+                label="Data classification"
+                defaultValue={current.dataClassification ?? ''}
+              />
+              <TextField id="notes" name="notes" label="Internal notes" defaultValue={current.notes ?? ''} />
+            </div>
+            <div className="ms-plat-infra-actions">
+              <label className="ms-em-check">
+                <input type="checkbox" name="testMode" defaultChecked={current.testMode} /> Test mode
+              </label>
+              <label className="ms-em-check">
+                <input type="checkbox" name="globalEnabled" defaultChecked={current.globalEnabled} /> Global
+                availability
+              </label>
+              <label className="ms-em-check">
+                <input type="checkbox" name="isCentral" defaultChecked={current.isCentral} /> Central provider
+              </label>
+            </div>
+          </PlatformDeskDisclosure>
+          <div className="ms-plat-infra-actions">
           <Button type="submit">Save configuration</Button>
           <Button type="button" onClick={() => void runTest()}>
             Run local test
@@ -390,27 +401,36 @@ export function IntegrationsClient() {
           <Button type="button" onClick={() => void reactivate()}>
             Reactivate
           </Button>
+          </div>
         </form>
       ) : (
         <p>No configuration for this module yet.</p>
       )}
-      <h3>Audit</h3>
-      <ul>
-        {events.map((row) => (
-          <li key={row.id}>
-            {row.createdAt} {row.action}: {row.summary}
-          </li>
-        ))}
-      </ul>
-      <h3>Test outcomes</h3>
-      <ul>
-        {tests.map((row) => (
-          <li key={row.id}>
-            {row.outcome}: {row.detail}
-            {row.liveConnection ? ' LIVE' : ' (not a live connection)'}
-          </li>
-        ))}
-      </ul>
+      <PlatformDeskDisclosure summary="Audit &amp; test history">
+        <div className="ms-plat-audit-cols">
+          <section>
+            <h3 className="ms-plat-subhead">Audit</h3>
+            <ul className="ms-plat-compact-list">
+              {events.map((row) => (
+                <li key={row.id}>
+                  {row.createdAt} {row.action}: {row.summary}
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section>
+            <h3 className="ms-plat-subhead">Test outcomes</h3>
+            <ul className="ms-plat-compact-list">
+              {tests.map((row) => (
+                <li key={row.id}>
+                  {row.outcome}: {row.detail}
+                  {row.liveConnection ? ' LIVE' : ' (not a live connection)'}
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+      </PlatformDeskDisclosure>
       {kind === 'education' ? (
         <>
           <h3>Eligible schools</h3>

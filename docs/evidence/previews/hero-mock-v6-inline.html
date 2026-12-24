@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en-NG">
+  <head>
+    <meta charset="utf-8" />
+    <title>MySkolOS hero v6 — wired design preview</title>
+    <link rel="stylesheet" href="../../../apps/web/src/app/(cms)/landing.css" />
+    <link rel="stylesheet" href="../../../apps/web/src/app/(cms)/responsive.css" />
+    <style>
+      body {
+        margin: 0;
+        background: #f4f8fb;
+      }
+      .preview-frame {
+        width: 1920px;
+        height: 1080px;
+        margin: 0 auto;
+      }
+      .hero-grid {
+        grid-template-columns: 0.92fr 1.08fr;
+      }
+      .hero-heading {
+        font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="preview-frame">
+      <section class="hero hero--story" id="top">
+        <div class="hero-grid hero-grid--story">
+          <div class="hero-copy">
+            <p class="hero-eyebrow"><span class="hero-dot"></span> Before spreadsheets · after one record</p>
+            <h1 class="hero-heading">
+              <span class="hero-line">Stop reconciling versions.</span>
+              <span class="hero-line hero-line-brand"
+                ><span class="hero-unify-accent">Unify</span> your school system.</span
+              >
+            </h1>
+            <p class="hero-support">
+              Watch fees, results, and family updates on one learner thread — not three files that never
+              quite match.
+            </p>
+            <div class="cta-row">
+              <a class="btn btn-action" href="#">Request early access →</a>
+              <a class="btn btn-text" href="#">Tour the platform →</a>
+            </div>
+            <p class="hero-micro">Request access. No card required to get started.</p>
+          </div>
+          <div class="hero-visual hero-visual--compare" id="mount"></div>
+        </div>
+      </section>
+    </div>
+    <script type="module">
+      const BEATS = [
+        {
+          chapter: 'Fees',
+          before: { file: 'fees_2025_FINAL_v3.xlsx', rows: [['Ada M.', 'JSS2', '#REF!']], note: 'Invoice lives in a workbook' },
+          after: { kicker: 'Accounts', title: 'Fees & ledger', stats: [['Collected', '₦4.2M'], ['Due', '₦810K'], ['Term', '2']], head: ['Pupil', 'Class', 'Status'], row: ['Ada M.', 'JSS 2B', 'Paid'] },
+        },
+        {
+          chapter: 'Results',
+          before: { file: 'results_TERM2_bkup.xlsx', rows: [['Ada Mohammed', 'ENG B+', 'mismatch']], note: 'Grades in another file' },
+          after: { kicker: 'Academics', title: 'Results release', stats: [['Released', '312'], ['Pending', '18'], ['Class', 'JSS 2']], head: ['Pupil', 'ENG', 'MAT'], row: ['Ada M.', 'B+', 'A'] },
+        },
+        {
+          chapter: 'Families',
+          before: { file: 'parent_list_whatsapp.csv', rows: [['Ada M??', 'unclear', 'not sent']], note: 'Parents on a side channel' },
+          after: { kicker: 'Families', title: 'Parent portal', stats: [['Linked', '1,204']], head: ['Guardian', 'Child', 'Feed'], row: ['Mrs Ada M.', 'Ada M.', '2 new'] },
+        },
+        {
+          chapter: 'One record',
+          before: { file: 'Three versions of Ada', rows: [['3 sheets', 'no match', '—']], note: 'Staff reconcile by hand' },
+          after: { kicker: 'Unified', title: 'One learner thread', stats: [], head: ['Pupil', 'Fees', 'Results', 'Family'], row: ['Ada M.', 'Paid', 'Released', 'Linked'] },
+        },
+      ];
+      let beat = 0;
+      const mount = document.getElementById('mount');
+      const copyEl = document.querySelector('.hero-copy');
+      const visualShell = mount;
+
+      function syncVisualHeight() {
+        if (!copyEl || !visualShell) return;
+        const h = Math.round(copyEl.getBoundingClientRect().height);
+        if (h > 0) {
+          visualShell.style.height = `${h}px`;
+          visualShell.classList.add('hero-visual--height-locked');
+        }
+      }
+
+      if (copyEl) {
+        new ResizeObserver(() => syncVisualHeight()).observe(copyEl);
+        window.addEventListener('resize', syncVisualHeight);
+        document.fonts?.ready?.then(syncVisualHeight);
+      }
+
+      function render() {
+        const b = BEATS[beat];
+        const statsHtml =
+          b.after.stats.length > 0
+            ? `<div class="hero-compare-stats">${b.after.stats
+                .map(([l, v]) => `<div class="hero-compare-stat"><span>${l}</span><strong>${v}</strong></div>`)
+                .join('')}</div>`
+            : '';
+        mount.innerHTML = `
+          <div class="hero-compare">
+            <div class="hero-compare-frame">
+              <div class="hero-compare-brandbar" aria-hidden="true">
+                <img class="hero-compare-mark" src="../../../apps/web/public/pwa/icon-192.png" width="32" height="32" alt="" />
+                <span class="hero-compare-wordmark">MySkolOS</span>
+                <span class="hero-compare-brandbar-rule"></span>
+                <span class="hero-compare-brandbar-tag">One school · one record</span>
+              </div>
+              <div class="hero-compare-stage">
+                <div class="hero-compare-chapters">${BEATS.map((x, i) => `<button type="button" class="hero-compare-chapter${i === beat ? ' is-active' : ''}" data-i="${i}">${x.chapter}</button>`).join('')}</div>
+              <div class="hero-compare-pane hero-compare-before">
+                <span class="hero-compare-tag hero-compare-tag--before">Before</span>
+                <div class="hero-compare-doc">
+                  <p class="hero-compare-filename">${b.before.file}</p>
+                  <table class="hero-compare-snippet"><tbody><tr>${b.before.rows[0].map((c) => `<td>${c}</td>`).join('')}</tr></tbody></table>
+                  <p class="hero-compare-note">${b.before.note}</p>
+                </div>
+                ${beat === 3 ? '<p class="hero-compare-chaos">3 files · 3 spellings</p>' : ''}
+              </div>
+              <div class="hero-compare-rail"><span class="hero-compare-rail-dot"></span></div>
+              <div class="hero-compare-pane hero-compare-after">
+                <span class="hero-compare-tag hero-compare-tag--after">MySkolOS</span>
+                <div class="hero-compare-app">
+                  <p class="hero-compare-kicker">${b.after.kicker}</p>
+                  <h2 class="hero-compare-view-title">${b.after.title}</h2>
+                  ${statsHtml}
+                  <table class="hero-compare-table">
+                    <thead><tr>${b.after.head.map((h) => `<th>${h}</th>`).join('')}</tr></thead>
+                    <tbody><tr class="is-highlight">${b.after.row.map((c) => `<td>${c}</td>`).join('')}</tr></tbody>
+                  </table>
+                </div>
+              </div>
+              </div>
+            </div>
+            <p class="hero-compare-caption"><span class="hero-compare-caption-mark"></span>Synthetic learner data · same story on both sides</p>
+          </div>`;
+        syncVisualHeight();
+        mount.querySelectorAll('.hero-compare-chapter').forEach((btn) => {
+          btn.onclick = () => {
+            beat = Number(btn.dataset.i);
+            render();
+          };
+        });
+      }
+      render();
+      syncVisualHeight();
+      setInterval(() => {
+        beat = (beat + 1) % BEATS.length;
+        render();
+      }, 4800);
+    </script>
+  </body>
+</html>

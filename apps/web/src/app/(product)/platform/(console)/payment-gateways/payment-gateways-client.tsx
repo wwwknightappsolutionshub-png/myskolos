@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Button, TextField, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
+import { PlatformDeskDisclosure } from '../platform-desk';
 
 const PROVIDERS = ['bachs', 'flutterwave', 'stripe', 'nomba'] as const;
 
@@ -67,16 +68,18 @@ export function PlatformPaymentGatewaysClient() {
   }
 
   return (
-    <div className="ms-desk-stack">
+    <div className="ms-plat-desk-stack">
       {error ? <Alert tone="error">{error}</Alert> : null}
       {note ? <Alert tone="info">{note}</Alert> : null}
-      <section className="ms-desk-panel" aria-labelledby="pg-add-heading">
-        <h2 id="pg-add-heading">Add or update credentials</h2>
-        <p className="ms-desk-note">
+      <PlatformDeskDisclosure
+        className="ms-plat-disclosure--panel"
+        summary="Add or update credentials"
+      >
+        <p className="ms-plat-infra-detail">
           Separate test and live rows per provider. Compliance statements require counsel review
           before publish.
         </p>
-        <div className="ms-desk-form">
+        <div className="ms-plat-form-grid ms-plat-form-grid--actions">
           <label>
             Provider
             <SelectMenu
@@ -137,9 +140,12 @@ export function PlatformPaymentGatewaysClient() {
             Save encrypted credentials
           </Button>
         </div>
-      </section>
+      </PlatformDeskDisclosure>
       <section className="ms-desk-panel" aria-labelledby="pg-list-heading">
-        <h2 id="pg-list-heading">Configured gateways</h2>
+        <header className="ms-desk-panel-head">
+          <h2 id="pg-list-heading">Configured gateways</h2>
+          <p>Persisted rows — secrets never returned on GET</p>
+        </header>
         {rows.length === 0 ? (
           <p className="ms-desk-note">No gateway rows yet.</p>
         ) : (

@@ -15,12 +15,7 @@ export const homeLayout = [
     secondaryCtaHref: '#platform',
     micro: 'Request access. No card required to get started.',
     trustItems: [],
-    lanes: [
-      { label: 'Admit', detail: 'Intake applications, reviews and enrolment into the same learner record.' },
-      { label: 'Teach', detail: 'Attendance, assessments and report sheets stay with the class day.' },
-      { label: 'Settle', detail: 'Fee structures, invoices and balances that match what was billed.' },
-      { label: 'Families', detail: 'Parent updates and portal views scoped to their linked children.' },
-    ],
+    lanes: [],
     caption: '',
   },
   {

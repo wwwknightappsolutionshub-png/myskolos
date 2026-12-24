@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en-NG">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MySkolOS — hero mock (desk scatter)</title>
+    <style>
+      @font-face {
+        font-family: 'Bricolage Mock';
+        src: url('../../../apps/web/src/app/fonts/BricolageGrotesque-latin-wght.woff2') format('woff2');
+        font-weight: 200 800;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'Anek Mock';
+        src: url('../../../apps/web/src/app/fonts/AnekLatin-latin-wght.ttf') format('truetype');
+        font-weight: 400 700;
+        font-style: normal;
+        font-display: swap;
+      }
+
+      :root {
+        --deep: #00203f;
+        --primary: #004e89;
+        --bright: #007ea7;
+        --surface: #f7f9fc;
+        --surface-2: #eef3f8;
+        --ink: #1a2238;
+        --muted: #4b5178;
+        --micro: #3d4a63;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+      }
+
+      body {
+        font-family: 'Anek Mock', system-ui, sans-serif;
+        background: var(--surface);
+        color: var(--ink);
+      }
+
+      .frame {
+        width: 1920px;
+        height: 1080px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        background: linear-gradient(
+          165deg,
+          #fff 0%,
+          var(--surface) 42%,
+          color-mix(in srgb, var(--bright) 6%, var(--surface)) 100%
+        );
+      }
+
+      .nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1.35rem 3rem 0.75rem;
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        font-family: 'Bricolage Mock', sans-serif;
+        font-weight: 700;
+        font-size: 1.15rem;
+        color: var(--deep);
+        letter-spacing: -0.02em;
+      }
+
+      .logo-mark {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: linear-gradient(145deg, var(--primary), var(--bright));
+      }
+
+      .nav-links {
+        display: flex;
+        gap: 2rem;
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--muted);
+      }
+
+      .nav-cta {
+        background: var(--deep);
+        color: #fff;
+        padding: 0.55rem 1.15rem;
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 0.92rem;
+      }
+
+      .hero {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 0.88fr 1.12fr;
+        gap: 2.5rem;
+        align-items: center;
+        padding: 1rem 3rem 3.5rem;
+        max-width: 1680px;
+        width: 100%;
+        margin: 0 auto;
+      }
+
+      .hero-copy {
+        padding-right: 1rem;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        margin: 0 0 1.25rem;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--primary);
+      }
+
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--bright);
+      }
+
+      h1 {
+        margin: 0 0 1.15rem;
+        font-family: 'Bricolage Mock', sans-serif;
+        font-weight: 700;
+        font-size: 4.35rem;
+        letter-spacing: -0.03em;
+        line-height: 1.06;
+        color: var(--ink);
+        max-width: 11ch;
+        font-variation-settings: 'opsz' 96, 'wght' 700;
+      }
+
+      .line {
+        display: block;
+      }
+
+      .record-highlight {
+        display: inline;
+        color: var(--deep);
+        background: linear-gradient(
+          180deg,
+          color-mix(in srgb, var(--bright) 18%, #fff) 0%,
+          color-mix(in srgb, var(--primary) 12%, #fff) 100%
+        );
+        padding: 0.06em 0.18em;
+        border-radius: 0.18em;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+        font-variation-settings: 'opsz' 96, 'wght' 800;
+        box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--bright) 45%, transparent);
+      }
+
+      .support {
+        margin: 0 0 1.65rem;
+        max-width: 38ch;
+        font-size: 1.12rem;
+        line-height: 1.65;
+        color: var(--muted);
+      }
+
+      .cta-row {
+        display: flex;
+        align-items: center;
+        gap: 1.35rem;
+      }
+
+      .btn-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        background: var(--deep);
+        color: #fff;
+        text-decoration: none;
+        padding: 0.85rem 1.45rem;
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 1rem;
+        min-height: 48px;
+        box-shadow: 0 10px 28px rgb(0 32 63 / 22%);
+      }
+
+      .btn-text {
+        font-weight: 700;
+        color: var(--ink);
+        text-decoration: none;
+        font-size: 1rem;
+      }
+
+      .micro {
+        margin: 1.1rem 0 0;
+        font-size: 0.92rem;
+        color: var(--micro);
+      }
+
+      .artifacts {
+        position: relative;
+        width: 100%;
+        max-width: 640px;
+        height: 520px;
+        justify-self: end;
+      }
+
+      .spine {
+        position: absolute;
+        left: 18%;
+        top: 6%;
+        bottom: 8%;
+        width: 3px;
+        border-radius: 3px;
+        background: linear-gradient(180deg, var(--primary), var(--bright));
+        opacity: 0.35;
+      }
+
+      .glow {
+        position: absolute;
+        right: 0;
+        top: 12%;
+        width: 380px;
+        height: 380px;
+        border-radius: 50%;
+        background: radial-gradient(circle, color-mix(in srgb, var(--bright) 14%, transparent), transparent 70%);
+        pointer-events: none;
+      }
+
+      .card {
+        position: absolute;
+        width: 340px;
+        padding: 1.15rem 1.25rem 1.25rem;
+        background: #fff;
+        border: 1px solid color-mix(in srgb, var(--deep) 11%, transparent);
+        border-radius: 14px;
+        box-shadow: 0 18px 48px rgb(0 32 63 / 10%);
+      }
+
+      .card-kicker {
+        display: block;
+        margin: 0 0 0.65rem;
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--primary);
+      }
+
+      .card-body {
+        margin: 0;
+        font-size: 0.95rem;
+        line-height: 1.55;
+        color: var(--ink);
+        font-weight: 600;
+      }
+
+      .card-meta {
+        margin-top: 0.35rem;
+        font-size: 0.82rem;
+        font-weight: 500;
+        color: var(--muted);
+      }
+
+      .card.report {
+        left: 4%;
+        top: 14%;
+        transform: rotate(-4deg);
+        z-index: 2;
+      }
+
+      .card.report::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 48px;
+        height: 48px;
+        background: linear-gradient(135deg, var(--surface-2) 50%, #fff 50%);
+        border-bottom-left-radius: 10px;
+        box-shadow: -2px 2px 0 color-mix(in srgb, var(--deep) 8%, transparent);
+      }
+
+      .card.fee {
+        right: 0;
+        top: 6%;
+        transform: rotate(2.5deg);
+        z-index: 3;
+      }
+
+      .stamp {
+        display: inline-block;
+        margin-top: 0.75rem;
+        padding: 0.2rem 0.65rem;
+        border: 2.5px solid var(--bright);
+        color: var(--bright);
+        font-weight: 800;
+        font-size: 0.72rem;
+        letter-spacing: 0.08em;
+        transform: rotate(-6deg);
+      }
+
+      .card.family {
+        left: 22%;
+        bottom: 6%;
+        transform: rotate(1deg);
+        z-index: 4;
+        border-color: color-mix(in srgb, var(--bright) 32%, transparent);
+        box-shadow: 0 22px 56px rgb(0 78 137 / 14%);
+      }
+
+      .thread-line {
+        height: 1px;
+        background: color-mix(in srgb, var(--deep) 10%, transparent);
+        margin: 0.65rem 0;
+      }
+
+      .tag {
+        display: inline-block;
+        margin-top: 0.5rem;
+        padding: 0.2rem 0.5rem;
+        border-radius: 6px;
+        background: color-mix(in srgb, var(--bright) 12%, #fff);
+        color: var(--primary);
+        font-size: 0.75rem;
+        font-weight: 700;
+      }
+
+      .caption {
+        position: absolute;
+        left: 22%;
+        bottom: -2.25rem;
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: var(--micro);
+      }
+
+      .watermark {
+        position: absolute;
+        right: 3rem;
+        bottom: 1.25rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: color-mix(in srgb, var(--muted) 55%, transparent);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="frame">
+      <header class="nav" aria-hidden="true">
+        <div class="logo">
+          <span class="logo-mark"></span>
+          MySkolOS
+        </div>
+        <div class="nav-links">
+          <span>Platform</span>
+          <span>Schools</span>
+          <span>Pricing</span>
+        </div>
+        <span class="nav-cta">Request access</span>
+      </header>
+
+      <section class="hero" aria-label="Hero preview mock">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="dot"></span> Centralizing All</p>
+          <h1>
+            <span class="line">Fees, results,</span>
+            <span class="line">families.</span>
+            <span class="line"><span class="record-highlight">One school record.</span></span>
+          </h1>
+          <p class="support">
+            School administration on one learner thread — admissions, classwork, bursary billing, and
+            parent updates without reconciling three versions of the truth.
+          </p>
+          <div class="cta-row">
+            <a class="btn-action" href="#">Request early access <span aria-hidden="true">→</span></a>
+            <a class="btn-text" href="#">Tour the platform →</a>
+          </div>
+          <p class="micro">Request access. No card required to get started.</p>
+        </div>
+
+        <div class="artifacts" aria-hidden="true">
+          <div class="glow"></div>
+          <div class="spine"></div>
+
+          <article class="card report">
+            <span class="card-kicker">Report corner</span>
+            <p class="card-body">ENG B+ · MAT A</p>
+            <p class="card-meta">Ada M. · Term 2 · 2025</p>
+          </article>
+
+          <article class="card fee">
+            <span class="card-kicker">Ledger line</span>
+            <p class="card-body">INV-2401 · ₦84,500</p>
+            <p class="card-meta">JSS 2B · fee schedule</p>
+            <span class="stamp">PAID</span>
+          </article>
+
+          <article class="card family">
+            <span class="card-kicker">Family thread</span>
+            <p class="card-body">Guardian linked</p>
+            <div class="thread-line"></div>
+            <p class="card-meta">2 messages · events synced</p>
+            <span class="tag">Parent portal</span>
+          </article>
+
+          <p class="caption">One record — fees, results, and family in sync.</p>
+        </div>
+      </section>
+
+      <p class="watermark">Hero mock · desk scatter · not implemented</p>
+    </div>
+  </body>
+</html>

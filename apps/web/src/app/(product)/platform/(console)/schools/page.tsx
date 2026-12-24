@@ -5,6 +5,9 @@ import {
   platformCookieHeader,
 } from '@/lib/platform-session';
 import { summarizeTenantLifecycle } from '@/lib/platform-tenant-metrics';
+import { getPlatformMenuGroup } from '@/lib/platform-control-centre';
+import { PlatformModuleShell } from '../cc-components';
+import { PlatformDeskCallout, PlatformDeskDisclosure } from '../platform-desk';
 import { SchoolsWorkspace, type SchoolRow } from './schools-workspace';
 
 export const dynamic = 'force-dynamic';
@@ -42,6 +45,7 @@ function mapRegistryRow(row: NonNullable<RegistryPayload['schools']>[number]): S
  * Control-plane metadata only (no pupil/fee records).
  */
 export default async function PlatformSchoolsPage() {
+  const group = getPlatformMenuGroup('schools')!;
   const cookie = await platformCookieHeader();
   const base = platformApiBase();
   let tenants: SchoolRow[] | null = null;
@@ -69,65 +73,53 @@ export default async function PlatformSchoolsPage() {
   }
 
   const metrics = tenants ? summarizeTenantLifecycle(tenants) : null;
-  const loadedAt = new Date().toISOString();
 
   return (
-    <div className="ms-ov ms-cc-page ms-schools">
-      <header className="ms-cc-page-head">
-        <div className="ms-cc-page-head-copy">
-          <p className="ms-cc-kicker">School network</p>
-          <h1 className="ms-display">Schools</h1>
-          <p>
-            Control-plane directory with B4 population rollups (counts only), lifecycle controls, and
-            gated provider actions. Pupil names, fees, and row-level records stay behind OD-13 grants.
-          </p>
-          <p className="ms-cc-freshness">
-            Snapshot loaded <time dateTime={loadedAt}>{loadedAt}</time> · Local Target A (synthetic)
-          </p>
-        </div>
-        <div className="ms-cc-page-actions">
-          <a className="ms-cc-page-btn" href="/platform/support-grants">
-            Support grants
-          </a>
-          <a className="ms-cc-page-btn ms-cc-page-btn--primary" href="/platform">
-            Overview
-          </a>
-        </div>
-      </header>
+    <PlatformModuleShell
+      group={group}
+      kicker="School network"
+      title="Schools"
+      purpose="Control-plane directory with B4 population rollups (counts only), lifecycle controls, and gated provider actions."
+      actions={[
+        { href: '/platform/support-grants', label: 'Support grants' },
+        { href: '/platform/users/fleet', label: 'Fleet counts' },
+        { href: '/platform', label: 'Overview', primary: true },
+      ]}
+      stats={
+        metrics
+          ? [
+              { label: 'Registered', value: String(metrics.registered), note: 'All states' },
+              { label: 'Active', value: String(metrics.active), note: 'Lifecycle ACTIVE' },
+              { label: 'Pending', value: String(metrics.pending), note: 'Not yet ACTIVE' },
+              { label: 'Other', value: String(metrics.other), note: 'Suspended / offboard' },
+            ]
+          : undefined
+      }
+      showRelated={false}
+    >
+      <PlatformDeskCallout>
+        Counts come from control-plane rollups (ADR-017 B4). Individual pupil, guardian, or staff
+        records are not listed here — use OD-13 support grants when row-level access is required.{' '}
+        <Link href="/platform/support-grants">Open grants</Link>
+      </PlatformDeskCallout>
 
       {fleetAccounts != null ? (
-        <p className="ms-desk-note">
-          Fleet rollups (B4):{' '}
-          <strong>{fleetAccounts}</strong> active school accounts across the network ·{' '}
-          <strong>{fleetStudents ?? '—'}</strong> active student profiles (aggregated).{' '}
-          <Link href="/platform/users/fleet">Open fleet view</Link>
-        </p>
+        <PlatformDeskDisclosure
+          summary={
+            <>
+              Fleet rollups (B4)
+              <span className="ms-plat-disclosure-meta">
+                {fleetAccounts} accounts · {fleetStudents ?? '—'} student profiles
+              </span>
+            </>
+          }
+        >
+          <p className="ms-plat-infra-detail">
+            Aggregated across the network — not a live feed of named records.{' '}
+            <Link href="/platform/users/fleet">Open fleet view</Link>
+          </p>
+        </PlatformDeskDisclosure>
       ) : null}
-
-      <section className="ms-cc-pulse" aria-label="Registry snapshot" style={{ gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' }}>
-        <div className="ms-cc-pulse-item">
-          <span className="ms-cc-pulse-label">Registered</span>
-          <strong className="ms-cc-pulse-value">
-            {metrics ? metrics.registered : '—'}
-          </strong>
-          <span className="ms-cc-pulse-note">{loadError ? 'Unavailable' : 'All states'}</span>
-        </div>
-        <div className="ms-cc-pulse-item" data-tone={metrics && metrics.pending > 0 ? 'warn' : undefined}>
-          <span className="ms-cc-pulse-label">Pending</span>
-          <strong className="ms-cc-pulse-value">{metrics ? metrics.pending : '—'}</strong>
-          <span className="ms-cc-pulse-note">Not yet ACTIVE</span>
-        </div>
-        <div className="ms-cc-pulse-item">
-          <span className="ms-cc-pulse-label">Active</span>
-          <strong className="ms-cc-pulse-value">{metrics ? metrics.active : '—'}</strong>
-          <span className="ms-cc-pulse-note">Lifecycle ACTIVE</span>
-        </div>
-        <div className="ms-cc-pulse-item">
-          <span className="ms-cc-pulse-label">Other</span>
-          <strong className="ms-cc-pulse-value">{metrics ? metrics.other : '—'}</strong>
-          <span className="ms-cc-pulse-note">Suspended / failed / offboard</span>
-        </div>
-      </section>
 
       {loadError ? (
         <p className="ms-empty" role="alert">
@@ -141,6 +133,6 @@ export default async function PlatformSchoolsPage() {
           />
         </Suspense>
       )}
-    </div>
+    </PlatformModuleShell>
   );
 }

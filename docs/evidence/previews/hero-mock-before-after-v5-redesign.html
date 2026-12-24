@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en-NG">
+  <head>
+    <meta charset="utf-8" />
+    <title>MySkolOS hero v5 — total redesign</title>
+    <style>
+      @font-face {
+        font-family: 'Bricolage Mock';
+        src: url('../../../apps/web/src/app/fonts/BricolageGrotesque-latin-wght.woff2') format('woff2');
+        font-weight: 200 800;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'Anek Mock';
+        src: url('../../../apps/web/src/app/fonts/AnekLatin-latin-wght.ttf') format('truetype');
+        font-weight: 400 700;
+        font-display: swap;
+      }
+
+      :root {
+        --deep: #00203f;
+        --primary: #004e89;
+        --bright: #007ea7;
+        --surface: #f4f8fb;
+        --surface-2: #eaf2f7;
+        --cream: #faf7f2;
+        --excel-green: #1e6b42;
+        --excel-grid: #bdbdbd;
+        --ink: #0f1628;
+        --muted: #5c6478;
+        --cycle: 16s;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--deep);
+      }
+
+      .frame {
+        width: 1920px;
+        height: 1080px;
+        display: grid;
+        grid-template-columns: 520px 1fr;
+        background: var(--cream);
+        overflow: hidden;
+      }
+
+      /* —— Left editorial column (no grid, no diagonal) —— */
+      .editorial {
+        padding: 2.5rem 2.75rem 2.5rem 3.25rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        border-right: 1px solid color-mix(in srgb, var(--deep) 8%, transparent);
+        background: var(--cream);
+        position: relative;
+        z-index: 2;
+      }
+
+      .editorial::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        right: -80px;
+        width: 160px;
+        background: var(--cream);
+        transform: skewX(-6deg);
+        z-index: -1;
+      }
+
+      .wordmark {
+        font-family: 'Bricolage Mock', sans-serif;
+        font-weight: 800;
+        font-size: 0.95rem;
+        letter-spacing: 0.35em;
+        text-transform: uppercase;
+        color: var(--deep);
+      }
+
+      .story {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 2rem 0;
+      }
+
+      .signal {
+        font-family: 'Anek Mock', monospace;
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        color: var(--bright);
+        margin: 0 0 1.5rem;
+      }
+
+      .signal::before {
+        content: '▮ ';
+        color: var(--primary);
+        animation: blink 1.2s step-end infinite;
+      }
+
+      @keyframes blink {
+        50% {
+          opacity: 0;
+        }
+      }
+
+      h1 {
+        margin: 0;
+        font-family: 'Bricolage Mock', sans-serif;
+        font-weight: 800;
+        font-size: 3.35rem;
+        line-height: 1.02;
+        letter-spacing: -0.03em;
+        color: var(--ink);
+        max-width: 11ch;
+      }
+
+      h1 .accent {
+        display: block;
+        margin-top: 0.35rem;
+        font-size: 1.12em;
+        text-transform: uppercase;
+        color: var(--deep);
+        letter-spacing: -0.02em;
+      }
+
+      h1 .accent em {
+        font-style: normal;
+        color: var(--bright);
+      }
+
+      .lede {
+        margin: 1.5rem 0 0;
+        font-size: 1rem;
+        line-height: 1.7;
+        color: var(--muted);
+        max-width: 28ch;
+      }
+
+      .cta-row {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+      }
+
+      .cta {
+        background: var(--deep);
+        color: #fff;
+        text-decoration: none;
+        padding: 0.9rem 1.25rem;
+        font-weight: 800;
+        font-size: 0.78rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      .cta-ghost {
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: var(--primary);
+        text-decoration: none;
+      }
+
+      .footnote {
+        font-size: 0.62rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: color-mix(in srgb, var(--muted) 70%, transparent);
+      }
+
+      /* —— Right: broadcast stage on navy —— */
+      .stage {
+        background: var(--deep);
+        padding: 2rem 3rem 2.25rem 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        position: relative;
+      }
+
+      .stage::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-image: radial-gradient(circle at 70% 30%, color-mix(in srgb, var(--bright) 12%, transparent), transparent 55%);
+        pointer-events: none;
+      }
+
+      .broadcast-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-family: 'Anek Mock', monospace;
+        font-size: 0.65rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: color-mix(in srgb, #fff 55%, var(--bright));
+        position: relative;
+        z-index: 1;
+      }
+
+      .live-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        color: #fff;
+      }
+
+      .live-pill::before {
+        content: '';
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #ff4d4d;
+        box-shadow: 0 0 10px #ff4d4d;
+        animation: blink 1s ease-in-out infinite;
+      }
+
+      .timecode {
+        color: color-mix(in srgb, #fff 40%, transparent);
+      }
+
+      .chapters {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.35rem;
+        position: relative;
+        z-index: 1;
+      }
+
+      .chapter {
+        padding: 0.55rem 0.4rem;
+        text-align: center;
+        font-family: 'Anek Mock', sans-serif;
+        font-size: 0.58rem;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: color-mix(in srgb, #fff 35%, transparent);
+        border: 1px solid color-mix(in srgb, #fff 12%, transparent);
+        background: color-mix(in srgb, #fff 4%, transparent);
+        animation: chapterOn var(--cycle) infinite;
+      }
+
+      .chapter:nth-child(1) {
+        animation-delay: 0s;
+      }
+      .chapter:nth-child(2) {
+        animation-delay: 4s;
+      }
+      .chapter:nth-child(3) {
+        animation-delay: 8s;
+      }
+      .chapter:nth-child(4) {
+        animation-delay: 12s;
+      }
+
+      @keyframes chapterOn {
+        0%,
+        22% {
+          color: #fff;
+          background: color-mix(in srgb, var(--bright) 35%, var(--deep));
+          border-color: var(--bright);
+        }
+        26%,
+        100% {
+          color: color-mix(in srgb, #fff 35%, transparent);
+          background: color-mix(in srgb, #fff 4%, transparent);
+          border-color: color-mix(in srgb, #fff 12%, transparent);
+        }
+      }
+
+      .dual {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        min-height: 0;
+        border: 1px solid color-mix(in srgb, #fff 14%, transparent);
+        position: relative;
+        z-index: 1;
+        background: #0a1828;
+      }
+
+      .scan-beam {
+        position: absolute;
+        left: 50%;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: var(--bright);
+        translate: -50% 0;
+        z-index: 5;
+        box-shadow: 0 0 24px var(--bright);
+        animation: beamPulse var(--cycle) infinite;
+      }
+
+      @keyframes beamPulse {
+        0%,
+        22% {
+          opacity: 0.85;
+        }
+        24% {
+          opacity: 1;
+          filter: brightness(2);
+        }
+        26%,
+        100% {
+          opacity: 0.6;
+        }
+      }
+
+      .feed {
+        position: relative;
+        overflow: hidden;
+        min-height: 0;
+      }
+
+      .feed-label {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        padding: 0.45rem 0.65rem;
+        font-family: 'Anek Mock', monospace;
+        font-size: 0.58rem;
+        font-weight: 800;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        z-index: 4;
+      }
+
+      .feed.before .feed-label {
+        background: color-mix(in srgb, #000 55%, transparent);
+        color: color-mix(in srgb, #fff 70%, #aaa);
+      }
+
+      .feed.after .feed-label {
+        background: color-mix(in srgb, var(--bright) 25%, var(--deep));
+        color: #fff;
+        text-align: right;
+      }
+
+      .noise {
+        position: absolute;
+        inset: 0;
+        opacity: 0.07;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        pointer-events: none;
+        z-index: 3;
+      }
+
+      .feed.before {
+        background: #1a1a1a;
+        border-right: 1px solid color-mix(in srgb, #fff 8%, transparent);
+      }
+
+      .feed.after {
+        background: var(--surface);
+      }
+
+      .excel-stage {
+        position: absolute;
+        inset: 2rem 0.5rem 0.75rem;
+      }
+
+      .sheet {
+        position: absolute;
+        background: #f5f5f5;
+        border: 1px solid var(--excel-grid);
+        font-family: 'Consolas', 'Anek Mock', monospace;
+        font-size: 0.58rem;
+        filter: grayscale(0.5) contrast(1.15);
+        box-shadow: 0 12px 28px rgb(0 0 0 / 45%);
+      }
+
+      .sheet.s1 {
+        animation: sheet1 var(--cycle) infinite;
+      }
+      .sheet.s2 {
+        animation: sheet2 var(--cycle) infinite;
+      }
+      .sheet.s3 {
+        animation: sheet3 var(--cycle) infinite;
+      }
+
+      @keyframes sheet1 {
+        0%,
+        22% {
+          inset: 8% 6% 20% 4%;
+          opacity: 1;
+          z-index: 9;
+          transform: rotate(-1deg) scale(1);
+        }
+        23% {
+          filter: grayscale(0.5) brightness(1.6);
+        }
+        25%,
+        100% {
+          inset: 5% 10% 25% 2%;
+          opacity: 0.35;
+          z-index: 1;
+          transform: rotate(-2deg) scale(0.88);
+        }
+      }
+
+      @keyframes sheet2 {
+        0%,
+        22% {
+          opacity: 0.3;
+          inset: 12% 8% 18% 8%;
+          z-index: 1;
+          transform: scale(0.88);
+        }
+        25%,
+        47% {
+          inset: 6% 4% 18% 6%;
+          opacity: 1;
+          z-index: 9;
+          transform: rotate(1deg) scale(1);
+        }
+        48% {
+          filter: grayscale(0.5) brightness(1.6);
+        }
+        50%,
+        100% {
+          opacity: 0.3;
+          inset: 10% 10% 22% 6%;
+          z-index: 1;
+        }
+      }
+
+      @keyframes sheet3 {
+        0%,
+        47% {
+          opacity: 0.28;
+          z-index: 1;
+        }
+        50%,
+        72% {
+          inset: 5% 5% 12% 8%;
+          opacity: 1;
+          z-index: 9;
+          transform: scale(1);
+        }
+        73% {
+          filter: grayscale(0.5) brightness(1.6);
+        }
+        75%,
+        100% {
+          inset: 2% 4% 8% 4%;
+          opacity: 1;
+          z-index: 8;
+          transform: rotate(2deg) scale(0.92);
+        }
+      }
+
+      .sheet.s3:nth-child(3) {
+        animation-name: sheet3;
+      }
+
+      .bar {
+        background: var(--excel-green);
+        color: #fff;
+        padding: 0.25rem 0.4rem;
+        font-size: 0.5rem;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: 22px repeat(3, 1fr);
+      }
+
+      .c {
+        border: 1px solid var(--excel-grid);
+        padding: 0.18rem 0.25rem;
+        background: #fff;
+      }
+
+      .c.h {
+        background: #e8e8e8;
+        font-weight: 700;
+      }
+
+      .c.bad {
+        color: #b00020;
+        font-weight: 700;
+      }
+
+      .chaos {
+        position: absolute;
+        bottom: 0.5rem;
+        left: 0.5rem;
+        right: 0.5rem;
+        text-align: center;
+        font-size: 0.52rem;
+        font-weight: 800;
+        color: #ff6b6b;
+        letter-spacing: 0.08em;
+        opacity: 0;
+        animation: chaos var(--cycle) infinite;
+        z-index: 10;
+      }
+
+      @keyframes chaos {
+        0%,
+        72% {
+          opacity: 0;
+        }
+        76%,
+        94% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0.7;
+        }
+      }
+
+      .app-stage {
+        position: absolute;
+        inset: 2rem 0.4rem 0.5rem;
+      }
+
+      .flash {
+        position: absolute;
+        inset: 0;
+        padding: 0.65rem;
+        opacity: 0;
+        animation: flashIn var(--cycle) infinite;
+        font-family: 'Anek Mock', sans-serif;
+      }
+
+      .flash:nth-child(1) {
+        animation-delay: 0s;
+      }
+      .flash:nth-child(2) {
+        animation-delay: 4s;
+      }
+      .flash:nth-child(3) {
+        animation-delay: 8s;
+      }
+      .flash:nth-child(4) {
+        animation-delay: 12s;
+      }
+
+      @keyframes flashIn {
+        0% {
+          opacity: 0;
+          transform: translateX(12px);
+          filter: brightness(1.8);
+        }
+        4% {
+          opacity: 1;
+          transform: translateX(0);
+          filter: brightness(1);
+        }
+        22% {
+          opacity: 1;
+        }
+        25% {
+          filter: brightness(1.35);
+        }
+        28%,
+        100% {
+          opacity: 0;
+        }
+      }
+
+      .flash h3 {
+        margin: 0 0 0.5rem;
+        font-family: 'Bricolage Mock', sans-serif;
+        font-size: 0.95rem;
+        color: var(--deep);
+      }
+
+      .flash .meta {
+        font-size: 0.5rem;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--primary);
+        margin-bottom: 0.35rem;
+      }
+
+      .card-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.35rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .card {
+        background: #fff;
+        border: 1px solid color-mix(in srgb, var(--deep) 10%, transparent);
+        border-radius: 6px;
+        padding: 0.35rem;
+        font-size: 0.48rem;
+      }
+
+      .card b {
+        display: block;
+        font-size: 0.72rem;
+        color: var(--deep);
+        margin-top: 0.15rem;
+      }
+
+      table.data {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.52rem;
+        background: #fff;
+        border-radius: 6px;
+        overflow: hidden;
+      }
+
+      table.data th {
+        background: var(--surface-2);
+        text-align: left;
+        padding: 0.3rem 0.4rem;
+        font-size: 0.48rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+
+      table.data td {
+        padding: 0.28rem 0.4rem;
+        border-top: 1px solid var(--surface-2);
+      }
+
+      table.data tr.on td {
+        background: color-mix(in srgb, var(--bright) 12%, #fff);
+        font-weight: 700;
+      }
+
+      .ok {
+        color: var(--bright);
+        font-weight: 800;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .sheet,
+        .flash,
+        .chapter,
+        .scan-beam,
+        .chaos,
+        .signal::before,
+        .live-pill::before {
+          animation: none !important;
+        }
+        .flash:nth-child(1) {
+          opacity: 1 !important;
+        }
+        .sheet.s1 {
+          opacity: 1 !important;
+        }
+        .chapter:nth-child(1) {
+          color: #fff;
+          background: color-mix(in srgb, var(--bright) 35%, var(--deep));
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="frame">
+      <aside class="editorial">
+        <span class="wordmark">MySkolOS</span>
+        <div class="story">
+          <p class="signal">Live comparison · 4 chapters</p>
+          <h1>
+            Stop reconciling versions.
+            <span class="accent"><em>Unify</em> your school system.</span>
+          </h1>
+          <p class="lede">
+            Left feed: the old stack of files. Right feed: the same learner in MySkolOS — chapter by
+            chapter, then one record.
+          </p>
+        </div>
+        <div class="cta-row">
+          <a class="cta" href="#">Request early access</a>
+          <a class="cta-ghost" href="#">Tour the platform →</a>
+          <span class="footnote">Hero v5 · total redesign · preview only</span>
+        </div>
+      </aside>
+
+      <main class="stage">
+        <div class="broadcast-bar">
+          <span class="live-pill">Side-by-side story</span>
+          <span class="timecode">Loop 00:16 · synthetic data</span>
+        </div>
+
+        <div class="chapters" aria-hidden="true">
+          <span class="chapter">1 · Fees</span>
+          <span class="chapter">2 · Results</span>
+          <span class="chapter">3 · Families</span>
+          <span class="chapter">4 · One record</span>
+        </div>
+
+        <div class="dual" aria-label="Before and after broadcast feeds">
+          <div class="scan-beam" aria-hidden="true"></div>
+
+          <div class="feed before">
+            <div class="feed-label">Input · scattered files</div>
+            <div class="noise" aria-hidden="true"></div>
+            <div class="excel-stage">
+              <div class="sheet s1">
+                <div class="bar">fees_2025_FINAL_v3(2).xlsx</div>
+                <div class="grid">
+                  <div class="c h"></div><div class="c h">Name</div><div class="c h">Class</div><div class="c h">Bal</div>
+                  <div class="c">1</div><div class="c">Ada M</div><div class="c">JSS2</div><div class="c bad">#REF!</div>
+                </div>
+              </div>
+              <div class="sheet s2">
+                <div class="bar">results_TERM2_bkup.xlsx</div>
+                <div class="grid">
+                  <div class="c h"></div><div class="c h">Student</div><div class="c h">ENG</div><div class="c h">MAT</div>
+                  <div class="c">1</div><div class="c">Ada Mohammed</div><div class="c">B+</div><div class="c">A</div>
+                </div>
+              </div>
+              <div class="sheet s3">
+                <div class="bar">parent_list_whatsapp.csv</div>
+                <div class="grid">
+                  <div class="c h"></div><div class="c h">Child</div><div class="c h">Fees</div><div class="c h">Sent</div>
+                  <div class="c">Ada M??</div><div class="c bad">?</div><div class="c">no</div>
+                </div>
+              </div>
+              <p class="chaos">NO SINGLE SOURCE OF TRUTH</p>
+            </div>
+          </div>
+
+          <div class="feed after">
+            <div class="feed-label">Output · MySkolOS</div>
+            <div class="app-stage">
+              <article class="flash">
+                <p class="meta">Accounts</p>
+                <h3>Fees &amp; ledger</h3>
+                <div class="card-row">
+                  <div class="card">Collected<b>₦4.2M</b></div>
+                  <div class="card">Due<b>₦810K</b></div>
+                  <div class="card">Term<b>2</b></div>
+                </div>
+                <table class="data">
+                  <tr><th>Pupil</th><th>Class</th><th>Status</th></tr>
+                  <tr class="on"><td>Ada M.</td><td>JSS 2B</td><td class="ok">Paid</td></tr>
+                </table>
+              </article>
+              <article class="flash">
+                <p class="meta">Academics</p>
+                <h3>Results release</h3>
+                <div class="card-row">
+                  <div class="card">Out<b>312</b></div>
+                  <div class="card">Wait<b>18</b></div>
+                  <div class="card">Class<b>JSS2</b></div>
+                </div>
+                <table class="data">
+                  <tr><th>Pupil</th><th>ENG</th><th>MAT</th></tr>
+                  <tr class="on"><td>Ada M.</td><td>B+</td><td>A</td></tr>
+                </table>
+              </article>
+              <article class="flash">
+                <p class="meta">Families</p>
+                <h3>Parent portal</h3>
+                <table class="data">
+                  <tr><th>Guardian</th><th>Child</th><th>Feed</th></tr>
+                  <tr class="on"><td>Mrs Ada M.</td><td>Ada M.</td><td>2 new</td></tr>
+                </table>
+              </article>
+              <article class="flash">
+                <p class="meta">Unified</p>
+                <h3>One learner thread</h3>
+                <table class="data">
+                  <tr><th>Ada M.</th><th>Fees</th><th>Results</th><th>Family</th></tr>
+                  <tr class="on"><td>JSS 2B</td><td class="ok">Paid</td><td class="ok">Released</td><td class="ok">Linked</td></tr>
+                </table>
+              </article>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>

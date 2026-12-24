@@ -65,6 +65,24 @@ export function PlatformEmailSettingsForm() {
     setError(null);
     setStatus('');
     try {
+      if (mode === 'smtp') {
+        if (!smtpHost.trim() || !fromAddress.trim()) {
+          setError('SMTP mode needs a From address and SMTP host.');
+          return;
+        }
+        const secret = smtpPasswordSecretRef.trim();
+        const needsSecret = !settings?.smtpPasswordSecretRefConfigured && !secret;
+        if (needsSecret) {
+          setError(
+            'Enter a password secret ref (for example env:SMTP_PASSWORD). Put the real password in the server .env, not in this field.',
+          );
+          return;
+        }
+        if (secret && !secret.startsWith('env:') && !secret.startsWith('file:')) {
+          setError('Password secret ref must start with env: or file: — never paste the raw SMTP password.');
+          return;
+        }
+      }
       const body: Record<string, unknown> = {
         mode,
         fromAddress: fromAddress || null,
@@ -82,7 +100,16 @@ export function PlatformEmailSettingsForm() {
         body: JSON.stringify(body),
       });
       if (!res.ok) {
-        setError('Save failed. Check mode and SMTP fields.');
+        const payload = (await res.json().catch(() => null)) as {
+          code?: string;
+          message?: string;
+        } | null;
+        const detail = payload?.message ?? payload?.code;
+        setError(
+          detail
+            ? `Save failed: ${detail}`
+            : 'Save failed. Check mode and SMTP fields.',
+        );
         return;
       }
       const data = (await res.json()) as Settings;
@@ -155,8 +182,8 @@ export function PlatformEmailSettingsForm() {
                 autoComplete="off"
               />
               <p className="ms-em-help">
-                All system emails and reminders use this From address. Default is
-                Uses MAILBOX_NOREPLY from server `.env` on boot when set — change here to override in the dashboard.
+                All system emails and reminders use this From address. When empty, sends use{' '}
+                MAILBOX_NOREPLY from server env on boot; saving here overrides that in the dashboard.
               </p>
             </div>
 
@@ -216,7 +243,7 @@ export function PlatformEmailSettingsForm() {
                   <p className="ms-em-help">
                     {settings?.smtpPasswordSecretRefConfigured
                       ? 'Secret ref already stored. Leave blank to keep it.'
-                      : 'Use env:VAR or file:/path — never a raw password.'}
+                      : 'Example: env:SMTP_PASSWORD with SMTP_PASSWORD set in infra/deploy .env on the API container — never paste the raw password here.'}
                   </p>
                 </div>
                 <label className="ms-em-check" htmlFor="email-smtp-secure">
