@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
-import { Button } from '@myskolos/ui';
 import { CONTACT_HONEYPOT_FIELD } from '@/lib/marketing-contact-honeypot';
 import { clampAsciiInput } from '@/lib/marketing-form-input';
 import { OperatorInquiryChat } from '@/marketing-cms/components/interactive/OperatorInquiryChat';
@@ -206,9 +205,9 @@ export function ContactForm() {
             aria-invalid={Boolean(fieldErrors?.message) || undefined}
           />
         </label>
-        <Button type="submit" disabled={!hydrated || busy}>
+        <button type="submit" className="btn btn-action inquiry-submit" disabled={!hydrated || busy}>
           {busy ? 'Submitting…' : 'Submit inquiry'}
-        </Button>
+        </button>
       </form>
     </div>
   );

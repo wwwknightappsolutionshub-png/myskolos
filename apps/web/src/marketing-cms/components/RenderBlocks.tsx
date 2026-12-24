@@ -36,6 +36,37 @@ function normalizeLandingHeroBlock(block: Block): Block {
   };
 }
 
+function renderHeroLineTwo(lineTwo: string, brandInLineTwo: boolean) {
+  const match = lineTwo.match(/^([\s\S]*?)(one school record)([\s\S]*)$/i);
+  if (!match) {
+    return (
+      <>
+        {lineTwo}
+        {brandInLineTwo ? (
+          <>
+            {' '}
+            <span className="hero-brand-mark">MySkolOS</span>
+          </>
+        ) : null}
+      </>
+    );
+  }
+  const [, before, , after] = match;
+  return (
+    <>
+      {before}
+      <span className="hero-record-highlight">One school record</span>
+      {after}
+      {brandInLineTwo ? (
+        <>
+          {' '}
+          <span className="hero-brand-mark">MySkolOS</span>
+        </>
+      ) : null}
+    </>
+  );
+}
+
 function LandingHeroView({ block }: { block: Block }) {
   const hero = normalizeLandingHeroBlock(block);
   const lanes = Array.isArray(hero.lanes) ? hero.lanes : [];
@@ -51,13 +82,7 @@ function LandingHeroView({ block }: { block: Block }) {
           <h1 id="hero-heading" className={`${fontDisplay.className} hero-heading`}>
             <span className="hero-line">{String(hero.lineOne || '')}</span>
             <span className="hero-line hero-line-brand">
-              {String(hero.lineTwo || '')}
-              {hero.brandInLineTwo ? (
-                <>
-                  {' '}
-                  <span className="hero-brand-mark">MySkolOS</span>
-                </>
-              ) : null}
+              {renderHeroLineTwo(String(hero.lineTwo || ''), Boolean(hero.brandInLineTwo))}
             </span>
           </h1>
           {typeof hero.support === 'string' ? <p className="hero-support">{hero.support}</p> : null}

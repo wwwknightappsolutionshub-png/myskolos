@@ -324,6 +324,14 @@ input:focus-visible {
   margin-left: 0.25rem;
 }
 
+/* Nav link hover sets ink color — override for CTA pill so label stays readable on navy */
+.site-nav a.btn-action:hover,
+.site-nav a.btn-action:focus-visible {
+  color: #fff;
+  background: var(--bg-bright);
+  border-color: transparent;
+}
+
 .nav-toggle {
   display: none;
   width: 44px;
@@ -439,6 +447,24 @@ input:focus-visible {
   -webkit-box-decoration-break: clone;
   padding: 0.05em 0.12em;
   border-radius: 2px;
+}
+
+.hero-record-highlight {
+  display: inline;
+  color: var(--bg-deep);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--bg-bright) 22%, #fff) 0%,
+    color-mix(in srgb, var(--cool-soft) 38%, #fff) 100%
+  );
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding: 0.06em 0.2em;
+  border-radius: 0.2em;
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--bg-bright) 55%, transparent);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  font-variation-settings: "opsz" 96, "wght" 800;
 }
 
 .hero-support {
@@ -2111,6 +2137,31 @@ input:focus-visible {
   min-width: 3.5rem;
 }
 
+.operator-chat-bubble--composing p {
+  white-space: pre-wrap;
+}
+
+.operator-chat-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 1px;
+  vertical-align: text-bottom;
+  background: currentColor;
+  opacity: 0.75;
+  animation: chat-caret 1s step-end infinite;
+}
+
+@keyframes chat-caret {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
 .operator-chat-dots {
   display: inline-flex;
   gap: 0.28rem;
@@ -2158,6 +2209,7 @@ input:focus-visible {
 }
 
 .inquiry-studio-form {
+  position: relative;
   padding: clamp(1.35rem, 3vw, 1.85rem);
   border-radius: 22px;
   border: 1px solid color-mix(in srgb, var(--bg-primary) 14%, transparent);
@@ -2165,6 +2217,28 @@ input:focus-visible {
   box-shadow: 0 20px 44px color-mix(in srgb, var(--bg-deep) 7%, transparent);
   display: grid;
   gap: 0.85rem;
+}
+
+.mkt-honeypot {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.inquiry-submit {
+  width: 100%;
+  margin-top: 0.35rem;
+  font-size: 1rem;
+}
+
+.inquiry-submit:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
 }
 
 .inquiry-form-title {
@@ -2550,7 +2624,8 @@ input:focus-visible {
   }
 
   .operator-chat-bubble,
-  .operator-chat-dots span {
+  .operator-chat-dots span,
+  .operator-chat-caret {
     animation: none !important;
   }
 }
