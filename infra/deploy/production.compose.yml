@@ -157,9 +157,20 @@ services:
     command: ["node", "apps/worker/dist/main.js"]
     environment:
       NODE_ENV: production
+      DEPLOYMENT_PROFILE: production
       LOG_LEVEL: ${LOG_LEVEL:-info}
+      APP_PUBLIC_URL: ${APP_PUBLIC_URL:?APP_PUBLIC_URL is required}
+      API_PUBLIC_URL: ${API_PUBLIC_URL:?API_PUBLIC_URL is required}
+      API_INTERNAL_URL: ${API_INTERNAL_URL:-http://api:4000}
+      TRUSTED_HOST_SUFFIX: ${TRUSTED_HOST_SUFFIX:?TRUSTED_HOST_SUFFIX is required}
       CONTROL_DATABASE_URL: ${CONTROL_DATABASE_URL:?CONTROL_DATABASE_URL is required}
+      LOCAL_PG_ADMIN_URL: ${LOCAL_PG_ADMIN_URL:?LOCAL_PG_ADMIN_URL is required}
       APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY:?APP_ENCRYPTION_KEY is required}
+      CSRF_SECRET: ${CSRF_SECRET:?CSRF_SECRET is required}
+      FILE_SCANNER: ${FILE_SCANNER:?FILE_SCANNER is required}
+      CLAMAV_DAEMON_HOST: ${CLAMAV_DAEMON_HOST:-clamav}
+      CLAMAV_DAEMON_PORT: ${CLAMAV_DAEMON_PORT:-3310}
+      CLAMAV_ALLOW_NON_LOOPBACK: ${CLAMAV_ALLOW_NON_LOOPBACK:-1}
     networks:
       - private
     depends_on:
