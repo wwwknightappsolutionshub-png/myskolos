@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { BrandMark } from '@myskolos/ui';
+import { MYSKOLOS_TAGLINE } from '../../hero-v6-defaults';
 
 const BEATS = [
   {
@@ -117,23 +118,23 @@ export function HeroCompareStory() {
           <BrandMark className="hero-compare-mark" size={32} />
           <span className="hero-compare-wordmark">MySkolOS</span>
           <span className="hero-compare-brandbar-rule" />
-          <span className="hero-compare-brandbar-tag">One school · one record</span>
+          <span className="hero-compare-brandbar-tag">{MYSKOLOS_TAGLINE}</span>
+        </div>
+        <div className="hero-compare-chapters" role="tablist" aria-label="Comparison chapters">
+          {BEATS.map((b, i) => (
+            <button
+              key={b.chapter}
+              type="button"
+              role="tab"
+              aria-selected={i === beat}
+              className={`hero-compare-chapter${i === beat ? ' is-active' : ''}`}
+              onClick={() => setBeat(i)}
+            >
+              {b.chapter}
+            </button>
+          ))}
         </div>
         <div className="hero-compare-stage">
-          <div className="hero-compare-chapters" role="tablist" aria-label="Comparison chapters">
-            {BEATS.map((b, i) => (
-              <button
-                key={b.chapter}
-                type="button"
-                role="tab"
-                aria-selected={i === beat}
-                className={`hero-compare-chapter${i === beat ? ' is-active' : ''}`}
-                onClick={() => setBeat(i)}
-              >
-                {b.chapter}
-              </button>
-            ))}
-          </div>
           <div className="hero-compare-pane hero-compare-before">
             <span className="hero-compare-tag hero-compare-tag--before">Before</span>
             <div className="hero-compare-doc" key={`b-${beat}`}>

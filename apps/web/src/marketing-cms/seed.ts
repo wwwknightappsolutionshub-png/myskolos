@@ -12,6 +12,7 @@ const nextEnv = require('@next/env') as {
   loadEnvConfig: (dir: string, dev?: boolean) => unknown;
 };
 const { loadEnvConfig } = nextEnv;
+import { MYSKOLOS_TAGLINE } from './hero-v6-defaults.ts';
 import {
   homeLayout,
   featuresLayout,
@@ -144,7 +145,7 @@ async function seed() {
     slug: 'site',
     data: {
       siteName: 'MySkolOS',
-      topbar: 'More of your school, connected. Admissions, fees, homework and everyday operations.',
+      topbar: MYSKOLOS_TAGLINE,
       nav: [
         { label: 'Features', href: '/features' },
         { label: 'How it works', href: '/#how' },

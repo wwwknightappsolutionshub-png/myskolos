@@ -14,6 +14,7 @@ import { PublishedNotice } from '../../components/marketing/PublishedNotice';
 import { ResultsTool } from './tools/ResultsTool';
 import { FeesTool } from './tools/FeesTool';
 import { fontDisplay } from '../../app/fonts';
+import { APPROVED_HERO_V6, isLegacyHeroHeading } from '../hero-v6-defaults';
 
 type Block = {
   blockType?: string;
@@ -27,13 +28,28 @@ function cmsField(block: Block, field: string): Record<string, string> {
 }
 
 function normalizeLandingHeroBlock(block: Block): Block {
+  const useApproved =
+    isLegacyHeroHeading(block.lineOne, block.lineTwo) ||
+    !String(block.lineOne ?? '').trim() ||
+    !String(block.lineTwo ?? '').trim();
+
+  if (useApproved) {
+    return {
+      ...block,
+      ...APPROVED_HERO_V6,
+      trustItems: [],
+      lanes: [],
+      caption: '',
+    };
+  }
+
   return {
     ...block,
     trustItems: [],
     eyebrow:
       typeof block.eyebrow === 'string' && block.eyebrow.trim()
         ? block.eyebrow
-        : 'Before spreadsheets · after one record',
+        : APPROVED_HERO_V6.eyebrow,
   };
 }
 

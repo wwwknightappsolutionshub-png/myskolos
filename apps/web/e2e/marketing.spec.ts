@@ -32,7 +32,10 @@ test.describe('MKT-01 marketing site', () => {
     await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
     const hero = page.locator('section.hero.hero--story');
     await expect(hero).toBeVisible();
+    await expect(hero.getByRole('heading', { level: 1 })).toContainText(/Stop reconciling versions/i);
     await expect(hero.getByRole('heading', { level: 1 })).toContainText(/Unify your school system/i);
+    await expect(page.locator('.hero-compare-brandbar-tag')).toContainText(/One School\. One Record Unified/i);
+    await expect(page.locator('.hero-compare-chapters')).toBeVisible();
     await expect(page.locator('.hero-compare-stage')).toBeVisible();
     await expect(page.locator('.hero-compare-brandbar .hero-compare-wordmark')).toHaveText(
       'MySkolOS',

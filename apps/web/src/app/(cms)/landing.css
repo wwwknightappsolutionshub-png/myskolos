@@ -393,23 +393,11 @@ input:focus-visible {
 }
 
 .hero-copy--story {
-  padding-left: 0.35rem;
+  padding-left: 0;
 }
 
 .hero-copy-measure {
   display: block;
-}
-
-.hero-copy--story::before {
-  content: '';
-  position: absolute;
-  left: -0.65rem;
-  top: 0.15rem;
-  bottom: 0.15rem;
-  width: 3px;
-  border-radius: 999px;
-  background: linear-gradient(180deg, var(--bg-bright), var(--bg-primary));
-  opacity: 0.9;
 }
 
 .hero-grid {
@@ -877,24 +865,25 @@ input:focus-visible {
 }
 
 .hero-compare-brandbar-tag {
-  font-size: 0.58rem;
+  font-size: clamp(0.52rem, 1.2vw, 0.62rem);
   font-weight: 700;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, #fff 78%, transparent);
+  letter-spacing: 0.08em;
+  text-transform: none;
+  color: color-mix(in srgb, #fff 88%, transparent);
   white-space: nowrap;
+  text-align: right;
+  max-width: 11rem;
+  line-height: 1.25;
 }
 
 .hero-compare-chapters {
-  position: absolute;
-  z-index: 3;
-  left: 0.55rem;
-  right: 0.55rem;
-  top: 0.45rem;
+  flex-shrink: 0;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.3rem;
-  pointer-events: auto;
+  gap: 0.35rem;
+  padding: 0.55rem 0.65rem 0;
+  background: color-mix(in srgb, var(--bg-primary) 4%, #fff);
+  border-bottom: 1px solid color-mix(in srgb, var(--bg-primary) 10%, transparent);
 }
 
 .hero-compare-chapter {
@@ -941,7 +930,7 @@ input:focus-visible {
 
 .hero-compare-pane {
   position: relative;
-  padding: 2.35rem 0.85rem 0.75rem;
+  padding: 0.85rem 0.85rem 0.75rem;
   min-width: 0;
   overflow: hidden;
 }

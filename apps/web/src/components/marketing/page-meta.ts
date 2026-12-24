@@ -6,8 +6,11 @@ import {
 } from '../../lib/marketing-analytics-config';
 import { MARKETING_DEFAULT_DESCRIPTION, MARKETING_SITE_KEYWORDS } from '../../lib/marketing-keywords';
 import { absoluteMarketingUrl, resolveMarketingOrigin } from '../../lib/site-origin';
+import { MYSKOLOS_TAGLINE } from '../../marketing-cms/hero-v6-defaults';
 
-const DEFAULT_OG_IMAGE = '/pwa/icon-512.png';
+const DEFAULT_OG_IMAGE = '/opengraph-image';
+const DEFAULT_OG_WIDTH = 1200;
+const DEFAULT_OG_HEIGHT = 630;
 
 export function marketingSiteMetadata(
   env: Record<string, string | undefined> = process.env,
@@ -32,7 +35,14 @@ export function marketingSiteMetadata(
       locale: 'en_NG',
       type: 'website',
       siteName: 'MySkolOS',
-      images: [{ url: DEFAULT_OG_IMAGE, width: 512, height: 512, alt: 'MySkolOS' }],
+      images: [
+        {
+          url: DEFAULT_OG_IMAGE,
+          width: DEFAULT_OG_WIDTH,
+          height: DEFAULT_OG_HEIGHT,
+          alt: `MySkolOS — ${MYSKOLOS_TAGLINE}`,
+        },
+      ],
     },
     twitter: {
       card: 'summary_large_image',
@@ -69,7 +79,14 @@ export function marketingMetadata(
       type: 'website',
       siteName: 'MySkolOS',
       locale: 'en_NG',
-      images: [{ url: image, width: 512, height: 512, alt: 'MySkolOS' }],
+      images: [
+        {
+          url: image,
+          width: DEFAULT_OG_WIDTH,
+          height: DEFAULT_OG_HEIGHT,
+          alt: `MySkolOS — ${MYSKOLOS_TAGLINE}`,
+        },
+      ],
     },
     twitter: {
       card: 'summary_large_image',

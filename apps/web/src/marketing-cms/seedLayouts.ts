@@ -1,19 +1,10 @@
 /** Phase 2 seed layouts for the apps/web marketing home. */
+import { APPROVED_HERO_V6 } from './hero-v6-defaults';
 
 export const homeLayout = [
   {
     blockType: 'landingHero',
-    eyebrow: 'Before spreadsheets · after one record',
-    lineOne: 'Stop reconciling versions.',
-    lineTwo: 'Unify your school system.',
-    brandInLineTwo: false,
-    support:
-      'Watch fees, results, and family updates on one learner thread — not three files that never quite match.',
-    primaryCtaLabel: 'Request early access',
-    primaryCtaHref: '#join',
-    secondaryCtaLabel: 'Tour the platform →',
-    secondaryCtaHref: '#platform',
-    micro: 'Request access. No card required to get started.',
+    ...APPROVED_HERO_V6,
     trustItems: [],
     lanes: [],
     caption: '',
