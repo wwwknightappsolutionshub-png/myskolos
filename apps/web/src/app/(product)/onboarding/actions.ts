@@ -1,7 +1,7 @@
 'use server';
 
 import { sanitizeMarketingTextField } from '@myskolos/db/marketing-contact-validation';
-import { ProvisionSchoolRequestSchema } from '@myskolos/contracts';
+import { isProvisionSchoolPayloadValid } from '@/lib/provision-school-input';
 
 type ProvisionInput = {
   displayName: string;
@@ -49,8 +49,7 @@ export async function provisionSchoolAction(
     };
   }
 
-  const parsed = ProvisionSchoolRequestSchema.safeParse({ displayName, slug, primaryHost });
-  if (!parsed.success) {
+  if (!isProvisionSchoolPayloadValid(displayName, slug, primaryHost)) {
     return {
       ok: false,
       code: 'INVALID_INPUT',
@@ -64,7 +63,7 @@ export async function provisionSchoolAction(
       'content-type': 'application/json',
       'x-myskolos-provisioning-key': secret,
     },
-    body: JSON.stringify(parsed.data),
+    body: JSON.stringify({ displayName, slug, primaryHost }),
     cache: 'no-store',
   });
 
