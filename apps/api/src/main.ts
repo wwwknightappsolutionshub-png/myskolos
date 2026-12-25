@@ -28,7 +28,13 @@ async function bootstrap(): Promise<void> {
   if (env.CLAMAV_CLAMSCAN_PATH) process.env.CLAMAV_CLAMSCAN_PATH = env.CLAMAV_CLAMSCAN_PATH;
   if (env.CLAMAV_DB_PATH) process.env.CLAMAV_DB_PATH = env.CLAMAV_DB_PATH;
   const log = createLogger('api', env.LOG_LEVEL);
-  const app = await NestFactory.create(AppModule, { logger: false, bodyParser: false });
+  const app = await NestFactory.create(AppModule, {
+    // Keep Nest error output on bootstrap failures (logger: false hid ExceptionsZone exits).
+    logger: ['error', 'warn'],
+    bufferLogs: false,
+    autoFlushLogs: true,
+    bodyParser: false,
+  });
   const http = app.getHttpAdapter().getInstance();
   http.disable('x-powered-by');
   let controlPool: Pool | undefined;
