@@ -5,9 +5,11 @@ import { usePathname } from 'next/navigation';
 import {
   PWA_INSTALL_DELAY_MS,
   PWA_INSTALL_DISMISS_KEY,
+  pwaInstallDialogBody,
   pwaLooksLikeIos,
   pwaShouldAutoPrompt,
 } from '@/lib/pwa-install-prompt';
+import { pwaAudienceForHostname } from '@/lib/pwa-manifest';
 import './pwa-install.css';
 
 type BeforeInstallPromptEvent = Event & {
@@ -34,6 +36,7 @@ export function PwaInstallPrompt() {
   const [ios, setIos] = useState(false);
   const [busy, setBusy] = useState(false);
   const [hint, setHint] = useState<string | null>(null);
+  const [audience, setAudience] = useState<'school' | 'marketing'>('marketing');
 
   useEffect(() => {
     const onBeforeInstall = (event: Event) => {
@@ -59,6 +62,7 @@ export function PwaInstallPrompt() {
       return;
     }
     setIos(pwaLooksLikeIos(navigator.userAgent, navigator.maxTouchPoints || 0));
+    setAudience(pwaAudienceForHostname(window.location.hostname));
     const timer = window.setTimeout(() => setOpen(true), PWA_INSTALL_DELAY_MS);
     return () => window.clearTimeout(timer);
   }, [pathname]);
@@ -147,10 +151,7 @@ export function PwaInstallPrompt() {
           alt=""
         />
         <h2 id={titleId}>Install MySkolOS</h2>
-        <p>
-          Add our school app on your phone for quicker return visits. School records stay on the
-          school’s space securely.
-        </p>
+        <p>{pwaInstallDialogBody(audience)}</p>
         {ios ? (
           <p>
             On iPhone or iPad: tap Share, then <strong>Add to Home Screen</strong>.

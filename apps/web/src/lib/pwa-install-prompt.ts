@@ -1,9 +1,10 @@
 /** Surfaces and gates for the delayed PWA install dialog. Never blocks sign-in. */
 
+import type { PwaAudience } from './pwa-manifest';
+import { MARKETING_CMS_ADMIN_PATH } from './marketing-cms-admin-path';
+
 export const PWA_INSTALL_DELAY_MS = 3000;
 export const PWA_INSTALL_DISMISS_KEY = 'myskolos.pwa-install.dismissed';
-
-import { MARKETING_CMS_ADMIN_PATH } from './marketing-cms-admin-path';
 
 export function pwaInstallPromptSurface(pathname: string): boolean {
   const path = (pathname.split('?')[0] || '/').replace(/\/+$/, '') || '/';
@@ -36,4 +37,11 @@ export function pwaLooksLikeIos(userAgent: string, maxTouchPoints: number): bool
   const ua = userAgent.toLowerCase();
   if (/iphone|ipad|ipod/.test(ua)) return true;
   return ua.includes('macintosh') && maxTouchPoints > 1;
+}
+
+export function pwaInstallDialogBody(audience: PwaAudience): string {
+  if (audience === 'marketing') {
+    return 'Add MySkolOS to your home screen for quicker return visits. This shortcut opens our public site — use your school sign-in link for that school’s workspace.';
+  }
+  return 'Add our school app on your phone for quicker return visits. School records stay on the school’s space securely.';
 }

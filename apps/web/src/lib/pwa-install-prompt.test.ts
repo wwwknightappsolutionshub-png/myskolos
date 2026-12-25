@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 import {
+  pwaInstallDialogBody,
   pwaInstallPromptSurface,
   pwaLooksLikeIos,
   pwaShouldAutoPrompt,
@@ -36,17 +37,21 @@ describe('pwa install prompt gates', () => {
     assert.equal(pwaShouldAutoPrompt({ ...base, secureContext: false }), false);
   });
 
-  it('shows Install now beside Not now and the school-app copy', () => {
+  it('shows Install now beside Not now and wires beforeinstallprompt prompt()', () => {
     const src = readFileSync(
       join(dirname(fileURLToPath(import.meta.url)), '../components/pwa/PwaInstallPrompt.tsx'),
       'utf8',
     );
     assert.match(src, /Install now/);
     assert.match(src, /Not now/);
-    assert.match(src, /Add our school app on your phone for quicker return visits/);
-    assert.match(src, /School records stay on the\s+school’s space securely/);
+    assert.match(src, /pwaInstallDialogBody/);
     assert.match(src, /event\.prompt\(\)/);
     assert.doesNotMatch(src, /Add a home-screen icon for quicker return visits/);
+  });
+
+  it('uses school vs marketing install copy from manifest audience', () => {
+    assert.match(pwaInstallDialogBody('school'), /school app/);
+    assert.match(pwaInstallDialogBody('marketing'), /public site/);
   });
 
   it('detects iOS Safari-style devices for Add to Home Screen copy', () => {
