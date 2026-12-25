@@ -92,7 +92,8 @@ services:
       MARKETING_CONTACT_INGEST_SECRET: ${MARKETING_CONTACT_INGEST_SECRET:?MARKETING_CONTACT_INGEST_SECRET is required}
     volumes:
       - demo_credentials:/data/demo-credentials
-    command: ['pnpm', '--filter', '@myskolos/api', 'exec', 'tsx', 'src/main.ts']
+    # Production image — same entrypoint as production.compose.yml (do not use tsx on VPS).
+    command: ['node', 'apps/api/dist/main.js']
 
   worker:
     environment:
@@ -116,7 +117,7 @@ services:
       DEMO_CREDENTIALS_PATH: ${DEMO_CREDENTIALS_PATH:-/data/demo-credentials/credentials.json}
     volumes:
       - demo_credentials:/data/demo-credentials
-    command: ['pnpm', '--filter', '@myskolos/worker', 'exec', 'tsx', 'src/main.ts']
+    command: ['node', 'apps/worker/dist/main.js']
 
   clamav:
     image: clamav/clamav:1.4
