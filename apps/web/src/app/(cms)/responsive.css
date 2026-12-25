@@ -161,8 +161,21 @@ body {
     aspect-ratio: 1;
   }
 
-  .hero-visual {
+  /* Legacy pulse hero only — v6 story keeps copy (heading) above the compare animation. */
+  .hero-grid:not(.hero-grid--story) .hero-visual {
     order: -1;
+  }
+
+  .hero-grid--story {
+    display: grid;
+  }
+
+  .hero-grid--story .hero-copy {
+    order: 1;
+  }
+
+  .hero-grid--story .hero-visual {
+    order: 2;
   }
 
   .hero-compare {

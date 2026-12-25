@@ -930,7 +930,10 @@ input:focus-visible {
 
 .hero-compare-pane {
   position: relative;
-  padding: 0.85rem 0.85rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.75rem 0.85rem;
   min-width: 0;
   overflow: hidden;
 }
@@ -945,9 +948,13 @@ input:focus-visible {
 }
 
 .hero-compare-tag {
-  position: absolute;
-  top: 0.75rem;
-  left: 0.85rem;
+  position: relative;
+  top: auto;
+  left: auto;
+  right: auto;
+  z-index: 1;
+  flex-shrink: 0;
+  width: fit-content;
   font-size: 0.62rem;
   font-weight: 800;
   letter-spacing: 0.14em;
@@ -962,8 +969,7 @@ input:focus-visible {
 }
 
 .hero-compare-tag--after {
-  left: auto;
-  right: 0.85rem;
+  align-self: flex-end;
   background: var(--bg-deep);
   color: #fff;
 }
@@ -1007,6 +1013,8 @@ input:focus-visible {
 
 .hero-compare-doc,
 .hero-compare-app {
+  flex: 1 1 auto;
+  min-width: 0;
   animation: heroCompareEnter 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -1028,6 +1036,9 @@ input:focus-visible {
   font-weight: 600;
   color: #8b4513;
   opacity: 0.85;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.35;
 }
 
 .hero-compare-snippet {

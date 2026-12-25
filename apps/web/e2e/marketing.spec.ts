@@ -27,6 +27,25 @@ test.describe('MKT-01 marketing site', () => {
     });
   }
 
+  test('home hero v6 stacks copy above compare on mobile', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
+    const copy = page.locator('.hero-copy');
+    const visual = page.locator('.hero-visual--compare');
+    await expect(copy).toBeVisible();
+    await expect(visual).toBeVisible();
+    const tops = await page.evaluate(() => {
+      const c = document.querySelector('.hero-copy');
+      const v = document.querySelector('.hero-visual--compare');
+      if (!c || !v) return { copyTop: 0, visualTop: 0 };
+      return {
+        copyTop: c.getBoundingClientRect().top,
+        visualTop: v.getBoundingClientRect().top,
+      };
+    });
+    expect(tops.copyTop).toBeLessThan(tops.visualTop);
+  });
+
   test('home hero v6 before/after compare is wired', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
