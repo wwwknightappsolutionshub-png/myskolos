@@ -69,27 +69,6 @@ services:
     ports:
       - '127.0.0.1:3000:3000'
       - '127.0.0.1:4000:4000'
-    environment:
-      ALLOW_PUBLIC_LISTEN: '1'
-      NODE_ENV: production
-      DEMO_CREDENTIALS_PATH: ${DEMO_CREDENTIALS_PATH:-/data/demo-credentials/credentials.json}
-      DEMO_VPS_SEED: ${DEMO_VPS_SEED:-1}
-      DEMO_SEED_SYNTHETIC_ACK: ${DEMO_SEED_SYNTHETIC_ACK:-}
-      SESSION_IDLE_TIMEOUT_MINUTES: ${SESSION_IDLE_TIMEOUT_MINUTES:-5}
-      SESSION_ABSOLUTE_TIMEOUT_HOURS: ${SESSION_ABSOLUTE_TIMEOUT_HOURS:-8}
-      MAILBOX_CONNECT: ${MAILBOX_CONNECT:-}
-      MAILBOX_NOREPLY: ${MAILBOX_NOREPLY:-}
-      MAILBOX_SUPPORT: ${MAILBOX_SUPPORT:-}
-      MAILBOX_ALERTS: ${MAILBOX_ALERTS:-}
-      PLATFORM_EMAIL_MODE: ${PLATFORM_EMAIL_MODE:-}
-      SMTP_HOST: ${SMTP_HOST:-}
-      SMTP_PORT: ${SMTP_PORT:-}
-      SMTP_USER: ${SMTP_USER:-}
-      SMTP_SECURE: ${SMTP_SECURE:-}
-      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
-      MAIL_ENV_SYNC: ${MAIL_ENV_SYNC:-1}
-      ALLOW_PROD_PROVISIONING: ${ALLOW_PROD_PROVISIONING:-0}
-      MARKETING_CONTACT_INGEST_SECRET: ${MARKETING_CONTACT_INGEST_SECRET:?MARKETING_CONTACT_INGEST_SECRET is required}
     volumes:
       - demo_credentials:/data/demo-credentials
     # Production image — same entrypoint as production.compose.yml (do not use tsx on VPS).
