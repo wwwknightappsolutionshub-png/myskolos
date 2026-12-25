@@ -3,14 +3,29 @@
   "version": "0.0.3",
   "private": true,
   "type": "module",
-  "main": "./src/index.ts",
-  "types": "./src/index.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./src/index.ts",
-    "./primary-host": "./src/primary-host.ts",
-    "./marketing-contact-validation": "./src/marketing-contact-validation.ts",
-    "./marketing-leads": "./src/marketing-leads.ts",
-    "./test-utils": "./src/integration/test-harness.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./primary-host": {
+      "types": "./dist/primary-host.d.ts",
+      "import": "./dist/primary-host.js"
+    },
+    "./marketing-contact-validation": {
+      "types": "./dist/marketing-contact-validation.d.ts",
+      "import": "./dist/marketing-contact-validation.js"
+    },
+    "./marketing-leads": {
+      "types": "./dist/marketing-leads.d.ts",
+      "import": "./dist/marketing-leads.js"
+    },
+    "./test-utils": {
+      "types": "./src/integration/test-harness.ts",
+      "import": "./src/integration/test-harness.ts"
+    }
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
