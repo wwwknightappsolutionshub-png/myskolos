@@ -8,23 +8,33 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "import": "./dist/index.js",
+      "require": "./dist/index.js",
+      "default": "./dist/index.js"
     },
     "./primary-host": {
       "types": "./dist/primary-host.d.ts",
-      "import": "./dist/primary-host.js"
+      "import": "./dist/primary-host.js",
+      "require": "./dist/primary-host.js",
+      "default": "./dist/primary-host.js"
     },
     "./marketing-contact-validation": {
       "types": "./dist/marketing-contact-validation.d.ts",
-      "import": "./dist/marketing-contact-validation.js"
+      "import": "./dist/marketing-contact-validation.js",
+      "require": "./dist/marketing-contact-validation.js",
+      "default": "./dist/marketing-contact-validation.js"
     },
     "./marketing-leads": {
       "types": "./dist/marketing-leads.d.ts",
-      "import": "./dist/marketing-leads.js"
+      "import": "./dist/marketing-leads.js",
+      "require": "./dist/marketing-leads.js",
+      "default": "./dist/marketing-leads.js"
     },
     "./test-utils": {
       "types": "./src/integration/test-harness.ts",
-      "import": "./src/integration/test-harness.ts"
+      "import": "./src/integration/test-harness.ts",
+      "require": "./src/integration/test-harness.ts",
+      "default": "./src/integration/test-harness.ts"
     }
   },
   "scripts": {
