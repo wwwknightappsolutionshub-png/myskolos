@@ -86,7 +86,7 @@ services:
   api:
     image: ${APP_IMAGE:?APP_IMAGE is required}
     restart: unless-stopped
-    command: ["node", "apps/api/dist/main.js"]
+    command: ["pnpm", "--filter", "@myskolos/api", "start"]
     environment:
       NODE_ENV: production
       DEPLOYMENT_PROFILE: production
@@ -156,7 +156,7 @@ services:
   worker:
     image: ${APP_IMAGE:?APP_IMAGE is required}
     restart: unless-stopped
-    command: ["node", "apps/worker/dist/main.js"]
+    command: ["pnpm", "--filter", "@myskolos/worker", "start"]
     environment:
       NODE_ENV: production
       DEPLOYMENT_PROFILE: production

@@ -136,7 +136,20 @@ async function bootstrap(): Promise<void> {
   );
 }
 
-bootstrap().catch((err: unknown) => {
-  console.error(String(err));
+function writeFatal(err: unknown, label = 'API bootstrap failed'): never {
+  const text =
+    err instanceof Error ? (err.stack ?? err.message) : err != null ? String(err) : label;
+  process.stderr.write(`${label}: ${text}\n`);
   process.exit(1);
+}
+
+process.on('unhandledRejection', (reason) => {
+  writeFatal(reason, 'API unhandledRejection');
+});
+process.on('uncaughtException', (err) => {
+  writeFatal(err, 'API uncaughtException');
+});
+
+bootstrap().catch((err: unknown) => {
+  writeFatal(err);
 });

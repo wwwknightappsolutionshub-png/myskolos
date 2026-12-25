@@ -72,7 +72,7 @@ services:
     volumes:
       - demo_credentials:/data/demo-credentials
     # Production image — same entrypoint as production.compose.yml (do not use tsx on VPS).
-    command: ['node', 'apps/api/dist/main.js']
+    command: ['pnpm', '--filter', '@myskolos/api', 'start']
 
   worker:
     environment:
@@ -96,7 +96,7 @@ services:
       DEMO_CREDENTIALS_PATH: ${DEMO_CREDENTIALS_PATH:-/data/demo-credentials/credentials.json}
     volumes:
       - demo_credentials:/data/demo-credentials
-    command: ['node', 'apps/worker/dist/main.js']
+    command: ['pnpm', '--filter', '@myskolos/worker', 'start']
 
   clamav:
     image: clamav/clamav:1.4
