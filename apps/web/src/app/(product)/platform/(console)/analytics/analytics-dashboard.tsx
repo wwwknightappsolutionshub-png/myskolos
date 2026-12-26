@@ -4,11 +4,7 @@ import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { Alert, Button } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
 import { ccGet } from '@/lib/platform-cc-api';
-import {
-  PlatformDeskCallout,
-  PlatformDeskCategory,
-  PlatformDeskDisclosure,
-} from '../platform-desk';
+import { PlatformDeskCallout, PlatformDeskCategory, PlatformDeskDisclosure, PlatformSection } from '../platform-desk';
 
 type TenantSlice = {
   registered: number;
@@ -343,44 +339,28 @@ export function AnalyticsDashboard() {
 
           <PlatformDeskCategory title="Visual breakdown" description="Mix, MFA, grants, and lifecycle distribution">
           <div className="ms-an-grid">
-            <section className="ms-an-card" aria-labelledby="an-schools-heading">
-              <header className="ms-an-card-head">
-                <h2 id="an-schools-heading">School network mix</h2>
-                <p>Active / pending / other from live registry counts</p>
-              </header>
+            <PlatformSection id="an-schools-heading" title="School network mix" description="Active / pending / other from live registry counts">
               <DonutChart segments={schoolSegments} label="School lifecycle mix" />
-            </section>
+            </PlatformSection>
 
-            <section className="ms-an-card" aria-labelledby="an-mfa-heading">
-              <header className="ms-an-card-head">
-                <h2 id="an-mfa-heading">Platform MFA coverage</h2>
-                <p>Control-plane administrators only — not school users</p>
-              </header>
+            <PlatformSection id="an-mfa-heading" title="Platform MFA coverage" description="Control-plane administrators only — not school users">
               <MfaRing
                 enabled={summary.platformAccounts.mfaEnabled}
                 total={summary.platformAccounts.total}
               />
-            </section>
+            </PlatformSection>
 
-            <section className="ms-an-card" aria-labelledby="an-grants-heading">
-              <header className="ms-an-card-head">
-                <h2 id="an-grants-heading">Support grants</h2>
-                <p>Live grant status aggregates</p>
-              </header>
+            <PlatformSection id="an-grants-heading" title="Support grants" description="Live grant status aggregates">
               <BarList
                 ariaLabel="Support grants by status"
                 max={Math.max(...grantRows.map((r) => r.value), 1)}
                 rows={grantRows}
               />
-            </section>
+            </PlatformSection>
 
-            <section className="ms-an-card ms-an-card--wide" aria-labelledby="an-life-heading">
-              <header className="ms-an-card-head">
-                <h2 id="an-life-heading">Lifecycle distribution</h2>
-                <p>Per-state counts from GET /platform/tenants</p>
-              </header>
+            <PlatformSection id="an-life-heading" title="Lifecycle distribution" description="Per-state counts from GET /platform/tenants">
               <LifecycleBars rows={lifecycleRows} />
-            </section>
+            </PlatformSection>
           </div>
           </PlatformDeskCategory>
         </>
@@ -392,10 +372,7 @@ export function AnalyticsDashboard() {
 
       <PlatformDeskDisclosure summary="Pipelines not connected yet">
         <section className="ms-an-gaps" aria-labelledby="an-gaps-heading">
-          <header className="ms-an-card-head">
-            <h2 id="an-gaps-heading">Not connected yet</h2>
-            <p>No charts invented for missing pipelines</p>
-          </header>
+          
           <ul>
             <li>
               <strong>Login success/failure trends</strong>

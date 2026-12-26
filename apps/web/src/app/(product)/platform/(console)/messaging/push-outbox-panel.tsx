@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Alert, Button } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
+import { PlatformDeskPanel } from '../platform-desk';
 
 type OutboxItem = {
   id: string;
@@ -64,19 +65,16 @@ export function PushOutboxPanel() {
   }
 
   return (
-    <section className="ms-desk-panel" aria-labelledby="push-outbox-heading">
-      <header className="ms-desk-panel-head">
-        <div>
-          <h2 id="push-outbox-heading">Lab Web Push outbox</h2>
-          <p>
-            Files written when the push adapter is outbox. This is not proof a phone showed an
-            alert. Titles stay generic.
-          </p>
-        </div>
+    <PlatformDeskPanel
+      id="push-outbox-heading"
+      title="Lab Web Push outbox"
+      description="Files written when the push adapter is outbox. This is not proof a phone showed an alert. Titles stay generic."
+      actions={
         <Button type="button" onClick={() => void load()} disabled={!loaded}>
           Refresh
         </Button>
-      </header>
+      }
+    >
       {error ? <Alert tone="error">{error}</Alert> : null}
       {note ? <Alert tone="info">{note}</Alert> : null}
       {!loaded ? <p>Loading…</p> : null}
@@ -101,6 +99,6 @@ export function PushOutboxPanel() {
       {detail ? (
         <pre className="ms-em-outbox-pre">{detail.href ?? detail.title ?? '(empty)'}</pre>
       ) : null}
-    </section>
+    </PlatformDeskPanel>
   );
 }

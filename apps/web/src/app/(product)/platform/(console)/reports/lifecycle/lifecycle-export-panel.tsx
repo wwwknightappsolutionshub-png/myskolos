@@ -3,11 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Button, TextField } from '@myskolos/ui';
 import { ccGet } from '@/lib/platform-cc-api';
-import {
-  PlatformDeskCallout,
-  PlatformDeskCategory,
-  PlatformDeskDisclosure,
-} from '../../platform-desk';
+import { PlatformDeskCallout, PlatformDeskCategory, PlatformDeskDisclosure, PlatformSection, PlatformTableRegion } from '../../platform-desk';
 
 type Report = {
   generatedAt: string;
@@ -102,7 +98,8 @@ export function LifecycleExportPanel() {
         title="Registry snapshot"
         description={`${report?.total ?? 0} school${report?.total === 1 ? '' : 's'} in this export`}
       >
-        <table className="ms-cc-table">
+        <PlatformTableRegion>
+        <table className="ms-plat-table">
           <thead>
             <tr>
               <th scope="col">Lifecycle</th>
@@ -118,18 +115,16 @@ export function LifecycleExportPanel() {
             ))}
           </tbody>
         </table>
-      </PlatformDeskCategory>
+        </PlatformTableRegion>
+</PlatformDeskCategory>
 
       <PlatformDeskDisclosure summary="School rows in this export">
-        <section className="ms-an-card ms-an-card--wide" aria-labelledby="life-rows-heading">
-          <header className="ms-an-card-head">
-            <h2 id="life-rows-heading">Schools in this export</h2>
-          </header>
+        <PlatformSection id="life-rows-heading" title="Schools in this export">
           {(report?.schools.length ?? 0) === 0 ? (
             <p className="ms-an-empty">No matching schools.</p>
           ) : (
-            <div className="ms-cc-table-wrap">
-              <table className="ms-cc-table">
+            <PlatformTableRegion>
+        <table className="ms-plat-table">
                 <thead>
                   <tr>
                     <th scope="col">School</th>
@@ -153,14 +148,14 @@ export function LifecycleExportPanel() {
                   ))}
                 </tbody>
               </table>
-            </div>
-          )}
+        </PlatformTableRegion>
+)}
           {report?.generatedAt ? (
             <p className="ms-cc-freshness">
               Generated <time dateTime={report.generatedAt}>{report.generatedAt}</time>
             </p>
           ) : null}
-        </section>
+        </PlatformSection>
       </PlatformDeskDisclosure>
     </div>
   );

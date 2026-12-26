@@ -1,4 +1,5 @@
 'use client';
+import { PlatformSection, PlatformTableRegion } from '../../platform-desk';
 
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Button, TextField } from '@myskolos/ui';
@@ -70,17 +71,14 @@ export function ConfigHistoryPanel() {
   return (
     <div className="ms-config-history-panel">
       {error ? (
-        <Alert tone="danger">
+        <Alert tone="error">
           <strong>Error</strong>
           <p>{error}</p>
         </Alert>
       ) : null}
       {history ? <p className="ms-desk-note">{history.scopeNote}</p> : null}
 
-      <section className="ms-an-card" aria-labelledby="cfg-filter-heading">
-        <header className="ms-an-card-head">
-          <h2 id="cfg-filter-heading">Filter</h2>
-        </header>
+      <PlatformSection id="cfg-filter-heading" title="Filter">
         <form
           className="ms-hostel-stack"
           onSubmit={(e) => {
@@ -98,7 +96,7 @@ export function ConfigHistoryPanel() {
             Apply
           </Button>
         </form>
-      </section>
+      </PlatformSection>
 
       <p>
         <a className="ms-cc-page-btn" href={csvHref}>
@@ -106,11 +104,9 @@ export function ConfigHistoryPanel() {
         </a>
       </p>
 
-      <section className="ms-an-card ms-an-card--wide" aria-labelledby="cfg-current-heading">
-        <header className="ms-an-card-head">
-          <h2 id="cfg-current-heading">Current public entries</h2>
-        </header>
-        <table className="ms-cc-table">
+      <PlatformSection id="cfg-current-heading" title="Current public entries">
+        <PlatformTableRegion>
+        <table className="ms-plat-table">
           <thead>
             <tr>
               <th scope="col">Key</th>
@@ -130,16 +126,14 @@ export function ConfigHistoryPanel() {
             ))}
           </tbody>
         </table>
-      </section>
+        </PlatformTableRegion>
+</PlatformSection>
 
-      <section className="ms-an-card ms-an-card--wide" aria-labelledby="cfg-events-heading">
-        <header className="ms-an-card-head">
-          <h2 id="cfg-events-heading">Change events</h2>
-          <p className="ms-cc-freshness">
+      <PlatformSection id="cfg-events-heading" title="Change events" actions={<p className="ms-cc-freshness">
             {history ? `${offset + 1}–${Math.min(offset + limit, total)} of ${total}` : null}
-          </p>
-        </header>
-        <table className="ms-cc-table">
+          </p>}>
+        <PlatformTableRegion>
+        <table className="ms-plat-table">
           <thead>
             <tr>
               <th scope="col">When</th>
@@ -169,7 +163,8 @@ export function ConfigHistoryPanel() {
             ))}
           </tbody>
         </table>
-        <nav className="ms-desk-pager" aria-label="Config history pagination">
+        </PlatformTableRegion>
+<nav className="ms-desk-pager" aria-label="Config history pagination">
           <Button
             type="button"
             variant="secondary"
@@ -187,7 +182,7 @@ export function ConfigHistoryPanel() {
             Next
           </Button>
         </nav>
-      </section>
+      </PlatformSection>
     </div>
   );
 }

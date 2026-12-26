@@ -50,15 +50,15 @@ export function PlatformShell({
     <div
       className={
         expanded
-          ? 'ms-shell ms-shell--platform'
-          : 'ms-shell ms-shell--platform ms-shell--platform-collapsed'
+          ? 'ms-shell ms-shell--platform ms-shell--platform-enterprise'
+          : 'ms-shell ms-shell--platform ms-shell--platform-enterprise ms-shell--platform-collapsed'
       }
       data-nav-expanded={expanded ? 'true' : 'false'}
     >
       <a className="ms-skip" href="#main">
         Skip to content
       </a>
-      <aside className="ms-nav" aria-label="Platform administration">
+      <aside className="ms-nav ms-plat-nav-aside" aria-label="Platform administration">
         <div className="ms-plat-nav-top">
           <div className="ms-display ms-nav-brand">
             <span className="ms-nav-mark" aria-hidden="true">
@@ -80,7 +80,7 @@ export function PlatformShell({
             <span className="ms-nav-label">{expanded ? 'Collapse' : 'Expand'}</span>
           </button>
         </div>
-        <div className="ms-nav-kicker">Control Centre</div>
+        <p className="ms-nav-kicker">Control Centre</p>
         <div id="platform-nav-scroll" className="ms-plat-nav-scroll">
           {nav}
         </div>

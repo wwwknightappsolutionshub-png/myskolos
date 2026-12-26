@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Alert, Button } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
+import { PlatformDeskPanel } from '../platform-desk';
 
 type OutboxItem = {
   id: string;
@@ -65,19 +66,16 @@ export function SmsOutboxPanel() {
   }
 
   return (
-    <section className="ms-desk-panel" aria-labelledby="sms-outbox-heading">
-      <header className="ms-desk-panel-head">
-        <div>
-          <h2 id="sms-outbox-heading">Lab SMS outbox</h2>
-          <p>
-            Files written when the SMS adapter is outbox. This is not proof a phone received a
-            message.
-          </p>
-        </div>
+    <PlatformDeskPanel
+      id="sms-outbox-heading"
+      title="Lab SMS outbox"
+      description="Files written when the SMS adapter is outbox. This is not proof a phone received a message."
+      actions={
         <Button type="button" onClick={() => void load()} disabled={!loaded}>
           Refresh
         </Button>
-      </header>
+      }
+    >
       {error ? <Alert tone="error">{error}</Alert> : null}
       {note ? <Alert tone="info">{note}</Alert> : null}
       {!loaded ? <p>Loading…</p> : null}
@@ -102,6 +100,6 @@ export function SmsOutboxPanel() {
       {detail ? (
         <pre className="ms-em-outbox-pre">{detail.text ?? '(no text)'}</pre>
       ) : null}
-    </section>
+    </PlatformDeskPanel>
   );
 }

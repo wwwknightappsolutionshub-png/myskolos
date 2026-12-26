@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Button, TextField, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
-import { PlatformDeskDisclosure } from '../platform-desk';
+import { PlatformDeskDisclosure, PlatformDeskPanel } from '../platform-desk';
 
 const PROVIDERS = ['bachs', 'flutterwave', 'stripe', 'nomba'] as const;
 
@@ -141,11 +141,11 @@ export function PlatformPaymentGatewaysClient() {
           </Button>
         </div>
       </PlatformDeskDisclosure>
-      <section className="ms-desk-panel" aria-labelledby="pg-list-heading">
-        <header className="ms-desk-panel-head">
-          <h2 id="pg-list-heading">Configured gateways</h2>
-          <p>Persisted rows — secrets never returned on GET</p>
-        </header>
+      <PlatformDeskPanel
+        id="pg-list-heading"
+        title="Configured gateways"
+        description="Persisted rows — secrets never returned on GET"
+      >
         {rows.length === 0 ? (
           <p className="ms-desk-note">No gateway rows yet.</p>
         ) : (
@@ -196,7 +196,7 @@ export function PlatformPaymentGatewaysClient() {
             ))}
           </ul>
         )}
-      </section>
+      </PlatformDeskPanel>
     </div>
   );
 }

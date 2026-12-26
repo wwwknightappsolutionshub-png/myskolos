@@ -3,6 +3,7 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { Alert, Button, TextField, SelectMenu } from '@myskolos/ui';
 import { ccGet, ccPost } from '@/lib/platform-cc-api';
+import { PlatformDeskPanel, PlatformTableRegion } from '../platform-desk';
 
 type MaintenanceWindow = {
   id: string;
@@ -68,16 +69,15 @@ export function MaintenanceWindowsPanel({
   }
 
   return (
-    <section className="ms-desk-panel ms-sg-panel">
-      <header className="ms-desk-panel-head ms-sg-panel-head ms-ov-side-head">
-        <div>
-          <h2>{title}</h2>
-          <p>{hint}</p>
-        </div>
+    <PlatformDeskPanel
+      title={title}
+      description={hint}
+      actions={
         <Button type="button" variant="secondary" onClick={() => void load()} disabled={loading}>
           Refresh
         </Button>
-      </header>
+      }
+    >
       {error ? <Alert tone="error">{error}</Alert> : null}
       {msg ? <Alert tone="info">{msg}</Alert> : null}
       <form onSubmit={onCreate} className="ms-cc-filters" style={{ marginBottom: '1rem' }}>
@@ -109,8 +109,8 @@ export function MaintenanceWindowsPanel({
       {loading ? <p className="ms-ov-quiet">Loading…</p> : null}
       {windows && windows.length === 0 ? <p className="ms-empty">No maintenance windows yet.</p> : null}
       {windows && windows.length > 0 ? (
-        <div className="ms-plat-table-wrap">
-          <table className="ms-plat-table">
+        <PlatformTableRegion>
+        <table className="ms-plat-table">
             <thead>
               <tr>
                 <th>Title</th>
@@ -134,8 +134,8 @@ export function MaintenanceWindowsPanel({
               ))}
             </tbody>
           </table>
-        </div>
-      ) : null}
-    </section>
+        </PlatformTableRegion>
+) : null}
+    </PlatformDeskPanel>
   );
 }

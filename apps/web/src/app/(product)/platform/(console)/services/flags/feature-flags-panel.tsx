@@ -1,4 +1,5 @@
 'use client';
+import { PlatformSection, PlatformTableRegion } from '../../platform-desk';
 
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Button, TextField, SelectMenu } from '@myskolos/ui';
@@ -88,21 +89,19 @@ export function FeatureFlagsPanel() {
   return (
     <div className="ms-flags-panel">
       {error ? (
-        <Alert tone="danger">
+        <Alert tone="error">
           <strong>Error</strong>
           <p>{error}</p>
         </Alert>
       ) : null}
 
-      <section className="ms-an-card ms-an-card--wide" aria-labelledby="flags-list-heading">
-        <header className="ms-an-card-head">
-          <h2 id="flags-list-heading">Registered flags</h2>
-        </header>
+      <PlatformSection id="flags-list-heading" title="Registered flags">
         <p className="ms-desk-note">
           Runtime enforcement is wired for broadcasts, usage rollups, and the MRR dashboard. Other
           codes are catalogued for rollout planning.
         </p>
-        <table className="ms-cc-table">
+        <PlatformTableRegion>
+        <table className="ms-plat-table">
           <thead>
             <tr>
               <th scope="col">Code</th>
@@ -129,12 +128,10 @@ export function FeatureFlagsPanel() {
             ))}
           </tbody>
         </table>
-      </section>
+        </PlatformTableRegion>
+</PlatformSection>
 
-      <section className="ms-an-card" aria-labelledby="flags-create-heading">
-        <header className="ms-an-card-head">
-          <h2 id="flags-create-heading">Create or update flag</h2>
-        </header>
+      <PlatformSection id="flags-create-heading" title="Create or update flag">
         <form
           className="ms-hostel-stack"
           onSubmit={(e) => {
@@ -155,14 +152,12 @@ export function FeatureFlagsPanel() {
           </label>
           <Button type="submit">Save flag</Button>
         </form>
-      </section>
+      </PlatformSection>
 
-      <section className="ms-an-card ms-an-card--wide" aria-labelledby="flags-override-heading">
-        <header className="ms-an-card-head">
-          <h2 id="flags-override-heading">Tenant overrides</h2>
-        </header>
+      <PlatformSection id="flags-override-heading" title="Tenant overrides">
         {overrides.length > 0 ? (
-          <table className="ms-cc-table">
+          <PlatformTableRegion>
+        <table className="ms-plat-table">
             <thead>
               <tr>
                 <th scope="col">Tenant</th>
@@ -184,7 +179,8 @@ export function FeatureFlagsPanel() {
               ))}
             </tbody>
           </table>
-        ) : (
+        </PlatformTableRegion>
+) : (
           <p className="ms-desk-note">No per-tenant overrides yet.</p>
         )}
         <form
@@ -203,7 +199,7 @@ export function FeatureFlagsPanel() {
           <TextField name="notes" label="Notes (audited)" />
           <Button type="submit">Save override</Button>
         </form>
-      </section>
+      </PlatformSection>
 
       <Button type="button" onClick={() => void load()}>
         Refresh

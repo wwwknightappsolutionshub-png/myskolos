@@ -4,11 +4,7 @@ import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { Alert, Button } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
 import { ccGet } from '@/lib/platform-cc-api';
-import {
-  PlatformDeskCallout,
-  PlatformDeskCategory,
-  PlatformDeskDisclosure,
-} from '../platform-desk';
+import { PlatformDeskCallout, PlatformDeskCategory, PlatformDeskDisclosure, PlatformSection, PlatformTableRegion } from '../platform-desk';
 
 type TenantSlice = {
   registered: number;
@@ -412,11 +408,7 @@ export function ReportsDashboard() {
           </PlatformDeskCategory>
 
           <PlatformDeskDisclosure summary="Operations snapshot (relative scale)">
-            <section className="ms-an-card" aria-labelledby="rpt-ops-heading">
-              <header className="ms-an-card-head">
-                <h2 id="rpt-ops-heading">Operations snapshot</h2>
-                <p>Relative scale of live ops counters in this bundle</p>
-              </header>
+            <PlatformSection id="rpt-ops-heading" title="Operations snapshot" description="Relative scale of live ops counters in this bundle">
               <BarList
                 ariaLabel="Operations counters"
                 max={opsMax}
@@ -431,16 +423,12 @@ export function ReportsDashboard() {
                   { label: 'Audit events (24h)', value: analytics.auditLast24h, color: '#00203f' },
                 ]}
               />
-            </section>
+            </PlatformSection>
           </PlatformDeskDisclosure>
 
           <PlatformDeskCategory title="Report sections" description="Lifecycle, access posture, grants, distribution">
           <div className="ms-an-grid">
-            <section className="ms-an-card" aria-labelledby="rpt-life-heading">
-              <header className="ms-an-card-head">
-                <h2 id="rpt-life-heading">School lifecycle report</h2>
-                <p>Registry mix plus CSV of slug, host, and lifecycle — no credentials</p>
-              </header>
+            <PlatformSection id="rpt-life-heading" title="School lifecycle report" description="Registry mix plus CSV of slug, host, and lifecycle — no credentials">
               <DonutChart segments={schoolSegments} label="School lifecycle mix" />
               <p className="ms-rpt-meta">
                 Registered <strong>{analytics.tenants.registered}</strong> · Workers{' '}
@@ -459,13 +447,9 @@ export function ReportsDashboard() {
                   Full export
                 </a>
               </p>
-            </section>
+            </PlatformSection>
 
-            <section className="ms-an-card" aria-labelledby="rpt-mfa-heading">
-              <header className="ms-an-card-head">
-                <h2 id="rpt-mfa-heading">Platform access posture</h2>
-                <p>Platform operator MFA only — school accounts stay in tenant DBs</p>
-              </header>
+            <PlatformSection id="rpt-mfa-heading" title="Platform access posture" description="Platform operator MFA only — school accounts stay in tenant DBs">
               <MfaRing
                 enabled={analytics.platformAccounts.mfaEnabled}
                 total={analytics.platformAccounts.total}
@@ -474,25 +458,17 @@ export function ReportsDashboard() {
                 Accounts <strong>{analytics.platformAccounts.total}</strong> · Suspended{' '}
                 <strong>{analytics.platformAccounts.suspended}</strong>
               </p>
-            </section>
+            </PlatformSection>
 
-            <section className="ms-an-card" aria-labelledby="rpt-grants-heading">
-              <header className="ms-an-card-head">
-                <h2 id="rpt-grants-heading">Support-grant report</h2>
-                <p>Live grant aggregates from the report bundle</p>
-              </header>
+            <PlatformSection id="rpt-grants-heading" title="Support-grant report" description="Live grant aggregates from the report bundle">
               <BarList
                 ariaLabel="Support grants"
                 max={Math.max(...grantRows.map((r) => r.value), 1)}
                 rows={grantRows}
               />
-            </section>
+            </PlatformSection>
 
-            <section className="ms-an-card ms-an-card--wide" aria-labelledby="rpt-dist-heading">
-              <header className="ms-an-card-head">
-                <h2 id="rpt-dist-heading">Lifecycle distribution</h2>
-                <p>Per-state counts from the tenant registry</p>
-              </header>
+            <PlatformSection id="rpt-dist-heading" title="Lifecycle distribution" description="Per-state counts from the tenant registry">
               {lifecycleRows.length === 0 ? (
                 <p className="ms-an-empty">No lifecycle rows available.</p>
               ) : (
@@ -511,7 +487,7 @@ export function ReportsDashboard() {
                   }))}
                 />
               )}
-            </section>
+            </PlatformSection>
           </div>
           </PlatformDeskCategory>
         </>
@@ -523,13 +499,7 @@ export function ReportsDashboard() {
 
       {usageReport ? (
         <PlatformDeskDisclosure summary="Account &amp; usage aggregates (B4 fleet table)">
-        <section className="ms-an-card" aria-labelledby="rpt-usage-heading">
-          <header className="ms-an-card-head">
-            <h2 id="rpt-usage-heading">Account &amp; usage aggregates (B4)</h2>
-            <p>
-              Counts from <code>tenant_usage_rollups</code> — no pupil names or finance rows (ADR-017).
-            </p>
-          </header>
+        <PlatformSection id="rpt-usage-heading" title="Account &amp; usage aggregates (B4)" description="Counts from <code>tenant_usage_rollups</code> — no pupil names or finance rows (ADR-017).">
           <div className="ms-an-kpis" aria-label="Fleet usage totals">
             <article className="ms-an-kpi">
               <span className="ms-an-kpi-label">Student profiles</span>
@@ -552,8 +522,8 @@ export function ReportsDashboard() {
               Fleet table
             </a>
           </div>
-          <div className="ms-cc-table-wrap" style={{ marginTop: '1rem' }}>
-            <table className="ms-cc-table">
+          <PlatformTableRegion>
+        <table className="ms-plat-table">
               <thead>
                 <tr>
                   <th scope="col">School</th>
@@ -575,20 +545,17 @@ export function ReportsDashboard() {
                 ))}
               </tbody>
             </table>
-          </div>
-          <p className="ms-cc-freshness">
+        </PlatformTableRegion>
+<p className="ms-cc-freshness">
             Generated <time dateTime={usageReport.generatedAt}>{usageReport.generatedAt}</time>
           </p>
-        </section>
+        </PlatformSection>
         </PlatformDeskDisclosure>
       ) : null}
 
       <PlatformDeskDisclosure summary="Exports &amp; deferred reports">
       <section className="ms-an-gaps" aria-labelledby="rpt-gaps-heading">
-        <header className="ms-an-card-head">
-          <h2 id="rpt-gaps-heading">Exports &amp; deferred reports</h2>
-          <p>Honest status — no download of pupil or finance data from this surface</p>
-        </header>
+        
         <ul>
           <li>
             <strong>Lifecycle file export</strong>

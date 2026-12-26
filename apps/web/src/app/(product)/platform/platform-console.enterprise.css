@@ -1,0 +1,564 @@
+/* Platform Control Centre — enterprise (Stripe-inspired) layout overrides.
+   Scoped to .ms-shell--platform-enterprise so school /app chrome is unchanged. */
+
+.ms-shell--platform-enterprise {
+  --ms-plat-page-pad: clamp(1.35rem, 2.5vw, 2.25rem);
+  --ms-plat-section-gap: 2rem;
+  --ms-cc-content-max: 72rem;
+  --ms-plat-nav-width: 15.75rem;
+  --ms-plat-surface: #f7f9fc;
+  --ms-plat-ink-muted: #5c6f82;
+  --ms-plat-line-soft: #e6ebf1;
+}
+
+/* —— Light airy sidebar —— */
+.ms-shell--platform-enterprise .ms-nav {
+  background: var(--ms-plat-surface);
+  color: #243647;
+  box-shadow: none;
+  border-right: 1px solid var(--ms-plat-line-soft);
+  padding: 1.25rem 0.85rem 1.5rem;
+}
+
+.ms-shell--platform-enterprise .ms-nav-kicker,
+.ms-shell--platform-enterprise .ms-nav-brand-text {
+  color: #243647;
+}
+
+.ms-shell--platform-enterprise .ms-plat-nav-collapse {
+  border-color: var(--ms-plat-line-soft);
+  background: #fff;
+  color: #425466;
+}
+
+.ms-shell--platform-enterprise .ms-plat-nav-section-label {
+  margin: 1.1rem 0 0.35rem;
+  padding: 0 0.45rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8898a8;
+}
+
+.ms-shell--platform-enterprise .ms-plat-nav-section:first-of-type .ms-plat-nav-section-label {
+  margin-top: 0.25rem;
+}
+
+.ms-shell--platform-enterprise .ms-plat-nav-section-panel {
+  margin: 0;
+  padding: 0;
+  border-left: 0;
+  gap: 0.12rem;
+}
+
+.ms-shell--platform-enterprise .ms-plat-nav-primary,
+.ms-shell--platform-enterprise .ms-plat-nav-nested {
+  border-radius: 8px;
+  color: #3d4f5f;
+}
+
+.ms-shell--platform-enterprise .ms-plat-nav-primary[aria-current='page'],
+.ms-shell--platform-enterprise .ms-plat-nav-nested[aria-current='page'] {
+  background: color-mix(in srgb, var(--ms-cyan) 12%, #fff);
+  color: var(--ms-navy);
+  font-weight: 650;
+  box-shadow: inset 3px 0 0 var(--ms-cyan);
+}
+
+.ms-shell--platform-enterprise .ms-plat-nav-primary:hover,
+.ms-shell--platform-enterprise .ms-plat-nav-nested:hover {
+  background: #eef2f7;
+  color: var(--ms-navy);
+}
+
+/* —— Main canvas —— */
+.ms-shell--platform-enterprise .ms-main {
+  background: #fff;
+  border-left: 0;
+  padding-bottom: 2.5rem;
+}
+
+.ms-shell--platform-enterprise .ms-plat-topbar {
+  border-bottom: 1px solid var(--ms-plat-line-soft);
+  background: rgb(255 255 255 / 92%);
+  margin-bottom: 0;
+  padding-block: 0.65rem;
+}
+
+.ms-shell--platform-enterprise .ms-main > *:not(.ms-plat-topbar) {
+  padding-inline: var(--ms-plat-page-pad);
+}
+
+.ms-shell--platform-enterprise .ms-main > .ms-cc-page,
+.ms-shell--platform-enterprise .ms-main > .ms-ov.ms-cc-page {
+  margin-inline: auto;
+  width: 100%;
+  max-width: var(--ms-cc-content-max);
+  padding-inline: var(--ms-plat-page-pad);
+  box-sizing: border-box;
+}
+
+.ms-shell--platform-enterprise .ms-main > .ms-cc-page > :not(.ms-cc-page-head),
+.ms-shell--platform-enterprise .ms-main > .ms-ov.ms-cc-page > :not(.ms-cc-page-head) {
+  margin-inline: 0;
+}
+
+/* —— Page header (no navy hero band) —— */
+.ms-shell--platform-enterprise .ms-cc-page-head {
+  color: var(--ms-ink);
+  padding: 1.75rem 0 1.35rem;
+  background: transparent;
+  box-shadow: none;
+  border-bottom: 1px solid var(--ms-plat-line-soft);
+  margin-bottom: 1.5rem;
+}
+
+.ms-shell--platform-enterprise .ms-cc-page-head::after {
+  display: none;
+}
+
+.ms-shell--platform-enterprise .ms-cc-page-head-copy h1 {
+  color: var(--ms-navy);
+  font-size: clamp(1.55rem, 2.5vw, 1.95rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.ms-shell--platform-enterprise .ms-cc-page-head-copy > p {
+  color: var(--ms-plat-ink-muted);
+  font-size: 0.95rem;
+  max-width: 40rem;
+}
+
+.ms-shell--platform-enterprise .ms-cc-kicker {
+  color: var(--ms-blue);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.ms-shell--platform-enterprise .ms-cc-freshness {
+  display: none;
+}
+
+.ms-shell--platform-enterprise .ms-cc-page-btn {
+  border: 1px solid var(--ms-plat-line-soft);
+  background: #fff;
+  color: var(--ms-navy);
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.ms-shell--platform-enterprise .ms-cc-page-btn--primary {
+  background: var(--ms-navy);
+  border-color: var(--ms-navy);
+  color: #fff;
+}
+
+.ms-shell--platform-enterprise .ms-desk-status-chips li {
+  background: var(--ms-plat-surface);
+  border: 0;
+  border-radius: 8px;
+  padding: 0.25rem 0.55rem;
+}
+
+/* —— Metrics & page body —— */
+.ms-shell--platform-enterprise .ms-plat-page-body {
+  display: grid;
+  gap: var(--ms-plat-section-gap);
+  min-width: 0;
+}
+
+.ms-plat-metric-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 0.85rem;
+  margin: 0 0 0.25rem;
+}
+
+.ms-plat-metric-card {
+  display: grid;
+  gap: 0.2rem;
+  padding: 1rem 1.1rem;
+  border-radius: 12px;
+  background: var(--ms-plat-surface);
+  border: 0;
+  min-width: 0;
+}
+
+.ms-plat-metric-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8898a8;
+}
+
+.ms-plat-metric-value {
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: var(--ms-navy);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.ms-plat-metric-value--text {
+  font-size: 1.1rem;
+}
+
+.ms-plat-metric-note {
+  font-size: 0.78rem;
+  color: var(--ms-plat-ink-muted);
+  line-height: 1.35;
+}
+
+.ms-shell--platform-enterprise .ms-cc-pulse.ms-plat-pulse-row,
+.ms-shell--platform-enterprise .ms-plat-metric-grid {
+  margin-bottom: 0.5rem;
+}
+
+.ms-shell--platform-enterprise .ms-cc-pulse-item {
+  border: 0;
+  background: var(--ms-plat-surface);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+}
+
+/* —— Sections —— */
+.ms-plat-section {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.ms-plat-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+
+.ms-plat-section-head h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ms-navy);
+  letter-spacing: -0.01em;
+}
+
+.ms-plat-section-head p {
+  margin: 0.25rem 0 0;
+  font-size: 0.88rem;
+  color: var(--ms-plat-ink-muted);
+  max-width: 36rem;
+  line-height: 1.45;
+}
+
+.ms-plat-section-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.ms-plat-section-body {
+  min-width: 0;
+}
+
+/* —— Tables —— */
+.ms-shell--platform-enterprise .ms-plat-table-wrap,
+.ms-plat-table-region .ms-plat-table-scroll {
+  overflow: auto;
+  max-height: min(22rem, 52vh);
+  border: 0;
+  border-radius: 10px;
+  background: var(--ms-plat-surface);
+  -webkit-overflow-scrolling: touch;
+}
+
+.ms-plat-table-region .ms-plat-table-scroll {
+  padding: 0.15rem 0;
+}
+
+.ms-shell--platform-enterprise .ms-plat-table,
+.ms-plat-table-region .ms-plat-table {
+  min-width: 32rem;
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.ms-shell--platform-enterprise .ms-plat-table th,
+.ms-shell--platform-enterprise .ms-plat-table td,
+.ms-plat-table-region .ms-plat-table th,
+.ms-plat-table-region .ms-plat-table td {
+  padding: 0.75rem 1.15rem;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--ms-plat-line-soft);
+}
+
+.ms-shell--platform-enterprise .ms-plat-table th,
+.ms-plat-table-region .ms-plat-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #f0f3f8;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #6b7c8f;
+}
+
+.ms-shell--platform-enterprise .ms-plat-table tr:last-child td,
+.ms-plat-table-region .ms-plat-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.ms-plat-table-caption {
+  margin: 0 0 0.5rem;
+  font-size: 0.82rem;
+  color: var(--ms-plat-ink-muted);
+}
+
+/* —— Panels & desk blocks: flat sections —— */
+.ms-shell--platform-enterprise .ms-desk-panel,
+.ms-shell--platform-enterprise .ms-sg-panel,
+.ms-shell--platform-enterprise .ms-plat-disclosure {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.ms-shell--platform-enterprise .ms-desk-inbox,
+.ms-shell--platform-enterprise .ms-desk-registry,
+.ms-shell--platform-enterprise .ms-desk-rail-card {
+  border: 0;
+  border-radius: 12px;
+  background: var(--ms-plat-surface);
+  padding: 1.15rem 1.25rem;
+}
+
+.ms-shell--platform-enterprise .ms-desk-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.ms-shell--platform-enterprise .ms-desk-block-head h2 {
+  font-size: 1.02rem;
+  margin: 0;
+}
+
+.ms-shell--platform-enterprise .ms-desk-block-head p {
+  font-size: 0.85rem;
+  color: var(--ms-plat-ink-muted);
+}
+
+.ms-shell--platform-enterprise .ms-desk-inbox-list li {
+  border-color: var(--ms-plat-line-soft);
+  padding: 0.85rem 0;
+}
+
+.ms-shell--platform-enterprise .ms-desk-main {
+  gap: var(--ms-plat-section-gap);
+}
+
+.ms-shell--platform-enterprise .ms-desk-tool-grid {
+  gap: 1.25rem;
+}
+
+.ms-shell--platform-enterprise .ms-desk-panel.ms-cc-tool {
+  padding: 1.15rem 0;
+  border-top: 1px solid var(--ms-plat-line-soft);
+  border-radius: 0;
+}
+
+.ms-shell--platform-enterprise .ms-plat-disclosure-summary {
+  padding-left: 0;
+  padding-right: 0;
+  border-bottom: 1px solid var(--ms-plat-line-soft);
+}
+
+.ms-shell--platform-enterprise .ms-plat-disclosure-body {
+  border-top: 0;
+  padding-inline: 0;
+}
+
+.ms-shell--platform-enterprise .ms-plat-category.ms-desk-panel {
+  padding: 1rem 0 1.25rem;
+  border-top: 1px solid var(--ms-plat-line-soft);
+}
+
+.ms-shell--platform-enterprise .ms-plat-callout {
+  border: 0;
+  background: color-mix(in srgb, var(--ms-cyan) 8%, var(--ms-plat-surface));
+  border-radius: 10px;
+}
+
+@media (max-width: 960px) {
+  .ms-shell--platform-enterprise .ms-desk-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ms-plat-metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .ms-plat-metric-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* —— Sidebar: no overlap (strict) —— */
+.ms-shell--platform-enterprise {
+  --ms-plat-nav-width: 17rem;
+}
+
+.ms-shell--platform-enterprise .ms-plat-nav-aside {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+.ms-shell--platform-enterprise .ms-plat-nav-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.ms-shell--platform-enterprise .ms-plat-nav-groups,
+.ms-shell--platform-enterprise .ms-plat-nav-section,
+.ms-shell--platform-enterprise .ms-plat-nav-item-block {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ms-shell--platform-enterprise .ms-plat-nav-primary,
+.ms-shell--platform-enterprise .ms-plat-nav-nested {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.ms-shell--platform-enterprise .ms-plat-nav-primary .ms-nav-label,
+.ms-shell--platform-enterprise .ms-plat-nav-nested .ms-nav-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.ms-shell--platform-enterprise .ms-plat-nav-nested {
+  padding-left: 0.75rem !important;
+}
+
+.ms-shell--platform-enterprise .ms-plat-nav-badge {
+  flex: 0 0 auto;
+  margin-left: 0.25rem;
+}
+
+.ms-shell--platform-enterprise.ms-shell--platform-collapsed .ms-plat-nav-section-label,
+.ms-shell--platform-enterprise.ms-shell--platform-collapsed .ms-plat-nav-children,
+.ms-shell--platform-enterprise.ms-shell--platform-collapsed .ms-nav-kicker {
+  display: none !important;
+}
+
+.ms-shell--platform-enterprise.ms-shell--platform-collapsed .ms-plat-nav-scroll {
+  overflow-x: hidden;
+}
+
+.ms-shell--platform-enterprise .ms-plat-nav-top {
+  flex-shrink: 0;
+}
+
+.ms-shell--platform-enterprise .ms-nav-kicker {
+  flex-shrink: 0;
+  margin: 0 0.45rem 0.75rem;
+}
+
+/* Tool catalog + schema */
+.ms-plat-tool-stack {
+  display: grid;
+  gap: var(--ms-plat-section-gap);
+  min-width: 0;
+}
+
+.ms-plat-tool-card-section .ms-plat-section-head h2 {
+  font-size: 1rem;
+}
+
+.ms-plat-schema-cols {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.65rem;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.ms-plat-schema-cols li {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ms-plat-ink-muted);
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  background: #fff;
+}
+
+/* Unmigrated panels: map desk chrome → section chrome */
+.ms-shell--platform-enterprise .ms-desk-panel .ms-desk-panel-head,
+.ms-shell--platform-enterprise .ms-sg-panel .ms-sg-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.ms-shell--platform-enterprise .ms-desk-panel .ms-desk-panel-head h2,
+.ms-shell--platform-enterprise .ms-sg-panel .ms-sg-panel-head h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ms-navy);
+}
+
+.ms-shell--platform-enterprise .ms-desk-panel .ms-desk-panel-head p,
+.ms-shell--platform-enterprise .ms-sg-panel .ms-sg-panel-head p {
+  margin: 0.25rem 0 0;
+  font-size: 0.88rem;
+  color: var(--ms-plat-ink-muted);
+}
+
+.ms-shell--platform-enterprise .ms-schools-workspace {
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+
+.ms-shell--platform-enterprise .ms-schools-table-wrap {
+  max-height: min(26rem, 58vh);
+}

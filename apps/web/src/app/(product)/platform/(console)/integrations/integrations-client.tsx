@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { Alert, Button, TextField, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
-import { PlatformDeskDisclosure } from '../platform-desk';
+import { PlatformDeskDisclosure, PlatformDeskPanel } from '../platform-desk';
 
 type Config = {
   id: string;
@@ -276,7 +276,11 @@ export function IntegrationsClient() {
   }
 
   return (
-    <section className="ms-desk-panel ms-plat-integrations">
+    <PlatformDeskPanel
+      className="ms-plat-integrations"
+      title="Integration configurations"
+      description="Synthetic and live adapter settings per kind. Global switches, school eligibility, and delivery paths stay on the control plane."
+    >
       {error ? <Alert tone="error">{error}</Alert> : null}
       {notice ? <Alert tone="info">{notice}</Alert> : null}
       <div className="ms-ccpg-inline">
@@ -469,6 +473,6 @@ export function IntegrationsClient() {
           </ul>
         </>
       ) : null}
-    </section>
+    </PlatformDeskPanel>
   );
 }

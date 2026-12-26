@@ -1,7 +1,7 @@
 /**
  * Canonical Platform Owner Control Centre menu catalog.
  * Connection statuses are honest — NOT CONNECTED ≠ empty success.
- * Sidebar IA: owner 2026-12-03 — twelve primary destinations, six rail accordions (`PLATFORM_*` below).
+ * Sidebar IA: twelve primary destinations in enterprise rail groupings (`PLATFORM_RAIL_SECTIONS`).
  */
 import type { NavIconName } from '@myskolos/ui';
 
@@ -1199,29 +1199,33 @@ export const PLATFORM_PRIMARY_TWELVE: readonly {
   { section: 'account', groupId: 'account', title: 'My account' },
 ] as const;
 
-/** Six labelled rail accordions; primary links only (secondary routes use parent `navItems`). */
+/** Labelled rail sections (Stripe-style grouping); secondary routes use parent `navItems`. */
 export const PLATFORM_RAIL_SECTIONS: readonly {
   id: PlatformRailSectionId;
   title: string | null;
   groupIds: readonly (typeof PLATFORM_MENU_GROUPS)[number]['id'][];
 }[] = [
   { id: 'overview', title: null, groupIds: ['overview'] },
-  { id: 'school-operations', title: 'School operations', groupIds: ['schools'] },
+  {
+    id: 'school-operations',
+    title: 'Schools & access',
+    groupIds: ['schools', 'users', 'grants'],
+  },
+  { id: 'finance', title: 'Revenue', groupIds: ['billing'] },
   {
     id: 'product-management',
-    title: 'Product management',
-    groupIds: ['services'],
+    title: 'Platform',
+    groupIds: ['services', 'operations'],
   },
-  { id: 'finance', title: 'Finance', groupIds: ['billing'] },
   {
     id: 'intelligence',
-    title: 'Intelligence',
+    title: 'Insights',
     groupIds: ['analytics', 'reports', 'security-audit'],
   },
   {
     id: 'platform-administration',
-    title: 'Platform administration',
-    groupIds: ['users', 'grants', 'operations', 'readiness', 'account'],
+    title: 'Launch & account',
+    groupIds: ['readiness', 'account'],
   },
 ] as const;
 

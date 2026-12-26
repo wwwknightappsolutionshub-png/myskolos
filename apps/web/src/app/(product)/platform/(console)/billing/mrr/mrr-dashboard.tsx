@@ -1,4 +1,5 @@
 'use client';
+import { PlatformSection, PlatformTableRegion } from '../../platform-desk';
 
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Button } from '@myskolos/ui';
@@ -68,7 +69,7 @@ export function MrrDashboard() {
 
   if (error) {
     return (
-      <Alert tone="danger">
+      <Alert tone="error">
         <strong>MRR dashboard unavailable</strong>
         <p>{error}</p>
         <div className="ms-cc-page-actions" style={{ marginTop: '0.75rem' }}>
@@ -109,14 +110,12 @@ export function MrrDashboard() {
         </article>
       </section>
 
-      <section className="ms-an-card ms-an-card--wide" aria-labelledby="mrr-plan-mix">
-        <header className="ms-an-card-head">
-          <h2 id="mrr-plan-mix">MRR by plan</h2>
-        </header>
+      <PlatformSection id="mrr-plan-mix" title="MRR by plan">
         {data.byPlan.length === 0 ? (
           <p className="ms-desk-note">No active entitlements yet. Assign plans on the billing desk.</p>
         ) : (
-          <table className="ms-cc-table">
+          <PlatformTableRegion>
+        <table className="ms-plat-table">
             <thead>
               <tr>
                 <th scope="col">Plan</th>
@@ -137,13 +136,11 @@ export function MrrDashboard() {
               ))}
             </tbody>
           </table>
-        )}
-      </section>
+        </PlatformTableRegion>
+)}
+      </PlatformSection>
 
-      <section className="ms-an-card ms-an-card--wide" aria-labelledby="mrr-cash-trend">
-        <header className="ms-an-card-head">
-          <h2 id="mrr-cash-trend">SaaS cash collected (6 months)</h2>
-        </header>
+      <PlatformSection id="mrr-cash-trend" title="SaaS cash collected (6 months)">
         <p className="ms-desk-note">
           From control-plane subscription records marked paid_manual or paid_paystack — not parent
           school fees.
@@ -167,9 +164,9 @@ export function MrrDashboard() {
             </li>
           ))}
         </ul>
-      </section>
+      </PlatformSection>
 
-      <section className="ms-an-card" aria-label="Fleet billing signals">
+      <PlatformSection title="Fleet billing signals" className="ms-plat-section--wide">
         <ul className="ms-cc-kv-list">
           <li>
             <span>ACTIVE schools (registry)</span>
@@ -190,7 +187,7 @@ export function MrrDashboard() {
         <Button type="button" onClick={() => void load()}>
           Refresh
         </Button>
-      </section>
+      </PlatformSection>
     </div>
   );
 }

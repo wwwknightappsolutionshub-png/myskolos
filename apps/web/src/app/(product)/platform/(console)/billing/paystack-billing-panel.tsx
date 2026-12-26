@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Alert, Button, TextField, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
+import { PlatformDeskPanel } from '../platform-desk';
 
 type Settings = {
   adapter?: string;
@@ -29,14 +30,11 @@ export function PaystackBillingPanel() {
   }, []);
 
   return (
-    <section className="ms-desk-panel" aria-labelledby="paystack-billing-heading">
-      <div className="ms-desk-panel-head">
-        <h2 id="paystack-billing-heading">SaaS billing · Paystack provider</h2>
-        <p className="ms-desk-note">
-          Lab <code>outbox</code> or fail-closed <code>live</code> with an env:/file: secret_ref.
-          SaaS invoices stay on this control-plane ledger — they are never posted as school fees.
-        </p>
-      </div>
+    <PlatformDeskPanel
+      id="paystack-billing-heading"
+      title="SaaS billing · Paystack provider"
+      description="Lab outbox or fail-closed live with an env:/file: secret_ref. SaaS invoices stay on this control-plane ledger — never school fees."
+    >
       {error ? <Alert tone="error">{error}</Alert> : null}
       {note ? <Alert tone="info">{note}</Alert> : null}
       <p className="ms-desk-note">
@@ -107,6 +105,6 @@ export function PaystackBillingPanel() {
       >
         Checkout SaaS invoice
       </Button>
-    </section>
+    </PlatformDeskPanel>
   );
 }

@@ -5,6 +5,7 @@ import {
 import { getPlatformMenuGroup } from '@/lib/platform-control-centre';
 import { summarizeTenantLifecycle } from '@/lib/platform-tenant-metrics';
 import { PlatformModuleShell } from './cc-components';
+import { PlatformTableRegion } from './platform-layout';
 
 export const dynamic = 'force-dynamic';
 
@@ -225,7 +226,7 @@ export default async function PlatformHomePage() {
           ) : recentSchools.length === 0 ? (
             <p className="ms-desk-muted">No schools registered yet.</p>
           ) : (
-            <div className="ms-plat-table-wrap">
+            <PlatformTableRegion>
               <table className="ms-plat-table">
                 <thead>
                   <tr>
@@ -258,7 +259,7 @@ export default async function PlatformHomePage() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </PlatformTableRegion>
           )}
         </section>
 

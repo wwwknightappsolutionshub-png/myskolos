@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { fetchPlatformMe, platformNeedsMfaEnrollment } from '@/lib/platform-session';
 import { getPlatformMenuGroup } from '@/lib/platform-control-centre';
 import { PlatformModuleShell, ToolCard } from '../cc-components';
+import { PlatformDeskPanel } from '../platform-desk';
 import { PlatformLogoutButton } from '../logout-button';
 import { LivePreferencesPanel, LiveAuditPanel } from '../cc-live-panels';
 
@@ -47,13 +48,10 @@ export default async function PlatformAccountPage() {
         },
       ]}
     >
-      <section className="ms-desk-panel">
-        <header className="ms-desk-panel-head">
-          <div>
-            <h2>Profile</h2>
-            <p>From the verified platform session — no secrets shown</p>
-          </div>
-        </header>
+      <PlatformDeskPanel
+        title="Profile"
+        description="From the verified platform session — no secrets shown"
+      >
         <dl className="ms-desk-profile-grid">
           <div className="ms-desk-metric">
             <dt>Email</dt>
@@ -70,7 +68,7 @@ export default async function PlatformAccountPage() {
             <dd>{me.mfaEnabled ? 'Enabled' : 'Not enabled'}</dd>
           </div>
         </dl>
-      </section>
+      </PlatformDeskPanel>
 
       <ToolCard tool={mfa}>
         <p>

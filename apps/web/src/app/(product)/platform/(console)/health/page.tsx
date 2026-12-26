@@ -6,6 +6,7 @@ import {
   type ReadinessBody,
 } from '@/lib/readiness-display';
 import { PlatformModuleShell } from '../cc-components';
+import { PlatformDeskPanel } from '../platform-desk';
 
 export const dynamic = 'force-dynamic';
 
@@ -61,13 +62,10 @@ export default async function PlatformHealthPage() {
         },
       ]}
     >
-      <section className="ms-desk-panel">
-        <header className="ms-desk-panel-head">
-          <div>
-            <h2>Probe detail</h2>
-            <p>Honest residual risk stays visible</p>
-          </div>
-        </header>
+      <PlatformDeskPanel
+        title="Probe detail"
+        description="Honest residual risk stays visible"
+      >
         {loadError ? (
           <p className="ms-ov-quiet">Unable to reach the ready endpoint.</p>
         ) : (
@@ -90,7 +88,7 @@ export default async function PlatformHealthPage() {
             </div>
           </dl>
         )}
-      </section>
+      </PlatformDeskPanel>
     </PlatformModuleShell>
   );
 }

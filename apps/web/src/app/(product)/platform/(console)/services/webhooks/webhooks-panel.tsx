@@ -1,4 +1,5 @@
 'use client';
+import { PlatformSection, PlatformTableRegion } from '../../platform-desk';
 
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Button, TextField, SelectMenu } from '@myskolos/ui';
@@ -99,22 +100,20 @@ export function WebhooksPanel() {
   return (
     <div className="ms-webhooks-panel">
       {error ? (
-        <Alert tone="danger">
+        <Alert tone="error">
           <strong>Error</strong>
           <p>{error}</p>
         </Alert>
       ) : null}
 
-      <section className="ms-an-card ms-an-card--wide" aria-labelledby="webhooks-list-heading">
-        <header className="ms-an-card-head">
-          <h2 id="webhooks-list-heading">Registered endpoints</h2>
-        </header>
+      <PlatformSection id="webhooks-list-heading" title="Registered endpoints">
         <p className="ms-desk-note">
           Lab targets only (<code>127.0.0.1</code>, <code>localhost</code>, or{' '}
           <code>*.test.localhost</code>) unless production explicitly enables live targets. Secrets
           are stored sealed; the UI never shows them back.
         </p>
-        <table className="ms-cc-table">
+        <PlatformTableRegion>
+        <table className="ms-plat-table">
           <thead>
             <tr>
               <th scope="col">Code</th>
@@ -151,12 +150,10 @@ export function WebhooksPanel() {
             ))}
           </tbody>
         </table>
-      </section>
+        </PlatformTableRegion>
+</PlatformSection>
 
-      <section className="ms-an-card" aria-labelledby="webhooks-create-heading">
-        <header className="ms-an-card-head">
-          <h2 id="webhooks-create-heading">Create or update endpoint</h2>
-        </header>
+      <PlatformSection id="webhooks-create-heading" title="Create or update endpoint">
         <form
           className="ms-hostel-stack"
           onSubmit={(e) => {
@@ -187,13 +184,11 @@ export function WebhooksPanel() {
           <p className="ms-cc-freshness">Allowed events: {eventTypes.join(', ')}</p>
           <Button type="submit">Save endpoint</Button>
         </form>
-      </section>
+      </PlatformSection>
 
-      <section className="ms-an-card ms-an-card--wide" aria-labelledby="webhooks-deliveries-heading">
-        <header className="ms-an-card-head">
-          <h2 id="webhooks-deliveries-heading">Recent deliveries</h2>
-        </header>
-        <table className="ms-cc-table">
+      <PlatformSection id="webhooks-deliveries-heading" title="Recent deliveries">
+        <PlatformTableRegion>
+        <table className="ms-plat-table">
           <thead>
             <tr>
               <th scope="col">When</th>
@@ -216,7 +211,8 @@ export function WebhooksPanel() {
             ))}
           </tbody>
         </table>
-      </section>
+        </PlatformTableRegion>
+</PlatformSection>
     </div>
   );
 }

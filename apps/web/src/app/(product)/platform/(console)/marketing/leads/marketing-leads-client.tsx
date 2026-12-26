@@ -3,6 +3,7 @@
 import { Fragment, useCallback, useEffect, useState } from 'react';
 import { Alert } from '@myskolos/ui';
 import { ccGet } from '@/lib/platform-cc-api';
+import { PlatformDeskPanel, PlatformTableRegion } from '../../platform-desk';
 
 type LeadRow = {
   id: string;
@@ -42,24 +43,18 @@ export function MarketingLeadsClient() {
   }, [load]);
 
   return (
-    <section className="ms-desk-panel">
-      <header className="ms-desk-panel-head">
-        <div>
-          <h2>Inbox</h2>
-          <p className="ms-ov-quiet">
-          Inquiries from the public marketing contact form ({total} total
-          {total > 100 ? ', showing latest 100' : ''}).
-          </p>
-        </div>
-      </header>
+    <PlatformDeskPanel
+      title="Inbox"
+      description={`Inquiries from the public marketing contact form (${total} total${total > 100 ? ', showing latest 100' : ''}).`}
+    >
       {err ? <Alert tone="error">{err}</Alert> : null}
       {loading ? <p className="ms-ov-quiet">Loading…</p> : null}
       {!loading && leads.length === 0 ? (
         <p className="ms-empty">No leads yet.</p>
       ) : null}
       {!loading && leads.length > 0 ? (
-        <div className="ms-table-scroll">
-          <table className="ms-table ms-table--compact">
+        <PlatformTableRegion>
+          <table className="ms-plat-table ms-table--compact">
             <thead>
               <tr>
                 <th scope="col">Last inquiry</th>
@@ -114,8 +109,8 @@ export function MarketingLeadsClient() {
               })}
             </tbody>
           </table>
-        </div>
+        </PlatformTableRegion>
       ) : null}
-    </section>
+    </PlatformDeskPanel>
   );
 }

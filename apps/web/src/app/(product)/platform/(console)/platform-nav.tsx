@@ -8,12 +8,9 @@ import {
   PLATFORM_MENU_GROUPS,
   PLATFORM_RAIL_SECTIONS,
   getPlatformMenuGroup,
-  getPlatformMenuGroupByHref,
-  getPlatformRailSectionForGroup,
   platformNavPathIsActive,
   type PlatformMenuGroup,
   type PlatformNavItem,
-  type PlatformRailSectionId,
 } from '@/lib/platform-control-centre';
 
 /** Nested route belongs under its parent group only (avoid duplicate Email under Configuration). */
@@ -25,26 +22,12 @@ function nestedItemsForGroup(group: PlatformMenuGroup): readonly PlatformNavItem
   return items;
 }
 
-function sectionIdForGroup(groupId: string | undefined): PlatformRailSectionId | null {
-  if (!groupId) return null;
-  return getPlatformRailSectionForGroup(groupId);
-}
-
 /**
  * Platform Owner Control Centre sidebar — owner 2026-12-03 IA:
- * twelve primary destinations in six rail accordions (`PLATFORM_RAIL_SECTIONS`).
+ * twelve primary destinations in flat rail sections (`PLATFORM_RAIL_SECTIONS`).
  */
 export function PlatformNav() {
   const pathname = usePathname() ?? '';
-  const activeGroup = useMemo(() => getPlatformMenuGroupByHref(pathname), [pathname]);
-  const routeSectionId = useMemo(
-    () => sectionIdForGroup(activeGroup?.id),
-    [activeGroup?.id],
-  );
-
-  const [openSectionId, setOpenSectionId] = useState<PlatformRailSectionId | null>(
-    () => routeSectionId,
-  );
   const [messagingUnread, setMessagingUnread] = useState(0);
 
   const loadMessagingUnread = useCallback(async () => {
@@ -60,10 +43,6 @@ export function PlatformNav() {
       /* keep last known count */
     }
   }, []);
-
-  useEffect(() => {
-    if (routeSectionId) setOpenSectionId(routeSectionId);
-  }, [routeSectionId]);
 
   useEffect(() => {
     void loadMessagingUnread();
@@ -110,45 +89,25 @@ export function PlatformNav() {
           );
         }
 
-        const open = openSectionId === section.id;
-
         return (
-          <div
-            key={section.id}
-            className="ms-plat-nav-section"
-            data-open={open ? 'true' : 'false'}
-          >
-            <button
-              type="button"
-              className="ms-plat-nav-group-toggle"
-              aria-expanded={open}
-              aria-controls={panelId}
-              id={labelId}
-              onClick={() =>
-                setOpenSectionId((prev) => (prev === section.id ? null : section.id))
-              }
+          <div key={section.id} className="ms-plat-nav-section" data-open="true">
+            <p id={labelId} className="ms-plat-nav-section-label">
+              {section.title}
+            </p>
+            <nav
+              id={panelId}
+              className="ms-plat-nav-section-panel"
+              aria-labelledby={labelId}
             >
-              <span className="ms-plat-nav-group-label-text">{section.title}</span>
-              <span className="ms-plat-nav-chevron" aria-hidden="true">
-                {open ? '▾' : '▸'}
-              </span>
-            </button>
-            {open ? (
-              <nav
-                id={panelId}
-                className="ms-plat-nav-section-panel"
-                aria-labelledby={labelId}
-              >
-                {groups.map((group) => (
-                  <NavGroupLinks
-                    key={group.id}
-                    group={group}
-                    pathname={pathname}
-                    badgeForHref={badgeForHref}
-                  />
-                ))}
-              </nav>
-            ) : null}
+              {groups.map((group) => (
+                <NavGroupLinks
+                  key={group.id}
+                  group={group}
+                  pathname={pathname}
+                  badgeForHref={badgeForHref}
+                />
+              ))}
+            </nav>
           </div>
         );
       })}

@@ -3,11 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Button } from '@myskolos/ui';
 import { ccGet } from '@/lib/platform-cc-api';
-import {
-  PlatformDeskCallout,
-  PlatformDeskCategory,
-  PlatformDeskDisclosure,
-} from '../../platform-desk';
+import { PlatformDeskCallout, PlatformDeskCategory, PlatformDeskDisclosure, PlatformSection, PlatformTableRegion } from '../../platform-desk';
 
 type Trends = {
   generatedAt: string;
@@ -74,12 +70,8 @@ export function ApiActivityPanel() {
         title="Daily activity (UTC)"
         description={`Seven-day control-plane counts${dayTotal != null ? ` · ${dayTotal} signals in window` : ''}`}
       >
-        <section className="ms-an-card ms-an-card--wide" aria-labelledby="api-byday-heading">
-          <header className="ms-an-card-head">
-            <h2 id="api-byday-heading">Last {trends?.days ?? 7} days (UTC)</h2>
-          </header>
-          <div className="ms-cc-table-wrap">
-            <table className="ms-cc-table">
+        <PlatformTableRegion>
+        <table className="ms-plat-table">
               <thead>
                 <tr>
                   <th scope="col">Day</th>
@@ -101,21 +93,18 @@ export function ApiActivityPanel() {
                 ))}
               </tbody>
             </table>
-          </div>
-          {trends?.generatedAt ? (
+        </PlatformTableRegion>
+{trends?.generatedAt ? (
             <p className="ms-cc-freshness">
               Generated <time dateTime={trends.generatedAt}>{trends.generatedAt}</time>
             </p>
           ) : null}
-        </section>
       </PlatformDeskCategory>
 
       <PlatformDeskDisclosure summary="Audit action prefixes">
-        <section className="ms-an-card" aria-labelledby="api-prefix-heading">
-          <header className="ms-an-card-head">
-            <h2 id="api-prefix-heading">Audit action prefixes</h2>
-          </header>
-          <table className="ms-cc-table">
+        <PlatformSection id="api-prefix-heading" title="Audit action prefixes">
+          <PlatformTableRegion>
+        <table className="ms-plat-table">
             <thead>
               <tr>
                 <th scope="col">Prefix</th>
@@ -133,15 +122,14 @@ export function ApiActivityPanel() {
               ))}
             </tbody>
           </table>
-        </section>
+        </PlatformTableRegion>
+</PlatformSection>
       </PlatformDeskDisclosure>
 
       <PlatformDeskDisclosure summary="Worker job types">
-        <section className="ms-an-card" aria-labelledby="api-jobs-heading">
-          <header className="ms-an-card-head">
-            <h2 id="api-jobs-heading">Worker job types</h2>
-          </header>
-          <table className="ms-cc-table">
+        <PlatformSection id="api-jobs-heading" title="Worker job types">
+          <PlatformTableRegion>
+        <table className="ms-plat-table">
             <thead>
               <tr>
                 <th scope="col">Type</th>
@@ -159,7 +147,8 @@ export function ApiActivityPanel() {
               ))}
             </tbody>
           </table>
-        </section>
+        </PlatformTableRegion>
+</PlatformSection>
       </PlatformDeskDisclosure>
     </div>
   );

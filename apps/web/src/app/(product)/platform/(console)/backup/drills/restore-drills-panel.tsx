@@ -1,4 +1,5 @@
 'use client';
+import { PlatformSection, PlatformTableRegion } from '../../platform-desk';
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Alert, Button, TextField, SelectMenu } from '@myskolos/ui';
@@ -79,18 +80,14 @@ export function RestoreDrillsPanel() {
   return (
     <div className="ms-restore-drills-panel">
       {error ? (
-        <Alert tone="danger">
+        <Alert tone="error">
           <strong>Error</strong>
           <p>{error}</p>
         </Alert>
       ) : null}
       {scopeNote ? <p className="ms-desk-note">{scopeNote}</p> : null}
 
-      <section className="ms-an-card" aria-labelledby="drill-record-heading">
-        <header className="ms-an-card-head">
-          <h2 id="drill-record-heading">Record a lab drill</h2>
-          <p>This saves a note. It does not restore a database.</p>
-        </header>
+      <PlatformSection id="drill-record-heading" title="Record a lab drill" description="This saves a note. It does not restore a database.">
         <form onSubmit={(e) => void save(e)}>
           <label className="ms-label" htmlFor="drill-result">
             Result
@@ -130,17 +127,14 @@ export function RestoreDrillsPanel() {
             </Button>
           </p>
         </form>
-      </section>
+      </PlatformSection>
 
-      <section className="ms-an-card ms-an-card--wide" aria-labelledby="drill-history-heading">
-        <header className="ms-an-card-head">
-          <h2 id="drill-history-heading">History</h2>
-        </header>
+      <PlatformSection id="drill-history-heading" title="History">
         {drills.length === 0 ? (
           <p className="ms-an-empty">No lab drills recorded.</p>
         ) : (
-          <div className="ms-cc-table-wrap">
-            <table className="ms-cc-table">
+          <PlatformTableRegion>
+        <table className="ms-plat-table">
               <thead>
                 <tr>
                   <th scope="col">When</th>
@@ -166,9 +160,9 @@ export function RestoreDrillsPanel() {
                 ))}
               </tbody>
             </table>
-          </div>
-        )}
-      </section>
+        </PlatformTableRegion>
+)}
+      </PlatformSection>
     </div>
   );
 }

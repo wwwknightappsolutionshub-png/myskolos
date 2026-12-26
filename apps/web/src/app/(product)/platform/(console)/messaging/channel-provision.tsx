@@ -5,7 +5,7 @@ import { Alert, Button, TextField, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
 import { SmsOutboxPanel } from './sms-outbox-panel';
 import { PushOutboxPanel } from './push-outbox-panel';
-import { PlatformDeskDisclosure } from '../platform-desk';
+import { PlatformDeskDisclosure, PlatformDeskPanel, PlatformTableRegion } from '../platform-desk';
 
 type Settings = {
   smsAdapter: string;
@@ -118,16 +118,10 @@ export function ChannelProvisionPanel() {
   }
 
   return (
-    <section className="ms-desk-panel">
-      <header className="ms-desk-panel-head">
-          <h2>SMS, WhatsApp & Web Push provision</h2>
-        <p>
-          One platform config for all schools. Lab outbox writes files; Twilio, custom HTTP, and Web
-          Push stay generic adapters (OD-09 — no FCM/OneSignal named here). Secret refs (env: / file:)
-          are encrypted at rest and never echoed. SMS/WhatsApp availability is gated by package flags
-          and per-school switches.
-        </p>
-      </header>
+    <PlatformDeskPanel
+      title="SMS, WhatsApp & Web Push provision"
+      description="One platform config for all schools. Lab outbox writes files; Twilio, custom HTTP, and Web Push stay generic adapters (OD-09). Secret refs are encrypted at rest and never echoed."
+    >
       {error ? <Alert tone="error">{error}</Alert> : null}
       {status ? <Alert tone="info">{status}</Alert> : null}
       {settings ? (
@@ -219,7 +213,8 @@ export function ChannelProvisionPanel() {
         <p>Loading provision…</p>
       )}
       <PlatformDeskDisclosure summary="Per-school channel availability">
-      <table className="ms-plat-table">
+      <PlatformTableRegion>
+        <table className="ms-plat-table">
         <thead>
           <tr>
             <th>School</th>
@@ -270,11 +265,12 @@ export function ChannelProvisionPanel() {
           ))}
         </tbody>
       </table>
-      </PlatformDeskDisclosure>
+        </PlatformTableRegion>
+</PlatformDeskDisclosure>
       <PlatformDeskDisclosure summary="Lab outbox inspection (SMS &amp; Web Push)">
         <SmsOutboxPanel />
         <PushOutboxPanel />
       </PlatformDeskDisclosure>
-    </section>
+    </PlatformDeskPanel>
   );
 }

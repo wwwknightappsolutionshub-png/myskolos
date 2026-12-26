@@ -1,4 +1,5 @@
 'use client';
+import { PlatformTableRegion } from '../../platform-desk';
 
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Button, TextField } from '@myskolos/ui';
@@ -167,8 +168,8 @@ export function SchoolUsersFleetPanel() {
         </Button>
       </div>
 
-      <div className="ms-cc-table-wrap" style={{ marginTop: '1rem' }}>
-        <table className="ms-cc-table">
+      <PlatformTableRegion>
+        <table className="ms-plat-table">
           <thead>
             <tr>
               <th scope="col">School</th>
@@ -224,7 +225,7 @@ export function SchoolUsersFleetPanel() {
             )}
           </tbody>
         </table>
-      </div>
-    </div>
+        </PlatformTableRegion>
+</div>
   );
 }

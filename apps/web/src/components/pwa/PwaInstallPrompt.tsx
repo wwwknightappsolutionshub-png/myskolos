@@ -48,8 +48,13 @@ export function PwaInstallPrompt() {
   }, []);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const dismissed = sessionStorage.getItem(PWA_INSTALL_DISMISS_KEY) === '1';
+    if (typeof window === 'undefined' || !window.isSecureContext) return;
+    let dismissed = false;
+    try {
+      dismissed = sessionStorage.getItem(PWA_INSTALL_DISMISS_KEY) === '1';
+    } catch {
+      return;
+    }
     const should = pwaShouldAutoPrompt({
       pathname,
       dismissedThisSession: dismissed,
@@ -99,7 +104,13 @@ export function PwaInstallPrompt() {
   }, [open]);
 
   function dismiss() {
-    sessionStorage.setItem(PWA_INSTALL_DISMISS_KEY, '1');
+    try {
+      if (window.isSecureContext) {
+        sessionStorage.setItem(PWA_INSTALL_DISMISS_KEY, '1');
+      }
+    } catch {
+      /* ignore */
+    }
     setOpen(false);
   }
 

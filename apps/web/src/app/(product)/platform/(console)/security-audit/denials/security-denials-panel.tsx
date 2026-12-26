@@ -3,11 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Button } from '@myskolos/ui';
 import { ccGet } from '@/lib/platform-cc-api';
-import {
-  PlatformDeskCallout,
-  PlatformDeskCategory,
-  PlatformDeskDisclosure,
-} from '../../platform-desk';
+import { PlatformDeskCallout, PlatformDeskCategory, PlatformDeskDisclosure, PlatformSection, PlatformTableRegion } from '../../platform-desk';
 
 type Denials = {
   generatedAt: string;
@@ -100,16 +96,13 @@ export function SecurityDenialsPanel() {
       </PlatformDeskCategory>
 
       <PlatformDeskDisclosure summary="Session burst flags">
-        <section className="ms-an-card ms-an-card--wide" aria-labelledby="denials-anom-heading">
-          <header className="ms-an-card-head">
-            <h2 id="denials-anom-heading">Session burst flags</h2>
-          </header>
+        <PlatformSection id="denials-anom-heading" title="Session burst flags">
           <PlatformDeskCallout>
             Threshold: 5 or more failed attempts from one IP and endpoint in 15 minutes. Not machine
             learning.
           </PlatformDeskCallout>
-          <div className="ms-cc-table-wrap">
-            <table className="ms-cc-table">
+          <PlatformTableRegion>
+        <table className="ms-plat-table">
               <thead>
                 <tr>
                   <th scope="col">IP</th>
@@ -131,17 +124,14 @@ export function SecurityDenialsPanel() {
                 ))}
               </tbody>
             </table>
-          </div>
-        </section>
+        </PlatformTableRegion>
+</PlatformSection>
       </PlatformDeskDisclosure>
 
       <PlatformDeskDisclosure summary="Failed platform auth attempts">
-        <section className="ms-an-card ms-an-card--wide" aria-labelledby="denials-fail-heading">
-          <header className="ms-an-card-head">
-            <h2 id="denials-fail-heading">Failed platform auth attempts</h2>
-          </header>
-          <div className="ms-cc-table-wrap">
-            <table className="ms-cc-table">
+        <PlatformSection id="denials-fail-heading" title="Failed platform auth attempts">
+          <PlatformTableRegion>
+        <table className="ms-plat-table">
               <thead>
                 <tr>
                   <th scope="col">When</th>
@@ -161,17 +151,14 @@ export function SecurityDenialsPanel() {
                 ))}
               </tbody>
             </table>
-          </div>
-        </section>
+        </PlatformTableRegion>
+</PlatformSection>
       </PlatformDeskDisclosure>
 
       <PlatformDeskDisclosure summary="Support-grant &amp; break-glass history">
-        <section className="ms-an-card ms-an-card--wide" aria-labelledby="denials-grant-heading">
-          <header className="ms-an-card-head">
-            <h2 id="denials-grant-heading">Support-grant &amp; break-glass history</h2>
-          </header>
-          <div className="ms-cc-table-wrap">
-            <table className="ms-cc-table">
+        <PlatformSection id="denials-grant-heading" title="Support-grant &amp; break-glass history">
+          <PlatformTableRegion>
+        <table className="ms-plat-table">
               <thead>
                 <tr>
                   <th scope="col">When</th>
@@ -195,17 +182,14 @@ export function SecurityDenialsPanel() {
                 ))}
               </tbody>
             </table>
-          </div>
-        </section>
+        </PlatformTableRegion>
+</PlatformSection>
       </PlatformDeskDisclosure>
 
       <PlatformDeskDisclosure summary="Failed / denied audit outcomes">
-        <section className="ms-an-card ms-an-card--wide" aria-labelledby="denials-audit-heading">
-          <header className="ms-an-card-head">
-            <h2 id="denials-audit-heading">Failed / denied audit outcomes</h2>
-          </header>
-          <div className="ms-cc-table-wrap">
-            <table className="ms-cc-table">
+        <PlatformSection id="denials-audit-heading" title="Failed / denied audit outcomes">
+          <PlatformTableRegion>
+        <table className="ms-plat-table">
               <thead>
                 <tr>
                   <th scope="col">When</th>
@@ -225,8 +209,8 @@ export function SecurityDenialsPanel() {
                 ))}
               </tbody>
             </table>
-          </div>
-        </section>
+        </PlatformTableRegion>
+</PlatformSection>
       </PlatformDeskDisclosure>
     </div>
   );

@@ -1,0 +1,25 @@
+# Platform Control Centre — enterprise UI (2026-12-25)
+
+Applies to `apps/web/src/app/(product)/platform/(console)/**` and `platform-console*.css`.
+
+## Layout
+
+- Shell class: `ms-shell--platform-enterprise` on platform frames.
+- Use `PlatformModuleShell`, `PlatformSection`, `PlatformMetricGrid`, `PlatformTableRegion` from `(console)/platform-layout.tsx` / `cc-components.tsx`.
+- **Airier spacing** over borders; sections separated by gap and `#f7f9fc` surfaces, not heavy boxes.
+- **Page scroll:** prefer bounded table scroll (`PlatformTableRegion` / `.ms-plat-table-region`) over long full-page stacks.
+- **Headers:** light Stripe-style title band — no navy hero on platform pages (enterprise CSS).
+
+## Navigation
+
+- IA: twelve primaries in `PLATFORM_RAIL_SECTIONS` (`platform-control-centre.ts`); do not drop catalog groups without owner approval.
+- Sidebar: flat section labels + always-visible links (no accordions).
+
+## Tables
+
+- Use `.ms-plat-table` inside `.ms-plat-table-region` or `.ms-plat-table-scroll`; sticky headers, tabular nums, no double outer borders.
+
+## Do not
+
+- Reintroduce full-width navy `ms-cc-page-head` gradients on platform console routes.
+- Add school `/app` styles to platform enterprise scope.

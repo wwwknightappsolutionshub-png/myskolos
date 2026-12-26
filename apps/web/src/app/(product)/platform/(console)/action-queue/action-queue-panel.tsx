@@ -1,4 +1,5 @@
 'use client';
+import { PlatformSection, PlatformTableRegion } from '../platform-desk';
 
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Button } from '@myskolos/ui';
@@ -61,7 +62,7 @@ export function ActionQueuePanel() {
   return (
     <div className="ms-action-queue-panel">
       {error ? (
-        <Alert tone="danger">
+        <Alert tone="error">
           <strong>Error</strong>
           <p>{error}</p>
         </Alert>
@@ -85,16 +86,12 @@ export function ActionQueuePanel() {
         ))}
       </section>
 
-      <section className="ms-an-card ms-an-card--wide" aria-labelledby="queue-heading">
-        <header className="ms-an-card-head">
-          <h2 id="queue-heading">Open items</h2>
-          <p>Highest severity first</p>
-        </header>
+      <PlatformSection id="queue-heading" title="Open items" description="Highest severity first">
         {(queue?.items.length ?? 0) === 0 ? (
           <p className="ms-an-empty">Nothing open in these control-plane queues.</p>
         ) : (
-          <div className="ms-cc-table-wrap">
-            <table className="ms-cc-table">
+          <PlatformTableRegion>
+        <table className="ms-plat-table">
               <thead>
                 <tr>
                   <th scope="col">Severity</th>
@@ -122,14 +119,14 @@ export function ActionQueuePanel() {
                 ))}
               </tbody>
             </table>
-          </div>
-        )}
+        </PlatformTableRegion>
+)}
         {queue?.generatedAt ? (
           <p className="ms-cc-freshness">
             Generated <time dateTime={queue.generatedAt}>{queue.generatedAt}</time>
           </p>
         ) : null}
-      </section>
+      </PlatformSection>
     </div>
   );
 }

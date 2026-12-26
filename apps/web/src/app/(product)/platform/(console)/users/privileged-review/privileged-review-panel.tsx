@@ -1,4 +1,5 @@
 'use client';
+import { PlatformSection, PlatformTableRegion } from '../../platform-desk';
 
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Button, TextField } from '@myskolos/ui';
@@ -74,17 +75,14 @@ export function PrivilegedReviewPanel() {
   return (
     <div className="ms-priv-review-panel">
       {error ? (
-        <Alert tone="danger">
+        <Alert tone="error">
           <strong>Error</strong>
           <p>{error}</p>
         </Alert>
       ) : null}
       {review ? <p className="ms-desk-note">{review.scopeNote}</p> : null}
 
-      <section className="ms-an-card" aria-labelledby="priv-filter-heading">
-        <header className="ms-an-card-head">
-          <h2 id="priv-filter-heading">Filter</h2>
-        </header>
+      <PlatformSection id="priv-filter-heading" title="Filter">
         <form
           className="ms-hostel-stack"
           onSubmit={(e) => {
@@ -102,16 +100,13 @@ export function PrivilegedReviewPanel() {
             Apply
           </Button>
         </form>
-      </section>
+      </PlatformSection>
 
-      <section className="ms-an-card ms-an-card--wide" aria-labelledby="priv-events-heading">
-        <header className="ms-an-card-head">
-          <h2 id="priv-events-heading">Privileged actions</h2>
-          <p className="ms-cc-freshness">
+      <PlatformSection id="priv-events-heading" title="Privileged actions" actions={<p className="ms-cc-freshness">
             {review ? `${offset + 1}–${Math.min(offset + limit, total)} of ${total}` : null}
-          </p>
-        </header>
-        <table className="ms-cc-table">
+          </p>}>
+        <PlatformTableRegion>
+        <table className="ms-plat-table">
           <thead>
             <tr>
               <th scope="col">When</th>
@@ -133,7 +128,8 @@ export function PrivilegedReviewPanel() {
             ))}
           </tbody>
         </table>
-        <nav className="ms-desk-pager" aria-label="Privileged events pagination">
+        </PlatformTableRegion>
+<nav className="ms-desk-pager" aria-label="Privileged events pagination">
           <Button
             type="button"
             variant="secondary"
@@ -151,14 +147,12 @@ export function PrivilegedReviewPanel() {
             Next
           </Button>
         </nav>
-      </section>
+      </PlatformSection>
 
-      <section className="ms-an-card ms-an-card--wide" aria-labelledby="priv-sessions-heading">
-        <header className="ms-an-card-head">
-          <h2 id="priv-sessions-heading">Recent platform sessions</h2>
-        </header>
+      <PlatformSection id="priv-sessions-heading" title="Recent platform sessions">
         <p className="ms-desk-note">Session identifiers only — tokens are not shown.</p>
-        <table className="ms-cc-table">
+        <PlatformTableRegion>
+        <table className="ms-plat-table">
           <thead>
             <tr>
               <th scope="col">Operator</th>
@@ -178,7 +172,8 @@ export function PrivilegedReviewPanel() {
             ))}
           </tbody>
         </table>
-      </section>
+        </PlatformTableRegion>
+</PlatformSection>
     </div>
   );
 }

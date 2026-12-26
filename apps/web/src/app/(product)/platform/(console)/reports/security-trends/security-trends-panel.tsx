@@ -3,11 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Button } from '@myskolos/ui';
 import { ccGet } from '@/lib/platform-cc-api';
-import {
-  PlatformDeskCallout,
-  PlatformDeskCategory,
-  PlatformDeskDisclosure,
-} from '../../platform-desk';
+import { PlatformDeskCallout, PlatformDeskCategory, PlatformDeskDisclosure, PlatformSection, PlatformTableRegion } from '../../platform-desk';
 
 type Trends = {
   generatedAt: string;
@@ -102,12 +98,12 @@ export function SecurityTrendsPanel() {
       ) : null}
 
       <PlatformDeskCategory title="Daily series (UTC)" description="Auth, audit denials, grants, incidents">
-      <section className="ms-an-card ms-an-card--wide" aria-labelledby="sec-byday-heading">
-        <header className="ms-an-card-head">
-          <h2 id="sec-byday-heading">Last {trends?.days ?? 7} days (UTC)</h2>
-        </header>
-        <div className="ms-cc-table-wrap">
-          <table className="ms-cc-table">
+      <PlatformSection
+        id="sec-byday-heading"
+        title={`Last ${trends?.days ?? 7} days (UTC)`}
+      >
+        <PlatformTableRegion>
+        <table className="ms-plat-table">
             <thead>
               <tr>
                 <th scope="col">Day</th>
@@ -131,19 +127,17 @@ export function SecurityTrendsPanel() {
               ))}
             </tbody>
           </table>
-        </div>
-      </section>
+        </PlatformTableRegion>
+</PlatformSection>
       </PlatformDeskCategory>
 
       <PlatformDeskDisclosure summary="Denied audit prefixes">
-        <section className="ms-an-card" aria-labelledby="sec-prefix-heading">
-          <header className="ms-an-card-head">
-            <h2 id="sec-prefix-heading">Denied audit prefixes</h2>
-          </header>
+        <PlatformSection id="sec-prefix-heading" title="Denied audit prefixes">
           {(trends?.deniedByActionPrefix.length ?? 0) === 0 ? (
             <p className="ms-an-empty">No denied audit rows in this window.</p>
           ) : (
-            <table className="ms-cc-table">
+            <PlatformTableRegion>
+        <table className="ms-plat-table">
               <thead>
                 <tr>
                   <th scope="col">Prefix</th>
@@ -161,13 +155,14 @@ export function SecurityTrendsPanel() {
                 ))}
               </tbody>
             </table>
-          )}
+        </PlatformTableRegion>
+)}
           {trends?.generatedAt ? (
             <p className="ms-cc-freshness">
               Generated <time dateTime={trends.generatedAt}>{trends.generatedAt}</time>
             </p>
           ) : null}
-        </section>
+        </PlatformSection>
       </PlatformDeskDisclosure>
     </div>
   );

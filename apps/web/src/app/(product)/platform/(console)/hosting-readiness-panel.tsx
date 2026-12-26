@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Alert } from '@myskolos/ui';
 import { ccGet } from '@/lib/platform-cc-api';
+import { PlatformDeskPanel } from './platform-desk';
 
 type Snapshot = {
   target: string;
@@ -44,14 +45,11 @@ export function HostingReadinessPanel() {
   }, []);
 
   return (
-    <section className="ms-desk-panel" aria-labelledby="hosting-readiness-heading">
-      <header className="ms-desk-panel-head">
-        <h2 id="hosting-readiness-heading">Hosting / TLS / DR (Wave 8)</h2>
-        <p>
-          App-side gates for Target A. This is not a live server scan, not Contabo recovery, and
-          not production-ready.
-        </p>
-      </header>
+    <PlatformDeskPanel
+      id="hosting-readiness-heading"
+      title="Hosting / TLS / DR (Wave 8)"
+      description="App-side gates for Target A. This is not a live server scan, not Contabo recovery, and not production-ready."
+    >
       {error ? <Alert tone="error">{error}</Alert> : null}
       {!data && !error ? <p>Loading…</p> : null}
       {data ? (
@@ -91,6 +89,6 @@ export function HostingReadinessPanel() {
           </dl>
         </>
       ) : null}
-    </section>
+    </PlatformDeskPanel>
   );
 }

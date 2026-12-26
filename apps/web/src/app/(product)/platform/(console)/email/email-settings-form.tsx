@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { Alert, Button } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
+import { PlatformDeskPanel } from '../platform-desk';
 
 type Settings = {
   mode: string;
@@ -133,15 +134,13 @@ export function PlatformEmailSettingsForm() {
       )}
 
       <div className="ms-em-layout">
-        <section className="ms-desk-panel ms-sg-panel" aria-labelledby="em-config-heading">
-          <header className="ms-desk-panel-head ms-sg-panel-head ms-em-head">
-            <div>
-              <h2 id="em-config-heading">Delivery</h2>
-              <p>System email for resets, invites, and onboarding reminders.</p>
-            </div>
-            <span className="ms-plat-badge">{loaded ? mode : '…'}</span>
-          </header>
-
+        <PlatformDeskPanel
+          id="em-config-heading"
+          className="ms-sg-panel ms-em-head"
+          title="Delivery"
+          description="System email for resets, invites, and onboarding reminders."
+          actions={<span className="ms-plat-badge">{loaded ? mode : '…'}</span>}
+        >
           <form onSubmit={onSubmit} className="ms-em-form">
             <div className="ms-field">
               <span className="ms-label" id="em-mode-label">
@@ -262,7 +261,7 @@ export function PlatformEmailSettingsForm() {
               {busy ? 'Saving…' : 'Save settings'}
             </Button>
           </form>
-        </section>
+        </PlatformDeskPanel>
 
         <aside className="ms-em-aside" aria-label="Mode reference">
           <h2>Modes</h2>

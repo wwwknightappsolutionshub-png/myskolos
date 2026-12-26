@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { Alert, Button, SelectMenu } from '@myskolos/ui';
 import { ccGet, ccPost } from '@/lib/platform-cc-api';
+import { PlatformDeskPanel, PlatformTableRegion } from '../platform-desk';
 
 type RequestRow = {
   id: string;
@@ -78,19 +79,18 @@ export function PlatformPaymentSetupClient() {
   }
 
   return (
-    <section className="ms-desk-panel">
-      <header className="ms-desk-panel-head">
-        <h2>Submitted school requests</h2>
-        <p>GET /platform/cc/payment-setup-requests — tenant bank details for operator action</p>
-      </header>
+    <PlatformDeskPanel
+      title="Submitted school requests"
+      description="GET /platform/cc/payment-setup-requests — tenant bank details for operator action"
+    >
       {error ? <Alert tone="error">{error}</Alert> : null}
       {loading ? <p className="ms-ov-quiet">Loading…</p> : null}
       {!loading && rows.length === 0 ? (
         <p className="ms-ov-quiet">No school payment setup requests yet.</p>
       ) : null}
       {rows.length > 0 ? (
-        <div className="ms-plat-table-wrap">
-          <table className="ms-plat-table">
+        <PlatformTableRegion>
+        <table className="ms-plat-table">
             <thead>
               <tr>
                 <th>School</th>
@@ -153,8 +153,8 @@ export function PlatformPaymentSetupClient() {
               ))}
             </tbody>
           </table>
-        </div>
-      ) : null}
-    </section>
+        </PlatformTableRegion>
+) : null}
+    </PlatformDeskPanel>
   );
 }

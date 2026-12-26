@@ -6,6 +6,7 @@ import {
   type ReadinessBody,
 } from '@/lib/readiness-display';
 import { PlatformModuleShell } from '../cc-components';
+import { PlatformDeskPanel } from '../platform-desk';
 import { LiveCrudListPanel } from '../cc-live-panels';
 import { MaintenanceWindowsPanel } from './maintenance-windows-panel';
 
@@ -57,16 +58,15 @@ export default async function PlatformOperationsPage() {
         },
       ]}
     >
-      <section className="ms-desk-panel">
-        <header className="ms-desk-panel-head">
-          <div>
-            <h2>API &amp; control-plane health</h2>
-            <p>Live probe · residual risk stays visible</p>
-          </div>
+      <PlatformDeskPanel
+        title="API & control-plane health"
+        description="Live probe · residual risk stays visible"
+        actions={
           <a className="ms-cc-page-btn" href="/platform/health">
             Open detail
           </a>
-        </header>
+        }
+      >
         {unreachable ? (
           <p className="ms-empty">Health endpoint unreachable.</p>
         ) : (
@@ -89,7 +89,7 @@ export default async function PlatformOperationsPage() {
             </div>
           </dl>
         )}
-      </section>
+      </PlatformDeskPanel>
 
       <LiveCrudListPanel
         title="Worker job receipts"

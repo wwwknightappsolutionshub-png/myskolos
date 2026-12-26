@@ -1,4 +1,5 @@
 'use client';
+import { PlatformSection, PlatformTableRegion } from '../../platform-desk';
 
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Button, TextField, SelectMenu } from '@myskolos/ui';
@@ -75,20 +76,18 @@ export function OperationsHealthPanel() {
   return (
     <div className="ms-ops-health-panel">
       {error ? (
-        <Alert tone="danger">
+        <Alert tone="error">
           <strong>Error</strong>
           <p>{error}</p>
         </Alert>
       ) : null}
       {health ? <p className="ms-desk-note">{health.scopeNote}</p> : null}
 
-      <section className="ms-an-card" aria-labelledby="ops-summary-heading">
-        <header className="ms-an-card-head">
-          <h2 id="ops-summary-heading">Summary</h2>
-          {health ? (
+      <PlatformSection id="ops-summary-heading" title="Summary" actions={
+          health ? (
             <p className="ms-cc-freshness">{new Date(health.generatedAt).toLocaleString()}</p>
-          ) : null}
-        </header>
+          ) : null
+        }>
         <dl className="ms-desk-profile-grid">
           <div className="ms-desk-metric">
             <dt>Control DB</dt>
@@ -121,14 +120,12 @@ export function OperationsHealthPanel() {
         <Button type="button" variant="secondary" onClick={() => void load()} disabled={loading}>
           Refresh
         </Button>
-      </section>
+      </PlatformSection>
 
-      <section className="ms-an-card ms-an-card--wide" aria-labelledby="ops-db-heading">
-        <header className="ms-an-card-head">
-          <h2 id="ops-db-heading">Sampled school databases</h2>
-        </header>
+      <PlatformSection id="ops-db-heading" title="Sampled school databases">
         <p className="ms-desk-note">SELECT 1 only. No school rows are read.</p>
-        <table className="ms-cc-table">
+        <PlatformTableRegion>
+        <table className="ms-plat-table">
           <thead>
             <tr>
               <th scope="col">School</th>
@@ -146,28 +143,24 @@ export function OperationsHealthPanel() {
             ))}
           </tbody>
         </table>
-      </section>
+        </PlatformTableRegion>
+</PlatformSection>
 
-      <section className="ms-an-card" aria-labelledby="ops-workers-heading">
-        <header className="ms-an-card-head">
-          <h2 id="ops-workers-heading">Worker receipts (24h)</h2>
-        </header>
+      <PlatformSection id="ops-workers-heading" title="Worker receipts (24h)">
         <p>
           Applied {health?.workers.receipts24h.applied ?? 0} · duplicate{' '}
           {health?.workers.receipts24h.duplicate ?? 0} · failed {health?.workers.receipts24h.failed ?? 0}{' '}
           · total {health?.workers.receipts24h.total ?? 0}
         </p>
-      </section>
+      </PlatformSection>
 
-      <section className="ms-an-card ms-an-card--wide" aria-labelledby="ops-trends-heading">
-        <header className="ms-an-card-head">
-          <h2 id="ops-trends-heading">Failure counts (7 days)</h2>
-        </header>
+      <PlatformSection id="ops-trends-heading" title="Failure counts (7 days)">
         <p className="ms-desk-note">
           From <code>worker_job_receipts</code> and failed/denied <code>audit_events</code>. Not an
           APM product.
         </p>
-        <table className="ms-cc-table">
+        <PlatformTableRegion>
+        <table className="ms-plat-table">
           <thead>
             <tr>
               <th scope="col">Day (UTC)</th>
@@ -185,13 +178,12 @@ export function OperationsHealthPanel() {
             ))}
           </tbody>
         </table>
-      </section>
+        </PlatformTableRegion>
+</PlatformSection>
 
-      <section className="ms-an-card ms-an-card--wide" aria-labelledby="ops-maint-heading">
-        <header className="ms-an-card-head">
-          <h2 id="ops-maint-heading">Maintenance windows</h2>
-        </header>
-        <table className="ms-cc-table">
+      <PlatformSection id="ops-maint-heading" title="Maintenance windows">
+        <PlatformTableRegion>
+        <table className="ms-plat-table">
           <thead>
             <tr>
               <th scope="col">Title</th>
@@ -211,7 +203,8 @@ export function OperationsHealthPanel() {
             ))}
           </tbody>
         </table>
-        <form
+        </PlatformTableRegion>
+<form
           className="ms-hostel-stack"
           onSubmit={(e) => {
             e.preventDefault();
@@ -228,7 +221,7 @@ export function OperationsHealthPanel() {
           </label>
           <Button type="submit">Save window</Button>
         </form>
-      </section>
+      </PlatformSection>
     </div>
   );
 }

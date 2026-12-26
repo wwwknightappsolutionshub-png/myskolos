@@ -1,5 +1,6 @@
 import { getPlatformMenuGroup } from '@/lib/platform-control-centre';
 import { PlatformModuleShell, ToolCard } from '../cc-components';
+import { PlatformDeskPanel, PlatformTableRegion } from '../platform-desk';
 import { HostingReadinessPanel } from '../hosting-readiness-panel';
 
 export const dynamic = 'force-dynamic';
@@ -101,13 +102,13 @@ export default function PlatformReadinessPage() {
       {group.tools.map((tool) => (
         <ToolCard key={tool.id} tool={tool} />
       ))}
-      <section className="ms-sg-panel" aria-labelledby="readiness-table-heading">
-        <header className="ms-sg-panel-head">
-          <h2 id="readiness-table-heading">Task board (canonical summary)</h2>
-          <p>Class � severity � environment � dependency � evidence</p>
-        </header>
-        <div className="ms-plat-table-wrap">
-          <table className="ms-plat-table">
+      <PlatformDeskPanel
+        id="readiness-table-heading"
+        title="Task board (canonical summary)"
+        description="Class · severity · environment · dependency · evidence"
+      >
+        <PlatformTableRegion>
+        <table className="ms-plat-table">
             <thead>
               <tr>
                 <th scope="col">Class</th>
@@ -143,8 +144,8 @@ export default function PlatformReadinessPage() {
               ))}
             </tbody>
           </table>
-        </div>
-      </section>
+        </PlatformTableRegion>
+</PlatformDeskPanel>
     </PlatformModuleShell>
   );
 }

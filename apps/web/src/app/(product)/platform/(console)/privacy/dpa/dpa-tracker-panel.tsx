@@ -1,4 +1,5 @@
 'use client';
+import { PlatformSection, PlatformTableRegion } from '../../platform-desk';
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Alert, Button, TextField, SelectMenu } from '@myskolos/ui';
@@ -92,7 +93,7 @@ export function DpaTrackerPanel() {
   return (
     <div className="ms-dpa-tracker-panel">
       {error ? (
-        <Alert tone="danger">
+        <Alert tone="error">
           <strong>Error</strong>
           <p>{error}</p>
         </Alert>
@@ -113,10 +114,7 @@ export function DpaTrackerPanel() {
         ))}
       </section>
 
-      <section className="ms-an-card" aria-labelledby="dpa-filter-heading">
-        <header className="ms-an-card-head">
-          <h2 id="dpa-filter-heading">Find a school</h2>
-        </header>
+      <PlatformSection id="dpa-filter-heading" title="Find a school">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -139,13 +137,9 @@ export function DpaTrackerPanel() {
             </a>
           </p>
         </form>
-      </section>
+      </PlatformSection>
 
-      <section className="ms-an-card" aria-labelledby="dpa-save-heading">
-        <header className="ms-an-card-head">
-          <h2 id="dpa-save-heading">Record follow-up</h2>
-          <p>Sending a copy for the school’s file does not make the draft a signed agreement.</p>
-        </header>
+      <PlatformSection id="dpa-save-heading" title="Record follow-up" description="Sending a copy for the school’s file does not make the draft a signed agreement.">
         <form onSubmit={(e) => void save(e)}>
           <label className="ms-label" htmlFor="dpa-school">
             School
@@ -169,17 +163,14 @@ export function DpaTrackerPanel() {
             </Button>
           </p>
         </form>
-      </section>
+      </PlatformSection>
 
-      <section className="ms-an-card ms-an-card--wide" aria-labelledby="dpa-rows-heading">
-        <header className="ms-an-card-head">
-          <h2 id="dpa-rows-heading">Schools</h2>
-        </header>
+      <PlatformSection id="dpa-rows-heading" title="Schools">
         {(tracker?.schools.length ?? 0) === 0 ? (
           <p className="ms-an-empty">No schools match this filter.</p>
         ) : (
-          <div className="ms-cc-table-wrap">
-            <table className="ms-cc-table">
+          <PlatformTableRegion>
+        <table className="ms-plat-table">
               <thead>
                 <tr>
                   <th scope="col">School</th>
@@ -203,9 +194,9 @@ export function DpaTrackerPanel() {
                 ))}
               </tbody>
             </table>
-          </div>
-        )}
-      </section>
+        </PlatformTableRegion>
+)}
+      </PlatformSection>
     </div>
   );
 }

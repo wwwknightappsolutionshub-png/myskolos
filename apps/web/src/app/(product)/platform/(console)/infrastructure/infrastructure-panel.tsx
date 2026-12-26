@@ -6,6 +6,7 @@ import { ccGet, ccPost } from '@/lib/platform-cc-api';
 import {
   PlatformDeskCallout,
   PlatformDeskDisclosure,
+  PlatformDeskPanel,
   infraStatusClass,
 } from '../platform-desk';
 
@@ -188,13 +189,11 @@ export function InfrastructureSettingsPanel() {
         })}
       </div>
 
-      <section className="ms-desk-panel ms-plat-infra-test">
-        <header className="ms-desk-panel-head">
-          <div>
-            <h2>Monitoring test</h2>
-            <p>Send one alert through the configured delivery path</p>
-          </div>
-        </header>
+      <PlatformDeskPanel
+        className="ms-plat-infra-test"
+        title="Monitoring test"
+        description="Send one alert through the configured delivery path"
+      >
         <Button
           type="button"
           variant="secondary"
@@ -206,7 +205,7 @@ export function InfrastructureSettingsPanel() {
         >
           Test alert delivery
         </Button>
-      </section>
+      </PlatformDeskPanel>
     </div>
   );
 }

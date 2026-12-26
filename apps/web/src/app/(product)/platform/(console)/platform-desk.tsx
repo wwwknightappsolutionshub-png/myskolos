@@ -1,4 +1,36 @@
 import type { ReactNode } from 'react';
+import { PlatformSection, PlatformTableRegion } from './platform-layout';
+
+export { PlatformSection, PlatformTableRegion };
+
+/** Enterprise section wrapper — prefer over raw `ms-desk-panel`. */
+export function PlatformDeskPanel({
+  title,
+  description,
+  actions,
+  children,
+  className,
+  id,
+}: {
+  title: string;
+  description?: string;
+  actions?: ReactNode;
+  children: ReactNode;
+  className?: string;
+  id?: string;
+}) {
+  return (
+    <PlatformSection
+      title={title}
+      description={description}
+      actions={actions}
+      className={className}
+      id={id}
+    >
+      {children}
+    </PlatformSection>
+  );
+}
 
 /** Compact disclosure block — details on demand for platform Control Centre desks. */
 export function PlatformDeskDisclosure({
@@ -27,7 +59,7 @@ export function PlatformDeskCallout({ children }: { children: ReactNode }) {
   return <p className="ms-plat-callout">{children}</p>;
 }
 
-/** Grouped desk block with desk-panel chrome (category label). */
+/** Grouped desk block with enterprise section chrome (category label). */
 export function PlatformDeskCategory({
   title,
   description,
@@ -40,18 +72,9 @@ export function PlatformDeskCategory({
   className?: string;
 }) {
   return (
-    <section
-      className={['ms-desk-panel', 'ms-plat-category', className].filter(Boolean).join(' ')}
-      aria-label={title}
-    >
-      <header className="ms-desk-panel-head">
-        <div>
-          <h2>{title}</h2>
-          {description ? <p>{description}</p> : null}
-        </div>
-      </header>
+    <PlatformSection title={title} description={description} className={['ms-plat-category', className].filter(Boolean).join(' ')}>
       {children}
-    </section>
+    </PlatformSection>
   );
 }
 

@@ -18,6 +18,7 @@ import {
   type ConnectionStatus,
 } from '@/lib/platform-control-centre';
 import { ConnectionBadge } from '../cc-components';
+import { PlatformTableRegion } from '../platform-desk';
 import { composePrimaryHost } from '@myskolos/db/primary-host';
 
 export type SchoolUsageSnapshot = {
@@ -904,7 +905,7 @@ export function SchoolsWorkspace({
       {filtered.length === 0 ? (
         <p className="ms-empty">No schools match this filter.</p>
       ) : (
-        <div className="ms-plat-table-wrap ms-schools-table-wrap">
+        <PlatformTableRegion className="ms-schools-table-wrap">
           <table className="ms-plat-table">
             <thead>
               <tr>
@@ -987,7 +988,7 @@ export function SchoolsWorkspace({
               })}
             </tbody>
           </table>
-        </div>
+        </PlatformTableRegion>
       )}
 
       {selected ? (

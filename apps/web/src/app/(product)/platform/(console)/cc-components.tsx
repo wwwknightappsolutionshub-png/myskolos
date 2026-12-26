@@ -8,7 +8,7 @@ import {
   countToolsByStatus,
 } from '@/lib/platform-control-centre';
 import type { DashAction, DashStat } from '@/components/dash/DashLayout';
-import { PlatformDeskDisclosure } from './platform-desk';
+import { PlatformDeskDisclosure, PlatformTableRegion } from './platform-desk';
 
 export function ConnectionBadge({ status }: { status: ConnectionStatus }) {
   const tone =
@@ -260,7 +260,7 @@ export function ToolCard({ tool, children }: { tool: PlatformToolDef; children?:
         </p>
       ) : null}
       {tool.columns && tool.columns.length > 0 ? (
-        <div className="ms-plat-table-wrap ms-cc-schema">
+        <PlatformTableRegion className="ms-cc-schema">
           <table className="ms-plat-table">
             <caption className="ms-sr-only">
               Intended columns{actionable ? '' : ' — no live rows until connected'}
@@ -284,7 +284,7 @@ export function ToolCard({ tool, children }: { tool: PlatformToolDef; children?:
               </tr>
             </tbody>
           </table>
-        </div>
+        </PlatformTableRegion>
       ) : null}
       {children}
       {!actionable ? (

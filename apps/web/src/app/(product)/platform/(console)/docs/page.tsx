@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs';
+import { PlatformTableRegion } from '../platform-desk';
 import { join } from 'node:path';
 import { getPlatformMenuGroup } from '@/lib/platform-control-centre';
 import { PlatformModuleShell, ToolCard, ToolGrid } from '../cc-components';
@@ -43,7 +44,7 @@ export default function PlatformDocsPage() {
           Paths are repository-relative. This console does not invent documents or embed duplicate
           status copies.
         </p>
-        <div className="ms-plat-table-wrap">
+        <PlatformTableRegion>
           <table className="ms-plat-table">
             <thead>
               <tr>
@@ -76,7 +77,7 @@ export default function PlatformDocsPage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </PlatformTableRegion>
       </ToolCard>
       <ToolGrid group={group} excludeIds={['canonical-index']} />
     </PlatformModuleShell>

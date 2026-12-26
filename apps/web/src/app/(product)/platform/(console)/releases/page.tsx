@@ -2,6 +2,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { getPlatformMenuGroup } from '@/lib/platform-control-centre';
 import { PlatformModuleShell } from '../cc-components';
+import { PlatformDeskPanel } from '../platform-desk';
 import { LiveCrudListPanel, RestrictedActionNote } from '../cc-live-panels';
 import { MaintenanceWindowsPanel } from '../operations/maintenance-windows-panel';
 
@@ -61,20 +62,17 @@ export default function PlatformReleasesPage() {
         },
       ]}
     >
-      <section className="ms-desk-panel">
-        <header className="ms-desk-panel-head">
-          <div>
-            <h2>Application version</h2>
-            <p>Package label where available — no CI deploy linkage claimed</p>
-          </div>
-        </header>
+      <PlatformDeskPanel
+        title="Application version"
+        description="Package label where available — no CI deploy linkage claimed"
+      >
         <dl className="ms-desk-profile-grid">
           <div className="ms-desk-metric">
             <dt>@myskolos/web</dt>
             <dd>{version ?? 'Unavailable'}</dd>
           </div>
         </dl>
-      </section>
+      </PlatformDeskPanel>
       <MaintenanceWindowsPanel
         title="Maintenance windows & announcements"
         hint="Same control-plane store as Operations · GET/POST /platform/cc/operations/maintenance"

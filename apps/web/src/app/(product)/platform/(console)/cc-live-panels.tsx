@@ -4,7 +4,7 @@ import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Button, TextField, SelectMenu } from '@myskolos/ui';
 import { ccGet, ccPost } from '@/lib/platform-cc-api';
 import { browserApi } from '@/lib/browser-api';
-import { PlatformDeskDisclosure } from './platform-desk';
+import { PlatformDeskDisclosure, PlatformSection, PlatformTableRegion } from './platform-desk';
 
 function useLoad<T>(loader: () => Promise<T>, reloadKey = '') {
   const [data, setData] = useState<T | null>(null);
@@ -46,16 +46,15 @@ export function LiveAccountsPanel() {
     }
   }
   return (
-    <section className="ms-desk-panel ms-sg-panel">
-      <header className="ms-desk-panel-head ms-sg-panel-head">
-        <h2>Platform administrator directory</h2>
-        <p>GET /platform/cc/accounts — no passwords or MFA secrets</p>
-      </header>
+    <PlatformSection
+      title="Platform administrator directory"
+      description="GET /platform/cc/accounts — no passwords or MFA secrets"
+    >
       {error ? <Alert tone="error">{error}</Alert> : null}
       {statusMsg ? <Alert tone="info">{statusMsg}</Alert> : null}
       {loading ? <p className="ms-ov-quiet">Loading…</p> : null}
       {data ? (
-        <div className="ms-plat-table-wrap">
+        <PlatformTableRegion>
           <table className="ms-plat-table">
             <thead>
               <tr>
@@ -95,9 +94,9 @@ export function LiveAccountsPanel() {
               ))}
             </tbody>
           </table>
-        </div>
+        </PlatformTableRegion>
       ) : null}
-    </section>
+    </PlatformSection>
   );
 }
 
@@ -149,25 +148,24 @@ export function LiveAuditPanel({
     }`;
 
   return (
-    <section className="ms-desk-panel ms-sg-panel">
-      <header className="ms-desk-panel-head ms-sg-panel-head ms-ov-side-head">
-        <div>
-          <h2>{title}</h2>
-          <p>{defaultHint}</p>
-        </div>
+    <PlatformSection
+      title={title}
+      description={defaultHint}
+      actions={
         <div className="ms-ov-side-actions">
           {showAllLink ? <a href="/platform/security-audit">All</a> : null}
           <Button type="button" variant="secondary" onClick={() => void reload()}>
             Refresh
           </Button>
         </div>
-      </header>
+      }
+    >
       {error ? <Alert tone="error">{error}</Alert> : null}
       {loading ? <p className="ms-ov-quiet">Loading…</p> : null}
       {rows && rows.length === 0 ? <p className="ms-empty">No matching audit events yet.</p> : null}
       {rows && rows.length > 0 ? (
         <>
-          <div className="ms-plat-table-wrap">
+          <PlatformTableRegion>
             <table className="ms-plat-table">
               <thead>
                 <tr>
@@ -208,7 +206,7 @@ export function LiveAuditPanel({
                 ))}
               </tbody>
             </table>
-          </div>
+          </PlatformTableRegion>
           {paginate && total > size ? (
             <nav className="ms-desk-pager" aria-label={`${title} pagination`}>
               <p className="ms-desk-pager-meta">
@@ -239,7 +237,7 @@ export function LiveAuditPanel({
           ) : null}
         </>
       ) : null}
-    </section>
+    </PlatformSection>
   );
 }
 
@@ -403,16 +401,15 @@ export function LiveCrudListPanel(props: {
   }
 
   return (
-    <section className="ms-desk-panel ms-sg-panel">
-      <header className="ms-desk-panel-head ms-sg-panel-head ms-ov-side-head">
-        <div>
-          <h2>{props.title}</h2>
-          <p>{props.hint}</p>
-        </div>
+    <PlatformSection
+      title={props.title}
+      description={props.hint}
+      actions={
         <Button type="button" variant="secondary" onClick={() => void reload()}>
           Refresh
         </Button>
-      </header>
+      }
+    >
       {error ? <Alert tone="error">{error}</Alert> : null}
       {msg ? <Alert tone="info">{msg}</Alert> : null}
       {props.createPath && props.createFields ? (
@@ -436,7 +433,7 @@ export function LiveCrudListPanel(props: {
       {loading ? <p className="ms-ov-quiet">Loading…</p> : null}
       {data && data.length === 0 ? <p className="ms-empty">No records yet.</p> : null}
       {data && data.length > 0 ? (
-        <div className="ms-plat-table-wrap">
+        <PlatformTableRegion>
           <table className="ms-plat-table">
             <thead>
               <tr>
@@ -457,9 +454,9 @@ export function LiveCrudListPanel(props: {
               ))}
             </tbody>
           </table>
-        </div>
+        </PlatformTableRegion>
       ) : null}
-    </section>
+    </PlatformSection>
   );
 }
 
@@ -491,11 +488,10 @@ export function LivePreferencesPanel() {
   }
   if (loading) return <p className="ms-ov-quiet">Loading preferences…</p>;
   return (
-    <section className="ms-desk-panel ms-sg-panel">
-      <header className="ms-desk-panel-head ms-sg-panel-head">
-        <h2>Notification preferences</h2>
-        <p>Persisted per platform account</p>
-      </header>
+    <PlatformSection
+      title="Notification preferences"
+      description="Persisted per platform account"
+    >
       {error ? <Alert tone="error">{error}</Alert> : null}
       {msg ? <Alert tone="info">{msg}</Alert> : null}
       <form onSubmit={save} className="ms-cc-actions" style={{ flexDirection: 'column', alignItems: 'flex-start' }}>
@@ -520,7 +516,7 @@ export function LivePreferencesPanel() {
         </label>
         <Button type="submit">Save preferences</Button>
       </form>
-    </section>
+    </PlatformSection>
   );
 }
 
@@ -543,11 +539,10 @@ export function LiveConfigPanel() {
     }
   }
   return (
-    <section className="ms-desk-panel ms-sg-panel">
-      <header className="ms-desk-panel-head ms-sg-panel-head">
-        <h2>Public configuration registry</h2>
-        <p>Non-secret keys only — API rejects password/token values</p>
-      </header>
+    <PlatformSection
+      title="Public configuration registry"
+      description="Non-secret keys only — API rejects password/token values"
+    >
       {error ? <Alert tone="error">{error}</Alert> : null}
       {msg ? <Alert tone="info">{msg}</Alert> : null}
       <form onSubmit={onSave} className="ms-cc-filters">
@@ -563,7 +558,7 @@ export function LiveConfigPanel() {
       </form>
       {loading ? <p className="ms-ov-quiet">Loading…</p> : null}
       {data ? (
-        <div className="ms-plat-table-wrap">
+        <PlatformTableRegion>
           <table className="ms-plat-table">
             <thead>
               <tr>
@@ -584,9 +579,9 @@ export function LiveConfigPanel() {
               ))}
             </tbody>
           </table>
-        </div>
+        </PlatformTableRegion>
       ) : null}
-    </section>
+    </PlatformSection>
   );
 }
 

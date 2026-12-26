@@ -7,6 +7,7 @@ import {
 import { PlatformNav } from './platform-nav';
 import { PlatformShell } from './platform-shell';
 import '../platform-console.css';
+import '../platform-console.enterprise.css';
 import { SessionIdleMonitor } from '@/components/session-idle-monitor';
 
 export const dynamic = 'force-dynamic';

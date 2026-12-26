@@ -1,4 +1,5 @@
 'use client';
+import { PlatformSection, PlatformTableRegion } from '../../platform-desk';
 
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Button, TextField } from '@myskolos/ui';
@@ -81,16 +82,13 @@ export function AdminAuditHistoryPanel() {
   return (
     <div className="ms-admin-audit-panel">
       {error ? (
-        <Alert tone="danger">
+        <Alert tone="error">
           <strong>Error</strong>
           <p>{error}</p>
         </Alert>
       ) : null}
 
-      <section className="ms-an-card" aria-labelledby="audit-filters-heading">
-        <header className="ms-an-card-head">
-          <h2 id="audit-filters-heading">Filters</h2>
-        </header>
+      <PlatformSection id="audit-filters-heading" title="Filters">
         <form
           className="ms-hostel-stack"
           onSubmit={(e) => {
@@ -127,18 +125,20 @@ export function AdminAuditHistoryPanel() {
             Apply
           </Button>
         </form>
-      </section>
+      </PlatformSection>
 
-      <section className="ms-an-card ms-an-card--wide" aria-labelledby="audit-rows-heading">
-        <header className="ms-an-card-head">
-          <h2 id="audit-rows-heading">Events</h2>
-          {history ? (
+      <PlatformSection
+        id="audit-rows-heading"
+        title="Events"
+        actions={
+          history ? (
             <p className="ms-cc-freshness">
               {pageStart}–{pageEnd} of {total} · generated{' '}
               {new Date(history.generatedAt).toLocaleString()}
             </p>
-          ) : null}
-        </header>
+          ) : null
+        }
+      >
         <p className="ms-desk-note">
           Meta keys matching secret, token, password, hash, cookie, authorization, sealed, or key
           are replaced with <code>[redacted]</code>. CSV omits meta.
@@ -149,7 +149,8 @@ export function AdminAuditHistoryPanel() {
           </a>
         </p>
         {loading && !history ? <p className="ms-cc-freshness">Loading audit history…</p> : null}
-        <table className="ms-cc-table">
+        <PlatformTableRegion>
+        <table className="ms-plat-table">
           <thead>
             <tr>
               <th scope="col">Time</th>
@@ -192,7 +193,8 @@ export function AdminAuditHistoryPanel() {
             ))}
           </tbody>
         </table>
-        <nav className="ms-desk-pager" aria-label="Audit history pagination">
+        </PlatformTableRegion>
+<nav className="ms-desk-pager" aria-label="Audit history pagination">
           <Button
             type="button"
             variant="secondary"
@@ -210,7 +212,7 @@ export function AdminAuditHistoryPanel() {
             Next
           </Button>
         </nav>
-      </section>
+      </PlatformSection>
     </div>
   );
 }
