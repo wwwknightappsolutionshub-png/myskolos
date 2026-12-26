@@ -14,6 +14,7 @@ Applies to `apps/web/src/app/(product)/platform/(console)/**` and `platform-cons
 
 - IA: twelve primaries in `PLATFORM_RAIL_SECTIONS` (`platform-control-centre.ts`); do not drop catalog groups without owner approval.
 - Sidebar: flat section labels + always-visible links (no accordions).
+- **Icon rail (desktop):** collapsed by default (`ms-shell--platform-collapsed`); expand on hover/focus; collapse on route change; pin open via header control (`localStorage` key `myskolos.platform.navExpanded`, value `'1'` = pinned). Mobile uses the same control to toggle overlay nav.
 
 ## Tables
 

@@ -839,10 +839,55 @@ a.ms-plat-section-cta:hover {
   width: auto;
 }
 
+/* Catalog coverage (always visible — no disclosure) */
+.ms-plat-catalog-coverage {
+  margin: 0 0 0.25rem;
+}
+
+.ms-plat-catalog-coverage-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.45rem 1rem;
+  margin: 0 0 0.65rem;
+}
+
+.ms-plat-catalog-coverage-head h2 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ms-navy);
+}
+
+.ms-plat-catalog-coverage .ms-plat-pulse-row {
+  margin: 0;
+}
+
 /* Configuration registry */
 .ms-plat-config-form {
   margin-top: 1.5rem;
   max-width: 42rem;
+}
+
+.ms-plat-config-form.ms-plat-inline-filter {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 12rem));
+  gap: 0.75rem 1rem;
+  align-items: end;
+  max-width: 44rem;
+}
+
+.ms-plat-config-form.ms-plat-inline-filter .ms-field {
+  margin: 0;
+  min-width: 0;
+}
+
+@media (max-width: 720px) {
+  .ms-plat-config-form.ms-plat-inline-filter {
+    grid-template-columns: 1fr;
+    max-width: 28rem;
+  }
 }
 
 .ms-plat-table-region--registry {
@@ -1020,15 +1065,48 @@ a.ms-plat-section-cta:hover {
   }
 }
 
+/* Operations health */
+.ms-plat-section-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.85rem;
+  justify-content: flex-end;
+}
+
+.ms-plat-section-toolbar .ms-cc-freshness {
+  margin: 0;
+}
+
+.ms-plat-section-toolbar > .ms-btn {
+  width: auto;
+  flex: 0 0 auto;
+}
+
+.ms-ops-health-page .ms-plat-callout--scope {
+  margin-bottom: 0;
+}
+
 /* Admin audit history */
 .ms-plat-audit-filter-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem 1.1rem;
-  max-width: 42rem;
+  max-width: 52rem;
 }
 
 .ms-plat-audit-filter-grid .ms-field {
   margin: 0;
+}
+
+.ms-plat-audit-apply-cell {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+}
+
+.ms-plat-audit-apply-cell > .ms-btn {
+  width: auto;
+  flex: 0 0 auto;
 }
 
 .ms-plat-audit-filter-form .ms-plat-form-actions .ms-btn,
@@ -1223,8 +1301,10 @@ a.ms-plat-section-cta:hover {
   flex: 0 0 auto;
 }
 
+.ms-plat-infra-test-section .ms-plat-section-body > .ms-plat-form-actions .ms-btn,
 .ms-plat-infra-test-section .ms-btn {
   width: auto;
+  justify-self: start;
 }
 
 .ms-plat-infra-alerts {
@@ -1428,20 +1508,34 @@ a.ms-plat-section-cta:hover {
 }
 
 /* Fleet rollups desk */
-.ms-plat-fleet-toolbar-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  justify-content: flex-end;
+.ms-plat-fleet-table-meta {
+  margin: 0 0 0.65rem;
+  font-size: 0.84rem;
+  color: var(--ms-plat-ink-muted);
 }
 
-.ms-plat-fleet-search {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.65rem 0.75rem;
-  align-items: flex-end;
-  margin-bottom: 1.1rem;
-  max-width: 28rem;
+.ms-plat-fleet-filter {
+  margin-bottom: 1rem;
+  max-width: 32rem;
+}
+
+/* Support desk — new ticket */
+.ms-plat-support-ticket-form-title {
+  margin: 0 0 0.85rem;
+  font-size: 0.92rem;
+  font-weight: 650;
+  color: var(--ms-navy);
+}
+
+.ms-plat-support-ticket-form .ms-field textarea.ms-input {
+  width: 100%;
+  min-height: 4.5rem;
+  resize: vertical;
+}
+
+.ms-plat-support-ticket-form .ms-field .ms-select {
+  width: 100%;
+  max-width: 20rem;
 }
 
 /* Create-request disclosure (lifecycle + CRUD panels) */

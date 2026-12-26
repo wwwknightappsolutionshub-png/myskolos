@@ -107,7 +107,7 @@ export function SchoolUsersFleetPanel() {
   }
 
   return (
-    <div className="ms-school-fleet ms-plat-desk-stack" data-b4="aggregates-only">
+    <div className="ms-school-fleet ms-plat-panel-stack" data-b4="aggregates-only">
       <PlatformDeskCallout>
         Counts come from control-plane rollups (ADR-017 B4). Individual pupil, guardian, or staff
         records are not listed here — use{' '}
@@ -140,26 +140,27 @@ export function SchoolUsersFleetPanel() {
       ) : null}
 
       <PlatformSection
+        className="ms-plat-section--nested"
         title="Per-school rollups"
-        description={loading ? 'Loading…' : `${rollups.length} school${rollups.length === 1 ? '' : 's'} in this table`}
+        description="Population and account counts per school — search by slug or display name."
         actions={
-          <div className="ms-plat-fleet-toolbar-actions">
-            <Button
-              type="button"
-              variant="primary"
-              disabled={refreshing}
-              onClick={() => void onRefreshAll()}
-            >
-              {refreshing ? 'Refreshing…' : 'Refresh all'}
-            </Button>
-            <Button type="button" variant="secondary" onClick={() => void load(q)}>
-              Reload
-            </Button>
-          </div>
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={refreshing}
+            onClick={() => void onRefreshAll()}
+          >
+            {refreshing ? 'Refreshing…' : 'Refresh all schools'}
+          </Button>
         }
       >
+        {!loading ? (
+          <p className="ms-plat-fleet-table-meta">
+            {rollups.length} school{rollups.length === 1 ? '' : 's'} in this view
+          </p>
+        ) : null}
         <form
-          className="ms-plat-fleet-search"
+          className="ms-plat-inline-filter ms-plat-fleet-filter"
           onSubmit={(e) => {
             e.preventDefault();
             const fd = new FormData(e.currentTarget);
@@ -168,15 +169,15 @@ export function SchoolUsersFleetPanel() {
             void load(nextQ);
           }}
         >
-          <TextField name="q" label="Filter" defaultValue={q} placeholder="Slug or school name" />
+          <TextField name="q" label="Search" defaultValue={q} placeholder="Slug or school name" />
           <Button type="submit" variant="secondary">
-            Apply filter
+            Apply
           </Button>
         </form>
 
         {loading ? <p className="ms-ov-quiet">Updating table…</p> : null}
 
-        <PlatformTableRegion caption="Population and account counts per school">
+        <PlatformTableRegion>
           <table className="ms-plat-table ms-table--compact ms-plat-table--numeric">
             <thead>
               <tr>

@@ -232,21 +232,23 @@ export function InfrastructureSettingsPanel() {
         title="Monitoring test"
         description="Send one alert through the configured delivery path."
       >
-        <Button
-          type="button"
-          variant="secondary"
-          onClick={() => {
-            void ccPost<{ delivered: boolean }>('/infrastructure/monitoring/test-delivery', {}).then(
-              (result) => {
-                setNotice(
-                  result.delivered ? 'A notification was delivered.' : 'No external notification was sent.',
-                );
-              },
-            );
-          }}
-        >
-          Test alert delivery
-        </Button>
+        <div className="ms-plat-form-actions ms-plat-form-actions--compact">
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => {
+              void ccPost<{ delivered: boolean }>('/infrastructure/monitoring/test-delivery', {}).then(
+                (result) => {
+                  setNotice(
+                    result.delivered ? 'A notification was delivered.' : 'No external notification was sent.',
+                  );
+                },
+              );
+            }}
+          >
+            Test alert delivery
+          </Button>
+        </div>
       </PlatformSection>
     </div>
   );

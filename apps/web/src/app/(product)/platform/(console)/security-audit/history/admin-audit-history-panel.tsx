@@ -122,11 +122,11 @@ export function AdminAuditHistoryPanel() {
               value={actorId}
               onChange={(ev) => setActorId(ev.target.value)}
             />
-          </div>
-          <div className="ms-plat-form-actions ms-plat-form-actions--compact">
-            <Button type="submit" disabled={loading}>
-              Apply
-            </Button>
+            <div className="ms-plat-audit-apply-cell">
+              <Button type="submit" disabled={loading}>
+                Apply
+              </Button>
+            </div>
           </div>
         </form>
       </PlatformSection>

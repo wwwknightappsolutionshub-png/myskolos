@@ -193,20 +193,47 @@ export function SupportDeskPanel() {
               )}
             </ul>
             <form
-              className="flex flex-col gap-2 border-t border-border pt-3"
+              className="ms-plat-support-ticket-form ms-plat-crud-create-form border-t border-border pt-3"
               action={(fd) => void onCreateTicket(fd)}
             >
-              <h3 className="text-sm font-medium">New ticket</h3>
-              <TextField name="subject" label="Subject" required />
-              <TextField name="tenantId" label="Tenant ID (optional)" />
-              <label className="ms-label">
-                Message
-                <textarea name="body" required rows={3} className="ms-input w-full" />
-              </label>
-              <SelectMenu name="priority" className="rounded border border-border px-2 py-1 text-sm" options={[{ value: "normal", label: "Normal" }, { value: "low", label: "Low" }, { value: "high", label: "High" }, { value: "urgent", label: "Urgent" }]} />
-              <Button type="submit" variant="primary">
-                Create
-              </Button>
+              <h3 className="ms-plat-support-ticket-form-title">New ticket</h3>
+              <div className="ms-plat-form-grid ms-plat-form-grid--stacked">
+                <TextField name="subject" label="Subject" required />
+                <TextField name="tenantId" label="Tenant ID (optional)" />
+                <div className="ms-field">
+                  <span className="ms-label" id="support-ticket-body-label">
+                    Message
+                  </span>
+                  <textarea
+                    name="body"
+                    required
+                    rows={3}
+                    className="ms-input"
+                    aria-labelledby="support-ticket-body-label"
+                  />
+                </div>
+                <div className="ms-field">
+                  <span className="ms-label" id="support-ticket-priority-label">
+                    Priority
+                  </span>
+                  <SelectMenu
+                    name="priority"
+                    defaultValue="normal"
+                    aria-labelledby="support-ticket-priority-label"
+                    options={[
+                      { value: 'normal', label: 'Normal' },
+                      { value: 'low', label: 'Low' },
+                      { value: 'high', label: 'High' },
+                      { value: 'urgent', label: 'Urgent' },
+                    ]}
+                  />
+                </div>
+              </div>
+              <div className="ms-plat-form-actions ms-plat-form-actions--compact">
+                <Button type="submit" variant="primary">
+                  Create
+                </Button>
+              </div>
             </form>
           </section>
           <section className="rounded-lg border border-border p-4 flex flex-col gap-3">

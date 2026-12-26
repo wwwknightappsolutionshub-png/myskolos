@@ -146,20 +146,14 @@ export function PlatformModuleShell({
           ))}
         </section>
       ) : showCatalogCoverage ? (
-        <PlatformDeskDisclosure
-          className="ms-plat-disclosure--pulse"
-          summary={
-            <>
-              Catalog coverage
-              <span className="ms-plat-disclosure-meta">
-                {counts.CONNECTED > 0 ? `${counts.CONNECTED} connected` : 'No connected tools'}
-                {counts.PARTIALLY_CONNECTED > 0
-                  ? ` · ${counts.PARTIALLY_CONNECTED} partial`
-                  : ''}
-              </span>
-            </>
-          }
-        >
+        <section className="ms-plat-catalog-coverage" aria-labelledby="plat-catalog-coverage-heading">
+          <header className="ms-plat-catalog-coverage-head">
+            <h2 id="plat-catalog-coverage-heading">Catalog coverage</h2>
+            <span className="ms-plat-disclosure-meta">
+              {counts.CONNECTED > 0 ? `${counts.CONNECTED} connected` : 'No connected tools'}
+              {counts.PARTIALLY_CONNECTED > 0 ? ` · ${counts.PARTIALLY_CONNECTED} partial` : ''}
+            </span>
+          </header>
           <section className="ms-cc-pulse ms-desk-pulse-compact ms-plat-pulse-row" aria-label="Catalog coverage">
             {STATUS_ORDER.map((key) =>
               counts[key] > 0 ? (
@@ -171,7 +165,7 @@ export function PlatformModuleShell({
               ) : null,
             )}
           </section>
-        </PlatformDeskDisclosure>
+        </section>
       ) : null}
 
       <div className="ms-desk-layout ms-desk-layout--solo">

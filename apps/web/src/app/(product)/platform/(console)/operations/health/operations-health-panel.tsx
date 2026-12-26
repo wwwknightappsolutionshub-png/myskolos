@@ -1,10 +1,15 @@
 'use client';
-import { PlatformSection, PlatformTableRegion } from '../../platform-desk';
 
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Button } from '@myskolos/ui';
 import { ccGet } from '@/lib/platform-cc-api';
 import { MaintenanceWindowsPanel } from '../maintenance-windows-panel';
+import {
+  PlatformDeskCallout,
+  PlatformSection,
+  PlatformTableRegion,
+} from '../../platform-desk';
+import { PlatformMetricCard, PlatformMetricGrid } from '../../platform-layout';
 
 type Health = {
   generatedAt: string;
@@ -23,13 +28,6 @@ type Health = {
   };
   incidents: { open: number; closed: number };
   errorTrends: Array<{ day: string; workerFailed: number; auditFailed: number }>;
-  maintenance: Array<{
-    id: string;
-    title: string;
-    status: string;
-    startsAt: string;
-    endsAt: string;
-  }>;
 };
 
 export function OperationsHealthPanel() {
@@ -55,116 +53,156 @@ export function OperationsHealthPanel() {
   }, [load]);
 
   if (loading && !health) {
-    return <p className="ms-cc-freshness">Loading operations health…</p>;
+    return <p className="ms-ov-quiet">Loading operations health…</p>;
   }
 
   return (
-    <div className="ms-ops-health-panel">
+    <div className="ms-plat-panel-stack ms-ops-health-page">
       {error ? (
         <Alert tone="error">
           <strong>Error</strong>
           <p>{error}</p>
         </Alert>
       ) : null}
-      {health ? <p className="ms-desk-note">{health.scopeNote}</p> : null}
 
-      <PlatformSection id="ops-summary-heading" title="Summary" actions={
-          health ? (
-            <p className="ms-cc-freshness">{new Date(health.generatedAt).toLocaleString()}</p>
-          ) : null
-        }>
-        <dl className="ms-desk-profile-grid">
-          <div className="ms-desk-metric">
-            <dt>Control DB</dt>
-            <dd>{health?.controlPlane.reachable ? 'Reachable' : 'Unreachable'}</dd>
+      {health ? (
+        <PlatformDeskCallout className="ms-plat-callout--scope">{health.scopeNote}</PlatformDeskCallout>
+      ) : null}
+
+      <PlatformSection
+        className="ms-plat-section--after-callout"
+        id="ops-summary-heading"
+        title="Summary"
+        description="Local Target A probes — not Contabo or GA readiness."
+        actions={
+          <div className="ms-plat-section-toolbar">
+            {health ? (
+              <p className="ms-cc-freshness">
+                Generated {new Date(health.generatedAt).toLocaleString()}
+              </p>
+            ) : null}
+            <Button type="button" variant="secondary" onClick={() => void load()} disabled={loading}>
+              {loading ? 'Refreshing…' : 'Refresh'}
+            </Button>
           </div>
-          <div className="ms-desk-metric">
-            <dt>School DBs</dt>
-            <dd>
-              {health?.databases.reachable ?? 0}/{health?.databases.tenantsScanned ?? 0} reachable
-            </dd>
-          </div>
-          <div className="ms-desk-metric">
-            <dt>Private files</dt>
-            <dd>{health?.storage.reachable ? 'Reachable' : 'Unreachable'}</dd>
-          </div>
-          <div className="ms-desk-metric">
-            <dt>Worker heartbeat</dt>
-            <dd>
-              {health?.workers.heartbeat.state}
-              {health?.workers.heartbeat.ageSeconds != null
-                ? ` (${health.workers.heartbeat.ageSeconds}s)`
-                : ''}
-            </dd>
-          </div>
-          <div className="ms-desk-metric">
-            <dt>Open incidents</dt>
-            <dd>{health?.incidents.open ?? 0}</dd>
-          </div>
-        </dl>
-        <Button type="button" variant="secondary" onClick={() => void load()} disabled={loading}>
-          Refresh
-        </Button>
+        }
+      >
+        <PlatformMetricGrid>
+          <PlatformMetricCard
+            label="Control DB"
+            value={health?.controlPlane.reachable ? 'Reachable' : 'Unreachable'}
+            textValue
+          />
+          <PlatformMetricCard
+            label="School DBs"
+            value={`${health?.databases.reachable ?? 0}/${health?.databases.tenantsScanned ?? 0}`}
+            note="reachable"
+            textValue
+          />
+          <PlatformMetricCard
+            label="Private files"
+            value={health?.storage.reachable ? 'Reachable' : 'Unreachable'}
+            textValue
+          />
+          <PlatformMetricCard
+            label="Worker heartbeat"
+            value={health?.workers.heartbeat.state ?? '—'}
+            note={
+              health?.workers.heartbeat.ageSeconds != null
+                ? `${health.workers.heartbeat.ageSeconds}s ago`
+                : undefined
+            }
+            textValue
+          />
+          <PlatformMetricCard
+            label="Open incidents"
+            value={String(health?.incidents.open ?? 0)}
+            note={`${health?.incidents.closed ?? 0} closed`}
+            textValue
+          />
+        </PlatformMetricGrid>
       </PlatformSection>
 
-      <PlatformSection id="ops-db-heading" title="Sampled school databases">
-        <p className="ms-desk-note">SELECT 1 only. No school rows are read.</p>
+      <PlatformSection
+        className="ms-plat-section--nested"
+        id="ops-db-heading"
+        title="Sampled school databases"
+        description="SELECT 1 only. No school rows are read."
+      >
         <PlatformTableRegion>
-        <table className="ms-plat-table">
-          <thead>
-            <tr>
-              <th scope="col">School</th>
-              <th scope="col">Reachable</th>
-            </tr>
-          </thead>
-          <tbody>
-            {(health?.databases.samples ?? []).map((s) => (
-              <tr key={s.tenantId}>
-                <td>
-                  <code>{s.slug}</code>
-                </td>
-                <td>{s.reachable ? 'Yes' : 'No'}</td>
+          <table className="ms-plat-table">
+            <thead>
+              <tr>
+                <th scope="col">School</th>
+                <th scope="col">Reachable</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {(health?.databases.samples ?? []).map((s) => (
+                <tr key={s.tenantId}>
+                  <td>
+                    <code>{s.slug}</code>
+                  </td>
+                  <td>{s.reachable ? 'Yes' : 'No'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </PlatformTableRegion>
-</PlatformSection>
-
-      <PlatformSection id="ops-workers-heading" title="Worker receipts (24h)">
-        <p>
-          Applied {health?.workers.receipts24h.applied ?? 0} · duplicate{' '}
-          {health?.workers.receipts24h.duplicate ?? 0} · failed {health?.workers.receipts24h.failed ?? 0}{' '}
-          · total {health?.workers.receipts24h.total ?? 0}
-        </p>
       </PlatformSection>
 
-      <PlatformSection id="ops-trends-heading" title="Failure counts (7 days)">
-        <p className="ms-desk-note">
+      <PlatformSection
+        className="ms-plat-section--nested"
+        id="ops-workers-heading"
+        title="Worker receipts (24h)"
+      >
+        <PlatformMetricGrid>
+          <PlatformMetricCard
+            label="Applied"
+            value={String(health?.workers.receipts24h.applied ?? 0)}
+          />
+          <PlatformMetricCard
+            label="Duplicate"
+            value={String(health?.workers.receipts24h.duplicate ?? 0)}
+          />
+          <PlatformMetricCard
+            label="Failed"
+            value={String(health?.workers.receipts24h.failed ?? 0)}
+          />
+          <PlatformMetricCard label="Total" value={String(health?.workers.receipts24h.total ?? 0)} />
+        </PlatformMetricGrid>
+      </PlatformSection>
+
+      <PlatformSection
+        className="ms-plat-section--nested"
+        id="ops-trends-heading"
+        title="Failure counts (7 days)"
+      >
+        <PlatformDeskCallout>
           From <code>worker_job_receipts</code> and failed/denied <code>audit_events</code>. Not an
           APM product.
-        </p>
+        </PlatformDeskCallout>
         <PlatformTableRegion>
-        <table className="ms-plat-table">
-          <thead>
-            <tr>
-              <th scope="col">Day (UTC)</th>
-              <th scope="col">Worker failed</th>
-              <th scope="col">Audit failed/denied</th>
-            </tr>
-          </thead>
-          <tbody>
-            {(health?.errorTrends ?? []).map((d) => (
-              <tr key={d.day}>
-                <td>{d.day}</td>
-                <td>{d.workerFailed}</td>
-                <td>{d.auditFailed}</td>
+          <table className="ms-plat-table">
+            <thead>
+              <tr>
+                <th scope="col">Day (UTC)</th>
+                <th scope="col">Worker failed</th>
+                <th scope="col">Audit failed/denied</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {(health?.errorTrends ?? []).map((d) => (
+                <tr key={d.day}>
+                  <td>{d.day}</td>
+                  <td>{d.workerFailed}</td>
+                  <td>{d.auditFailed}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </PlatformTableRegion>
-</PlatformSection>
+      </PlatformSection>
 
       <MaintenanceWindowsPanel
         className="ms-plat-section--nested"

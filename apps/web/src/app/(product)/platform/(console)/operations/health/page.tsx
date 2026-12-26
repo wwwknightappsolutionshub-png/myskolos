@@ -12,6 +12,8 @@ export default function PlatformOperationsHealthPage() {
       kicker="Platform services"
       title="Operations health"
       purpose="Sampled tenant database probes, local private-file storage, worker heartbeat, incidents, and maintenance windows. This is not Contabo or GA readiness."
+      showRelated={false}
+      showCatalogCoverage={false}
       actions={[
         { href: '/platform/operations', label: 'Operations' },
         { href: '/platform/health', label: 'Control-plane probe' },
