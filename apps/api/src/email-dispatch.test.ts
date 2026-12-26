@@ -7,6 +7,7 @@ import {
   buildMagicLinkEmail,
   buildOwnerWelcomeEmail,
   buildPasswordResetEmail,
+  buildPlatformPasswordResetEmail,
   buildStaffWelcomeEmail,
   dispatchTransactionalEmail,
   listEmailOutbox,
@@ -19,13 +20,23 @@ test('buildPasswordResetEmail uses https for non-loopback hosts', () => {
     schoolHost: 'school-a.example.test',
     token: 'tok_test_value',
   });
-  assert.match(mail.text, /https:\/\/school-a\.example\.test\/login\/reset\?token=tok_test_value/);
+  assert.match(mail.text, /https:\/\/school-a\.example\.test\/welcome\/reset\?token=tok_test_value/);
   assert.ok(!mail.text.includes('http://school-a'));
 });
 
 test('buildPasswordResetEmail uses http for localhost', () => {
   const mail = buildPasswordResetEmail({ schoolHost: 'localhost:3000', token: 'abc' });
-  assert.match(mail.text, /http:\/\/localhost:3000\/login\/reset\?token=abc/);
+  assert.match(mail.text, /http:\/\/localhost:3000\/welcome\/reset\?token=abc/);
+});
+
+test('buildPlatformPasswordResetEmail points at engine welcome reset', () => {
+  const mail = buildPlatformPasswordResetEmail({
+    appPublicUrl: 'https://myskolos.com',
+    token: 'plat_tok',
+    ttlMinutes: 15,
+  });
+  assert.match(mail.text, /https:\/\/myskolos\.com\/engine\/welcome\/reset\?token=plat_tok/);
+  assert.match(mail.text, /MFA stays enabled/i);
 });
 
 test('buildMagicLinkEmail points at /login/magic', () => {
@@ -33,7 +44,7 @@ test('buildMagicLinkEmail points at /login/magic', () => {
     schoolHost: 'school-a.example.test',
     token: 'magic_tok',
   });
-  assert.match(mail.text, /https:\/\/school-a\.example\.test\/login\/magic\?token=magic_tok/);
+  assert.match(mail.text, /https:\/\/school-a\.example\.test\/welcome\/magic\?token=magic_tok/);
   assert.match(mail.text, /authenticator/i);
 });
 
@@ -63,7 +74,7 @@ test('buildOwnerWelcomeEmail points at /login/activate', () => {
   assert.match(mail.subject, /Welcome to MySkolOS/i);
   assert.match(
     mail.text,
-    /http:\/\/sunrise\.test\.localhost\/login\/activate\?token=invite_tok/,
+    /http:\/\/sunrise\.test\.localhost\/welcome\/activate\?token=invite_tok/,
   );
   assert.match(mail.text, /Ada/);
 });

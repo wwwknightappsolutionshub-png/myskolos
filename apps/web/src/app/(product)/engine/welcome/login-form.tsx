@@ -4,6 +4,7 @@ import { FormEvent, useId, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Alert, Button, TextField } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
+import { PLATFORM_WELCOME_RESET_PATH } from '@/lib/auth-surface';
 
 type Step = 'credentials' | 'mfa';
 
@@ -202,6 +203,9 @@ export function PlatformLoginForm() {
         value={password}
         onChange={(e) => setPassword(e.target.value)}
       />
+      <p className="ms-auth-meta" style={{ marginTop: '-0.35rem', marginBottom: '0.85rem' }}>
+        <a href={PLATFORM_WELCOME_RESET_PATH}>Forgot password?</a>
+      </p>
       {error ? <Alert tone="error">{error}</Alert> : null}
       <p id={`${formId}-status`} className="ms-sr-only" aria-live="polite">
         {status}

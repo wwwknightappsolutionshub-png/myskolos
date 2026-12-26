@@ -97,6 +97,18 @@ test('Wave 6: outbox reset delivery, viewer, SMTP fail-closed (no named ESP)', {
   );
   assert.equal(saved.body.mode, 'outbox');
 
+  const testDelivery = await postWithSession(
+    app,
+    hostA,
+    '/api/v1/platform/email-settings/test-delivery',
+    {},
+    platform,
+    200,
+  );
+  assert.equal(testDelivery.body.delivered, true);
+  assert.equal(testDelivery.body.channel, 'outbox');
+  assert.ok(testDelivery.body.to);
+
   await postUnsafe(
     app,
     hostA,
@@ -116,7 +128,7 @@ test('Wave 6: outbox reset delivery, viewer, SMTP fail-closed (no named ESP)', {
   );
   assert.ok(resetRow, 'expected password_reset outbox row');
   assert.match(resetRow.subject, /password reset/i);
-  assert.ok(!JSON.stringify(listed.body.items).includes('/login/reset?token='));
+  assert.ok(!JSON.stringify(listed.body.items).includes('/welcome/reset?token='));
 
   const opened = await request(app.getHttpServer())
     .get(`/api/v1/platform/email-outbox/message?id=${encodeURIComponent(resetRow.id)}`)
@@ -124,7 +136,7 @@ test('Wave 6: outbox reset delivery, viewer, SMTP fail-closed (no named ESP)', {
     .set('Origin', TEST_ORIGIN)
     .set('Cookie', platform.cookies)
     .expect(200);
-  assert.match(String(opened.body.text), /\/login\/reset\?token=/);
+  assert.match(String(opened.body.text), /\/welcome\/reset\?token=/);
   assert.ok(!String(opened.body.id ?? '').includes(outboxRoot));
 
   await request(app.getHttpServer())

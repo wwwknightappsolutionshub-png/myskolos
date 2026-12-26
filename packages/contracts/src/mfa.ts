@@ -97,4 +97,10 @@ export const mfaOpenApiPaths = {
       summary: 'Create the first platform admin when none exist (PLATFORM_BOOTSTRAP_SECRET)',
     },
   },
+  '/api/v1/platform/auth/password-reset/request': {
+    post: { summary: 'Request platform-admin password reset email (non-enumerating)' },
+  },
+  '/api/v1/platform/auth/password-reset/confirm': {
+    post: { summary: 'Complete platform-admin password reset with one-time token' },
+  },
 } as const;

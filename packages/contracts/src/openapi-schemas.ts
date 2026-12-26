@@ -435,6 +435,8 @@ export const requestBodySchemaByOperation: Record<string, string> = {
   'POST /api/v1/auth/session': 'SchoolLoginRequest',
   'POST /api/v1/auth/password-reset/request': 'PasswordResetRequest',
   'POST /api/v1/auth/password-reset/confirm': 'PasswordResetConfirm',
+  'POST /api/v1/platform/auth/password-reset/request': 'PasswordResetRequest',
+  'POST /api/v1/platform/auth/password-reset/confirm': 'PasswordResetConfirm',
   'POST /api/v1/auth/password': 'SchoolPasswordChange',
   'POST /api/v1/auth/mfa/enroll/confirm': 'MfaEnrollConfirm',
   'POST /api/v1/auth/mfa/challenge': 'MfaChallengeTotp',

@@ -7,6 +7,7 @@ export const SCHOOL_WELCOME_RESET_PATH = '/welcome/reset';
 export const SCHOOL_WELCOME_MAGIC_PATH = '/welcome/magic';
 export const SCHOOL_WELCOME_ACTIVATE_PATH = '/welcome/activate';
 export const PLATFORM_WELCOME_PATH = '/engine/welcome';
+export const PLATFORM_WELCOME_RESET_PATH = '/engine/welcome/reset';
 
 /** @deprecated use SCHOOL_WELCOME_PATH */
 export const SCHOOL_SIGN_IN_PATH = SCHOOL_WELCOME_PATH;

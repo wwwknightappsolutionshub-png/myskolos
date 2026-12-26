@@ -2,6 +2,7 @@
  * Platform-administrator credentials and sessions (control plane only).
  */
 import { randomBytes } from 'node:crypto';
+import { PASSWORD_RESET_TTL_MINUTES } from './school-auth.js';
 import type { Pool, PoolClient } from 'pg';
 import { TenantAccessError } from './errors.js';
 import { newId } from './migrate.js';
@@ -313,6 +314,103 @@ export async function revokePlatformSession(client: ControlClient, token: string
      WHERE token_hash = $1 AND revoked_at IS NULL`,
     [hashToken(token)],
   );
+}
+
+async function writePlatformAuthAudit(
+  client: ControlClient,
+  action: string,
+  outcome: string,
+  meta: Record<string, unknown>,
+): Promise<void> {
+  await client.query(
+    `INSERT INTO audit_events (id, actor_type, actor_id, action, outcome, meta)
+     VALUES ($1,'platform_account', NULL, $2, $3, $4::jsonb)`,
+    [newId(), action, outcome, JSON.stringify(meta)],
+  );
+}
+
+export async function revokeAllPlatformSessions(
+  client: ControlClient,
+  accountId: string,
+): Promise<void> {
+  await client.query(
+    `UPDATE platform_sessions SET revoked_at = now()
+     WHERE account_id = $1 AND revoked_at IS NULL`,
+    [accountId],
+  );
+}
+
+/** Non-enumerating: returns token only when an active platform account exists. */
+export async function createPlatformPasswordResetToken(
+  client: ControlClient,
+  email: string,
+): Promise<{ token: string; emailNormalized: string } | null> {
+  const emailNormalized = normalizePlatformEmail(email);
+  const account = await client.query<{ id: string }>(
+    `SELECT id FROM platform_accounts WHERE email_normalized = $1 AND status = 'active'`,
+    [emailNormalized],
+  );
+  if (!account.rowCount || !account.rows[0]) {
+    return null;
+  }
+  const accountId = account.rows[0].id;
+  await client.query(
+    `UPDATE platform_password_reset_tokens SET used_at = now()
+     WHERE account_id = $1 AND used_at IS NULL`,
+    [accountId],
+  );
+  const token = randomBytes(32).toString('base64url');
+  await client.query(
+    `INSERT INTO platform_password_reset_tokens (id, account_id, token_hash, expires_at)
+     VALUES ($1,$2,$3, now() + ($4 || ' minutes')::interval)`,
+    [newId(), accountId, hashToken(token), String(PASSWORD_RESET_TTL_MINUTES)],
+  );
+  await writePlatformAuthAudit(client, 'platform.security.password_reset_requested', 'ok', {
+    email: emailNormalized,
+  });
+  return { token, emailNormalized };
+}
+
+export async function consumePlatformPasswordResetToken(
+  client: ControlClient,
+  token: string,
+  newPassword: string,
+): Promise<void> {
+  if (newPassword.length < 12) {
+    throw new TenantAccessError('PASSWORD_WEAK', 'Password must be at least 12 characters');
+  }
+  const tokenHash = hashToken(token);
+  const result = await client.query<{ id: string; account_id: string }>(
+    `SELECT id, account_id FROM platform_password_reset_tokens
+     WHERE token_hash = $1 AND used_at IS NULL AND expires_at > now()`,
+    [tokenHash],
+  );
+  const row = result.rows[0];
+  if (!row) {
+    throw new TenantAccessError('RESET_INVALID', 'Invalid or expired reset token');
+  }
+  const passwordHash = await hashPassword(newPassword);
+  await client.query('BEGIN');
+  try {
+    await client.query(`UPDATE platform_password_reset_tokens SET used_at = now() WHERE id = $1`, [
+      row.id,
+    ]);
+    await client.query(
+      `UPDATE platform_accounts SET password_hash = $2, login_locked_at = NULL WHERE id = $1`,
+      [row.account_id, passwordHash],
+    );
+    await revokeAllPlatformSessions(client, row.account_id);
+    await client.query(`DELETE FROM platform_login_attempts WHERE email_normalized IN (
+      SELECT email_normalized FROM platform_accounts WHERE id = $1
+    ) AND success = false`, [row.account_id]);
+    await client.query('COMMIT');
+    await writePlatformAuthAudit(client, 'platform.security.password_reset_completed', 'ok', {
+      accountId: row.account_id,
+    });
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  }
 }
 
 export async function getPlatformAccountSummary(

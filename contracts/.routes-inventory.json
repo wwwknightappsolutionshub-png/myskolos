@@ -337,6 +337,11 @@
   {
     "file": "auth.controller.ts",
     "method": "POST",
+    "path": "/api/v1/auth/password"
+  },
+  {
+    "file": "auth.controller.ts",
+    "method": "POST",
     "path": "/api/v1/auth/password-reset/confirm"
   },
   {
@@ -353,6 +358,11 @@
     "file": "auth.controller.ts",
     "method": "POST",
     "path": "/api/v1/auth/staff-invite/consume"
+  },
+  {
+    "file": "paystack.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/bachs/webhook"
   },
   {
     "file": "behaviour.controller.ts",
@@ -613,6 +623,11 @@
     "file": "fees.controller.ts",
     "method": "GET",
     "path": "/api/v1/fees/students/{studentId}/accounts"
+  },
+  {
+    "file": "paystack.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/flutterwave/webhook"
   },
   {
     "file": "assignments.controller.ts",
@@ -980,6 +995,11 @@
     "path": "/api/v1/imports/teachers-template.csv"
   },
   {
+    "file": "marketing-ingest.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/internal/marketing/contact"
+  },
+  {
     "file": "ledger.controller.ts",
     "method": "POST",
     "path": "/api/v1/ledger/catalog-items"
@@ -1268,6 +1288,11 @@
     "file": "messaging.controller.ts",
     "method": "POST",
     "path": "/api/v1/messaging/threads/{threadId}/messages"
+  },
+  {
+    "file": "paystack.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/nomba/webhook"
   },
   {
     "file": "messaging.controller.ts",
@@ -1577,6 +1602,16 @@
   {
     "file": "platform-auth.controller.ts",
     "method": "POST",
+    "path": "/api/v1/platform/auth/password-reset/confirm"
+  },
+  {
+    "file": "platform-auth.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/auth/password-reset/request"
+  },
+  {
+    "file": "platform-auth.controller.ts",
+    "method": "POST",
     "path": "/api/v1/platform/auth/session"
   },
   {
@@ -1778,6 +1813,11 @@
     "file": "platform-cc.controller.ts",
     "method": "GET",
     "path": "/api/v1/platform/cc/jobs/import-export"
+  },
+  {
+    "file": "platform-cc.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/cc/marketing/leads"
   },
   {
     "file": "platform-cc.controller.ts",
@@ -2131,6 +2171,11 @@
   },
   {
     "file": "platform.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/email-settings/test-delivery"
+  },
+  {
+    "file": "platform.controller.ts",
     "method": "GET",
     "path": "/api/v1/platform/email-templates"
   },
@@ -2268,6 +2313,26 @@
     "file": "platform.controller.ts",
     "method": "POST",
     "path": "/api/v1/platform/operations/onboarding-reminders/sweep"
+  },
+  {
+    "file": "platform-payment-gateways.controller.ts",
+    "method": "GET",
+    "path": "/api/v1/platform/payment-gateways"
+  },
+  {
+    "file": "platform-payment-gateways.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/payment-gateways"
+  },
+  {
+    "file": "platform-payment-gateways.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/payment-gateways/set-default"
+  },
+  {
+    "file": "platform-payment-gateways.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/platform/payment-gateways/test-connection"
   },
   {
     "file": "paystack.controller.ts",
@@ -3162,7 +3227,22 @@
   {
     "file": "payment-setup.controller.ts",
     "method": "PUT",
+    "path": "/api/v1/school/payment-setup/bachs"
+  },
+  {
+    "file": "payment-setup.controller.ts",
+    "method": "PUT",
     "path": "/api/v1/school/payment-setup/bank"
+  },
+  {
+    "file": "payment-setup.controller.ts",
+    "method": "PUT",
+    "path": "/api/v1/school/payment-setup/flutterwave"
+  },
+  {
+    "file": "payment-setup.controller.ts",
+    "method": "PUT",
+    "path": "/api/v1/school/payment-setup/nomba"
   },
   {
     "file": "payment-setup.controller.ts",
@@ -3173,6 +3253,11 @@
     "file": "payment-setup.controller.ts",
     "method": "POST",
     "path": "/api/v1/school/payment-setup/request"
+  },
+  {
+    "file": "payment-setup.controller.ts",
+    "method": "PUT",
+    "path": "/api/v1/school/payment-setup/stripe"
   },
   {
     "file": "school.controller.ts",
@@ -3533,6 +3618,11 @@
     "file": "store.controller.ts",
     "method": "GET",
     "path": "/api/v1/store/students"
+  },
+  {
+    "file": "paystack.controller.ts",
+    "method": "POST",
+    "path": "/api/v1/stripe/webhook"
   },
   {
     "file": "students.controller.ts",

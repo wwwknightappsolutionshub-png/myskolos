@@ -3,26 +3,26 @@ import { readMonitoringAlertEmail, type AlertTestDelivery } from '@myskolos/db';
 import type { Pool } from 'pg';
 import { dispatchTransactionalEmail, type DispatchResult } from './email-dispatch.js';
 
-function mapDispatch(result: DispatchResult): AlertTestDelivery {
+export function mapTransactionalEmailDelivery(result: DispatchResult): AlertTestDelivery {
   if (result.status === 'smtp_sent') {
     return {
       delivered: true,
       channel: 'smtp',
-      detail: 'Test alert was accepted by the SMTP transport.',
+      detail: 'Message was accepted by the SMTP transport.',
     };
   }
   if (result.status === 'outbox') {
     return {
       delivered: true,
       channel: 'outbox',
-      detail: 'Test alert was written to the platform email outbox (lab sink — verify path on host).',
+      detail: 'Message was written to the platform email outbox (see Outbox tab — lab sink only).',
     };
   }
   if (result.status === 'skipped') {
     return {
       delivered: false,
       channel: 'none',
-      detail: `Delivery skipped (${result.reason}). Configure PLATFORM_EMAIL_MODE/SMTP or use outbox mode.`,
+      detail: `Delivery skipped (${result.reason}). Check Platform → Email delivery mode and save settings.`,
     };
   }
   return {
@@ -57,7 +57,7 @@ export async function dispatchMonitoringAlertEmail(
     purpose: input.purpose,
     schoolEnabled: true,
   });
-  return mapDispatch(result);
+  return mapTransactionalEmailDelivery(result);
 }
 
 export async function runMonitoringAlertDeliveryTest(controlPool: Pool): Promise<AlertTestDelivery> {

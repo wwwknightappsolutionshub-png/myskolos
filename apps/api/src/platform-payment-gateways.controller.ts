@@ -2,13 +2,11 @@ import {
   BadRequestException,
   Body,
   Controller,
-  ForbiddenException,
   Get,
   HttpCode,
   Inject,
   Post,
   Req,
-  UnauthorizedException,
 } from '@nestjs/common';
 import type { Request } from 'express';
 import type { AppEnv } from '@myskolos/contracts';
@@ -30,7 +28,7 @@ import {
   testNombaGatewayConnection,
 } from '@myskolos/db';
 import { CONTROL_POOL, ENV } from './tenant.module.js';
-import { resolvePlatformSessionForRequest } from './platform-session-resolve.js';
+import { requireFullPlatformSessionFromRequest } from './platform-full-session.js';
 
 @Controller('platform/payment-gateways')
 export class PlatformPaymentGatewaysController {
@@ -39,18 +37,12 @@ export class PlatformPaymentGatewaysController {
     @Inject(ENV) private readonly env: AppEnv,
   ) {}
 
-  private rejectLegacyHeader(req: Request): void {
-    if (req.headers['x-platform-session']) {
-      throw new ForbiddenException({ code: 'PLATFORM_HEADER_AUTH_DISABLED' });
-    }
-  }
-
-  private async requirePlatformSession(req: Request): Promise<{ accountId: string }> {
-    this.rejectLegacyHeader(req);
-    const token = req.cookies?.ms_platform_session;
-    if (!token) throw new UnauthorizedException({ code: 'PLATFORM_AUTH_REQUIRED' });
-    const session = await resolvePlatformSessionForRequest(this.controlPool, token, this.env);
-    if (!session) throw new UnauthorizedException({ code: 'PLATFORM_AUTH_REQUIRED' });
+  private async requireFullPlatformSession(req: Request): Promise<{ accountId: string }> {
+    const session = await requireFullPlatformSessionFromRequest(
+      this.controlPool,
+      req,
+      this.env,
+    );
     return { accountId: session.accountId };
   }
 
@@ -63,7 +55,7 @@ export class PlatformPaymentGatewaysController {
 
   @Get()
   async list(@Req() req: Request) {
-    await this.requirePlatformSession(req);
+    await this.requireFullPlatformSession(req);
     const gateways = await listPlatformPaymentGateways(this.controlPool);
     return { gateways };
   }
@@ -71,7 +63,7 @@ export class PlatformPaymentGatewaysController {
   @Post()
   @HttpCode(200)
   async upsert(@Req() req: Request, @Body() body: unknown) {
-    const principal = await this.requirePlatformSession(req);
+    const principal = await this.requireFullPlatformSession(req);
     const parsed = PlatformPaymentGatewayUpsertSchema.safeParse(body);
     if (!parsed.success) {
       throw new BadRequestException({ code: 'VALIDATION_ERROR', message: 'Invalid gateway payload' });
@@ -95,7 +87,7 @@ export class PlatformPaymentGatewaysController {
   @Post('set-default')
   @HttpCode(200)
   async setDefault(@Req() req: Request, @Body() body: unknown) {
-    const principal = await this.requirePlatformSession(req);
+    const principal = await this.requireFullPlatformSession(req);
     const parsed = PlatformPaymentGatewaySetDefaultSchema.safeParse(body);
     if (!parsed.success) {
       throw new BadRequestException({ code: 'VALIDATION_ERROR', message: 'Invalid set-default payload' });
@@ -114,7 +106,7 @@ export class PlatformPaymentGatewaysController {
   @Post('test-connection')
   @HttpCode(200)
   async testConnection(@Req() req: Request, @Body() body: unknown) {
-    await this.requirePlatformSession(req);
+    await this.requireFullPlatformSession(req);
     const parsed = PlatformPaymentGatewaySetDefaultSchema.safeParse(body);
     if (!parsed.success) {
       throw new BadRequestException({ code: 'VALIDATION_ERROR', message: 'gatewayId required' });

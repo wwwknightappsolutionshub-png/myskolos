@@ -13,7 +13,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
-import type { AppEnv } from '@myskolos/contracts';
+import { EMAIL_PATTERN, type AppEnv } from '@myskolos/contracts';
 import {
   mfaAdminResetSchema,
   mfaChallengeRecoverySchema,
@@ -36,7 +36,11 @@ import {
   verifyPlatformMfaChallengeRecovery,
   adminResetPlatformMfa,
   breakGlassResetPlatformMfa,
+  createPlatformPasswordResetToken,
+  consumePlatformPasswordResetToken,
+  PASSWORD_RESET_TTL_MINUTES,
 } from '@myskolos/db';
+import { dispatchTransactionalEmail, buildPlatformPasswordResetEmail } from './email-dispatch.js';
 import { timingSafeEqual, createHash } from 'node:crypto';
 import { createLogger } from '@myskolos/observability';
 
@@ -117,9 +121,13 @@ export class PlatformAuthController {
         err.code === 'AUTH_FAILED' ||
         err.code === 'MFA_CHALLENGE_INVALID' ||
         err.code === 'MFA_CODE_INVALID' ||
-        err.code === 'MFA_RECOVERY_INVALID'
+        err.code === 'MFA_RECOVERY_INVALID' ||
+        err.code === 'RESET_INVALID'
       ) {
         throw new UnauthorizedException({ code: err.code });
+      }
+      if (err.code === 'PASSWORD_WEAK') {
+        throw new BadRequestException({ code: err.code, message: err.message });
       }
       if (
         err.code === 'AUTH_RATE_LIMITED' ||
@@ -181,6 +189,77 @@ export class PlatformAuthController {
   @HttpCode(404)
   platformLoginRetired(): never {
     throw new NotFoundException({ code: 'AUTH_LOGIN_RETIRED' });
+  }
+
+  @Post('password-reset/request')
+  @HttpCode(204)
+  async requestPlatformPasswordReset(
+    @Req() req: Request,
+    @Body() body: Record<string, unknown>,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    rejectClientDbSelectors(body);
+    const email = String(body.email ?? '').trim().toLowerCase();
+    const emailPlausible =
+      email.length > 0 && email.length <= 254 && EMAIL_PATTERN.test(email);
+    try {
+      const created = await runPlatformAuthEndpoint(this.controlPool, {
+        clientIp: requestClientIp(req, this.env),
+        endpoint: 'password_reset_request',
+        run: () =>
+          emailPlausible
+            ? createPlatformPasswordResetToken(this.controlPool, email)
+            : Promise.resolve(null),
+      });
+      if (
+        process.env.TEST_EXPOSE_RESET_TOKENS === '1' &&
+        this.env.NODE_ENV !== 'production' &&
+        created
+      ) {
+        res.setHeader('x-test-reset-token', created.token);
+      }
+      if (created) {
+        const mail = buildPlatformPasswordResetEmail({
+          appPublicUrl: this.env.APP_PUBLIC_URL,
+          token: created.token,
+          ttlMinutes: PASSWORD_RESET_TTL_MINUTES,
+        });
+        await dispatchTransactionalEmail(this.controlPool, {
+          to: created.emailNormalized,
+          subject: mail.subject,
+          text: mail.text,
+          purpose: 'password_reset',
+        });
+      }
+    } catch (err) {
+      this.mapAuthError(err);
+    }
+  }
+
+  @Post('password-reset/confirm')
+  @HttpCode(204)
+  async confirmPlatformPasswordReset(
+    @Req() req: Request,
+    @Body() body: Record<string, unknown>,
+  ) {
+    rejectClientDbSelectors(body);
+    const token = String(body.token ?? '').trim();
+    const newPassword = String(body.newPassword ?? '');
+    if (!token || token.length > 2048) {
+      throw new BadRequestException({ code: 'VALIDATION_FAILED' });
+    }
+    if (newPassword.length < 12 || newPassword.length > 1024) {
+      throw new BadRequestException({ code: 'PASSWORD_WEAK', message: 'Password must be at least 12 characters' });
+    }
+    try {
+      await runPlatformAuthEndpoint(this.controlPool, {
+        clientIp: requestClientIp(req, this.env),
+        endpoint: 'password_reset_confirm',
+        run: () => consumePlatformPasswordResetToken(this.controlPool, token, newPassword),
+      });
+    } catch (err) {
+      this.mapAuthError(err);
+    }
   }
 
   @Post('session')

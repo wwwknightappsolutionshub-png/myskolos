@@ -18,7 +18,7 @@ import {
   Res,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
-import { tenantSupportMailto, type AppEnv } from '@myskolos/contracts';
+import { EMAIL_PATTERN, tenantSupportMailto, type AppEnv } from '@myskolos/contracts';
 import type { Pool } from 'pg';
 import {
   TenantConnectionManager,
@@ -92,6 +92,8 @@ import {
   readEmailOutboxMessage,
   renderSystemEmailTemplate,
 } from './email-dispatch.js';
+import { runEmailSettingsDeliveryTest } from './email-settings-test-delivery.js';
+import { mapTransactionalEmailDelivery } from './monitoring-alert-mail.js';
 import { buildOwnerWelcomeWhatsApp, dispatchWhatsAppOutbox } from './whatsapp-dispatch.js';
 import {
   dispatchLabPush,
@@ -1064,8 +1066,9 @@ export class PlatformController {
       ...(rendered.html ? { html: rendered.html } : {}),
       purpose: `email_template_test_${template.slug}`,
     });
+    const delivery = mapTransactionalEmailDelivery(result);
     return {
-      result,
+      ...delivery,
       to: account.email,
       note: 'Target A test send — outbox/smtp per settings; not production delivery proof',
     };
@@ -1113,6 +1116,35 @@ export class PlatformController {
       }
       throw err;
     }
+  }
+
+  @Post('email-settings/test-delivery')
+  @HttpCode(200)
+  async testEmailSettingsDelivery(
+    @Req() req: Request,
+    @Body() body: { to?: string | null },
+    @Headers('x-forwarded-host') forwardedHost?: string,
+  ) {
+    const principal = await this.credentialSession(req, forwardedHost, 'platform.email.settings.update');
+    const account = await getPlatformAccountSummary(this.controlPool, principal.accountId);
+    if (!account?.email) {
+      throw new BadRequestException({ code: 'EMAIL_TEST_NO_RECIPIENT' });
+    }
+    const operatorEmail = account.email.trim().toLowerCase();
+    const requested =
+      typeof body.to === 'string' && body.to.trim().length > 0
+        ? body.to.trim().toLowerCase()
+        : operatorEmail;
+    if (requested !== operatorEmail) {
+      throw new ForbiddenException({
+        code: 'EMAIL_TEST_RECIPIENT_DENIED',
+        message: 'Test delivery may only be sent to your own platform account email',
+      });
+    }
+    if (!EMAIL_PATTERN.test(operatorEmail)) {
+      throw new BadRequestException({ code: 'EMAIL_TEST_RECIPIENT_INVALID' });
+    }
+    return runEmailSettingsDeliveryTest(this.controlPool, operatorEmail);
   }
 
   @Post('support-grants/assert')

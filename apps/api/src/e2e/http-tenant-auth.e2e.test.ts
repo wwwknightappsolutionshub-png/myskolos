@@ -730,6 +730,11 @@ test('IAM-01 platform MFA: password alone denied; header-auth disabled; TOTP gra
     .set('Host', schoolA.host)
     .set('Cookie', enrollJar)
     .expect(401);
+  await agent()
+    .get('/api/v1/platform/payment-gateways')
+    .set('Host', schoolA.host)
+    .set('Cookie', enrollJar)
+    .expect(401);
 
   // Activate MFA via enroll confirm path after start.
   const csrfStart = await issueCsrf(app, schoolA.host, enrollJar);

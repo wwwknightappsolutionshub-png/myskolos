@@ -15,4 +15,6 @@ export const SENSITIVE_AUTH_POST_PATHS = [
   '/api/v1/auth/password-reset/confirm',
   '/api/v1/auth/magic-link/request',
   '/api/v1/auth/magic-link/consume',
+  '/api/v1/platform/auth/password-reset/request',
+  '/api/v1/platform/auth/password-reset/confirm',
 ] as const;

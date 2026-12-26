@@ -33,6 +33,7 @@ export function PlatformEmailSettingsForm() {
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
+  const [testBusy, setTestBusy] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
@@ -121,6 +122,43 @@ export function PlatformEmailSettingsForm() {
       setError('Save failed.');
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function onSendTest() {
+    setTestBusy(true);
+    setError(null);
+    setStatus('');
+    try {
+      const res = await browserApi('/platform/email-settings/test-delivery', {
+        method: 'POST',
+        csrf: true,
+        body: JSON.stringify({}),
+      });
+      const payload = (await res.json().catch(() => null)) as {
+        delivered?: boolean;
+        channel?: string;
+        detail?: string;
+        to?: string;
+        code?: string;
+        message?: string;
+        note?: string;
+      } | null;
+      if (!res.ok) {
+        setError(payload?.message ?? payload?.code ?? 'Test send failed.');
+        return;
+      }
+      const detail = payload?.detail ?? 'Test completed.';
+      const target = payload?.to ? ` → ${payload.to}` : '';
+      if (payload?.delivered) {
+        setStatus(`${detail}${target}`);
+      } else {
+        setError(`${detail}${target}`);
+      }
+    } catch {
+      setError('Test send failed.');
+    } finally {
+      setTestBusy(false);
     }
   }
 
@@ -261,6 +299,25 @@ export function PlatformEmailSettingsForm() {
               {busy ? 'Saving…' : 'Save settings'}
             </Button>
           </form>
+
+          <div className="ms-em-test-send">
+            <h3 className="ms-em-test-send-title">Send test email</h3>
+            <p className="ms-em-help">
+              Uses your saved delivery mode and SMTP secret — save first if you changed fields above.
+              The message goes only to your signed-in platform account email (not arbitrary
+              addresses).
+            </p>
+            <div className="ms-plat-inline-filter ms-em-test-send-row">
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={testBusy || !loaded || busy}
+                onClick={() => void onSendTest()}
+              >
+                {testBusy ? 'Sending…' : 'Send test email'}
+              </Button>
+            </div>
+          </div>
         </PlatformDeskPanel>
 
         <aside className="ms-em-aside" aria-label="Mode reference">
