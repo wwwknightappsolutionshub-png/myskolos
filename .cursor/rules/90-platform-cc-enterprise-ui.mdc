@@ -19,6 +19,11 @@ Applies to `apps/web/src/app/(product)/platform/(console)/**` and `platform-cons
 
 - Use `.ms-plat-table` inside `.ms-plat-table-region` or `.ms-plat-table-scroll`; sticky headers, tabular nums, no double outer borders.
 
+## Disclosures
+
+- Use `PlatformDeskDisclosure` for carets (do not add raw `<details>` on console routes).
+- Default **exclusive accordion**: one open caret per page (`PLATFORM_CC_ACCORDION_GROUP`). Pass `exclusive={false}` only when multiple open panels are required.
+
 ## Do not
 
 - Reintroduce full-width navy `ms-cc-page-head` gradients on platform console routes.

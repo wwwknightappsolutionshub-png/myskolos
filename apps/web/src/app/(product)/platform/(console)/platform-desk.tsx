@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { PlatformSection, PlatformTableRegion } from './platform-layout';
+import { PLATFORM_CC_ACCORDION_GROUP } from './platform-accordion';
 
 export { PlatformSection, PlatformTableRegion };
 
@@ -38,16 +39,25 @@ export function PlatformDeskDisclosure({
   children,
   defaultOpen = false,
   className,
+  exclusive = true,
+  accordionGroup = PLATFORM_CC_ACCORDION_GROUP,
 }: {
   summary: ReactNode;
   children: ReactNode;
   defaultOpen?: boolean;
   className?: string;
+  /** When true (default), opening this row closes other platform disclosures on the page. */
+  exclusive?: boolean;
+  accordionGroup?: string;
 }) {
+  const group = exclusive ? accordionGroup : undefined;
   return (
     <details
       className={['ms-plat-disclosure', className].filter(Boolean).join(' ')}
       {...(defaultOpen ? { open: true } : {})}
+      {...(group
+        ? { name: group, 'data-plat-accordion': group }
+        : {})}
     >
       <summary className="ms-plat-disclosure-summary">{summary}</summary>
       <div className="ms-plat-disclosure-body">{children}</div>
@@ -55,8 +65,18 @@ export function PlatformDeskDisclosure({
   );
 }
 
-export function PlatformDeskCallout({ children }: { children: ReactNode }) {
-  return <p className="ms-plat-callout">{children}</p>;
+export function PlatformDeskCallout({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={['ms-plat-callout', className].filter(Boolean).join(' ')} role="note">
+      {children}
+    </div>
+  );
 }
 
 /** Grouped desk block with enterprise section chrome (category label). */
@@ -65,14 +85,21 @@ export function PlatformDeskCategory({
   description,
   children,
   className,
+  id,
 }: {
   title: string;
   description?: string;
   children: ReactNode;
   className?: string;
+  id?: string;
 }) {
   return (
-    <PlatformSection title={title} description={description} className={['ms-plat-category', className].filter(Boolean).join(' ')}>
+    <PlatformSection
+      id={id}
+      title={title}
+      description={description}
+      className={['ms-plat-category', className].filter(Boolean).join(' ')}
+    >
       {children}
     </PlatformSection>
   );

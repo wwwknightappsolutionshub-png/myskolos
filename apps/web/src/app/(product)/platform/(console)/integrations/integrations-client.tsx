@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { Alert, Button, TextField, SelectMenu } from '@myskolos/ui';
 import { browserApi } from '@/lib/browser-api';
-import { PlatformDeskDisclosure, PlatformDeskPanel } from '../platform-desk';
+import { PlatformDeskDisclosure, PlatformSection } from '../platform-desk';
 
 type Config = {
   id: string;
@@ -276,141 +276,188 @@ export function IntegrationsClient() {
   }
 
   return (
-    <PlatformDeskPanel
-      className="ms-plat-integrations"
-      title="Integration configurations"
-      description="Synthetic and live adapter settings per kind. Global switches, school eligibility, and delivery paths stay on the control plane."
-    >
-      {error ? <Alert tone="error">{error}</Alert> : null}
-      {notice ? <Alert tone="info">{notice}</Alert> : null}
-      <div className="ms-ccpg-inline">
-        {KINDS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className={item.id === kind ? 'ms-led-primary' : 'ms-led-secondary'}
-            onClick={() => setKind(item.id)}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
-      <label className="ms-ccpg-label">
-        Configuration
-        <SelectMenu aria-label="Configuration" value={selected ?? ''} onChange={(v) => {
-            setSelected(v);
-            void loadOne(v);
-          }} options={[...configs.map((row) => ({ value: String(row.id), label: `${row.displayName} ${row.isSample ? ' (sample)' : '' }` }))]} />
-      </label>
-      <Button type="button" onClick={() => void createConfig()}>
-        New synthetic configuration
-      </Button>
-      {current ? (
-        <form key={`${current.id}:${current.revision}`} onSubmit={(e) => void onSave(e)}>
-          <p>
-            <strong>{current.connectionLabel}</strong>
-          </p>
-          <p>
-            Owner global switch: {current.globalEnabled ? 'on' : 'off'}. Effective live delivery:{' '}
-            {current.effectiveGlobalEnabled ? 'on' : 'off'}. Status {current.configStatus}. Revision{' '}
-            {current.revision}. Updated {current.updatedAt}.
-          </p>
-          <div className="ms-plat-form-grid">
-            <TextField id="displayName" name="displayName" label="Display name" defaultValue={current.displayName} />
-            <TextField id="providerType" name="providerType" label="Provider type" defaultValue={current.providerType} />
-            <TextField id="accountRef" name="accountRef" label="Account reference" defaultValue={current.accountRef ?? ''} />
-            <TextField id="deliveryMethod" name="deliveryMethod" label="Delivery method" defaultValue={current.deliveryMethod ?? ''} />
-            <TextField id="endpointUrl" name="endpointUrl" label="API endpoint" defaultValue={current.endpointUrl ?? ''} />
-            <TextField id="smtpHost" name="smtpHost" label="SMTP hostname" defaultValue={current.smtpHost ?? ''} />
-            <TextField id="smtpPort" name="smtpPort" label="SMTP port" defaultValue={current.smtpPort ?? ''} />
-            <TextField id="securityMode" name="securityMode" label="Encryption / security mode" defaultValue={current.securityMode ?? ''} />
-            <TextField id="senderName" name="senderName" label="Sender name" defaultValue={current.senderName ?? ''} />
-            <TextField id="senderEmail" name="senderEmail" label="Sender email" defaultValue={current.senderEmail ?? ''} />
-            <TextField id="replyTo" name="replyTo" label="Reply-to" defaultValue={current.replyTo ?? ''} />
-            <TextField id="username" name="username" label="Username or account identifier" defaultValue={current.username ?? ''} />
-            <TextField
-              id="secretRef"
-              name="secretRef"
-              label={`Credential reference${current.secretConfigured ? ' (configured, hidden)' : ''}`}
+    <div className="ms-plat-integrations ms-plat-panel-stack">
+      <PlatformSection
+        title="Integration configurations"
+        description="Synthetic and live adapter settings per kind. Global switches, school eligibility, and delivery paths stay on the control plane."
+      >
+        {error ? <Alert tone="error">{error}</Alert> : null}
+        {notice ? <Alert tone="info">{notice}</Alert> : null}
+
+        <nav className="ms-plat-kind-nav" aria-label="Integration kind">
+          {KINDS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={item.id === kind ? 'is-active' : undefined}
+              aria-current={item.id === kind ? 'true' : undefined}
+              onClick={() => setKind(item.id)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </nav>
+
+        <div className="ms-plat-integrations-toolbar">
+          <div className="ms-field ms-plat-integrations-select">
+            <span className="ms-label" id="integrations-config-label">
+              Configuration
+            </span>
+            <SelectMenu
+              aria-labelledby="integrations-config-label"
+              value={selected ?? ''}
+              onChange={(v) => {
+                setSelected(v);
+                void loadOne(v);
+              }}
+              options={configs.map((row) => ({
+                value: String(row.id),
+                label: `${row.displayName}${row.isSample ? ' (sample)' : ''}`,
+              }))}
             />
           </div>
-          <PlatformDeskDisclosure summary="Advanced connection &amp; registry fields">
-            <div className="ms-plat-form-grid">
-              <TextField id="webhookUrl" name="webhookUrl" label="Webhook URL" defaultValue={current.webhookUrl ?? ''} />
-              <TextField
-                id="webhookSecretRef"
-                name="webhookSecretRef"
-                label={`Webhook secret reference${current.webhookSecretConfigured ? ' (configured, hidden)' : ''}`}
-              />
-              <TextField id="timeoutMs" name="timeoutMs" label="Timeout (ms)" defaultValue={String(current.timeoutMs)} />
-              <TextField id="retryMax" name="retryMax" label="Retries" defaultValue={String(current.retryMax)} />
-              <TextField
-                id="rateLimitPerMinute"
-                name="rateLimitPerMinute"
-                label="Rate limit per minute"
-                defaultValue={String(current.rateLimitPerMinute)}
-              />
-              <TextField id="environment" name="environment" label="Environment" defaultValue={current.environment} />
-              <TextField id="countryRegion" name="countryRegion" label="Country / region" defaultValue={current.countryRegion ?? ''} />
-              <TextField id="defaultCountryCode" name="defaultCountryCode" label="Default country code" defaultValue={current.defaultCountryCode ?? ''} />
-              <TextField id="messageEncoding" name="messageEncoding" label="Message encoding" defaultValue={current.messageEncoding ?? ''} />
-              <TextField id="segmentLimit" name="segmentLimit" label="Segment limit" defaultValue={current.segmentLimit ?? ''} />
-              <TextField id="vapidPublicKey" name="vapidPublicKey" label="VAPID public key" defaultValue={current.vapidPublicKey ?? ''} />
-              <TextField id="vapidSubject" name="vapidSubject" label="VAPID subject" defaultValue={current.vapidSubject ?? ''} />
-              <TextField id="organisationName" name="organisationName" label="Organisation" defaultValue={current.organisationName ?? ''} />
-              <TextField id="category" name="category" label="Category" defaultValue={current.category ?? ''} />
-              <TextField id="authType" name="authType" label="Authentication type" defaultValue={current.authType ?? ''} />
-              <TextField id="approvalStatus" name="approvalStatus" label="Approval status" defaultValue={current.approvalStatus} />
-              <TextField id="approvalEvidence" name="approvalEvidence" label="Approval evidence" defaultValue={current.approvalEvidence ?? ''} />
-              <TextField
-                id="supportedMessageTypes"
-                name="supportedMessageTypes"
-                label="Supported message types"
-                defaultValue={current.supportedMessageTypes ?? ''}
-              />
-              <TextField id="templateNotes" name="templateNotes" label="Template notes" defaultValue={current.templateNotes ?? ''} />
-              <TextField id="scopes" name="scopes" label="Required scopes" defaultValue={current.scopes ?? ''} />
-              <TextField id="dataDirection" name="dataDirection" label="Data exchange direction" defaultValue={current.dataDirection ?? ''} />
-              <TextField id="operations" name="operations" label="Supported operations" defaultValue={current.operations ?? ''} />
-              <TextField id="syncFrequency" name="syncFrequency" label="Sync frequency" defaultValue={current.syncFrequency ?? ''} />
-              <TextField
-                id="dataClassification"
-                name="dataClassification"
-                label="Data classification"
-                defaultValue={current.dataClassification ?? ''}
-              />
-              <TextField id="notes" name="notes" label="Internal notes" defaultValue={current.notes ?? ''} />
+          <Button type="button" variant="secondary" onClick={() => void createConfig()}>
+            New synthetic configuration
+          </Button>
+        </div>
+      </PlatformSection>
+
+      {current ? (
+        <PlatformSection
+          title={current.connectionLabel}
+          description={
+            current.isSample
+              ? 'Sample configuration — not a live provider.'
+              : 'Production adapter row — live delivery follows owner switches and test evidence.'
+          }
+        >
+          <dl className="ms-plat-integrations-meta">
+            <div>
+              <dt>Owner global switch</dt>
+              <dd>{current.globalEnabled ? 'On' : 'Off'}</dd>
             </div>
-            <div className="ms-plat-infra-actions">
-              <label className="ms-em-check">
-                <input type="checkbox" name="testMode" defaultChecked={current.testMode} /> Test mode
-              </label>
-              <label className="ms-em-check">
-                <input type="checkbox" name="globalEnabled" defaultChecked={current.globalEnabled} /> Global
-                availability
-              </label>
-              <label className="ms-em-check">
-                <input type="checkbox" name="isCentral" defaultChecked={current.isCentral} /> Central provider
-              </label>
+            <div>
+              <dt>Effective live delivery</dt>
+              <dd>{current.effectiveGlobalEnabled ? 'On' : 'Off'}</dd>
             </div>
-          </PlatformDeskDisclosure>
-          <div className="ms-plat-infra-actions">
-          <Button type="submit">Save configuration</Button>
-          <Button type="button" onClick={() => void runTest()}>
-            Run local test
-          </Button>
-          <Button type="button" onClick={() => void suspend()}>
-            Suspend
-          </Button>
-          <Button type="button" onClick={() => void reactivate()}>
-            Reactivate
-          </Button>
-          </div>
-        </form>
+            <div>
+              <dt>Status</dt>
+              <dd>{current.configStatus}</dd>
+            </div>
+            <div>
+              <dt>Revision</dt>
+              <dd>{current.revision}</dd>
+            </div>
+            <div>
+              <dt>Updated</dt>
+              <dd>
+                <time dateTime={current.updatedAt}>{current.updatedAt}</time>
+              </dd>
+            </div>
+          </dl>
+
+          <form key={`${current.id}:${current.revision}`} onSubmit={(e) => void onSave(e)}>
+            <div className="ms-plat-form-grid ms-plat-form-grid--integrations">
+              <TextField id="displayName" name="displayName" label="Display name" defaultValue={current.displayName} />
+              <TextField id="providerType" name="providerType" label="Provider type" defaultValue={current.providerType} />
+              <TextField id="accountRef" name="accountRef" label="Account reference" defaultValue={current.accountRef ?? ''} />
+              <TextField id="deliveryMethod" name="deliveryMethod" label="Delivery method" defaultValue={current.deliveryMethod ?? ''} />
+              <TextField id="endpointUrl" name="endpointUrl" label="API endpoint" defaultValue={current.endpointUrl ?? ''} />
+              <TextField id="smtpHost" name="smtpHost" label="SMTP hostname" defaultValue={current.smtpHost ?? ''} />
+              <TextField id="smtpPort" name="smtpPort" label="SMTP port" defaultValue={current.smtpPort ?? ''} />
+              <TextField id="securityMode" name="securityMode" label="Encryption / security mode" defaultValue={current.securityMode ?? ''} />
+              <TextField id="senderName" name="senderName" label="Sender name" defaultValue={current.senderName ?? ''} />
+              <TextField id="senderEmail" name="senderEmail" label="Sender email" defaultValue={current.senderEmail ?? ''} />
+              <TextField id="replyTo" name="replyTo" label="Reply-to" defaultValue={current.replyTo ?? ''} />
+              <TextField id="username" name="username" label="Username or account identifier" defaultValue={current.username ?? ''} />
+              <TextField
+                id="secretRef"
+                name="secretRef"
+                label={`Credential reference${current.secretConfigured ? ' (configured, hidden)' : ''}`}
+              />
+            </div>
+            <PlatformDeskDisclosure
+              className="ms-plat-disclosure--create ms-plat-disclosure--advanced"
+              summary="Advanced connection &amp; registry fields"
+            >
+              <div className="ms-plat-form-grid ms-plat-form-grid--integrations">
+                <TextField id="webhookUrl" name="webhookUrl" label="Webhook URL" defaultValue={current.webhookUrl ?? ''} />
+                <TextField
+                  id="webhookSecretRef"
+                  name="webhookSecretRef"
+                  label={`Webhook secret reference${current.webhookSecretConfigured ? ' (configured, hidden)' : ''}`}
+                />
+                <TextField id="timeoutMs" name="timeoutMs" label="Timeout (ms)" defaultValue={String(current.timeoutMs)} />
+                <TextField id="retryMax" name="retryMax" label="Retries" defaultValue={String(current.retryMax)} />
+                <TextField
+                  id="rateLimitPerMinute"
+                  name="rateLimitPerMinute"
+                  label="Rate limit per minute"
+                  defaultValue={String(current.rateLimitPerMinute)}
+                />
+                <TextField id="environment" name="environment" label="Environment" defaultValue={current.environment} />
+                <TextField id="countryRegion" name="countryRegion" label="Country / region" defaultValue={current.countryRegion ?? ''} />
+                <TextField id="defaultCountryCode" name="defaultCountryCode" label="Default country code" defaultValue={current.defaultCountryCode ?? ''} />
+                <TextField id="messageEncoding" name="messageEncoding" label="Message encoding" defaultValue={current.messageEncoding ?? ''} />
+                <TextField id="segmentLimit" name="segmentLimit" label="Segment limit" defaultValue={current.segmentLimit ?? ''} />
+                <TextField id="vapidPublicKey" name="vapidPublicKey" label="VAPID public key" defaultValue={current.vapidPublicKey ?? ''} />
+                <TextField id="vapidSubject" name="vapidSubject" label="VAPID subject" defaultValue={current.vapidSubject ?? ''} />
+                <TextField id="organisationName" name="organisationName" label="Organisation" defaultValue={current.organisationName ?? ''} />
+                <TextField id="category" name="category" label="Category" defaultValue={current.category ?? ''} />
+                <TextField id="authType" name="authType" label="Authentication type" defaultValue={current.authType ?? ''} />
+                <TextField id="approvalStatus" name="approvalStatus" label="Approval status" defaultValue={current.approvalStatus} />
+                <TextField id="approvalEvidence" name="approvalEvidence" label="Approval evidence" defaultValue={current.approvalEvidence ?? ''} />
+                <TextField
+                  id="supportedMessageTypes"
+                  name="supportedMessageTypes"
+                  label="Supported message types"
+                  defaultValue={current.supportedMessageTypes ?? ''}
+                />
+                <TextField id="templateNotes" name="templateNotes" label="Template notes" defaultValue={current.templateNotes ?? ''} />
+                <TextField id="scopes" name="scopes" label="Required scopes" defaultValue={current.scopes ?? ''} />
+                <TextField id="dataDirection" name="dataDirection" label="Data exchange direction" defaultValue={current.dataDirection ?? ''} />
+                <TextField id="operations" name="operations" label="Supported operations" defaultValue={current.operations ?? ''} />
+                <TextField id="syncFrequency" name="syncFrequency" label="Sync frequency" defaultValue={current.syncFrequency ?? ''} />
+                <TextField
+                  id="dataClassification"
+                  name="dataClassification"
+                  label="Data classification"
+                  defaultValue={current.dataClassification ?? ''}
+                />
+                <TextField id="notes" name="notes" label="Internal notes" defaultValue={current.notes ?? ''} />
+              </div>
+              <div className="ms-plat-infra-actions ms-plat-check-group">
+                <label className="ms-check ms-plat-check-row">
+                  <input type="checkbox" name="testMode" defaultChecked={current.testMode} /> Test mode
+                </label>
+                <label className="ms-check ms-plat-check-row">
+                  <input type="checkbox" name="globalEnabled" defaultChecked={current.globalEnabled} /> Global
+                  availability
+                </label>
+                <label className="ms-check ms-plat-check-row">
+                  <input type="checkbox" name="isCentral" defaultChecked={current.isCentral} /> Central provider
+                </label>
+              </div>
+            </PlatformDeskDisclosure>
+            <div className="ms-plat-infra-actions ms-plat-form-actions">
+              <Button type="submit">Save configuration</Button>
+              <Button type="button" variant="secondary" onClick={() => void runTest()}>
+                Run local test
+              </Button>
+              <Button type="button" variant="secondary" onClick={() => void suspend()}>
+                Suspend
+              </Button>
+              <Button type="button" variant="secondary" onClick={() => void reactivate()}>
+                Reactivate
+              </Button>
+            </div>
+          </form>
+        </PlatformSection>
       ) : (
-        <p>No configuration for this module yet.</p>
+        <p className="ms-empty ms-flags-empty">No configuration for this module yet.</p>
       )}
-      <PlatformDeskDisclosure summary="Audit &amp; test history">
+
+      <PlatformDeskDisclosure className="ms-plat-disclosure--audit" summary="Audit &amp; test history">
         <div className="ms-plat-audit-cols">
           <section>
             <h3 className="ms-plat-subhead">Audit</h3>
@@ -435,44 +482,49 @@ export function IntegrationsClient() {
           </section>
         </div>
       </PlatformDeskDisclosure>
-      {kind === 'education' ? (
-        <>
-          <h3>Eligible schools</h3>
-          <p>Platform owner only. This mapping does not call a ministry or examination API.</p>
-          <ul>
+
+      {kind === 'education' && current ? (
+        <PlatformSection
+          className="ms-plat-section--nested"
+          title="Eligible schools"
+          description="Platform owner only. This mapping does not call a ministry or examination API."
+        >
+          <ul className="ms-plat-compact-list">
             {schools.map((row) => (
               <li key={row.tenantId}>
                 {row.tenantId}: {row.eligible ? 'eligible' : 'not eligible'}
               </li>
             ))}
           </ul>
-          <TextField
-            id="mapTenantId"
-            name="mapTenantId"
-            label="School tenant id"
-            value={mapTenantId}
-            onChange={(e) => setMapTenantId(e.target.value)}
-          />
-          <Button type="button" onClick={() => void saveEligibility(true)}>
-            Mark eligible
-          </Button>
-          <Button type="button" onClick={() => void saveEligibility(false)}>
-            Mark not eligible
-          </Button>
-        </>
+          <div className="ms-plat-inline-filter">
+            <TextField
+              id="mapTenantId"
+              name="mapTenantId"
+              label="School tenant id"
+              value={mapTenantId}
+              onChange={(e) => setMapTenantId(e.target.value)}
+            />
+            <Button type="button" onClick={() => void saveEligibility(true)}>
+              Mark eligible
+            </Button>
+            <Button type="button" variant="secondary" onClick={() => void saveEligibility(false)}>
+              Mark not eligible
+            </Button>
+          </div>
+        </PlatformSection>
       ) : null}
+
       {kind === 'whatsapp' ? (
-        <>
-          <h3>School numbers</h3>
-          <ul>
+        <PlatformSection className="ms-plat-section--nested" title="School numbers">
+          <ul className="ms-plat-compact-list">
             {numbers.map((row) => (
               <li key={row.tenantId}>
                 {row.displayName}: {row.number ?? 'none'} — {row.verification}
               </li>
             ))}
           </ul>
-        </>
+        </PlatformSection>
       ) : null}
-    </PlatformDeskPanel>
+    </div>
   );
 }

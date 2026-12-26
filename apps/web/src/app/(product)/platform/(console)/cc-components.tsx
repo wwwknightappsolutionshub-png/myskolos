@@ -64,6 +64,7 @@ export function PlatformModuleShell({
   stats,
   children,
   showRelated = true,
+  showCatalogCoverage = true,
   kicker,
 }: {
   group: PlatformMenuGroup;
@@ -73,6 +74,8 @@ export function PlatformModuleShell({
   stats?: DashStat[];
   children: ReactNode;
   showRelated?: boolean;
+  /** When false, omit the catalog coverage pulse when no page stats are provided. */
+  showCatalogCoverage?: boolean;
   kicker?: string;
 }) {
   const counts = countToolsByStatus(group);
@@ -142,7 +145,7 @@ export function PlatformModuleShell({
             </div>
           ))}
         </section>
-      ) : (
+      ) : showCatalogCoverage ? (
         <PlatformDeskDisclosure
           className="ms-plat-disclosure--pulse"
           summary={
@@ -169,10 +172,10 @@ export function PlatformModuleShell({
             )}
           </section>
         </PlatformDeskDisclosure>
-      )}
+      ) : null}
 
       <div className="ms-desk-layout ms-desk-layout--solo">
-        <div className="ms-desk-main">{children}</div>
+        <div className="ms-desk-main ms-plat-page-body">{children}</div>
       </div>
 
       {showRelated && (gapTools.length > 0 || related.length > 0) ? (

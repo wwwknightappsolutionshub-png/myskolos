@@ -2,8 +2,9 @@
 import { PlatformSection, PlatformTableRegion } from '../../platform-desk';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Button, TextField, SelectMenu } from '@myskolos/ui';
-import { ccGet, ccPost } from '@/lib/platform-cc-api';
+import { Alert, Button } from '@myskolos/ui';
+import { ccGet } from '@/lib/platform-cc-api';
+import { MaintenanceWindowsPanel } from '../maintenance-windows-panel';
 
 type Health = {
   generatedAt: string;
@@ -52,22 +53,6 @@ export function OperationsHealthPanel() {
   useEffect(() => {
     void load();
   }, [load]);
-
-  async function onMaintenance(fd: FormData) {
-    setError(null);
-    try {
-      await ccPost('/operations/maintenance', {
-        title: fd.get('title'),
-        summary: fd.get('summary'),
-        status: fd.get('status'),
-        startsAt: fd.get('startsAt'),
-        endsAt: fd.get('endsAt'),
-      });
-      await load();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Save failed');
-    }
-  }
 
   if (loading && !health) {
     return <p className="ms-cc-freshness">Loading operations health…</p>;
@@ -181,47 +166,10 @@ export function OperationsHealthPanel() {
         </PlatformTableRegion>
 </PlatformSection>
 
-      <PlatformSection id="ops-maint-heading" title="Maintenance windows">
-        <PlatformTableRegion>
-        <table className="ms-plat-table">
-          <thead>
-            <tr>
-              <th scope="col">Title</th>
-              <th scope="col">Status</th>
-              <th scope="col">Starts</th>
-              <th scope="col">Ends</th>
-            </tr>
-          </thead>
-          <tbody>
-            {(health?.maintenance ?? []).map((w) => (
-              <tr key={w.id}>
-                <td>{w.title}</td>
-                <td>{w.status}</td>
-                <td>{new Date(w.startsAt).toLocaleString()}</td>
-                <td>{new Date(w.endsAt).toLocaleString()}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        </PlatformTableRegion>
-<form
-          className="ms-hostel-stack"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void onMaintenance(new FormData(e.currentTarget));
-          }}
-        >
-          <TextField name="title" label="Title" required />
-          <TextField name="summary" label="Summary" />
-          <TextField name="startsAt" label="Starts (ISO)" required placeholder="2026-12-04T01:00:00.000Z" />
-          <TextField name="endsAt" label="Ends (ISO)" required placeholder="2026-12-04T03:00:00.000Z" />
-          <label className="ms-field">
-            <span>Status</span>
-            <SelectMenu name="status" defaultValue="scheduled" className="ms-input" options={[{ value: "scheduled", label: "Scheduled" }, { value: "active", label: "Active" }, { value: "completed", label: "Completed" }, { value: "cancelled", label: "Cancelled" }]} />
-          </label>
-          <Button type="submit">Save window</Button>
-        </form>
-      </PlatformSection>
+      <MaintenanceWindowsPanel
+        className="ms-plat-section--nested"
+        hint="Same store as Operations — schedule operator-facing announcements, not deploy controls."
+      />
     </div>
   );
 }

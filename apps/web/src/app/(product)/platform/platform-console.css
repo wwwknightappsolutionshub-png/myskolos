@@ -2990,6 +2990,7 @@
 .ms-plat-callout {
   margin: 0;
   padding: 0.55rem 0.75rem;
+  box-sizing: border-box;
   border-radius: 10px;
   border: 1px solid color-mix(in srgb, var(--ms-cyan) 22%, var(--ms-line));
   background: color-mix(in srgb, var(--ms-cyan) 7%, var(--ms-surface));

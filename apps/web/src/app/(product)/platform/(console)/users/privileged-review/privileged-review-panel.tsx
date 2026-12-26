@@ -1,5 +1,5 @@
 'use client';
-import { PlatformSection, PlatformTableRegion } from '../../platform-desk';
+import { PlatformDeskCallout, PlatformSection, PlatformTableRegion } from '../../platform-desk';
 
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Button, TextField } from '@myskolos/ui';
@@ -73,18 +73,25 @@ export function PrivilegedReviewPanel() {
   }
 
   return (
-    <div className="ms-priv-review-panel">
+    <div className="ms-plat-panel-stack ms-priv-review-panel">
       {error ? (
         <Alert tone="error">
           <strong>Error</strong>
           <p>{error}</p>
         </Alert>
       ) : null}
-      {review ? <p className="ms-desk-note">{review.scopeNote}</p> : null}
+      {review ? (
+        <PlatformDeskCallout className="ms-plat-callout--scope">{review.scopeNote}</PlatformDeskCallout>
+      ) : null}
 
-      <PlatformSection id="priv-filter-heading" title="Filter">
+      <PlatformSection
+        id="priv-filter-heading"
+        className="ms-plat-section--after-callout"
+        title="Filter"
+        description="Optional — narrow privileged events by platform operator account ID."
+      >
         <form
-          className="ms-hostel-stack"
+          className="ms-plat-inline-filter"
           onSubmit={(e) => {
             e.preventDefault();
             void load(0);
@@ -92,7 +99,7 @@ export function PrivilegedReviewPanel() {
         >
           <TextField
             name="actorId"
-            label="Actor account ID (optional)"
+            label="Actor account ID"
             value={actorId}
             onChange={(e) => setActorId(e.target.value)}
           />
@@ -102,11 +109,17 @@ export function PrivilegedReviewPanel() {
         </form>
       </PlatformSection>
 
-      <PlatformSection id="priv-events-heading" title="Privileged actions" actions={<p className="ms-cc-freshness">
+      <PlatformSection
+        id="priv-events-heading"
+        title="Privileged actions"
+        actions={
+          <p className="ms-cc-freshness">
             {review ? `${offset + 1}–${Math.min(offset + limit, total)} of ${total}` : null}
-          </p>}>
+          </p>
+        }
+      >
         <PlatformTableRegion>
-        <table className="ms-plat-table">
+          <table className="ms-plat-table">
           <thead>
             <tr>
               <th scope="col">When</th>
@@ -129,7 +142,7 @@ export function PrivilegedReviewPanel() {
           </tbody>
         </table>
         </PlatformTableRegion>
-<nav className="ms-desk-pager" aria-label="Privileged events pagination">
+        <nav className="ms-desk-pager" aria-label="Privileged events pagination">
           <Button
             type="button"
             variant="secondary"
@@ -149,10 +162,13 @@ export function PrivilegedReviewPanel() {
         </nav>
       </PlatformSection>
 
-      <PlatformSection id="priv-sessions-heading" title="Recent platform sessions">
-        <p className="ms-desk-note">Session identifiers only — tokens are not shown.</p>
+      <PlatformSection
+        id="priv-sessions-heading"
+        title="Recent platform sessions"
+        description="Session identifiers only — tokens are not shown."
+      >
         <PlatformTableRegion>
-        <table className="ms-plat-table">
+          <table className="ms-plat-table">
           <thead>
             <tr>
               <th scope="col">Operator</th>
@@ -173,7 +189,7 @@ export function PrivilegedReviewPanel() {
           </tbody>
         </table>
         </PlatformTableRegion>
-</PlatformSection>
+      </PlatformSection>
     </div>
   );
 }

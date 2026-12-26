@@ -1,9 +1,11 @@
 'use client';
-import { PlatformSection, PlatformTableRegion } from '../../platform-desk';
 
+import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Button } from '@myskolos/ui';
 import { ccGet } from '@/lib/platform-cc-api';
+import { PlatformDeskCallout, PlatformSection, PlatformTableRegion } from '../../platform-desk';
+import { PlatformMetricCard, PlatformMetricGrid } from '../../platform-layout';
 
 type MrrDashboard = {
   asOf: string;
@@ -64,7 +66,7 @@ export function MrrDashboard() {
   }, [load]);
 
   if (loading && !data) {
-    return <p className="ms-cc-freshness">Loading revenue metrics…</p>;
+    return <p className="ms-ov-quiet">Loading revenue metrics…</p>;
   }
 
   if (error) {
@@ -72,7 +74,7 @@ export function MrrDashboard() {
       <Alert tone="error">
         <strong>MRR dashboard unavailable</strong>
         <p>{error}</p>
-        <div className="ms-cc-page-actions" style={{ marginTop: '0.75rem' }}>
+        <div className="ms-plat-inline-filter" style={{ marginTop: '0.75rem' }}>
           <Button type="button" onClick={() => void load()}>
             Retry
           </Button>
@@ -84,81 +86,117 @@ export function MrrDashboard() {
   if (!data) return null;
 
   const maxTrend = Math.max(1, ...data.trend6m.map((t) => t.paidMinor));
+  const asOfLabel = new Intl.DateTimeFormat('en-GB', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  }).format(new Date(data.asOf));
 
   return (
-    <div className="ms-mrr-dashboard" data-asof={data.asOf}>
-      <section className="ms-an-kpis" aria-label="Revenue summary">
-        <article className="ms-an-kpi">
-          <span className="ms-an-kpi-label">MRR</span>
-          <strong className="ms-an-kpi-value">{formatMinor(data.mrrMinor, data.currency)}</strong>
-          <span className="ms-an-kpi-note">Active + trial on ACTIVE schools</span>
-        </article>
-        <article className="ms-an-kpi">
-          <span className="ms-an-kpi-label">ARR (indicator)</span>
-          <strong className="ms-an-kpi-value">{formatMinor(data.arrMinor, data.currency)}</strong>
-          <span className="ms-an-kpi-note">MRR × 12 — planning only</span>
-        </article>
-        <article className="ms-an-kpi">
-          <span className="ms-an-kpi-label">Paying schools</span>
-          <strong className="ms-an-kpi-value">{data.activeSubscribers}</strong>
-          <span className="ms-an-kpi-note">{data.trialSubscribers} on trial</span>
-        </article>
-        <article className="ms-an-kpi">
-          <span className="ms-an-kpi-label">Cash (30d)</span>
-          <strong className="ms-an-kpi-value">{formatMinor(data.paidLast30DaysMinor, data.currency)}</strong>
-          <span className="ms-an-kpi-note">{data.paidLast30DaysCount} paid SaaS invoices</span>
-        </article>
-      </section>
+    <div className="ms-mrr-dashboard ms-plat-panel-stack" data-asof={data.asOf}>
+      <PlatformDeskCallout>
+        Control-plane SaaS ledger only (ADR-017 B4). These totals are not school fee collection or
+        pupil-level finance.
+      </PlatformDeskCallout>
 
-      <PlatformSection id="mrr-plan-mix" title="MRR by plan">
-        {data.byPlan.length === 0 ? (
-          <p className="ms-desk-note">No active entitlements yet. Assign plans on the billing desk.</p>
-        ) : (
-          <PlatformTableRegion>
-        <table className="ms-plat-table">
-            <thead>
-              <tr>
-                <th scope="col">Plan</th>
-                <th scope="col">Schools</th>
-                <th scope="col">MRR</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.byPlan.map((row) => (
-                <tr key={row.planCode}>
-                  <td>
-                    <strong>{row.planName}</strong>
-                    <span className="ms-cc-freshness"> · {row.planCode}</span>
-                  </td>
-                  <td>{row.schoolCount}</td>
-                  <td>{formatMinor(row.mrrMinor, row.currency)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </PlatformTableRegion>
-)}
+      <PlatformSection
+        title="Revenue snapshot"
+        description={`As of ${asOfLabel}`}
+        actions={
+          <Button type="button" variant="secondary" disabled={loading} onClick={() => void load()}>
+            {loading ? 'Refreshing…' : 'Refresh'}
+          </Button>
+        }
+      >
+        <PlatformMetricGrid>
+          <PlatformMetricCard
+            label="MRR"
+            value={formatMinor(data.mrrMinor, data.currency)}
+            note="Active + trial on ACTIVE schools"
+          />
+          <PlatformMetricCard
+            label="ARR (indicator)"
+            value={formatMinor(data.arrMinor, data.currency)}
+            note="MRR × 12 — planning only"
+            textValue
+          />
+          <PlatformMetricCard
+            label="Paying schools"
+            value={data.activeSubscribers}
+            note={`${data.trialSubscribers} on trial`}
+          />
+          <PlatformMetricCard
+            label="Cash (30d)"
+            value={formatMinor(data.paidLast30DaysMinor, data.currency)}
+            note={`${data.paidLast30DaysCount} paid SaaS invoices`}
+            textValue
+          />
+        </PlatformMetricGrid>
       </PlatformSection>
 
-      <PlatformSection id="mrr-cash-trend" title="SaaS cash collected (6 months)">
-        <p className="ms-desk-note">
-          From control-plane subscription records marked paid_manual or paid_paystack — not parent
-          school fees.
-        </p>
-        <ul className="ms-an-bars" aria-label="Six month paid invoice totals">
+      <PlatformSection
+        id="mrr-plan-mix"
+        title="MRR by plan"
+        description="Weighted by active entitlements on ACTIVE tenants."
+        actions={
+          <Link href="/platform/billing#billing-subscriptions" className="ms-plat-section-cta">
+            Billing desk
+          </Link>
+        }
+      >
+        {data.byPlan.length === 0 ? (
+          <p className="ms-empty ms-mrr-empty">
+            No active entitlements yet.{' '}
+            <Link href="/platform/billing#billing-subscriptions">Assign plans on the billing desk</Link>.
+          </p>
+        ) : (
+          <PlatformTableRegion>
+            <table className="ms-plat-table">
+              <thead>
+                <tr>
+                  <th scope="col">Plan</th>
+                  <th scope="col">Schools</th>
+                  <th scope="col">MRR</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.byPlan.map((row) => (
+                  <tr key={row.planCode}>
+                    <td>
+                      <strong>{row.planName}</strong>
+                      <span className="ms-mrr-plan-code"> {row.planCode}</span>
+                    </td>
+                    <td>{row.schoolCount}</td>
+                    <td className="ms-mrr-numeric">{formatMinor(row.mrrMinor, row.currency)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </PlatformTableRegion>
+        )}
+      </PlatformSection>
+
+      <PlatformSection
+        id="mrr-cash-trend"
+        title="SaaS cash collected (6 months)"
+        description="Subscription rows marked paid_manual or paid_paystack — not parent school fees."
+      >
+        <ul className="ms-an-bars ms-plat-mrr-bars" aria-label="Six month paid invoice totals">
           {data.trend6m.map((point) => (
             <li key={point.month}>
               <div className="ms-an-bar-meta">
                 <span>{point.month}</span>
                 <strong>
                   {formatMinor(point.paidMinor, data.currency)}
-                  {point.paidCount > 0 ? ` · ${point.paidCount}` : ''}
+                  {point.paidCount > 0 ? ` · ${point.paidCount} invoices` : ''}
                 </strong>
               </div>
               <div className="ms-an-bar-track" aria-hidden="true">
                 <div
                   className="ms-an-bar-fill"
-                  style={{ width: `${Math.round((point.paidMinor / maxTrend) * 100)}%` }}
+                  style={{
+                    width: `${Math.round((point.paidMinor / maxTrend) * 100)}%`,
+                    background: 'var(--ms-cyan)',
+                  }}
                 />
               </div>
             </li>
@@ -166,27 +204,12 @@ export function MrrDashboard() {
         </ul>
       </PlatformSection>
 
-      <PlatformSection title="Fleet billing signals" className="ms-plat-section--wide">
-        <ul className="ms-cc-kv-list">
-          <li>
-            <span>ACTIVE schools (registry)</span>
-            <strong>{data.activeTenants}</strong>
-          </li>
-          <li>
-            <span>Suspended</span>
-            <strong>{data.suspendedTenants}</strong>
-          </li>
-          <li>
-            <span>Overdue SaaS invoices</span>
-            <strong>{data.overdueInvoices}</strong>
-          </li>
-        </ul>
-        <p className="ms-cc-freshness">
-          As of <time dateTime={data.asOf}>{data.asOf}</time>
-        </p>
-        <Button type="button" onClick={() => void load()}>
-          Refresh
-        </Button>
+      <PlatformSection title="Fleet billing signals" description="Tenant registry health — not per-school ledgers.">
+        <PlatformMetricGrid>
+          <PlatformMetricCard label="ACTIVE schools" value={data.activeTenants} note="In registry" />
+          <PlatformMetricCard label="Suspended" value={data.suspendedTenants} />
+          <PlatformMetricCard label="Overdue SaaS invoices" value={data.overdueInvoices} />
+        </PlatformMetricGrid>
       </PlatformSection>
     </div>
   );

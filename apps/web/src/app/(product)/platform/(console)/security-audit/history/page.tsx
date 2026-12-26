@@ -12,6 +12,8 @@ export default function PlatformAdminAuditHistoryPage() {
       kicker="Security & trust"
       title="Administrative audit history"
       purpose="Filter control-plane audit_events with server-side pagination. Sensitive meta keys are redacted. Empty means no matching rows."
+      showRelated={false}
+      showCatalogCoverage={false}
       actions={[
         { href: '/platform/security-audit', label: 'Security & audit' },
         { href: '/platform/support-grants', label: 'Support grants' },

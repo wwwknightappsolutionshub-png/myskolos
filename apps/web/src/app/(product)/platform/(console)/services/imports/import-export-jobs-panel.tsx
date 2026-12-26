@@ -1,9 +1,10 @@
 'use client';
-import { PlatformSection, PlatformTableRegion } from '../../platform-desk';
 
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Button, TextField } from '@myskolos/ui';
 import { ccGet } from '@/lib/platform-cc-api';
+import { PlatformDeskCallout, PlatformSection, PlatformTableRegion } from '../../platform-desk';
+import { PlatformMetricCard, PlatformMetricGrid } from '../../platform-layout';
 
 type Monitor = {
   generatedAt: string;
@@ -66,14 +67,19 @@ export function ImportExportJobsPanel() {
   }, [load]);
 
   if (loading && !monitor) {
-    return <p className="ms-cc-freshness">Loading import job monitor…</p>;
+    return <p className="ms-ov-quiet">Loading import job monitor…</p>;
   }
 
   const fleet = monitor?.fleet;
   const byStatus = fleet ? Object.entries(fleet.byStatus).sort((a, b) => b[1] - a[1]) : [];
+  const generatedLabel = monitor
+    ? new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(
+        new Date(monitor.generatedAt),
+      )
+    : null;
 
   return (
-    <div className="ms-import-jobs-panel">
+    <div className="ms-import-jobs-panel ms-plat-panel-stack">
       {error ? (
         <Alert tone="error">
           <strong>Error</strong>
@@ -82,65 +88,62 @@ export function ImportExportJobsPanel() {
       ) : null}
 
       {monitor?.exportJobs.implemented === false ? (
-        <p className="ms-desk-note">
+        <PlatformDeskCallout>
           <strong>Export jobs:</strong> {monitor.exportJobs.note}
-        </p>
+        </PlatformDeskCallout>
       ) : null}
 
       <PlatformSection
         id="import-fleet-heading"
         title="Fleet summary"
+        description="Aggregates across scanned school databases — metadata and counts only."
         actions={
-          monitor ? (
-            <p className="ms-cc-freshness">
-              Generated {new Date(monitor.generatedAt).toLocaleString()}
-            </p>
-          ) : null
+          <Button type="button" variant="secondary" disabled={loading} onClick={() => void load(q)}>
+            {loading ? 'Refreshing…' : 'Refresh'}
+          </Button>
         }
       >
-        {fleet ? (
-          <dl className="ms-cc-kv-grid">
-            <div>
-              <dt>Schools scanned</dt>
-              <dd>{fleet.tenantsScanned}</dd>
-            </div>
-            <div>
-              <dt>Unreachable DBs</dt>
-              <dd>{fleet.tenantsUnreachable}</dd>
-            </div>
-            <div>
-              <dt>Import jobs (total)</dt>
-              <dd>{fleet.importJobsTotal}</dd>
-            </div>
-          </dl>
+        {generatedLabel ? (
+          <p className="ms-import-jobs-asof">Snapshot {generatedLabel}</p>
         ) : null}
-        {byStatus.length ? (
-          <PlatformTableRegion>
-        <table className="ms-plat-table">
-            <thead>
-              <tr>
-                <th scope="col">Status</th>
-                <th scope="col">Count</th>
-              </tr>
-            </thead>
-            <tbody>
-              {byStatus.map(([status, count]) => (
-                <tr key={status}>
-                  <td>{status}</td>
-                  <td>{count}</td>
+        {fleet ? (
+          <PlatformMetricGrid>
+            <PlatformMetricCard label="Schools scanned" value={fleet.tenantsScanned} />
+            <PlatformMetricCard label="Unreachable DBs" value={fleet.tenantsUnreachable} />
+            <PlatformMetricCard label="Import jobs (total)" value={fleet.importJobsTotal} />
+          </PlatformMetricGrid>
+        ) : null}
+        {byStatus.length > 0 ? (
+          <PlatformTableRegion className="ms-import-status-table">
+            <table className="ms-plat-table">
+              <thead>
+                <tr>
+                  <th scope="col">Status</th>
+                  <th scope="col">Count</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </PlatformTableRegion>
-) : (
-          <p className="ms-cc-freshness">No import jobs in scanned schools.</p>
+              </thead>
+              <tbody>
+                {byStatus.map(([status, count]) => (
+                  <tr key={status}>
+                    <td>{status}</td>
+                    <td>{count}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </PlatformTableRegion>
+        ) : (
+          <p className="ms-empty ms-flags-empty">No import jobs in scanned schools.</p>
         )}
       </PlatformSection>
 
-      <PlatformSection id="import-filter-heading" title="Filter schools">
+      <PlatformSection
+        id="import-filter-heading"
+        title="Filter schools"
+        description="Narrows the per-school table and recent job list."
+      >
         <form
-          className="ms-hostel-stack"
+          className="ms-plat-inline-filter"
           onSubmit={(e) => {
             e.preventDefault();
             void load(q);
@@ -158,70 +161,79 @@ export function ImportExportJobsPanel() {
         </form>
       </PlatformSection>
 
-      <PlatformSection id="import-recent-heading" title="Recent import jobs">
-        <p className="ms-desk-note">
-          Job identifiers and row counts only — no imported pupil rows or file contents.
-        </p>
-        <PlatformTableRegion>
-        <table className="ms-plat-table">
-          <thead>
-            <tr>
-              <th scope="col">School</th>
-              <th scope="col">Number</th>
-              <th scope="col">Entity</th>
-              <th scope="col">Status</th>
-              <th scope="col">Rows</th>
-              <th scope="col">Updated</th>
-            </tr>
-          </thead>
-          <tbody>
-            {(monitor?.recentImports ?? []).map((j) => (
-              <tr key={`${j.tenantSlug}-${j.id}`}>
-                <td>
-                  <code>{j.tenantSlug}</code>
-                </td>
-                <td>{j.importNumber}</td>
-                <td>{j.entityType}</td>
-                <td>{j.status}</td>
-                <td>
-                  {j.validCount}/{j.rowCount} valid
-                  {j.invalidCount ? ` · ${j.invalidCount} invalid` : ''}
-                </td>
-                <td>{new Date(j.updatedAt).toLocaleString()}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        </PlatformTableRegion>
-</PlatformSection>
+      <PlatformSection
+        id="import-recent-heading"
+        title="Recent import jobs"
+        description="Job identifiers and row counts only — no imported pupil rows or file contents."
+      >
+        {(monitor?.recentImports ?? []).length === 0 ? (
+          <p className="ms-empty ms-flags-empty">No import jobs match this filter.</p>
+        ) : (
+          <PlatformTableRegion>
+            <table className="ms-plat-table">
+              <thead>
+                <tr>
+                  <th scope="col">School</th>
+                  <th scope="col">Number</th>
+                  <th scope="col">Entity</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Rows</th>
+                  <th scope="col">Updated</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(monitor?.recentImports ?? []).map((j) => (
+                  <tr key={`${j.tenantSlug}-${j.id}`}>
+                    <td>
+                      <code>{j.tenantSlug}</code>
+                    </td>
+                    <td>{j.importNumber}</td>
+                    <td>{j.entityType}</td>
+                    <td>{j.status}</td>
+                    <td>
+                      {j.validCount}/{j.rowCount} valid
+                      {j.invalidCount ? ` · ${j.invalidCount} invalid` : ''}
+                    </td>
+                    <td>{new Date(j.updatedAt).toLocaleString()}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </PlatformTableRegion>
+        )}
+      </PlatformSection>
 
-      <PlatformSection id="import-tenant-heading" title="Per school">
-        <PlatformTableRegion>
-        <table className="ms-plat-table">
-          <thead>
-            <tr>
-              <th scope="col">School</th>
-              <th scope="col">Jobs</th>
-              <th scope="col">Latest status</th>
-              <th scope="col">Reachable</th>
-            </tr>
-          </thead>
-          <tbody>
-            {(monitor?.tenantSummaries ?? []).map((t) => (
-              <tr key={t.tenantId}>
-                <td>
-                  <code>{t.slug}</code>
-                  <span className="ms-cc-freshness"> · {t.displayName}</span>
-                </td>
-                <td>{t.importJobCount}</td>
-                <td>{t.latestStatus ?? '—'}</td>
-                <td>{t.reachable ? 'Yes' : 'No'}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        </PlatformTableRegion>
-</PlatformSection>
+      <PlatformSection id="import-tenant-heading" title="Per school" description="Rollup per tenant in this snapshot.">
+        {(monitor?.tenantSummaries ?? []).length === 0 ? (
+          <p className="ms-empty ms-flags-empty">No schools in this snapshot.</p>
+        ) : (
+          <PlatformTableRegion>
+            <table className="ms-plat-table">
+              <thead>
+                <tr>
+                  <th scope="col">School</th>
+                  <th scope="col">Jobs</th>
+                  <th scope="col">Latest status</th>
+                  <th scope="col">Reachable</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(monitor?.tenantSummaries ?? []).map((t) => (
+                  <tr key={t.tenantId}>
+                    <td>
+                      <code>{t.slug}</code>
+                      <span className="ms-webhooks-ep-label"> · {t.displayName}</span>
+                    </td>
+                    <td>{t.importJobCount}</td>
+                    <td>{t.latestStatus ?? '—'}</td>
+                    <td>{t.reachable ? 'Yes' : 'No'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </PlatformTableRegion>
+        )}
+      </PlatformSection>
     </div>
   );
 }

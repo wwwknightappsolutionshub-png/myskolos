@@ -12,6 +12,8 @@ export default function PlatformFeatureFlagsPage() {
       kicker="Product management"
       title="Feature flags"
       purpose="Control-plane flags with tenant overrides and audited changes. Runtime gates apply where documented."
+      showRelated={false}
+      showCatalogCoverage={false}
       actions={[
         { href: '/platform/services', label: 'Services' },
         { href: '/platform/billing', label: 'Billing', primary: true },

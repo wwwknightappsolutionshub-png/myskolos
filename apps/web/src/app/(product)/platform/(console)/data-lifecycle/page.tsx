@@ -13,6 +13,8 @@ export default function PlatformDataLifecyclePage() {
       kicker="Security & trust"
       title="Data lifecycle"
       purpose="Export, deletion, and offboarding requests with audit. Deletion stays blocked until safeguards exist."
+      showRelated={false}
+      showCatalogCoverage={false}
       actions={[
         { href: '/platform/privacy', label: 'Privacy' },
         { href: '/platform/backup', label: 'Backup', primary: true },
@@ -37,14 +39,17 @@ export default function PlatformDataLifecyclePage() {
         ]}
         createPath="/data-lifecycle"
         createExpectedStatus={201}
+        createDisclosureSummary="Submit new request"
+        createLead="Creates an auditable lifecycle row. Deletion and offboarding stay API-gated until retention and recovery safeguards exist."
+        createSubmitLabel="Create request"
         createFields={[
-          { name: 'tenantId', label: 'Tenant UUID' },
+          { name: 'tenantId', label: 'School tenant UUID' },
           {
             name: 'requestType',
-            label: 'Type (export|deletion|offboarding)',
-            placeholder: 'export',
+            label: 'Request type',
+            placeholder: 'export, deletion, or offboarding',
           },
-          { name: 'reason', label: 'Reason' },
+          { name: 'reason', label: 'Reason (audited)' },
         ]}
       />
       <RestrictedActionNote

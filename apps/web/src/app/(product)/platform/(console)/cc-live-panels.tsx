@@ -377,6 +377,10 @@ export function LiveCrudListPanel(props: {
   createFields?: Array<{ name: string; label: string; placeholder?: string }>;
   createExtra?: Record<string, unknown>;
   createExpectedStatus?: number;
+  createDisclosureSummary?: string;
+  createLead?: string;
+  createSubmitLabel?: string;
+  sectionClassName?: string;
 }) {
   const { data, error, loading, reload, setError } = useLoad(async () => {
     const json = await ccGet<Record<string, unknown>>(props.loadPath);
@@ -402,6 +406,7 @@ export function LiveCrudListPanel(props: {
 
   return (
     <PlatformSection
+      className={props.sectionClassName}
       title={props.title}
       description={props.hint}
       actions={
@@ -412,28 +417,12 @@ export function LiveCrudListPanel(props: {
     >
       {error ? <Alert tone="error">{error}</Alert> : null}
       {msg ? <Alert tone="info">{msg}</Alert> : null}
-      {props.createPath && props.createFields ? (
-        <PlatformDeskDisclosure className="ms-plat-disclosure--inline" summary="Add or update record">
-          <form onSubmit={onCreate} className="ms-plat-form-grid ms-plat-form-grid--actions">
-            {props.createFields.map((f) => (
-              <TextField
-                key={f.name}
-                id={`cc-${props.listKey}-${f.name}`}
-                label={f.label}
-                value={form[f.name] ?? ''}
-                placeholder={f.placeholder}
-                onChange={(ev) => setForm((prev) => ({ ...prev, [f.name]: ev.target.value }))}
-                required
-              />
-            ))}
-            <Button type="submit">Create</Button>
-          </form>
-        </PlatformDeskDisclosure>
-      ) : null}
       {loading ? <p className="ms-ov-quiet">Loading…</p> : null}
-      {data && data.length === 0 ? <p className="ms-empty">No records yet.</p> : null}
+      {data && data.length === 0 && !loading ? (
+        <p className="ms-empty ms-flags-empty">No records yet.</p>
+      ) : null}
       {data && data.length > 0 ? (
-        <PlatformTableRegion>
+        <PlatformTableRegion className="ms-plat-table-region--above-form">
           <table className="ms-plat-table">
             <thead>
               <tr>
@@ -455,6 +444,35 @@ export function LiveCrudListPanel(props: {
             </tbody>
           </table>
         </PlatformTableRegion>
+      ) : null}
+
+      {props.createPath && props.createFields ? (
+        <PlatformDeskDisclosure
+          className="ms-plat-disclosure--create"
+          summary={props.createDisclosureSummary ?? 'Add or update record'}
+        >
+          {props.createLead ? (
+            <p className="ms-plat-disclosure-lead">{props.createLead}</p>
+          ) : null}
+          <form onSubmit={onCreate} className="ms-plat-crud-create-form">
+            <div className="ms-plat-form-grid ms-plat-form-grid--stacked">
+              {props.createFields.map((f) => (
+                <TextField
+                  key={f.name}
+                  id={`cc-${props.listKey}-${f.name}`}
+                  label={f.label}
+                  value={form[f.name] ?? ''}
+                  placeholder={f.placeholder}
+                  onChange={(ev) => setForm((prev) => ({ ...prev, [f.name]: ev.target.value }))}
+                  required
+                />
+              ))}
+            </div>
+            <div className="ms-plat-form-actions ms-plat-form-actions--compact">
+              <Button type="submit">{props.createSubmitLabel ?? 'Create'}</Button>
+            </div>
+          </form>
+        </PlatformDeskDisclosure>
       ) : null}
     </PlatformSection>
   );
@@ -541,24 +559,18 @@ export function LiveConfigPanel() {
   return (
     <PlatformSection
       title="Public configuration registry"
-      description="Non-secret keys only — API rejects password/token values"
+      description="Non-secret public keys only. Mutable email delivery lives on Email settings — the API rejects password/token values."
+      actions={
+        <Button type="button" variant="secondary" disabled={loading} onClick={() => void reload()}>
+          Refresh
+        </Button>
+      }
     >
       {error ? <Alert tone="error">{error}</Alert> : null}
       {msg ? <Alert tone="info">{msg}</Alert> : null}
-      <form onSubmit={onSave} className="ms-cc-filters">
-        <TextField id="cfg-key" label="Key" value={key} onChange={(e) => setKey(e.target.value)} required />
-        <TextField
-          id="cfg-val"
-          label="Public value"
-          value={valuePublic}
-          onChange={(e) => setValuePublic(e.target.value)}
-          required
-        />
-        <Button type="submit">Save</Button>
-      </form>
       {loading ? <p className="ms-ov-quiet">Loading…</p> : null}
-      {data ? (
-        <PlatformTableRegion>
+      {data && data.length > 0 ? (
+        <PlatformTableRegion className="ms-plat-table-region--registry">
           <table className="ms-plat-table">
             <thead>
               <tr>
@@ -580,7 +592,20 @@ export function LiveConfigPanel() {
             </tbody>
           </table>
         </PlatformTableRegion>
+      ) : !loading ? (
+        <p className="ms-empty ms-flags-empty">No public config rows yet.</p>
       ) : null}
+      <form onSubmit={onSave} className="ms-plat-inline-filter ms-plat-inline-filter--wide ms-plat-config-form">
+        <TextField id="cfg-key" label="Key" value={key} onChange={(e) => setKey(e.target.value)} required />
+        <TextField
+          id="cfg-val"
+          label="Public value"
+          value={valuePublic}
+          onChange={(e) => setValuePublic(e.target.value)}
+          required
+        />
+        <Button type="submit">Save</Button>
+      </form>
     </PlatformSection>
   );
 }

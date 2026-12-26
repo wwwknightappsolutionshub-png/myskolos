@@ -12,6 +12,8 @@ export default function PlatformInfrastructurePage() {
       kicker="Platform services"
       title="Infrastructure"
       purpose="Owner-managed hosting, domain, backup, secrets, alerts, and egress settings."
+      showRelated={false}
+      showCatalogCoverage={false}
     >
       <InfrastructureSettingsPanel />
     </PlatformModuleShell>

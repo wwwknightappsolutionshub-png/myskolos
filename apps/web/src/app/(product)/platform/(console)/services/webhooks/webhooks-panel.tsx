@@ -1,9 +1,9 @@
 'use client';
-import { PlatformSection, PlatformTableRegion } from '../../platform-desk';
 
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Button, TextField, SelectMenu } from '@myskolos/ui';
 import { ccGet, ccPost } from '@/lib/platform-cc-api';
+import { PlatformDeskDisclosure, PlatformSection, PlatformTableRegion } from '../../platform-desk';
 
 type Endpoint = {
   id: string;
@@ -94,11 +94,13 @@ export function WebhooksPanel() {
   }
 
   if (loading && !endpoints.length) {
-    return <p className="ms-cc-freshness">Loading webhook registry…</p>;
+    return <p className="ms-ov-quiet">Loading webhook registry…</p>;
   }
 
+  const allowedEventsHint = eventTypes.length > 0 ? eventTypes.join(', ') : 'Loading catalogue…';
+
   return (
-    <div className="ms-webhooks-panel">
+    <div className="ms-webhooks-panel ms-plat-panel-stack">
       {error ? (
         <Alert tone="error">
           <strong>Error</strong>
@@ -106,113 +108,146 @@ export function WebhooksPanel() {
         </Alert>
       ) : null}
 
-      <PlatformSection id="webhooks-list-heading" title="Registered endpoints">
-        <p className="ms-desk-note">
-          Lab targets only (<code>127.0.0.1</code>, <code>localhost</code>, or{' '}
-          <code>*.test.localhost</code>) unless production explicitly enables live targets. Secrets
-          are stored sealed; the UI never shows them back.
-        </p>
+      <PlatformSection
+        id="webhooks-list-heading"
+        title="Registered endpoints"
+        description="Lab targets only (127.0.0.1, localhost, or *.test.localhost) unless production enables live URLs. Signing secrets are sealed — never shown back."
+        actions={
+          <Button type="button" variant="secondary" disabled={loading} onClick={() => void load()}>
+            {loading ? 'Refreshing…' : 'Refresh'}
+          </Button>
+        }
+      >
         <PlatformTableRegion>
-        <table className="ms-plat-table">
-          <thead>
-            <tr>
-              <th scope="col">Code</th>
-              <th scope="col">Target</th>
-              <th scope="col">Events</th>
-              <th scope="col">Status</th>
-              <th scope="col">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {endpoints.map((ep) => (
-              <tr key={ep.id}>
-                <td>
-                  <code>{ep.code}</code>
-                  <span className="ms-cc-freshness"> · {ep.label}</span>
-                </td>
-                <td>{ep.targetUrl}</td>
-                <td>{ep.eventTypes.join(', ')}</td>
-                <td>
-                  {ep.status}
-                  {ep.signingSecretConfigured ? ' · secret set' : ''}
-                </td>
-                <td>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    disabled={busyId === ep.id}
-                    onClick={() => void onTest(ep.id)}
-                  >
-                    Test ping
-                  </Button>
-                </td>
+          <table className="ms-plat-table">
+            <thead>
+              <tr>
+                <th scope="col">Code</th>
+                <th scope="col">Target</th>
+                <th scope="col">Events</th>
+                <th scope="col">Status</th>
+                <th scope="col">Actions</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {endpoints.map((ep) => (
+                <tr key={ep.id}>
+                  <td>
+                    <code>{ep.code}</code>
+                    <span className="ms-webhooks-ep-label"> · {ep.label}</span>
+                  </td>
+                  <td className="ms-webhooks-url">{ep.targetUrl}</td>
+                  <td>{ep.eventTypes.join(', ')}</td>
+                  <td>
+                    {ep.status}
+                    {ep.signingSecretConfigured ? ' · secret set' : ''}
+                  </td>
+                  <td>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      disabled={busyId === ep.id}
+                      onClick={() => void onTest(ep.id)}
+                    >
+                      Test ping
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </PlatformTableRegion>
-</PlatformSection>
 
-      <PlatformSection id="webhooks-create-heading" title="Create or update endpoint">
-        <form
-          className="ms-hostel-stack"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void onUpsert(new FormData(e.currentTarget));
-          }}
+        <PlatformDeskDisclosure
+          className="ms-plat-disclosure--create"
+          summary="Create or update endpoint"
         >
-          <TextField name="code" label="Code (snake_case)" required />
-          <TextField name="label" label="Label" required />
-          <TextField
-            name="targetUrl"
-            label="Target URL"
-            required
-            placeholder="http://127.0.0.1:9999/hook"
-          />
-          <TextField
-            name="eventTypes"
-            label="Event types (space-separated)"
-            required
-            placeholder={eventTypes.join(' ')}
-          />
-          <TextField name="tenantId" label="Tenant ID (optional scope)" />
-          <label className="ms-field">
-            <span>Status</span>
-            <SelectMenu name="status" defaultValue="enabled" className="ms-input" options={[{ value: "enabled", label: "Enabled" }, { value: "disabled", label: "Disabled", disabled: true }]} />
-          </label>
-          <TextField name="signingSecret" label="Signing secret (optional, stored sealed)" type="password" />
-          <p className="ms-cc-freshness">Allowed events: {eventTypes.join(', ')}</p>
-          <Button type="submit">Save endpoint</Button>
-        </form>
+          <p className="ms-plat-disclosure-lead">
+            Upserts by code. Use space-separated event types from the allowed catalogue below.
+          </p>
+          <form
+            className="ms-plat-form-grid ms-plat-form-grid--stacked ms-plat-form-grid--actions ms-plat-flags-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void onUpsert(new FormData(e.currentTarget));
+            }}
+          >
+            <TextField name="code" label="Code (snake_case)" required />
+            <TextField name="label" label="Label" required />
+            <TextField
+              name="targetUrl"
+              label="Target URL"
+              required
+              placeholder="http://127.0.0.1:9999/hook"
+            />
+            <TextField
+              name="eventTypes"
+              label="Event types (space-separated)"
+              required
+              placeholder={eventTypes.join(' ') || 'platform.ping'}
+            />
+            <TextField name="tenantId" label="Tenant ID (optional scope)" />
+            <div className="ms-field">
+              <span className="ms-label" id="webhooks-status-label">
+                Status
+              </span>
+              <SelectMenu
+                name="status"
+                defaultValue="enabled"
+                aria-labelledby="webhooks-status-label"
+                options={[
+                  { value: 'enabled', label: 'Enabled' },
+                  { value: 'disabled', label: 'Disabled', disabled: true },
+                ]}
+              />
+            </div>
+            <TextField
+              name="signingSecret"
+              label="Signing secret (optional, stored sealed)"
+              type="password"
+              autoComplete="off"
+            />
+            <p className="ms-field-hint ms-webhooks-events-hint">Allowed events: {allowedEventsHint}</p>
+            <Button type="submit">Save endpoint</Button>
+          </form>
+        </PlatformDeskDisclosure>
       </PlatformSection>
 
-      <PlatformSection id="webhooks-deliveries-heading" title="Recent deliveries">
-        <PlatformTableRegion>
-        <table className="ms-plat-table">
-          <thead>
-            <tr>
-              <th scope="col">When</th>
-              <th scope="col">Event</th>
-              <th scope="col">Status</th>
-              <th scope="col">HTTP</th>
-            </tr>
-          </thead>
-          <tbody>
-            {deliveries.slice(0, 25).map((d) => (
-              <tr key={d.id}>
-                <td>{new Date(d.createdAt).toLocaleString()}</td>
-                <td>{d.eventType}</td>
-                <td>
-                  {d.deliveryStatus}
-                  {d.errorCode ? ` (${d.errorCode})` : ''}
-                </td>
-                <td>{d.httpStatus ?? '—'}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        </PlatformTableRegion>
-</PlatformSection>
+      <PlatformSection
+        id="webhooks-deliveries-heading"
+        title="Recent deliveries"
+        description="Last 25 outbox attempts — HTTP status and delivery outcome."
+      >
+        {deliveries.length === 0 ? (
+          <p className="ms-empty ms-flags-empty">No deliveries yet. Run Test ping on an endpoint.</p>
+        ) : (
+          <PlatformTableRegion>
+            <table className="ms-plat-table">
+              <thead>
+                <tr>
+                  <th scope="col">When</th>
+                  <th scope="col">Event</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">HTTP</th>
+                </tr>
+              </thead>
+              <tbody>
+                {deliveries.slice(0, 25).map((d) => (
+                  <tr key={d.id}>
+                    <td>{new Date(d.createdAt).toLocaleString()}</td>
+                    <td>{d.eventType}</td>
+                    <td>
+                      {d.deliveryStatus}
+                      {d.errorCode ? ` (${d.errorCode})` : ''}
+                    </td>
+                    <td>{d.httpStatus ?? '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </PlatformTableRegion>
+        )}
+      </PlatformSection>
     </div>
   );
 }

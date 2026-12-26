@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { platformApiBase } from '@/lib/platform-session';
 import { getPlatformMenuGroup } from '@/lib/platform-control-centre';
 import {
@@ -6,7 +7,8 @@ import {
   type ReadinessBody,
 } from '@/lib/readiness-display';
 import { PlatformModuleShell } from '../cc-components';
-import { PlatformDeskPanel } from '../platform-desk';
+import { PlatformDeskCallout, PlatformSection } from '../platform-desk';
+import { PlatformMetricCard, PlatformMetricGrid } from '../platform-layout';
 import { LiveCrudListPanel } from '../cc-live-panels';
 import { MaintenanceWindowsPanel } from './maintenance-windows-panel';
 
@@ -32,6 +34,8 @@ export default async function PlatformOperationsPage() {
       kicker="Platform services"
       title="Operations"
       purpose="Control-plane run state and incidents — not school academic operations."
+      showRelated={false}
+      showCatalogCoverage={false}
       actions={[
         { href: '/platform/operations/health', label: 'Ops health desk' },
         { href: '/platform/health', label: 'Control-plane probe' },
@@ -58,74 +62,91 @@ export default async function PlatformOperationsPage() {
         },
       ]}
     >
-      <PlatformDeskPanel
-        title="API & control-plane health"
-        description="Live probe · residual risk stays visible"
-        actions={
-          <a className="ms-cc-page-btn" href="/platform/health">
-            Open detail
-          </a>
-        }
-      >
-        {unreachable ? (
-          <p className="ms-empty">Health endpoint unreachable.</p>
-        ) : (
-          <dl className="ms-desk-profile-grid">
-            <div className="ms-desk-metric">
-              <dt>Status</dt>
-              <dd>
-                <span
-                  className={
-                    ready ? 'ms-sg-status ms-sg-status-ok' : 'ms-sg-status ms-sg-status-pending'
-                  }
-                >
-                  {body?.status ?? `HTTP ${httpStatus}`}
-                </span>
-              </dd>
-            </div>
-            <div className="ms-desk-metric">
-              <dt>Residual risk</dt>
-              <dd>{body?.residualRisk ?? '—'}</dd>
-            </div>
-          </dl>
-        )}
-      </PlatformDeskPanel>
+      <div className="ms-plat-panel-stack ms-operations-page">
+        <PlatformDeskCallout className="ms-plat-callout--scope">
+          Worker receipts, maintenance windows, and incidents are stored on the control plane. They
+          describe platform health and operator comms — not classroom or finance workflows.
+        </PlatformDeskCallout>
 
-      <LiveCrudListPanel
-        title="Worker job receipts"
-        hint="Existing worker_job_receipts table"
-        loadPath="/workers/receipts"
-        listKey="receipts"
-        columns={[
-          { key: 'jobId', label: 'Job' },
-          { key: 'jobType', label: 'Type' },
-          { key: 'outcome', label: 'Outcome' },
-          { key: 'tenantId', label: 'Tenant' },
-          { key: 'createdAt', label: 'Created' },
-        ]}
-      />
-      <MaintenanceWindowsPanel />
-      <LiveCrudListPanel
-        title="Incident register"
-        hint="Persisted platform_incidents"
-        loadPath="/incidents"
-        listKey="incidents"
-        columns={[
-          { key: 'title', label: 'Title' },
-          { key: 'severity', label: 'Severity' },
-          { key: 'status', label: 'Status' },
-          { key: 'ownerLabel', label: 'Owner' },
-          { key: 'openedAt', label: 'Opened' },
-        ]}
-        createPath="/incidents"
-        createExpectedStatus={201}
-        createFields={[
-          { name: 'title', label: 'Title' },
-          { name: 'severity', label: 'Severity', placeholder: 'medium' },
-          { name: 'summary', label: 'Summary' },
-          { name: 'ownerLabel', label: 'Owner label' },
-        ]}
-      />
+        <PlatformSection
+          className="ms-plat-section--after-callout"
+          title="API & control-plane health"
+          description="Latest ready probe — open the health desk for sampled tenant checks and incidents."
+          actions={
+            <Link className="ms-plat-section-cta" href="/platform/health">
+              Open probe detail
+            </Link>
+          }
+        >
+          {unreachable ? (
+            <p className="ms-empty ms-flags-empty">Health endpoint unreachable.</p>
+          ) : (
+            <PlatformMetricGrid>
+              <PlatformMetricCard
+                label="Status"
+                value={body?.status ?? `HTTP ${httpStatus}`}
+                note={ready ? 'Ready' : 'Review checks'}
+                textValue
+              />
+              <PlatformMetricCard
+                label="Residual risk"
+                value={body?.residualRisk ?? '—'}
+                note="Documented on probe"
+                textValue
+              />
+              <PlatformMetricCard
+                label="Control database"
+                value={formatReadinessCheck(body?.checks?.controlDatabase)}
+                note={`HTTP ${httpStatus}`}
+                textValue
+              />
+            </PlatformMetricGrid>
+          )}
+        </PlatformSection>
+
+        <LiveCrudListPanel
+          sectionClassName="ms-plat-section--nested"
+          title="Worker job receipts"
+          hint="Recent background job outcomes — useful when diagnosing queue or worker issues."
+          loadPath="/workers/receipts"
+          listKey="receipts"
+          columns={[
+            { key: 'jobId', label: 'Job' },
+            { key: 'jobType', label: 'Type' },
+            { key: 'outcome', label: 'Outcome' },
+            { key: 'tenantId', label: 'Tenant' },
+            { key: 'createdAt', label: 'Created' },
+          ]}
+        />
+
+        <MaintenanceWindowsPanel />
+
+        <LiveCrudListPanel
+          sectionClassName="ms-plat-section--nested"
+          title="Incident register"
+          hint="Open and track platform incidents — severity, owner, and status for operators."
+          loadPath="/incidents"
+          listKey="incidents"
+          columns={[
+            { key: 'title', label: 'Title' },
+            { key: 'severity', label: 'Severity' },
+            { key: 'status', label: 'Status' },
+            { key: 'ownerLabel', label: 'Owner' },
+            { key: 'openedAt', label: 'Opened' },
+          ]}
+          createPath="/incidents"
+          createExpectedStatus={201}
+          createDisclosureSummary="Log incident"
+          createLead="Creates a control-plane incident record for operators — not an automatic alert."
+          createSubmitLabel="Save incident"
+          createFields={[
+            { name: 'title', label: 'Title' },
+            { name: 'severity', label: 'Severity', placeholder: 'medium' },
+            { name: 'summary', label: 'Summary' },
+            { name: 'ownerLabel', label: 'Owner label' },
+          ]}
+        />
+      </div>
     </PlatformModuleShell>
   );
 }

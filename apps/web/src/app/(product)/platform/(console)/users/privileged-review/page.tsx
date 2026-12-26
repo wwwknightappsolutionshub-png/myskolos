@@ -12,6 +12,8 @@ export default function PlatformPrivilegedReviewPage() {
       kicker="Access & people"
       title="Privileged-access review"
       purpose="Review platform-operator access changes and sessions. This is not a school-user directory and does not invent a role editor."
+      showRelated={false}
+      showCatalogCoverage={false}
       actions={[
         { href: '/platform/users', label: 'Platform users' },
         { href: '/platform/support-grants', label: 'Support grants' },

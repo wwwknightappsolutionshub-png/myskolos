@@ -12,6 +12,8 @@ export default function PlatformImportExportJobsPage() {
       kicker="Product management"
       title="Import & export jobs"
       purpose="Fleet view of school-scoped bulk import jobs (metadata and counts only). Platform async export jobs remain deferred."
+      showRelated={false}
+      showCatalogCoverage={false}
       actions={[
         { href: '/platform/services', label: 'Services' },
         { href: '/platform/schools', label: 'Schools' },

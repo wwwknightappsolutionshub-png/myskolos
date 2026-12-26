@@ -97,6 +97,8 @@
   max-width: var(--ms-cc-content-max);
   padding-inline: var(--ms-plat-page-pad);
   box-sizing: border-box;
+  display: grid;
+  gap: var(--ms-plat-section-gap);
 }
 
 .ms-shell--platform-enterprise .ms-main > .ms-cc-page > :not(.ms-cc-page-head),
@@ -265,6 +267,8 @@
 }
 
 .ms-plat-section-body {
+  display: grid;
+  gap: 1rem;
   min-width: 0;
 }
 
@@ -365,8 +369,22 @@
   padding: 0.85rem 0;
 }
 
-.ms-shell--platform-enterprise .ms-desk-main {
+.ms-shell--platform-enterprise .ms-desk-main,
+.ms-shell--platform-enterprise .ms-plat-page-body {
+  display: grid;
   gap: var(--ms-plat-section-gap);
+  min-width: 0;
+}
+
+.ms-shell--platform-enterprise details.ms-plat-disclosure {
+  display: block;
+  min-width: 0;
+}
+
+.ms-shell--platform-enterprise .ms-desk-layout {
+  display: grid;
+  gap: var(--ms-plat-section-gap);
+  min-width: 0;
 }
 
 .ms-shell--platform-enterprise .ms-desk-tool-grid {
@@ -399,6 +417,819 @@
   border: 0;
   background: color-mix(in srgb, var(--ms-cyan) 8%, var(--ms-plat-surface));
   border-radius: 10px;
+  padding: 1rem 1.15rem;
+  line-height: 1.55;
+  display: block;
+}
+
+.ms-plat-panel-stack > .ms-plat-callout--scope + .ms-plat-section--after-callout {
+  margin-top: 0.35rem;
+  padding-top: 1.35rem;
+  border-top: 1px solid var(--ms-plat-line-soft);
+}
+
+.ms-plat-section--after-callout .ms-plat-section-head {
+  align-items: flex-start;
+}
+
+.ms-plat-inline-filter > .ms-btn {
+  flex: 0 0 auto;
+  width: auto;
+  max-width: none;
+  align-self: flex-end;
+}
+
+/* Billing desk */
+.ms-plat-billing-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.55rem;
+  align-items: center;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--ms-plat-line-soft);
+}
+
+.ms-plat-billing-nav a {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--ms-plat-line-soft);
+  background: #fff;
+  color: var(--ms-navy);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ms-plat-billing-nav a:hover {
+  background: var(--ms-plat-surface);
+  border-color: color-mix(in srgb, var(--ms-cyan) 35%, var(--ms-plat-line-soft));
+}
+
+.ms-plat-billing-nav .ms-plat-billing-nav-cta {
+  margin-left: auto;
+  border-color: color-mix(in srgb, var(--ms-navy) 25%, var(--ms-plat-line-soft)) !important;
+  background: var(--ms-navy) !important;
+  color: #fff !important;
+}
+
+@media (max-width: 640px) {
+  .ms-plat-billing-nav .ms-plat-billing-nav-cta {
+    margin-left: 0;
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+.ms-plat-billing-category {
+  padding: 1.35rem 1.2rem 1.5rem;
+  border-radius: 12px;
+  background: var(--ms-plat-surface);
+}
+
+.ms-plat-billing-category > .ms-plat-section-head h2 {
+  font-size: 1.12rem;
+}
+
+.ms-plat-billing-group {
+  display: grid;
+  gap: 1.75rem;
+  margin-top: 0.35rem;
+}
+
+.ms-plat-section--nested {
+  gap: 0.9rem;
+}
+
+.ms-plat-section--nested .ms-plat-section-head h2 {
+  font-size: 0.98rem;
+  font-weight: 650;
+}
+
+.ms-plat-section--nested .ms-plat-section-head p {
+  font-size: 0.84rem;
+}
+
+.ms-plat-price-tier-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 1rem;
+}
+
+.ms-plat-price-tier-card {
+  padding: 1.1rem 1.15rem 1.2rem;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid var(--ms-plat-line-soft);
+  min-width: 0;
+}
+
+.ms-plat-price-tier-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.ms-plat-price-tier-head h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ms-navy);
+}
+
+.ms-plat-price-tier-id {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ms-plat-ink-muted);
+  font-family: ui-monospace, monospace;
+}
+
+.ms-plat-form-grid--price-tier {
+  grid-template-columns: 1fr;
+  gap: 0.85rem;
+}
+
+.ms-plat-price-tier-actions {
+  padding-top: 0.35rem;
+}
+
+.ms-plat-price-tier-actions .ms-btn {
+  width: auto;
+}
+
+.ms-plat-paystack-stack {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.ms-plat-paystack-settings {
+  max-width: 28rem;
+}
+
+.ms-plat-paystack-settings > .ms-btn {
+  justify-self: start;
+  width: auto;
+}
+
+.ms-plat-inline-filter--wide {
+  max-width: 40rem;
+}
+
+.ms-billing-workspace .ms-cc-note {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--ms-plat-ink-muted);
+  background: #fff;
+  border: 1px solid var(--ms-plat-line-soft);
+}
+
+/* Revenue & MRR */
+.ms-mrr-dashboard .ms-plat-metric-grid {
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+}
+
+.ms-plat-mrr-bars {
+  max-width: 36rem;
+  margin-top: 0.35rem;
+}
+
+.ms-shell--platform-enterprise .ms-plat-mrr-bars .ms-an-bar-track {
+  background: color-mix(in srgb, var(--ms-navy) 6%, #fff);
+}
+
+.ms-mrr-empty {
+  max-width: 36rem;
+  padding: 1rem 1.1rem;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid var(--ms-plat-line-soft);
+  text-align: left;
+}
+
+.ms-mrr-empty a {
+  font-weight: 600;
+  color: var(--ms-blue);
+}
+
+.ms-mrr-plan-code {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--ms-plat-ink-muted);
+}
+
+.ms-mrr-numeric {
+  font-variant-numeric: tabular-nums;
+}
+
+.ms-plat-section-cta,
+a.ms-plat-section-cta {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.45rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid var(--ms-navy);
+  background: var(--ms-navy);
+  color: #fff !important;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ms-plat-section-cta:hover,
+a.ms-plat-section-cta:hover {
+  filter: brightness(1.05);
+}
+
+/* Feature flags desk */
+.ms-plat-flags-form {
+  max-width: 30rem;
+}
+
+.ms-plat-check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  margin: 0.15rem 0 0.35rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--ms-navy);
+}
+
+.ms-plat-check-row input {
+  margin-top: 0.2rem;
+  flex-shrink: 0;
+}
+
+.ms-flags-desc {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.82rem;
+  color: var(--ms-plat-ink-muted);
+  line-height: 1.4;
+}
+
+.ms-flags-empty {
+  max-width: 32rem;
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid var(--ms-plat-line-soft);
+}
+
+.ms-flags-panel .ms-plat-disclosure--create,
+.ms-webhooks-panel .ms-plat-disclosure--create {
+  margin-top: 1.75rem;
+}
+
+.ms-webhooks-ep-label {
+  font-size: 0.82rem;
+  color: var(--ms-plat-ink-muted);
+}
+
+.ms-webhooks-url {
+  font-size: 0.84rem;
+  word-break: break-all;
+}
+
+.ms-webhooks-events-hint {
+  margin: 0.15rem 0 0.5rem;
+  max-width: 30rem;
+}
+
+/* Import / export jobs */
+.ms-import-jobs-asof {
+  margin: 0 0 1rem;
+  font-size: 0.82rem;
+  color: var(--ms-plat-ink-muted);
+}
+
+.ms-import-jobs-panel .ms-plat-metric-grid {
+  margin-bottom: 1.25rem;
+}
+
+.ms-import-status-table {
+  max-width: 22rem;
+}
+
+/* Integrations desk */
+.ms-plat-kind-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.55rem;
+  margin: 0.35rem 0 1.1rem;
+}
+
+.ms-plat-kind-nav button {
+  appearance: none;
+  border: 1px solid var(--ms-plat-line-soft);
+  border-radius: 999px;
+  padding: 0.4rem 0.9rem;
+  background: #fff;
+  color: var(--ms-navy);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ms-plat-kind-nav button.is-active,
+.ms-plat-kind-nav button[aria-current='true'] {
+  background: var(--ms-navy);
+  border-color: var(--ms-navy);
+  color: #fff;
+}
+
+.ms-plat-integrations-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: flex-end;
+}
+
+.ms-plat-integrations-toolbar > .ms-btn {
+  flex: 0 0 auto;
+  width: auto;
+}
+
+.ms-plat-integrations-select {
+  flex: 1 1 16rem;
+  max-width: 32rem;
+  margin: 0;
+}
+
+.ms-plat-integrations-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.65rem 1rem;
+  margin: 0 0 1.25rem;
+  padding: 0.9rem 1rem;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid var(--ms-plat-line-soft);
+}
+
+.ms-plat-integrations-meta div {
+  min-width: 0;
+}
+
+.ms-plat-integrations-meta dt {
+  margin: 0 0 0.2rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ms-plat-ink-muted);
+}
+
+.ms-plat-integrations-meta dd {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 650;
+  color: var(--ms-navy);
+}
+
+.ms-plat-form-grid--integrations {
+  gap: 1rem 1.1rem;
+}
+
+.ms-plat-integrations .ms-plat-form-grid .ms-field {
+  margin-bottom: 0;
+}
+
+.ms-plat-disclosure--advanced {
+  margin-top: 1.35rem;
+}
+
+.ms-plat-disclosure--audit {
+  margin-top: 0.25rem;
+}
+
+.ms-plat-form-actions {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--ms-plat-line-soft);
+}
+
+.ms-plat-form-actions > .ms-btn {
+  width: auto;
+  flex: 0 0 auto;
+}
+
+.ms-plat-check-group {
+  margin-top: 1rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.55rem;
+}
+
+.ms-plat-integrations .ms-plat-inline-filter {
+  margin-top: 1rem;
+  max-width: 40rem;
+}
+
+.ms-plat-integrations .ms-plat-inline-filter > .ms-btn {
+  flex: 0 0 auto;
+  width: auto;
+}
+
+/* Configuration registry */
+.ms-plat-config-form {
+  margin-top: 1.5rem;
+  max-width: 42rem;
+}
+
+.ms-plat-table-region--registry {
+  margin-bottom: 0.25rem;
+}
+
+.ms-config-page .ms-plat-config-form > .ms-btn {
+  flex: 0 0 auto;
+  width: auto;
+}
+
+/* Operations desk + maintenance windows */
+.ms-operations-page .ms-plat-maintenance-panel .ms-plat-disclosure--create,
+.ms-releases-page .ms-plat-maintenance-panel .ms-plat-disclosure--create {
+  margin-top: 1.75rem;
+}
+
+.ms-plat-maintenance-form {
+  display: grid;
+  gap: 1.15rem;
+  max-width: 40rem;
+}
+
+.ms-plat-maintenance-form > .ms-field {
+  margin: 0;
+}
+
+.ms-plat-form-grid--maintenance-dates {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.1rem;
+  max-width: 40rem;
+}
+
+.ms-plat-form-grid--maintenance-dates .ms-field {
+  margin: 0;
+}
+
+.ms-plat-maintenance-status {
+  max-width: 16rem;
+  margin: 0;
+}
+
+.ms-plat-form-actions--compact {
+  margin-top: 0.35rem;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.ms-shell--platform-enterprise .ms-plat-maintenance-form .ms-plat-form-actions .ms-btn,
+.ms-shell--platform-enterprise .ms-plat-maintenance-form .ms-plat-form-actions button[type='submit'],
+.ms-shell--platform-enterprise .ms-hostel-stack > .ms-btn,
+.ms-shell--platform-enterprise .ms-hostel-stack > button[type='submit'] {
+  justify-self: start;
+  width: auto;
+  max-width: none;
+  flex: 0 0 auto;
+}
+
+@media (max-width: 640px) {
+  .ms-plat-form-grid--maintenance-dates {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ms-releases-page .ms-cc-note {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  background: #fff;
+  border: 1px solid var(--ms-plat-line-soft);
+}
+
+/* Readiness desk */
+.ms-plat-readiness-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.55rem;
+  align-items: center;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--ms-plat-line-soft);
+}
+
+.ms-plat-readiness-nav a {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--ms-plat-line-soft);
+  background: #fff;
+  color: var(--ms-navy);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ms-plat-readiness-nav a:hover {
+  background: var(--ms-plat-surface);
+  border-color: color-mix(in srgb, var(--ms-cyan) 35%, var(--ms-plat-line-soft));
+}
+
+.ms-plat-readiness-nav .ms-plat-readiness-nav-cta {
+  margin-left: auto;
+  border-color: color-mix(in srgb, var(--ms-navy) 25%, var(--ms-plat-line-soft));
+  background: var(--ms-navy);
+  color: #fff;
+}
+
+.ms-plat-table-region--readiness {
+  margin-top: 0.35rem;
+}
+
+.ms-plat-table-region--readiness .ms-plat-table-scroll,
+.ms-plat-table-region--readiness.ms-plat-table-region .ms-plat-table-scroll {
+  max-height: min(26rem, 58vh);
+}
+
+.ms-plat-readiness-lane-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 0.85rem;
+}
+
+.ms-plat-readiness-lane-card {
+  display: grid;
+  gap: 0.45rem;
+  padding: 1rem 1.05rem;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid var(--ms-plat-line-soft);
+}
+
+.ms-plat-readiness-lane-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.45rem 0.65rem;
+}
+
+.ms-plat-readiness-lane-head h3 {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--ms-navy);
+  line-height: 1.35;
+  max-width: 16rem;
+}
+
+.ms-plat-readiness-lane-purpose {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--ms-plat-ink-muted);
+}
+
+.ms-plat-readiness-lane-dep {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--ms-plat-ink-muted);
+}
+
+.ms-plat-table-primary {
+  display: block;
+  font-weight: 600;
+  color: var(--ms-navy);
+}
+
+@media (max-width: 640px) {
+  .ms-plat-readiness-nav .ms-plat-readiness-nav-cta {
+    margin-left: 0;
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* Admin audit history */
+.ms-plat-audit-filter-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.1rem;
+  max-width: 42rem;
+}
+
+.ms-plat-audit-filter-grid .ms-field {
+  margin: 0;
+}
+
+.ms-plat-audit-filter-form .ms-plat-form-actions .ms-btn,
+.ms-plat-audit-filter-form .ms-plat-form-actions button[type='submit'] {
+  width: auto;
+  flex: 0 0 auto;
+}
+
+.ms-admin-audit-panel .ms-plat-audit-export {
+  margin: 0.75rem 0 0;
+}
+
+.ms-admin-audit-panel .ms-plat-audit-export .ms-cc-page-btn {
+  display: inline-flex;
+  width: auto;
+}
+
+.ms-admin-audit-panel .ms-plat-audit-pager {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.65rem;
+  margin-top: 1rem;
+}
+
+.ms-admin-audit-panel .ms-plat-audit-pager > .ms-btn {
+  width: auto;
+  flex: 0 0 auto;
+}
+
+.ms-admin-audit-panel .ms-plat-table .ms-btn {
+  width: auto;
+}
+
+.ms-plat-audit-meta {
+  margin: 0.5rem 0 0;
+  max-width: 28rem;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  overflow: auto;
+}
+
+@media (max-width: 720px) {
+  .ms-plat-audit-filter-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Backup & hosting gates */
+.ms-backup-page .ms-cc-note {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  background: #fff;
+  border: 1px solid var(--ms-plat-line-soft);
+}
+
+.ms-plat-hosting-gates .ms-plat-metric-grid {
+  margin-top: 0.35rem;
+}
+
+.ms-plat-gate-groups {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 0.5rem;
+}
+
+.ms-plat-gate-groups .ms-plat-subhead {
+  margin: 0 0 0.55rem;
+}
+
+.ms-plat-gate-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr));
+  gap: 0.85rem 1.1rem;
+  margin: 0;
+  padding: 1rem 1.1rem;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid var(--ms-plat-line-soft);
+}
+
+.ms-plat-gate-grid > div {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.ms-plat-gate-grid dt {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ms-plat-ink-muted);
+}
+
+.ms-plat-gate-grid dd {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.ms-plat-gate-grid .ms-sg-status {
+  font-size: 0.78rem;
+}
+
+/* Infrastructure desk */
+.ms-plat-infra-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17.5rem, 1fr));
+  gap: 1rem;
+  margin-top: 0.35rem;
+}
+
+.ms-plat-infra-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  min-width: 0;
+  padding: 1.1rem 1.15rem 1.2rem;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid var(--ms-plat-line-soft);
+}
+
+.ms-plat-infra-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem 0.65rem;
+}
+
+.ms-plat-infra-card-head h3 {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--ms-navy);
+}
+
+.ms-plat-infra-summary {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--ms-plat-ink-muted);
+  word-break: break-word;
+}
+
+.ms-infra-page .ms-plat-infra-detail {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--ms-plat-ink-muted);
+}
+
+.ms-plat-disclosure--infra-card {
+  margin-top: 0.35rem;
+  border: 0;
+  border-radius: 8px;
+  background: var(--ms-plat-surface);
+}
+
+.ms-shell--platform-enterprise .ms-plat-disclosure--infra-card .ms-plat-disclosure-summary {
+  padding: 0.55rem 0.65rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  border-bottom: 0;
+}
+
+.ms-shell--platform-enterprise .ms-plat-disclosure--infra-card .ms-plat-disclosure-body {
+  padding: 0.65rem 0.65rem 0.85rem;
+}
+
+.ms-plat-infra-fields {
+  max-width: 100%;
+}
+
+.ms-plat-infra-fields .ms-field {
+  margin-bottom: 0;
+}
+
+.ms-plat-infra-card .ms-plat-infra-actions {
+  margin-top: 0.85rem;
+  padding-top: 0;
+}
+
+.ms-plat-infra-card .ms-plat-infra-actions > .ms-btn {
+  width: auto;
+  flex: 0 0 auto;
+}
+
+.ms-plat-infra-test-section .ms-btn {
+  width: auto;
+}
+
+.ms-plat-infra-alerts {
+  display: grid;
+  gap: 0.65rem;
 }
 
 @media (max-width: 960px) {
@@ -420,6 +1251,10 @@
 /* —— Sidebar: no overlap (strict) —— */
 .ms-shell--platform-enterprise {
   --ms-plat-nav-width: 17rem;
+}
+
+.ms-shell--platform-enterprise.ms-shell--platform-collapsed {
+  --ms-plat-nav-width: var(--ms-plat-nav-collapsed);
 }
 
 .ms-shell--platform-enterprise .ms-plat-nav-aside {
@@ -496,10 +1331,39 @@
 }
 
 /* Tool catalog + schema */
-.ms-plat-tool-stack {
+.ms-plat-tool-stack,
+.ms-plat-panel-stack {
   display: grid;
   gap: var(--ms-plat-section-gap);
   min-width: 0;
+}
+
+/* Inline filter row — field + action button (no full-width stretch) */
+.ms-plat-inline-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: flex-end;
+  max-width: 34rem;
+}
+
+.ms-plat-inline-filter .ms-field {
+  flex: 1 1 16rem;
+  min-width: 12rem;
+  margin: 0;
+}
+
+.ms-plat-inline-filter > .ms-btn {
+  flex: 0 0 auto;
+  width: auto;
+}
+
+.ms-shell--platform-enterprise .ms-plat-section-body > .ms-desk-note + .ms-plat-table-region {
+  margin-top: 1rem;
+}
+
+.ms-shell--platform-enterprise .ms-plat-section-body > .ms-desk-note {
+  margin-bottom: 0;
 }
 
 .ms-plat-tool-card-section .ms-plat-section-head h2 {
@@ -561,4 +1425,102 @@
 
 .ms-shell--platform-enterprise .ms-schools-table-wrap {
   max-height: min(26rem, 58vh);
+}
+
+/* Fleet rollups desk */
+.ms-plat-fleet-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+.ms-plat-fleet-search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 0.75rem;
+  align-items: flex-end;
+  margin-bottom: 1.1rem;
+  max-width: 28rem;
+}
+
+/* Create-request disclosure (lifecycle + CRUD panels) */
+.ms-shell--platform-enterprise .ms-plat-disclosure--create {
+  margin-top: 1.75rem;
+  margin-bottom: 0;
+  border: 0;
+  border-radius: 12px;
+  background: var(--ms-plat-surface);
+}
+
+.ms-shell--platform-enterprise .ms-plat-disclosure--create .ms-plat-disclosure-summary {
+  padding: 1rem 1.2rem;
+  font-weight: 650;
+  color: var(--ms-navy);
+}
+
+.ms-shell--platform-enterprise .ms-plat-disclosure--create .ms-plat-disclosure-body {
+  padding: 1.5rem 1.2rem 1.65rem;
+  border-top: 1px solid var(--ms-plat-line-soft);
+}
+
+.ms-plat-disclosure-lead {
+  margin: 0 0 1.35rem;
+  max-width: 42rem;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--ms-plat-ink-muted);
+}
+
+.ms-plat-form-grid--stacked {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.15rem;
+  max-width: 36rem;
+}
+
+.ms-plat-form-grid--stacked.ms-plat-form-grid--actions > .ms-btn,
+.ms-plat-form-grid--stacked.ms-plat-form-grid--actions > button[type='submit'] {
+  grid-column: auto;
+  margin-top: 0.5rem;
+}
+
+.ms-plat-crud-create-form {
+  display: grid;
+  gap: 1.15rem;
+  max-width: 36rem;
+}
+
+.ms-plat-crud-create-form .ms-plat-form-grid--stacked .ms-field {
+  margin: 0;
+}
+
+.ms-plat-crud-create-form .ms-plat-form-actions .ms-btn,
+.ms-plat-crud-create-form .ms-plat-form-actions button[type='submit'] {
+  width: auto;
+  flex: 0 0 auto;
+}
+
+.ms-plat-panel-stack > .ms-plat-callout--scope + .ms-plat-section--after-callout .ms-plat-disclosure--create {
+  margin-top: 1.25rem;
+}
+
+.ms-plat-table-region--above-form {
+  margin-bottom: 0.25rem;
+}
+
+.ms-plat-table-subline {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--ms-plat-ink-muted);
+  margin-top: 0.15rem;
+}
+
+.ms-plat-table--numeric td:nth-child(n + 3):not(:last-child) {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.ms-plat-table--numeric th:nth-child(n + 3):not(:last-child) {
+  text-align: right;
 }

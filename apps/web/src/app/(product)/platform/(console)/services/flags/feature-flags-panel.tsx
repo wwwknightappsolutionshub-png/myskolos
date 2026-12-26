@@ -1,9 +1,9 @@
 'use client';
-import { PlatformSection, PlatformTableRegion } from '../../platform-desk';
 
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Button, TextField, SelectMenu } from '@myskolos/ui';
 import { ccGet, ccPost } from '@/lib/platform-cc-api';
+import { PlatformDeskDisclosure, PlatformSection, PlatformTableRegion } from '../../platform-desk';
 
 type Flag = {
   id: string;
@@ -83,11 +83,11 @@ export function FeatureFlagsPanel() {
   }
 
   if (loading && !flags.length) {
-    return <p className="ms-cc-freshness">Loading feature flags…</p>;
+    return <p className="ms-ov-quiet">Loading feature flags…</p>;
   }
 
   return (
-    <div className="ms-flags-panel">
+    <div className="ms-flags-panel ms-plat-panel-stack">
       {error ? (
         <Alert tone="error">
           <strong>Error</strong>
@@ -95,115 +95,143 @@ export function FeatureFlagsPanel() {
         </Alert>
       ) : null}
 
-      <PlatformSection id="flags-list-heading" title="Registered flags">
-        <p className="ms-desk-note">
-          Runtime enforcement is wired for broadcasts, usage rollups, and the MRR dashboard. Other
-          codes are catalogued for rollout planning.
-        </p>
+      <PlatformSection
+        id="flags-list-heading"
+        title="Registered flags"
+        description="Control-plane catalogue — changes are audited. Runtime enforcement applies to broadcasts, usage rollups, and MRR."
+        actions={
+          <Button type="button" variant="secondary" disabled={loading} onClick={() => void load()}>
+            {loading ? 'Refreshing…' : 'Refresh'}
+          </Button>
+        }
+      >
         <PlatformTableRegion>
-        <table className="ms-plat-table">
-          <thead>
-            <tr>
-              <th scope="col">Code</th>
-              <th scope="col">Label</th>
-              <th scope="col">Default</th>
-              <th scope="col">Rollout</th>
-            </tr>
-          </thead>
-          <tbody>
-            {flags.map((f) => (
-              <tr key={f.id}>
-                <td>
-                  <code>{f.code}</code>
-                </td>
-                <td>
-                  {f.label}
-                  {f.description ? (
-                    <span className="ms-cc-freshness"> · {f.description}</span>
-                  ) : null}
-                </td>
-                <td>{f.defaultEnabled ? 'On' : 'Off'}</td>
-                <td>{f.rolloutStatus}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        </PlatformTableRegion>
-</PlatformSection>
-
-      <PlatformSection id="flags-create-heading" title="Create or update flag">
-        <form
-          className="ms-hostel-stack"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void onCreate(new FormData(e.currentTarget));
-          }}
-        >
-          <TextField name="code" label="Code (snake_case)" required />
-          <TextField name="label" label="Label" required />
-          <TextField name="description" label="Description" />
-          <label className="ms-field">
-            <span>Rollout</span>
-            <SelectMenu name="rolloutStatus" defaultValue="lab" className="ms-input" options={[{ value: "off", label: "off" }, { value: "lab", label: "lab" }, { value: "on", label: "on" }]} />
-          </label>
-          <label className="ms-check">
-            <input type="checkbox" name="defaultEnabled" />
-            Default enabled when rollout is on
-          </label>
-          <Button type="submit">Save flag</Button>
-        </form>
-      </PlatformSection>
-
-      <PlatformSection id="flags-override-heading" title="Tenant overrides">
-        {overrides.length > 0 ? (
-          <PlatformTableRegion>
-        <table className="ms-plat-table">
+          <table className="ms-plat-table">
             <thead>
               <tr>
-                <th scope="col">Tenant</th>
-                <th scope="col">Flag</th>
-                <th scope="col">Enabled</th>
-                <th scope="col">Notes</th>
+                <th scope="col">Code</th>
+                <th scope="col">Label</th>
+                <th scope="col">Default</th>
+                <th scope="col">Rollout</th>
               </tr>
             </thead>
             <tbody>
-              {overrides.map((o) => (
-                <tr key={o.id}>
+              {flags.map((f) => (
+                <tr key={f.id}>
                   <td>
-                    <code>{o.tenantId.slice(0, 8)}…</code>
+                    <code>{f.code}</code>
                   </td>
-                  <td>{o.flagCode}</td>
-                  <td>{o.enabled ? 'Yes' : 'No'}</td>
-                  <td>{o.notes || '—'}</td>
+                  <td>
+                    {f.label}
+                    {f.description ? (
+                      <span className="ms-flags-desc"> · {f.description}</span>
+                    ) : null}
+                  </td>
+                  <td>{f.defaultEnabled ? 'On' : 'Off'}</td>
+                  <td>{f.rolloutStatus}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </PlatformTableRegion>
-) : (
-          <p className="ms-desk-note">No per-tenant overrides yet.</p>
-        )}
-        <form
-          className="ms-hostel-stack"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void onOverride(new FormData(e.currentTarget));
-          }}
+
+        <PlatformDeskDisclosure
+          className="ms-plat-disclosure--create"
+          summary="Create or update flag"
         >
-          <TextField name="tenantId" label="Tenant UUID" required />
-          <TextField name="flagCode" label="Flag code" required />
-          <label className="ms-check">
-            <input type="checkbox" name="enabled" defaultChecked />
-            Enabled for this tenant
-          </label>
-          <TextField name="notes" label="Notes (audited)" />
-          <Button type="submit">Save override</Button>
-        </form>
+          <p className="ms-plat-disclosure-lead">
+            Upserts by code. Use snake_case identifiers aligned with runtime gates.
+          </p>
+          <form
+            className="ms-plat-form-grid ms-plat-form-grid--stacked ms-plat-form-grid--actions ms-plat-flags-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void onCreate(new FormData(e.currentTarget));
+            }}
+          >
+            <TextField name="code" label="Code (snake_case)" required />
+            <TextField name="label" label="Label" required />
+            <TextField name="description" label="Description" />
+            <div className="ms-field">
+              <span className="ms-label" id="flags-rollout-label">
+                Rollout
+              </span>
+              <SelectMenu
+                name="rolloutStatus"
+                defaultValue="lab"
+                aria-labelledby="flags-rollout-label"
+                options={[
+                  { value: 'off', label: 'off' },
+                  { value: 'lab', label: 'lab' },
+                  { value: 'on', label: 'on' },
+                ]}
+              />
+            </div>
+            <label className="ms-check ms-plat-check-row">
+              <input type="checkbox" name="defaultEnabled" />
+              Default enabled when rollout is on
+            </label>
+            <Button type="submit">Save flag</Button>
+          </form>
+        </PlatformDeskDisclosure>
       </PlatformSection>
 
-      <Button type="button" onClick={() => void load()}>
-        Refresh
-      </Button>
+      <PlatformSection
+        id="flags-override-heading"
+        title="Tenant overrides"
+        description="Per-school exceptions — tenant UUID and flag code required."
+      >
+        {overrides.length > 0 ? (
+          <PlatformTableRegion className="ms-plat-table-region--above-form">
+            <table className="ms-plat-table">
+              <thead>
+                <tr>
+                  <th scope="col">Tenant</th>
+                  <th scope="col">Flag</th>
+                  <th scope="col">Enabled</th>
+                  <th scope="col">Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                {overrides.map((o) => (
+                  <tr key={o.id}>
+                    <td>
+                      <code>{o.tenantId.slice(0, 8)}…</code>
+                    </td>
+                    <td>{o.flagCode}</td>
+                    <td>{o.enabled ? 'Yes' : 'No'}</td>
+                    <td>{o.notes || '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </PlatformTableRegion>
+        ) : (
+          <p className="ms-empty ms-flags-empty">No per-tenant overrides yet.</p>
+        )}
+
+        <PlatformDeskDisclosure className="ms-plat-disclosure--create" summary="Add tenant override">
+          <p className="ms-plat-disclosure-lead">
+            Overrides apply on top of rollout defaults. Notes are stored in the audit trail.
+          </p>
+          <form
+            className="ms-plat-form-grid ms-plat-form-grid--stacked ms-plat-form-grid--actions ms-plat-flags-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void onOverride(new FormData(e.currentTarget));
+            }}
+          >
+            <TextField name="tenantId" label="School tenant UUID" required />
+            <TextField name="flagCode" label="Flag code" required />
+            <label className="ms-check ms-plat-check-row">
+              <input type="checkbox" name="enabled" defaultChecked />
+              Enabled for this tenant
+            </label>
+            <TextField name="notes" label="Notes (audited)" />
+            <Button type="submit">Save override</Button>
+          </form>
+        </PlatformDeskDisclosure>
+      </PlatformSection>
     </div>
   );
 }

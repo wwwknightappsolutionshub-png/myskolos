@@ -1,9 +1,18 @@
 'use client';
-import { PlatformTableRegion } from '../../platform-desk';
 
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { Alert, Button, TextField } from '@myskolos/ui';
 import { ccGet, ccPost } from '@/lib/platform-cc-api';
+import {
+  PlatformDeskCallout,
+  PlatformSection,
+  PlatformTableRegion,
+} from '../../platform-desk';
+import {
+  PlatformMetricCard,
+  PlatformMetricGrid,
+} from '../../platform-layout';
 
 type RollupRow = {
   tenantId: string;
@@ -98,11 +107,13 @@ export function SchoolUsersFleetPanel() {
   }
 
   return (
-    <div className="ms-school-fleet" data-b4="aggregates-only">
-      <p className="ms-desk-note">
+    <div className="ms-school-fleet ms-plat-desk-stack" data-b4="aggregates-only">
+      <PlatformDeskCallout>
         Counts come from control-plane rollups (ADR-017 B4). Individual pupil, guardian, or staff
-        records are not listed here — use OD-13 support grants when row-level access is required.
-      </p>
+        records are not listed here — use{' '}
+        <Link href="/platform/support-grants">OD-13 support grants</Link> when row-level access is
+        required.
+      </PlatformDeskCallout>
 
       {error ? (
         <Alert tone="error">
@@ -112,41 +123,43 @@ export function SchoolUsersFleetPanel() {
       ) : null}
 
       {fleet ? (
-        <section className="ms-an-kpis" aria-label="Fleet totals">
-          <article className="ms-an-kpi">
-            <span className="ms-an-kpi-label">Active schools</span>
-            <strong className="ms-an-kpi-value">{fleet.activeTenants}</strong>
-          </article>
-          <article className="ms-an-kpi">
-            <span className="ms-an-kpi-label">Schools with rollups</span>
-            <strong className="ms-an-kpi-value">{fleet.tenantsWithRollups}</strong>
-          </article>
-          <article className="ms-an-kpi">
-            <span className="ms-an-kpi-label">Active school accounts</span>
-            <strong className="ms-an-kpi-value">{fleet.schoolAccountsActive}</strong>
-          </article>
-          <article className="ms-an-kpi">
-            <span className="ms-an-kpi-label">Students (active profiles)</span>
-            <strong className="ms-an-kpi-value">{fleet.studentsCount}</strong>
-          </article>
-          <article className="ms-an-kpi">
-            <span className="ms-an-kpi-label">Teachers</span>
-            <strong className="ms-an-kpi-value">{fleet.teachersCount}</strong>
-          </article>
-          <article className="ms-an-kpi">
-            <span className="ms-an-kpi-label">Guardians</span>
-            <strong className="ms-an-kpi-value">{fleet.guardiansCount}</strong>
-          </article>
-          <article className="ms-an-kpi">
-            <span className="ms-an-kpi-label">Staff</span>
-            <strong className="ms-an-kpi-value">{fleet.staffCount}</strong>
-          </article>
-        </section>
+        <PlatformSection
+          title="Network totals"
+          description="Summed across schools in this snapshot — not a live feed of named people."
+        >
+          <PlatformMetricGrid>
+            <PlatformMetricCard label="Active schools" value={fleet.activeTenants} />
+            <PlatformMetricCard label="With rollups" value={fleet.tenantsWithRollups} />
+            <PlatformMetricCard label="School accounts" value={fleet.schoolAccountsActive} />
+            <PlatformMetricCard label="Students" value={fleet.studentsCount} note="Active profiles" />
+            <PlatformMetricCard label="Teachers" value={fleet.teachersCount} />
+            <PlatformMetricCard label="Guardians" value={fleet.guardiansCount} />
+            <PlatformMetricCard label="Staff" value={fleet.staffCount} />
+          </PlatformMetricGrid>
+        </PlatformSection>
       ) : null}
 
-      <div className="ms-cc-page-actions flex flex-wrap gap-2 items-end" style={{ marginTop: '1rem' }}>
+      <PlatformSection
+        title="Per-school rollups"
+        description={loading ? 'Loading…' : `${rollups.length} school${rollups.length === 1 ? '' : 's'} in this table`}
+        actions={
+          <div className="ms-plat-fleet-toolbar-actions">
+            <Button
+              type="button"
+              variant="primary"
+              disabled={refreshing}
+              onClick={() => void onRefreshAll()}
+            >
+              {refreshing ? 'Refreshing…' : 'Refresh all'}
+            </Button>
+            <Button type="button" variant="secondary" onClick={() => void load(q)}>
+              Reload
+            </Button>
+          </div>
+        }
+      >
         <form
-          className="flex flex-wrap gap-2 items-end"
+          className="ms-plat-fleet-search"
           onSubmit={(e) => {
             e.preventDefault();
             const fd = new FormData(e.currentTarget);
@@ -155,77 +168,77 @@ export function SchoolUsersFleetPanel() {
             void load(nextQ);
           }}
         >
-          <TextField name="q" label="Search schools" defaultValue={q} placeholder="slug or name" />
+          <TextField name="q" label="Filter" defaultValue={q} placeholder="Slug or school name" />
           <Button type="submit" variant="secondary">
-            Search
+            Apply filter
           </Button>
         </form>
-        <Button type="button" variant="primary" disabled={refreshing} onClick={() => void onRefreshAll()}>
-          {refreshing ? 'Refreshing…' : 'Refresh all rollups'}
-        </Button>
-        <Button type="button" variant="secondary" onClick={() => void load(q)}>
-          Reload table
-        </Button>
-      </div>
 
-      <PlatformTableRegion>
-        <table className="ms-plat-table">
-          <thead>
-            <tr>
-              <th scope="col">School</th>
-              <th scope="col">Lifecycle</th>
-              <th scope="col">Accounts</th>
-              <th scope="col">Students</th>
-              <th scope="col">Teachers</th>
-              <th scope="col">Guardians</th>
-              <th scope="col">Staff</th>
-              <th scope="col">Rollup</th>
-              <th scope="col">Refreshed</th>
-              <th scope="col">
-                <span className="ms-sr-only">Actions</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {rollups.length === 0 ? (
+        {loading ? <p className="ms-ov-quiet">Updating table…</p> : null}
+
+        <PlatformTableRegion caption="Population and account counts per school">
+          <table className="ms-plat-table ms-table--compact ms-plat-table--numeric">
+            <thead>
               <tr>
-                <td colSpan={10}>No schools match this search.</td>
+                <th scope="col">School</th>
+                <th scope="col">Lifecycle</th>
+                <th scope="col">Accounts</th>
+                <th scope="col">Students</th>
+                <th scope="col">Teachers</th>
+                <th scope="col">Guardians</th>
+                <th scope="col">Staff</th>
+                <th scope="col">Job</th>
+                <th scope="col">Refreshed</th>
+                <th scope="col">
+                  <span className="ms-sr-only">Actions</span>
+                </th>
               </tr>
-            ) : (
-              rollups.map((row) => (
-                <tr key={row.tenantId}>
-                  <td>
-                    <strong>{row.displayName}</strong>
-                    <span className="ms-field-hint" style={{ display: 'block' }}>
-                      {row.slug}
-                    </span>
-                  </td>
-                  <td>{row.lifecycleState}</td>
-                  <td>{row.schoolAccountsActive}</td>
-                  <td>{row.studentsCount}</td>
-                  <td>{row.teachersCount}</td>
-                  <td>{row.guardiansCount}</td>
-                  <td>{row.staffCount}</td>
-                  <td>
-                    {row.lastJobStatus}
-                    {row.lastErrorCode ? ` (${row.lastErrorCode})` : ''}
-                  </td>
-                  <td>{formatWhen(row.lastRefreshedAt)}</td>
-                  <td>
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      onClick={() => void onRefreshOne(row.tenantId)}
-                    >
-                      Refresh
-                    </Button>
+            </thead>
+            <tbody>
+              {rollups.length === 0 ? (
+                <tr>
+                  <td colSpan={10} className="ms-empty">
+                    No schools match this filter.
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+              ) : (
+                rollups.map((row) => (
+                  <tr key={row.tenantId}>
+                    <td>
+                      <strong>{row.displayName}</strong>
+                      <span className="ms-plat-table-subline">{row.slug}</span>
+                    </td>
+                    <td>
+                      <span className="ms-sg-status">{row.lifecycleState}</span>
+                    </td>
+                    <td>{row.schoolAccountsActive}</td>
+                    <td>{row.studentsCount}</td>
+                    <td>{row.teachersCount}</td>
+                    <td>{row.guardiansCount}</td>
+                    <td>{row.staffCount}</td>
+                    <td>
+                      <span className="ms-plat-badge">{row.lastJobStatus}</span>
+                      {row.lastErrorCode ? (
+                        <span className="ms-plat-table-subline">{row.lastErrorCode}</span>
+                      ) : null}
+                    </td>
+                    <td>{formatWhen(row.lastRefreshedAt)}</td>
+                    <td>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        onClick={() => void onRefreshOne(row.tenantId)}
+                      >
+                        Refresh
+                      </Button>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
         </PlatformTableRegion>
-</div>
+      </PlatformSection>
+    </div>
   );
 }
